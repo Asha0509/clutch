@@ -1,0 +1,124 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+part 'db.g.dart';
+
+/// The user's cards. No card number, CVV or PIN: only the last 4 digits.
+class Cards extends Table {
+  TextColumn get id => text()();
+  TextColumn get catalogueCardId => text()();
+  TextColumn get bank => text()();
+  TextColumn get name => text()();
+  TextColumn get last4 => text()();
+  TextColumn get network => text()();
+  IntColumn get billingDay => integer()();
+  IntColumn get dueDay => integer()();
+  IntColumn get anniversaryMonth => integer()();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
+  BoolColumn get paysInFull => boolean().withDefault(const Constant(true))();
+  BoolColumn get upiLinked => boolean().withDefault(const Constant(false))();
+  IntColumn get pointsBalance => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Bank accounts used for UPI, debit card or net banking. No account number.
+class Accounts extends Table {
+  TextColumn get id => text()();
+  TextColumn get bank => text()();
+  TextColumn get label => text()();
+  BoolColumn get hasDebitCard => boolean().withDefault(const Constant(true))();
+  BoolColumn get upiEnabled => boolean().withDefault(const Constant(true))();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Confirmed payments, with what Clutch suggested at the time.
+class Payments extends Table {
+  TextColumn get id => text()();
+  DateTimeColumn get at => dateTime()();
+  IntColumn get amountPaise => integer()();
+  TextColumn get merchantName => text()();
+  TextColumn get upiId => text().nullable()();
+  TextColumn get mcc => text().nullable()();
+  TextColumn get category => text()();
+  RealColumn get confidence => real().withDefault(const Constant(1.0))();
+  BoolColumn get isPerson => boolean().withDefault(const Constant(false))();
+  TextColumn get channel => text()();
+  BoolColumn get isInternational =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get methodId => text()();
+  TextColumn get offerId => text().nullable()();
+
+  /// Values at confirm time, so savings never change when the catalogue does.
+  IntColumn get usedValuePaise => integer()();
+  IntColumn get bestValuePaise => integer()();
+  IntColumn get defaultValuePaise => integer()();
+  IntColumn get rewardsPaise => integer()();
+  IntColumn get extraDays => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Every suggestion shown, for pilot stats (checks a week, follow rate).
+class Suggestions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  DateTimeColumn get at => dateTime()();
+  TextColumn get bestMethodId => text()();
+  IntColumn get bestValuePaise => integer()();
+  IntColumn get defaultValuePaise => integer()();
+}
+
+/// "Ask once, remember for that payee": key is the UPI ID or the lower-cased name.
+class MerchantOverrides extends Table {
+  TextColumn get payeeKey => text()();
+  TextColumn get category => text()();
+
+  @override
+  Set<Column> get primaryKey => {payeeKey};
+}
+
+/// The catalogue in use and the one before it (for pricing changes).
+class CatalogueCache extends Table {
+  IntColumn get id => integer().withDefault(const Constant(1))();
+  TextColumn get json => text()();
+  TextColumn get previousJson => text().nullable()();
+  TextColumn get etag => text().nullable()();
+  TextColumn get version => text()();
+  DateTimeColumn get fetchedAt => dateTime()();
+  DateTimeColumn get lastCheckAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Alerts already notified or dismissed.
+class SeenAlerts extends Table {
+  TextColumn get id => text()();
+  BoolColumn get dismissed => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(
+  tables: [
+    Cards,
+    Accounts,
+    Payments,
+    Suggestions,
+    MerchantOverrides,
+    CatalogueCache,
+    SeenAlerts,
+  ],
+)
+class ClutchDb extends _$ClutchDb {
+  ClutchDb([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'clutch'));
+
+  @override
+  int get schemaVersion => 1;
+}

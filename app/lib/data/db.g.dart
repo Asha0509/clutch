@@ -1,0 +1,5304 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'db.dart';
+
+// ignore_for_file: type=lint
+class $CardsTable extends Cards with TableInfo<$CardsTable, Card> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CardsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _catalogueCardIdMeta = const VerificationMeta(
+    'catalogueCardId',
+  );
+  @override
+  late final GeneratedColumn<String> catalogueCardId = GeneratedColumn<String>(
+    'catalogue_card_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bankMeta = const VerificationMeta('bank');
+  @override
+  late final GeneratedColumn<String> bank = GeneratedColumn<String>(
+    'bank',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _last4Meta = const VerificationMeta('last4');
+  @override
+  late final GeneratedColumn<String> last4 = GeneratedColumn<String>(
+    'last4',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _networkMeta = const VerificationMeta(
+    'network',
+  );
+  @override
+  late final GeneratedColumn<String> network = GeneratedColumn<String>(
+    'network',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _billingDayMeta = const VerificationMeta(
+    'billingDay',
+  );
+  @override
+  late final GeneratedColumn<int> billingDay = GeneratedColumn<int>(
+    'billing_day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dueDayMeta = const VerificationMeta('dueDay');
+  @override
+  late final GeneratedColumn<int> dueDay = GeneratedColumn<int>(
+    'due_day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _anniversaryMonthMeta = const VerificationMeta(
+    'anniversaryMonth',
+  );
+  @override
+  late final GeneratedColumn<int> anniversaryMonth = GeneratedColumn<int>(
+    'anniversary_month',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isDefaultMeta = const VerificationMeta(
+    'isDefault',
+  );
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+    'is_default',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_default" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _paysInFullMeta = const VerificationMeta(
+    'paysInFull',
+  );
+  @override
+  late final GeneratedColumn<bool> paysInFull = GeneratedColumn<bool>(
+    'pays_in_full',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pays_in_full" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _upiLinkedMeta = const VerificationMeta(
+    'upiLinked',
+  );
+  @override
+  late final GeneratedColumn<bool> upiLinked = GeneratedColumn<bool>(
+    'upi_linked',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("upi_linked" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _pointsBalanceMeta = const VerificationMeta(
+    'pointsBalance',
+  );
+  @override
+  late final GeneratedColumn<int> pointsBalance = GeneratedColumn<int>(
+    'points_balance',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    catalogueCardId,
+    bank,
+    name,
+    last4,
+    network,
+    billingDay,
+    dueDay,
+    anniversaryMonth,
+    isDefault,
+    paysInFull,
+    upiLinked,
+    pointsBalance,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cards';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Card> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('catalogue_card_id')) {
+      context.handle(
+        _catalogueCardIdMeta,
+        catalogueCardId.isAcceptableOrUnknown(
+          data['catalogue_card_id']!,
+          _catalogueCardIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_catalogueCardIdMeta);
+    }
+    if (data.containsKey('bank')) {
+      context.handle(
+        _bankMeta,
+        bank.isAcceptableOrUnknown(data['bank']!, _bankMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bankMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('last4')) {
+      context.handle(
+        _last4Meta,
+        last4.isAcceptableOrUnknown(data['last4']!, _last4Meta),
+      );
+    } else if (isInserting) {
+      context.missing(_last4Meta);
+    }
+    if (data.containsKey('network')) {
+      context.handle(
+        _networkMeta,
+        network.isAcceptableOrUnknown(data['network']!, _networkMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_networkMeta);
+    }
+    if (data.containsKey('billing_day')) {
+      context.handle(
+        _billingDayMeta,
+        billingDay.isAcceptableOrUnknown(data['billing_day']!, _billingDayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_billingDayMeta);
+    }
+    if (data.containsKey('due_day')) {
+      context.handle(
+        _dueDayMeta,
+        dueDay.isAcceptableOrUnknown(data['due_day']!, _dueDayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dueDayMeta);
+    }
+    if (data.containsKey('anniversary_month')) {
+      context.handle(
+        _anniversaryMonthMeta,
+        anniversaryMonth.isAcceptableOrUnknown(
+          data['anniversary_month']!,
+          _anniversaryMonthMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_anniversaryMonthMeta);
+    }
+    if (data.containsKey('is_default')) {
+      context.handle(
+        _isDefaultMeta,
+        isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta),
+      );
+    }
+    if (data.containsKey('pays_in_full')) {
+      context.handle(
+        _paysInFullMeta,
+        paysInFull.isAcceptableOrUnknown(
+          data['pays_in_full']!,
+          _paysInFullMeta,
+        ),
+      );
+    }
+    if (data.containsKey('upi_linked')) {
+      context.handle(
+        _upiLinkedMeta,
+        upiLinked.isAcceptableOrUnknown(data['upi_linked']!, _upiLinkedMeta),
+      );
+    }
+    if (data.containsKey('points_balance')) {
+      context.handle(
+        _pointsBalanceMeta,
+        pointsBalance.isAcceptableOrUnknown(
+          data['points_balance']!,
+          _pointsBalanceMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Card map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Card(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      catalogueCardId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}catalogue_card_id'],
+      )!,
+      bank: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      last4: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last4'],
+      )!,
+      network: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}network'],
+      )!,
+      billingDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}billing_day'],
+      )!,
+      dueDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}due_day'],
+      )!,
+      anniversaryMonth: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}anniversary_month'],
+      )!,
+      isDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_default'],
+      )!,
+      paysInFull: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pays_in_full'],
+      )!,
+      upiLinked: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}upi_linked'],
+      )!,
+      pointsBalance: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}points_balance'],
+      ),
+    );
+  }
+
+  @override
+  $CardsTable createAlias(String alias) {
+    return $CardsTable(attachedDatabase, alias);
+  }
+}
+
+class Card extends DataClass implements Insertable<Card> {
+  final String id;
+  final String catalogueCardId;
+  final String bank;
+  final String name;
+  final String last4;
+  final String network;
+  final int billingDay;
+  final int dueDay;
+  final int anniversaryMonth;
+  final bool isDefault;
+  final bool paysInFull;
+  final bool upiLinked;
+  final int? pointsBalance;
+  const Card({
+    required this.id,
+    required this.catalogueCardId,
+    required this.bank,
+    required this.name,
+    required this.last4,
+    required this.network,
+    required this.billingDay,
+    required this.dueDay,
+    required this.anniversaryMonth,
+    required this.isDefault,
+    required this.paysInFull,
+    required this.upiLinked,
+    this.pointsBalance,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['catalogue_card_id'] = Variable<String>(catalogueCardId);
+    map['bank'] = Variable<String>(bank);
+    map['name'] = Variable<String>(name);
+    map['last4'] = Variable<String>(last4);
+    map['network'] = Variable<String>(network);
+    map['billing_day'] = Variable<int>(billingDay);
+    map['due_day'] = Variable<int>(dueDay);
+    map['anniversary_month'] = Variable<int>(anniversaryMonth);
+    map['is_default'] = Variable<bool>(isDefault);
+    map['pays_in_full'] = Variable<bool>(paysInFull);
+    map['upi_linked'] = Variable<bool>(upiLinked);
+    if (!nullToAbsent || pointsBalance != null) {
+      map['points_balance'] = Variable<int>(pointsBalance);
+    }
+    return map;
+  }
+
+  CardsCompanion toCompanion(bool nullToAbsent) {
+    return CardsCompanion(
+      id: Value(id),
+      catalogueCardId: Value(catalogueCardId),
+      bank: Value(bank),
+      name: Value(name),
+      last4: Value(last4),
+      network: Value(network),
+      billingDay: Value(billingDay),
+      dueDay: Value(dueDay),
+      anniversaryMonth: Value(anniversaryMonth),
+      isDefault: Value(isDefault),
+      paysInFull: Value(paysInFull),
+      upiLinked: Value(upiLinked),
+      pointsBalance: pointsBalance == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pointsBalance),
+    );
+  }
+
+  factory Card.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Card(
+      id: serializer.fromJson<String>(json['id']),
+      catalogueCardId: serializer.fromJson<String>(json['catalogueCardId']),
+      bank: serializer.fromJson<String>(json['bank']),
+      name: serializer.fromJson<String>(json['name']),
+      last4: serializer.fromJson<String>(json['last4']),
+      network: serializer.fromJson<String>(json['network']),
+      billingDay: serializer.fromJson<int>(json['billingDay']),
+      dueDay: serializer.fromJson<int>(json['dueDay']),
+      anniversaryMonth: serializer.fromJson<int>(json['anniversaryMonth']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
+      paysInFull: serializer.fromJson<bool>(json['paysInFull']),
+      upiLinked: serializer.fromJson<bool>(json['upiLinked']),
+      pointsBalance: serializer.fromJson<int?>(json['pointsBalance']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'catalogueCardId': serializer.toJson<String>(catalogueCardId),
+      'bank': serializer.toJson<String>(bank),
+      'name': serializer.toJson<String>(name),
+      'last4': serializer.toJson<String>(last4),
+      'network': serializer.toJson<String>(network),
+      'billingDay': serializer.toJson<int>(billingDay),
+      'dueDay': serializer.toJson<int>(dueDay),
+      'anniversaryMonth': serializer.toJson<int>(anniversaryMonth),
+      'isDefault': serializer.toJson<bool>(isDefault),
+      'paysInFull': serializer.toJson<bool>(paysInFull),
+      'upiLinked': serializer.toJson<bool>(upiLinked),
+      'pointsBalance': serializer.toJson<int?>(pointsBalance),
+    };
+  }
+
+  Card copyWith({
+    String? id,
+    String? catalogueCardId,
+    String? bank,
+    String? name,
+    String? last4,
+    String? network,
+    int? billingDay,
+    int? dueDay,
+    int? anniversaryMonth,
+    bool? isDefault,
+    bool? paysInFull,
+    bool? upiLinked,
+    Value<int?> pointsBalance = const Value.absent(),
+  }) => Card(
+    id: id ?? this.id,
+    catalogueCardId: catalogueCardId ?? this.catalogueCardId,
+    bank: bank ?? this.bank,
+    name: name ?? this.name,
+    last4: last4 ?? this.last4,
+    network: network ?? this.network,
+    billingDay: billingDay ?? this.billingDay,
+    dueDay: dueDay ?? this.dueDay,
+    anniversaryMonth: anniversaryMonth ?? this.anniversaryMonth,
+    isDefault: isDefault ?? this.isDefault,
+    paysInFull: paysInFull ?? this.paysInFull,
+    upiLinked: upiLinked ?? this.upiLinked,
+    pointsBalance: pointsBalance.present
+        ? pointsBalance.value
+        : this.pointsBalance,
+  );
+  Card copyWithCompanion(CardsCompanion data) {
+    return Card(
+      id: data.id.present ? data.id.value : this.id,
+      catalogueCardId: data.catalogueCardId.present
+          ? data.catalogueCardId.value
+          : this.catalogueCardId,
+      bank: data.bank.present ? data.bank.value : this.bank,
+      name: data.name.present ? data.name.value : this.name,
+      last4: data.last4.present ? data.last4.value : this.last4,
+      network: data.network.present ? data.network.value : this.network,
+      billingDay: data.billingDay.present
+          ? data.billingDay.value
+          : this.billingDay,
+      dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
+      anniversaryMonth: data.anniversaryMonth.present
+          ? data.anniversaryMonth.value
+          : this.anniversaryMonth,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      paysInFull: data.paysInFull.present
+          ? data.paysInFull.value
+          : this.paysInFull,
+      upiLinked: data.upiLinked.present ? data.upiLinked.value : this.upiLinked,
+      pointsBalance: data.pointsBalance.present
+          ? data.pointsBalance.value
+          : this.pointsBalance,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Card(')
+          ..write('id: $id, ')
+          ..write('catalogueCardId: $catalogueCardId, ')
+          ..write('bank: $bank, ')
+          ..write('name: $name, ')
+          ..write('last4: $last4, ')
+          ..write('network: $network, ')
+          ..write('billingDay: $billingDay, ')
+          ..write('dueDay: $dueDay, ')
+          ..write('anniversaryMonth: $anniversaryMonth, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('paysInFull: $paysInFull, ')
+          ..write('upiLinked: $upiLinked, ')
+          ..write('pointsBalance: $pointsBalance')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    catalogueCardId,
+    bank,
+    name,
+    last4,
+    network,
+    billingDay,
+    dueDay,
+    anniversaryMonth,
+    isDefault,
+    paysInFull,
+    upiLinked,
+    pointsBalance,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Card &&
+          other.id == this.id &&
+          other.catalogueCardId == this.catalogueCardId &&
+          other.bank == this.bank &&
+          other.name == this.name &&
+          other.last4 == this.last4 &&
+          other.network == this.network &&
+          other.billingDay == this.billingDay &&
+          other.dueDay == this.dueDay &&
+          other.anniversaryMonth == this.anniversaryMonth &&
+          other.isDefault == this.isDefault &&
+          other.paysInFull == this.paysInFull &&
+          other.upiLinked == this.upiLinked &&
+          other.pointsBalance == this.pointsBalance);
+}
+
+class CardsCompanion extends UpdateCompanion<Card> {
+  final Value<String> id;
+  final Value<String> catalogueCardId;
+  final Value<String> bank;
+  final Value<String> name;
+  final Value<String> last4;
+  final Value<String> network;
+  final Value<int> billingDay;
+  final Value<int> dueDay;
+  final Value<int> anniversaryMonth;
+  final Value<bool> isDefault;
+  final Value<bool> paysInFull;
+  final Value<bool> upiLinked;
+  final Value<int?> pointsBalance;
+  final Value<int> rowid;
+  const CardsCompanion({
+    this.id = const Value.absent(),
+    this.catalogueCardId = const Value.absent(),
+    this.bank = const Value.absent(),
+    this.name = const Value.absent(),
+    this.last4 = const Value.absent(),
+    this.network = const Value.absent(),
+    this.billingDay = const Value.absent(),
+    this.dueDay = const Value.absent(),
+    this.anniversaryMonth = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.paysInFull = const Value.absent(),
+    this.upiLinked = const Value.absent(),
+    this.pointsBalance = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CardsCompanion.insert({
+    required String id,
+    required String catalogueCardId,
+    required String bank,
+    required String name,
+    required String last4,
+    required String network,
+    required int billingDay,
+    required int dueDay,
+    required int anniversaryMonth,
+    this.isDefault = const Value.absent(),
+    this.paysInFull = const Value.absent(),
+    this.upiLinked = const Value.absent(),
+    this.pointsBalance = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       catalogueCardId = Value(catalogueCardId),
+       bank = Value(bank),
+       name = Value(name),
+       last4 = Value(last4),
+       network = Value(network),
+       billingDay = Value(billingDay),
+       dueDay = Value(dueDay),
+       anniversaryMonth = Value(anniversaryMonth);
+  static Insertable<Card> custom({
+    Expression<String>? id,
+    Expression<String>? catalogueCardId,
+    Expression<String>? bank,
+    Expression<String>? name,
+    Expression<String>? last4,
+    Expression<String>? network,
+    Expression<int>? billingDay,
+    Expression<int>? dueDay,
+    Expression<int>? anniversaryMonth,
+    Expression<bool>? isDefault,
+    Expression<bool>? paysInFull,
+    Expression<bool>? upiLinked,
+    Expression<int>? pointsBalance,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (catalogueCardId != null) 'catalogue_card_id': catalogueCardId,
+      if (bank != null) 'bank': bank,
+      if (name != null) 'name': name,
+      if (last4 != null) 'last4': last4,
+      if (network != null) 'network': network,
+      if (billingDay != null) 'billing_day': billingDay,
+      if (dueDay != null) 'due_day': dueDay,
+      if (anniversaryMonth != null) 'anniversary_month': anniversaryMonth,
+      if (isDefault != null) 'is_default': isDefault,
+      if (paysInFull != null) 'pays_in_full': paysInFull,
+      if (upiLinked != null) 'upi_linked': upiLinked,
+      if (pointsBalance != null) 'points_balance': pointsBalance,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CardsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? catalogueCardId,
+    Value<String>? bank,
+    Value<String>? name,
+    Value<String>? last4,
+    Value<String>? network,
+    Value<int>? billingDay,
+    Value<int>? dueDay,
+    Value<int>? anniversaryMonth,
+    Value<bool>? isDefault,
+    Value<bool>? paysInFull,
+    Value<bool>? upiLinked,
+    Value<int?>? pointsBalance,
+    Value<int>? rowid,
+  }) {
+    return CardsCompanion(
+      id: id ?? this.id,
+      catalogueCardId: catalogueCardId ?? this.catalogueCardId,
+      bank: bank ?? this.bank,
+      name: name ?? this.name,
+      last4: last4 ?? this.last4,
+      network: network ?? this.network,
+      billingDay: billingDay ?? this.billingDay,
+      dueDay: dueDay ?? this.dueDay,
+      anniversaryMonth: anniversaryMonth ?? this.anniversaryMonth,
+      isDefault: isDefault ?? this.isDefault,
+      paysInFull: paysInFull ?? this.paysInFull,
+      upiLinked: upiLinked ?? this.upiLinked,
+      pointsBalance: pointsBalance ?? this.pointsBalance,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (catalogueCardId.present) {
+      map['catalogue_card_id'] = Variable<String>(catalogueCardId.value);
+    }
+    if (bank.present) {
+      map['bank'] = Variable<String>(bank.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (last4.present) {
+      map['last4'] = Variable<String>(last4.value);
+    }
+    if (network.present) {
+      map['network'] = Variable<String>(network.value);
+    }
+    if (billingDay.present) {
+      map['billing_day'] = Variable<int>(billingDay.value);
+    }
+    if (dueDay.present) {
+      map['due_day'] = Variable<int>(dueDay.value);
+    }
+    if (anniversaryMonth.present) {
+      map['anniversary_month'] = Variable<int>(anniversaryMonth.value);
+    }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
+    if (paysInFull.present) {
+      map['pays_in_full'] = Variable<bool>(paysInFull.value);
+    }
+    if (upiLinked.present) {
+      map['upi_linked'] = Variable<bool>(upiLinked.value);
+    }
+    if (pointsBalance.present) {
+      map['points_balance'] = Variable<int>(pointsBalance.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CardsCompanion(')
+          ..write('id: $id, ')
+          ..write('catalogueCardId: $catalogueCardId, ')
+          ..write('bank: $bank, ')
+          ..write('name: $name, ')
+          ..write('last4: $last4, ')
+          ..write('network: $network, ')
+          ..write('billingDay: $billingDay, ')
+          ..write('dueDay: $dueDay, ')
+          ..write('anniversaryMonth: $anniversaryMonth, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('paysInFull: $paysInFull, ')
+          ..write('upiLinked: $upiLinked, ')
+          ..write('pointsBalance: $pointsBalance, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AccountsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bankMeta = const VerificationMeta('bank');
+  @override
+  late final GeneratedColumn<String> bank = GeneratedColumn<String>(
+    'bank',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hasDebitCardMeta = const VerificationMeta(
+    'hasDebitCard',
+  );
+  @override
+  late final GeneratedColumn<bool> hasDebitCard = GeneratedColumn<bool>(
+    'has_debit_card',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("has_debit_card" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _upiEnabledMeta = const VerificationMeta(
+    'upiEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> upiEnabled = GeneratedColumn<bool>(
+    'upi_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("upi_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _isDefaultMeta = const VerificationMeta(
+    'isDefault',
+  );
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+    'is_default',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_default" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    bank,
+    label,
+    hasDebitCard,
+    upiEnabled,
+    isDefault,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'accounts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Account> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('bank')) {
+      context.handle(
+        _bankMeta,
+        bank.isAcceptableOrUnknown(data['bank']!, _bankMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bankMeta);
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_labelMeta);
+    }
+    if (data.containsKey('has_debit_card')) {
+      context.handle(
+        _hasDebitCardMeta,
+        hasDebitCard.isAcceptableOrUnknown(
+          data['has_debit_card']!,
+          _hasDebitCardMeta,
+        ),
+      );
+    }
+    if (data.containsKey('upi_enabled')) {
+      context.handle(
+        _upiEnabledMeta,
+        upiEnabled.isAcceptableOrUnknown(data['upi_enabled']!, _upiEnabledMeta),
+      );
+    }
+    if (data.containsKey('is_default')) {
+      context.handle(
+        _isDefaultMeta,
+        isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Account map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Account(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      bank: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      hasDebitCard: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}has_debit_card'],
+      )!,
+      upiEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}upi_enabled'],
+      )!,
+      isDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_default'],
+      )!,
+    );
+  }
+
+  @override
+  $AccountsTable createAlias(String alias) {
+    return $AccountsTable(attachedDatabase, alias);
+  }
+}
+
+class Account extends DataClass implements Insertable<Account> {
+  final String id;
+  final String bank;
+  final String label;
+  final bool hasDebitCard;
+  final bool upiEnabled;
+  final bool isDefault;
+  const Account({
+    required this.id,
+    required this.bank,
+    required this.label,
+    required this.hasDebitCard,
+    required this.upiEnabled,
+    required this.isDefault,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['bank'] = Variable<String>(bank);
+    map['label'] = Variable<String>(label);
+    map['has_debit_card'] = Variable<bool>(hasDebitCard);
+    map['upi_enabled'] = Variable<bool>(upiEnabled);
+    map['is_default'] = Variable<bool>(isDefault);
+    return map;
+  }
+
+  AccountsCompanion toCompanion(bool nullToAbsent) {
+    return AccountsCompanion(
+      id: Value(id),
+      bank: Value(bank),
+      label: Value(label),
+      hasDebitCard: Value(hasDebitCard),
+      upiEnabled: Value(upiEnabled),
+      isDefault: Value(isDefault),
+    );
+  }
+
+  factory Account.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Account(
+      id: serializer.fromJson<String>(json['id']),
+      bank: serializer.fromJson<String>(json['bank']),
+      label: serializer.fromJson<String>(json['label']),
+      hasDebitCard: serializer.fromJson<bool>(json['hasDebitCard']),
+      upiEnabled: serializer.fromJson<bool>(json['upiEnabled']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'bank': serializer.toJson<String>(bank),
+      'label': serializer.toJson<String>(label),
+      'hasDebitCard': serializer.toJson<bool>(hasDebitCard),
+      'upiEnabled': serializer.toJson<bool>(upiEnabled),
+      'isDefault': serializer.toJson<bool>(isDefault),
+    };
+  }
+
+  Account copyWith({
+    String? id,
+    String? bank,
+    String? label,
+    bool? hasDebitCard,
+    bool? upiEnabled,
+    bool? isDefault,
+  }) => Account(
+    id: id ?? this.id,
+    bank: bank ?? this.bank,
+    label: label ?? this.label,
+    hasDebitCard: hasDebitCard ?? this.hasDebitCard,
+    upiEnabled: upiEnabled ?? this.upiEnabled,
+    isDefault: isDefault ?? this.isDefault,
+  );
+  Account copyWithCompanion(AccountsCompanion data) {
+    return Account(
+      id: data.id.present ? data.id.value : this.id,
+      bank: data.bank.present ? data.bank.value : this.bank,
+      label: data.label.present ? data.label.value : this.label,
+      hasDebitCard: data.hasDebitCard.present
+          ? data.hasDebitCard.value
+          : this.hasDebitCard,
+      upiEnabled: data.upiEnabled.present
+          ? data.upiEnabled.value
+          : this.upiEnabled,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Account(')
+          ..write('id: $id, ')
+          ..write('bank: $bank, ')
+          ..write('label: $label, ')
+          ..write('hasDebitCard: $hasDebitCard, ')
+          ..write('upiEnabled: $upiEnabled, ')
+          ..write('isDefault: $isDefault')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, bank, label, hasDebitCard, upiEnabled, isDefault);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Account &&
+          other.id == this.id &&
+          other.bank == this.bank &&
+          other.label == this.label &&
+          other.hasDebitCard == this.hasDebitCard &&
+          other.upiEnabled == this.upiEnabled &&
+          other.isDefault == this.isDefault);
+}
+
+class AccountsCompanion extends UpdateCompanion<Account> {
+  final Value<String> id;
+  final Value<String> bank;
+  final Value<String> label;
+  final Value<bool> hasDebitCard;
+  final Value<bool> upiEnabled;
+  final Value<bool> isDefault;
+  final Value<int> rowid;
+  const AccountsCompanion({
+    this.id = const Value.absent(),
+    this.bank = const Value.absent(),
+    this.label = const Value.absent(),
+    this.hasDebitCard = const Value.absent(),
+    this.upiEnabled = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AccountsCompanion.insert({
+    required String id,
+    required String bank,
+    required String label,
+    this.hasDebitCard = const Value.absent(),
+    this.upiEnabled = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       bank = Value(bank),
+       label = Value(label);
+  static Insertable<Account> custom({
+    Expression<String>? id,
+    Expression<String>? bank,
+    Expression<String>? label,
+    Expression<bool>? hasDebitCard,
+    Expression<bool>? upiEnabled,
+    Expression<bool>? isDefault,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (bank != null) 'bank': bank,
+      if (label != null) 'label': label,
+      if (hasDebitCard != null) 'has_debit_card': hasDebitCard,
+      if (upiEnabled != null) 'upi_enabled': upiEnabled,
+      if (isDefault != null) 'is_default': isDefault,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AccountsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? bank,
+    Value<String>? label,
+    Value<bool>? hasDebitCard,
+    Value<bool>? upiEnabled,
+    Value<bool>? isDefault,
+    Value<int>? rowid,
+  }) {
+    return AccountsCompanion(
+      id: id ?? this.id,
+      bank: bank ?? this.bank,
+      label: label ?? this.label,
+      hasDebitCard: hasDebitCard ?? this.hasDebitCard,
+      upiEnabled: upiEnabled ?? this.upiEnabled,
+      isDefault: isDefault ?? this.isDefault,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (bank.present) {
+      map['bank'] = Variable<String>(bank.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (hasDebitCard.present) {
+      map['has_debit_card'] = Variable<bool>(hasDebitCard.value);
+    }
+    if (upiEnabled.present) {
+      map['upi_enabled'] = Variable<bool>(upiEnabled.value);
+    }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AccountsCompanion(')
+          ..write('id: $id, ')
+          ..write('bank: $bank, ')
+          ..write('label: $label, ')
+          ..write('hasDebitCard: $hasDebitCard, ')
+          ..write('upiEnabled: $upiEnabled, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PaymentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountPaiseMeta = const VerificationMeta(
+    'amountPaise',
+  );
+  @override
+  late final GeneratedColumn<int> amountPaise = GeneratedColumn<int>(
+    'amount_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _merchantNameMeta = const VerificationMeta(
+    'merchantName',
+  );
+  @override
+  late final GeneratedColumn<String> merchantName = GeneratedColumn<String>(
+    'merchant_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _upiIdMeta = const VerificationMeta('upiId');
+  @override
+  late final GeneratedColumn<String> upiId = GeneratedColumn<String>(
+    'upi_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mccMeta = const VerificationMeta('mcc');
+  @override
+  late final GeneratedColumn<String> mcc = GeneratedColumn<String>(
+    'mcc',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _confidenceMeta = const VerificationMeta(
+    'confidence',
+  );
+  @override
+  late final GeneratedColumn<double> confidence = GeneratedColumn<double>(
+    'confidence',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1.0),
+  );
+  static const VerificationMeta _isPersonMeta = const VerificationMeta(
+    'isPerson',
+  );
+  @override
+  late final GeneratedColumn<bool> isPerson = GeneratedColumn<bool>(
+    'is_person',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_person" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _channelMeta = const VerificationMeta(
+    'channel',
+  );
+  @override
+  late final GeneratedColumn<String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isInternationalMeta = const VerificationMeta(
+    'isInternational',
+  );
+  @override
+  late final GeneratedColumn<bool> isInternational = GeneratedColumn<bool>(
+    'is_international',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_international" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _methodIdMeta = const VerificationMeta(
+    'methodId',
+  );
+  @override
+  late final GeneratedColumn<String> methodId = GeneratedColumn<String>(
+    'method_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _offerIdMeta = const VerificationMeta(
+    'offerId',
+  );
+  @override
+  late final GeneratedColumn<String> offerId = GeneratedColumn<String>(
+    'offer_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _usedValuePaiseMeta = const VerificationMeta(
+    'usedValuePaise',
+  );
+  @override
+  late final GeneratedColumn<int> usedValuePaise = GeneratedColumn<int>(
+    'used_value_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bestValuePaiseMeta = const VerificationMeta(
+    'bestValuePaise',
+  );
+  @override
+  late final GeneratedColumn<int> bestValuePaise = GeneratedColumn<int>(
+    'best_value_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _defaultValuePaiseMeta = const VerificationMeta(
+    'defaultValuePaise',
+  );
+  @override
+  late final GeneratedColumn<int> defaultValuePaise = GeneratedColumn<int>(
+    'default_value_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rewardsPaiseMeta = const VerificationMeta(
+    'rewardsPaise',
+  );
+  @override
+  late final GeneratedColumn<int> rewardsPaise = GeneratedColumn<int>(
+    'rewards_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _extraDaysMeta = const VerificationMeta(
+    'extraDays',
+  );
+  @override
+  late final GeneratedColumn<int> extraDays = GeneratedColumn<int>(
+    'extra_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    at,
+    amountPaise,
+    merchantName,
+    upiId,
+    mcc,
+    category,
+    confidence,
+    isPerson,
+    channel,
+    isInternational,
+    methodId,
+    offerId,
+    usedValuePaise,
+    bestValuePaise,
+    defaultValuePaise,
+    rewardsPaise,
+    extraDays,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'payments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Payment> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('amount_paise')) {
+      context.handle(
+        _amountPaiseMeta,
+        amountPaise.isAcceptableOrUnknown(
+          data['amount_paise']!,
+          _amountPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountPaiseMeta);
+    }
+    if (data.containsKey('merchant_name')) {
+      context.handle(
+        _merchantNameMeta,
+        merchantName.isAcceptableOrUnknown(
+          data['merchant_name']!,
+          _merchantNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_merchantNameMeta);
+    }
+    if (data.containsKey('upi_id')) {
+      context.handle(
+        _upiIdMeta,
+        upiId.isAcceptableOrUnknown(data['upi_id']!, _upiIdMeta),
+      );
+    }
+    if (data.containsKey('mcc')) {
+      context.handle(
+        _mccMeta,
+        mcc.isAcceptableOrUnknown(data['mcc']!, _mccMeta),
+      );
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('confidence')) {
+      context.handle(
+        _confidenceMeta,
+        confidence.isAcceptableOrUnknown(data['confidence']!, _confidenceMeta),
+      );
+    }
+    if (data.containsKey('is_person')) {
+      context.handle(
+        _isPersonMeta,
+        isPerson.isAcceptableOrUnknown(data['is_person']!, _isPersonMeta),
+      );
+    }
+    if (data.containsKey('channel')) {
+      context.handle(
+        _channelMeta,
+        channel.isAcceptableOrUnknown(data['channel']!, _channelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_channelMeta);
+    }
+    if (data.containsKey('is_international')) {
+      context.handle(
+        _isInternationalMeta,
+        isInternational.isAcceptableOrUnknown(
+          data['is_international']!,
+          _isInternationalMeta,
+        ),
+      );
+    }
+    if (data.containsKey('method_id')) {
+      context.handle(
+        _methodIdMeta,
+        methodId.isAcceptableOrUnknown(data['method_id']!, _methodIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_methodIdMeta);
+    }
+    if (data.containsKey('offer_id')) {
+      context.handle(
+        _offerIdMeta,
+        offerId.isAcceptableOrUnknown(data['offer_id']!, _offerIdMeta),
+      );
+    }
+    if (data.containsKey('used_value_paise')) {
+      context.handle(
+        _usedValuePaiseMeta,
+        usedValuePaise.isAcceptableOrUnknown(
+          data['used_value_paise']!,
+          _usedValuePaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_usedValuePaiseMeta);
+    }
+    if (data.containsKey('best_value_paise')) {
+      context.handle(
+        _bestValuePaiseMeta,
+        bestValuePaise.isAcceptableOrUnknown(
+          data['best_value_paise']!,
+          _bestValuePaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_bestValuePaiseMeta);
+    }
+    if (data.containsKey('default_value_paise')) {
+      context.handle(
+        _defaultValuePaiseMeta,
+        defaultValuePaise.isAcceptableOrUnknown(
+          data['default_value_paise']!,
+          _defaultValuePaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_defaultValuePaiseMeta);
+    }
+    if (data.containsKey('rewards_paise')) {
+      context.handle(
+        _rewardsPaiseMeta,
+        rewardsPaise.isAcceptableOrUnknown(
+          data['rewards_paise']!,
+          _rewardsPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_rewardsPaiseMeta);
+    }
+    if (data.containsKey('extra_days')) {
+      context.handle(
+        _extraDaysMeta,
+        extraDays.isAcceptableOrUnknown(data['extra_days']!, _extraDaysMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Payment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Payment(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+      amountPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_paise'],
+      )!,
+      merchantName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}merchant_name'],
+      )!,
+      upiId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}upi_id'],
+      ),
+      mcc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mcc'],
+      ),
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      confidence: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}confidence'],
+      )!,
+      isPerson: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_person'],
+      )!,
+      channel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}channel'],
+      )!,
+      isInternational: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_international'],
+      )!,
+      methodId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}method_id'],
+      )!,
+      offerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}offer_id'],
+      ),
+      usedValuePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}used_value_paise'],
+      )!,
+      bestValuePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}best_value_paise'],
+      )!,
+      defaultValuePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}default_value_paise'],
+      )!,
+      rewardsPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rewards_paise'],
+      )!,
+      extraDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}extra_days'],
+      )!,
+    );
+  }
+
+  @override
+  $PaymentsTable createAlias(String alias) {
+    return $PaymentsTable(attachedDatabase, alias);
+  }
+}
+
+class Payment extends DataClass implements Insertable<Payment> {
+  final String id;
+  final DateTime at;
+  final int amountPaise;
+  final String merchantName;
+  final String? upiId;
+  final String? mcc;
+  final String category;
+  final double confidence;
+  final bool isPerson;
+  final String channel;
+  final bool isInternational;
+  final String methodId;
+  final String? offerId;
+
+  /// Values at confirm time, so savings never change when the catalogue does.
+  final int usedValuePaise;
+  final int bestValuePaise;
+  final int defaultValuePaise;
+  final int rewardsPaise;
+  final int extraDays;
+  const Payment({
+    required this.id,
+    required this.at,
+    required this.amountPaise,
+    required this.merchantName,
+    this.upiId,
+    this.mcc,
+    required this.category,
+    required this.confidence,
+    required this.isPerson,
+    required this.channel,
+    required this.isInternational,
+    required this.methodId,
+    this.offerId,
+    required this.usedValuePaise,
+    required this.bestValuePaise,
+    required this.defaultValuePaise,
+    required this.rewardsPaise,
+    required this.extraDays,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['at'] = Variable<DateTime>(at);
+    map['amount_paise'] = Variable<int>(amountPaise);
+    map['merchant_name'] = Variable<String>(merchantName);
+    if (!nullToAbsent || upiId != null) {
+      map['upi_id'] = Variable<String>(upiId);
+    }
+    if (!nullToAbsent || mcc != null) {
+      map['mcc'] = Variable<String>(mcc);
+    }
+    map['category'] = Variable<String>(category);
+    map['confidence'] = Variable<double>(confidence);
+    map['is_person'] = Variable<bool>(isPerson);
+    map['channel'] = Variable<String>(channel);
+    map['is_international'] = Variable<bool>(isInternational);
+    map['method_id'] = Variable<String>(methodId);
+    if (!nullToAbsent || offerId != null) {
+      map['offer_id'] = Variable<String>(offerId);
+    }
+    map['used_value_paise'] = Variable<int>(usedValuePaise);
+    map['best_value_paise'] = Variable<int>(bestValuePaise);
+    map['default_value_paise'] = Variable<int>(defaultValuePaise);
+    map['rewards_paise'] = Variable<int>(rewardsPaise);
+    map['extra_days'] = Variable<int>(extraDays);
+    return map;
+  }
+
+  PaymentsCompanion toCompanion(bool nullToAbsent) {
+    return PaymentsCompanion(
+      id: Value(id),
+      at: Value(at),
+      amountPaise: Value(amountPaise),
+      merchantName: Value(merchantName),
+      upiId: upiId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(upiId),
+      mcc: mcc == null && nullToAbsent ? const Value.absent() : Value(mcc),
+      category: Value(category),
+      confidence: Value(confidence),
+      isPerson: Value(isPerson),
+      channel: Value(channel),
+      isInternational: Value(isInternational),
+      methodId: Value(methodId),
+      offerId: offerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(offerId),
+      usedValuePaise: Value(usedValuePaise),
+      bestValuePaise: Value(bestValuePaise),
+      defaultValuePaise: Value(defaultValuePaise),
+      rewardsPaise: Value(rewardsPaise),
+      extraDays: Value(extraDays),
+    );
+  }
+
+  factory Payment.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Payment(
+      id: serializer.fromJson<String>(json['id']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      amountPaise: serializer.fromJson<int>(json['amountPaise']),
+      merchantName: serializer.fromJson<String>(json['merchantName']),
+      upiId: serializer.fromJson<String?>(json['upiId']),
+      mcc: serializer.fromJson<String?>(json['mcc']),
+      category: serializer.fromJson<String>(json['category']),
+      confidence: serializer.fromJson<double>(json['confidence']),
+      isPerson: serializer.fromJson<bool>(json['isPerson']),
+      channel: serializer.fromJson<String>(json['channel']),
+      isInternational: serializer.fromJson<bool>(json['isInternational']),
+      methodId: serializer.fromJson<String>(json['methodId']),
+      offerId: serializer.fromJson<String?>(json['offerId']),
+      usedValuePaise: serializer.fromJson<int>(json['usedValuePaise']),
+      bestValuePaise: serializer.fromJson<int>(json['bestValuePaise']),
+      defaultValuePaise: serializer.fromJson<int>(json['defaultValuePaise']),
+      rewardsPaise: serializer.fromJson<int>(json['rewardsPaise']),
+      extraDays: serializer.fromJson<int>(json['extraDays']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'at': serializer.toJson<DateTime>(at),
+      'amountPaise': serializer.toJson<int>(amountPaise),
+      'merchantName': serializer.toJson<String>(merchantName),
+      'upiId': serializer.toJson<String?>(upiId),
+      'mcc': serializer.toJson<String?>(mcc),
+      'category': serializer.toJson<String>(category),
+      'confidence': serializer.toJson<double>(confidence),
+      'isPerson': serializer.toJson<bool>(isPerson),
+      'channel': serializer.toJson<String>(channel),
+      'isInternational': serializer.toJson<bool>(isInternational),
+      'methodId': serializer.toJson<String>(methodId),
+      'offerId': serializer.toJson<String?>(offerId),
+      'usedValuePaise': serializer.toJson<int>(usedValuePaise),
+      'bestValuePaise': serializer.toJson<int>(bestValuePaise),
+      'defaultValuePaise': serializer.toJson<int>(defaultValuePaise),
+      'rewardsPaise': serializer.toJson<int>(rewardsPaise),
+      'extraDays': serializer.toJson<int>(extraDays),
+    };
+  }
+
+  Payment copyWith({
+    String? id,
+    DateTime? at,
+    int? amountPaise,
+    String? merchantName,
+    Value<String?> upiId = const Value.absent(),
+    Value<String?> mcc = const Value.absent(),
+    String? category,
+    double? confidence,
+    bool? isPerson,
+    String? channel,
+    bool? isInternational,
+    String? methodId,
+    Value<String?> offerId = const Value.absent(),
+    int? usedValuePaise,
+    int? bestValuePaise,
+    int? defaultValuePaise,
+    int? rewardsPaise,
+    int? extraDays,
+  }) => Payment(
+    id: id ?? this.id,
+    at: at ?? this.at,
+    amountPaise: amountPaise ?? this.amountPaise,
+    merchantName: merchantName ?? this.merchantName,
+    upiId: upiId.present ? upiId.value : this.upiId,
+    mcc: mcc.present ? mcc.value : this.mcc,
+    category: category ?? this.category,
+    confidence: confidence ?? this.confidence,
+    isPerson: isPerson ?? this.isPerson,
+    channel: channel ?? this.channel,
+    isInternational: isInternational ?? this.isInternational,
+    methodId: methodId ?? this.methodId,
+    offerId: offerId.present ? offerId.value : this.offerId,
+    usedValuePaise: usedValuePaise ?? this.usedValuePaise,
+    bestValuePaise: bestValuePaise ?? this.bestValuePaise,
+    defaultValuePaise: defaultValuePaise ?? this.defaultValuePaise,
+    rewardsPaise: rewardsPaise ?? this.rewardsPaise,
+    extraDays: extraDays ?? this.extraDays,
+  );
+  Payment copyWithCompanion(PaymentsCompanion data) {
+    return Payment(
+      id: data.id.present ? data.id.value : this.id,
+      at: data.at.present ? data.at.value : this.at,
+      amountPaise: data.amountPaise.present
+          ? data.amountPaise.value
+          : this.amountPaise,
+      merchantName: data.merchantName.present
+          ? data.merchantName.value
+          : this.merchantName,
+      upiId: data.upiId.present ? data.upiId.value : this.upiId,
+      mcc: data.mcc.present ? data.mcc.value : this.mcc,
+      category: data.category.present ? data.category.value : this.category,
+      confidence: data.confidence.present
+          ? data.confidence.value
+          : this.confidence,
+      isPerson: data.isPerson.present ? data.isPerson.value : this.isPerson,
+      channel: data.channel.present ? data.channel.value : this.channel,
+      isInternational: data.isInternational.present
+          ? data.isInternational.value
+          : this.isInternational,
+      methodId: data.methodId.present ? data.methodId.value : this.methodId,
+      offerId: data.offerId.present ? data.offerId.value : this.offerId,
+      usedValuePaise: data.usedValuePaise.present
+          ? data.usedValuePaise.value
+          : this.usedValuePaise,
+      bestValuePaise: data.bestValuePaise.present
+          ? data.bestValuePaise.value
+          : this.bestValuePaise,
+      defaultValuePaise: data.defaultValuePaise.present
+          ? data.defaultValuePaise.value
+          : this.defaultValuePaise,
+      rewardsPaise: data.rewardsPaise.present
+          ? data.rewardsPaise.value
+          : this.rewardsPaise,
+      extraDays: data.extraDays.present ? data.extraDays.value : this.extraDays,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Payment(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('merchantName: $merchantName, ')
+          ..write('upiId: $upiId, ')
+          ..write('mcc: $mcc, ')
+          ..write('category: $category, ')
+          ..write('confidence: $confidence, ')
+          ..write('isPerson: $isPerson, ')
+          ..write('channel: $channel, ')
+          ..write('isInternational: $isInternational, ')
+          ..write('methodId: $methodId, ')
+          ..write('offerId: $offerId, ')
+          ..write('usedValuePaise: $usedValuePaise, ')
+          ..write('bestValuePaise: $bestValuePaise, ')
+          ..write('defaultValuePaise: $defaultValuePaise, ')
+          ..write('rewardsPaise: $rewardsPaise, ')
+          ..write('extraDays: $extraDays')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    at,
+    amountPaise,
+    merchantName,
+    upiId,
+    mcc,
+    category,
+    confidence,
+    isPerson,
+    channel,
+    isInternational,
+    methodId,
+    offerId,
+    usedValuePaise,
+    bestValuePaise,
+    defaultValuePaise,
+    rewardsPaise,
+    extraDays,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Payment &&
+          other.id == this.id &&
+          other.at == this.at &&
+          other.amountPaise == this.amountPaise &&
+          other.merchantName == this.merchantName &&
+          other.upiId == this.upiId &&
+          other.mcc == this.mcc &&
+          other.category == this.category &&
+          other.confidence == this.confidence &&
+          other.isPerson == this.isPerson &&
+          other.channel == this.channel &&
+          other.isInternational == this.isInternational &&
+          other.methodId == this.methodId &&
+          other.offerId == this.offerId &&
+          other.usedValuePaise == this.usedValuePaise &&
+          other.bestValuePaise == this.bestValuePaise &&
+          other.defaultValuePaise == this.defaultValuePaise &&
+          other.rewardsPaise == this.rewardsPaise &&
+          other.extraDays == this.extraDays);
+}
+
+class PaymentsCompanion extends UpdateCompanion<Payment> {
+  final Value<String> id;
+  final Value<DateTime> at;
+  final Value<int> amountPaise;
+  final Value<String> merchantName;
+  final Value<String?> upiId;
+  final Value<String?> mcc;
+  final Value<String> category;
+  final Value<double> confidence;
+  final Value<bool> isPerson;
+  final Value<String> channel;
+  final Value<bool> isInternational;
+  final Value<String> methodId;
+  final Value<String?> offerId;
+  final Value<int> usedValuePaise;
+  final Value<int> bestValuePaise;
+  final Value<int> defaultValuePaise;
+  final Value<int> rewardsPaise;
+  final Value<int> extraDays;
+  final Value<int> rowid;
+  const PaymentsCompanion({
+    this.id = const Value.absent(),
+    this.at = const Value.absent(),
+    this.amountPaise = const Value.absent(),
+    this.merchantName = const Value.absent(),
+    this.upiId = const Value.absent(),
+    this.mcc = const Value.absent(),
+    this.category = const Value.absent(),
+    this.confidence = const Value.absent(),
+    this.isPerson = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.isInternational = const Value.absent(),
+    this.methodId = const Value.absent(),
+    this.offerId = const Value.absent(),
+    this.usedValuePaise = const Value.absent(),
+    this.bestValuePaise = const Value.absent(),
+    this.defaultValuePaise = const Value.absent(),
+    this.rewardsPaise = const Value.absent(),
+    this.extraDays = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PaymentsCompanion.insert({
+    required String id,
+    required DateTime at,
+    required int amountPaise,
+    required String merchantName,
+    this.upiId = const Value.absent(),
+    this.mcc = const Value.absent(),
+    required String category,
+    this.confidence = const Value.absent(),
+    this.isPerson = const Value.absent(),
+    required String channel,
+    this.isInternational = const Value.absent(),
+    required String methodId,
+    this.offerId = const Value.absent(),
+    required int usedValuePaise,
+    required int bestValuePaise,
+    required int defaultValuePaise,
+    required int rewardsPaise,
+    this.extraDays = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       at = Value(at),
+       amountPaise = Value(amountPaise),
+       merchantName = Value(merchantName),
+       category = Value(category),
+       channel = Value(channel),
+       methodId = Value(methodId),
+       usedValuePaise = Value(usedValuePaise),
+       bestValuePaise = Value(bestValuePaise),
+       defaultValuePaise = Value(defaultValuePaise),
+       rewardsPaise = Value(rewardsPaise);
+  static Insertable<Payment> custom({
+    Expression<String>? id,
+    Expression<DateTime>? at,
+    Expression<int>? amountPaise,
+    Expression<String>? merchantName,
+    Expression<String>? upiId,
+    Expression<String>? mcc,
+    Expression<String>? category,
+    Expression<double>? confidence,
+    Expression<bool>? isPerson,
+    Expression<String>? channel,
+    Expression<bool>? isInternational,
+    Expression<String>? methodId,
+    Expression<String>? offerId,
+    Expression<int>? usedValuePaise,
+    Expression<int>? bestValuePaise,
+    Expression<int>? defaultValuePaise,
+    Expression<int>? rewardsPaise,
+    Expression<int>? extraDays,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (at != null) 'at': at,
+      if (amountPaise != null) 'amount_paise': amountPaise,
+      if (merchantName != null) 'merchant_name': merchantName,
+      if (upiId != null) 'upi_id': upiId,
+      if (mcc != null) 'mcc': mcc,
+      if (category != null) 'category': category,
+      if (confidence != null) 'confidence': confidence,
+      if (isPerson != null) 'is_person': isPerson,
+      if (channel != null) 'channel': channel,
+      if (isInternational != null) 'is_international': isInternational,
+      if (methodId != null) 'method_id': methodId,
+      if (offerId != null) 'offer_id': offerId,
+      if (usedValuePaise != null) 'used_value_paise': usedValuePaise,
+      if (bestValuePaise != null) 'best_value_paise': bestValuePaise,
+      if (defaultValuePaise != null) 'default_value_paise': defaultValuePaise,
+      if (rewardsPaise != null) 'rewards_paise': rewardsPaise,
+      if (extraDays != null) 'extra_days': extraDays,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PaymentsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? at,
+    Value<int>? amountPaise,
+    Value<String>? merchantName,
+    Value<String?>? upiId,
+    Value<String?>? mcc,
+    Value<String>? category,
+    Value<double>? confidence,
+    Value<bool>? isPerson,
+    Value<String>? channel,
+    Value<bool>? isInternational,
+    Value<String>? methodId,
+    Value<String?>? offerId,
+    Value<int>? usedValuePaise,
+    Value<int>? bestValuePaise,
+    Value<int>? defaultValuePaise,
+    Value<int>? rewardsPaise,
+    Value<int>? extraDays,
+    Value<int>? rowid,
+  }) {
+    return PaymentsCompanion(
+      id: id ?? this.id,
+      at: at ?? this.at,
+      amountPaise: amountPaise ?? this.amountPaise,
+      merchantName: merchantName ?? this.merchantName,
+      upiId: upiId ?? this.upiId,
+      mcc: mcc ?? this.mcc,
+      category: category ?? this.category,
+      confidence: confidence ?? this.confidence,
+      isPerson: isPerson ?? this.isPerson,
+      channel: channel ?? this.channel,
+      isInternational: isInternational ?? this.isInternational,
+      methodId: methodId ?? this.methodId,
+      offerId: offerId ?? this.offerId,
+      usedValuePaise: usedValuePaise ?? this.usedValuePaise,
+      bestValuePaise: bestValuePaise ?? this.bestValuePaise,
+      defaultValuePaise: defaultValuePaise ?? this.defaultValuePaise,
+      rewardsPaise: rewardsPaise ?? this.rewardsPaise,
+      extraDays: extraDays ?? this.extraDays,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (amountPaise.present) {
+      map['amount_paise'] = Variable<int>(amountPaise.value);
+    }
+    if (merchantName.present) {
+      map['merchant_name'] = Variable<String>(merchantName.value);
+    }
+    if (upiId.present) {
+      map['upi_id'] = Variable<String>(upiId.value);
+    }
+    if (mcc.present) {
+      map['mcc'] = Variable<String>(mcc.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (confidence.present) {
+      map['confidence'] = Variable<double>(confidence.value);
+    }
+    if (isPerson.present) {
+      map['is_person'] = Variable<bool>(isPerson.value);
+    }
+    if (channel.present) {
+      map['channel'] = Variable<String>(channel.value);
+    }
+    if (isInternational.present) {
+      map['is_international'] = Variable<bool>(isInternational.value);
+    }
+    if (methodId.present) {
+      map['method_id'] = Variable<String>(methodId.value);
+    }
+    if (offerId.present) {
+      map['offer_id'] = Variable<String>(offerId.value);
+    }
+    if (usedValuePaise.present) {
+      map['used_value_paise'] = Variable<int>(usedValuePaise.value);
+    }
+    if (bestValuePaise.present) {
+      map['best_value_paise'] = Variable<int>(bestValuePaise.value);
+    }
+    if (defaultValuePaise.present) {
+      map['default_value_paise'] = Variable<int>(defaultValuePaise.value);
+    }
+    if (rewardsPaise.present) {
+      map['rewards_paise'] = Variable<int>(rewardsPaise.value);
+    }
+    if (extraDays.present) {
+      map['extra_days'] = Variable<int>(extraDays.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PaymentsCompanion(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('merchantName: $merchantName, ')
+          ..write('upiId: $upiId, ')
+          ..write('mcc: $mcc, ')
+          ..write('category: $category, ')
+          ..write('confidence: $confidence, ')
+          ..write('isPerson: $isPerson, ')
+          ..write('channel: $channel, ')
+          ..write('isInternational: $isInternational, ')
+          ..write('methodId: $methodId, ')
+          ..write('offerId: $offerId, ')
+          ..write('usedValuePaise: $usedValuePaise, ')
+          ..write('bestValuePaise: $bestValuePaise, ')
+          ..write('defaultValuePaise: $defaultValuePaise, ')
+          ..write('rewardsPaise: $rewardsPaise, ')
+          ..write('extraDays: $extraDays, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SuggestionsTable extends Suggestions
+    with TableInfo<$SuggestionsTable, Suggestion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SuggestionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bestMethodIdMeta = const VerificationMeta(
+    'bestMethodId',
+  );
+  @override
+  late final GeneratedColumn<String> bestMethodId = GeneratedColumn<String>(
+    'best_method_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bestValuePaiseMeta = const VerificationMeta(
+    'bestValuePaise',
+  );
+  @override
+  late final GeneratedColumn<int> bestValuePaise = GeneratedColumn<int>(
+    'best_value_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _defaultValuePaiseMeta = const VerificationMeta(
+    'defaultValuePaise',
+  );
+  @override
+  late final GeneratedColumn<int> defaultValuePaise = GeneratedColumn<int>(
+    'default_value_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    at,
+    bestMethodId,
+    bestValuePaise,
+    defaultValuePaise,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'suggestions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Suggestion> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('best_method_id')) {
+      context.handle(
+        _bestMethodIdMeta,
+        bestMethodId.isAcceptableOrUnknown(
+          data['best_method_id']!,
+          _bestMethodIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_bestMethodIdMeta);
+    }
+    if (data.containsKey('best_value_paise')) {
+      context.handle(
+        _bestValuePaiseMeta,
+        bestValuePaise.isAcceptableOrUnknown(
+          data['best_value_paise']!,
+          _bestValuePaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_bestValuePaiseMeta);
+    }
+    if (data.containsKey('default_value_paise')) {
+      context.handle(
+        _defaultValuePaiseMeta,
+        defaultValuePaise.isAcceptableOrUnknown(
+          data['default_value_paise']!,
+          _defaultValuePaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_defaultValuePaiseMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Suggestion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Suggestion(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+      bestMethodId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}best_method_id'],
+      )!,
+      bestValuePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}best_value_paise'],
+      )!,
+      defaultValuePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}default_value_paise'],
+      )!,
+    );
+  }
+
+  @override
+  $SuggestionsTable createAlias(String alias) {
+    return $SuggestionsTable(attachedDatabase, alias);
+  }
+}
+
+class Suggestion extends DataClass implements Insertable<Suggestion> {
+  final int id;
+  final DateTime at;
+  final String bestMethodId;
+  final int bestValuePaise;
+  final int defaultValuePaise;
+  const Suggestion({
+    required this.id,
+    required this.at,
+    required this.bestMethodId,
+    required this.bestValuePaise,
+    required this.defaultValuePaise,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['at'] = Variable<DateTime>(at);
+    map['best_method_id'] = Variable<String>(bestMethodId);
+    map['best_value_paise'] = Variable<int>(bestValuePaise);
+    map['default_value_paise'] = Variable<int>(defaultValuePaise);
+    return map;
+  }
+
+  SuggestionsCompanion toCompanion(bool nullToAbsent) {
+    return SuggestionsCompanion(
+      id: Value(id),
+      at: Value(at),
+      bestMethodId: Value(bestMethodId),
+      bestValuePaise: Value(bestValuePaise),
+      defaultValuePaise: Value(defaultValuePaise),
+    );
+  }
+
+  factory Suggestion.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Suggestion(
+      id: serializer.fromJson<int>(json['id']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      bestMethodId: serializer.fromJson<String>(json['bestMethodId']),
+      bestValuePaise: serializer.fromJson<int>(json['bestValuePaise']),
+      defaultValuePaise: serializer.fromJson<int>(json['defaultValuePaise']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'at': serializer.toJson<DateTime>(at),
+      'bestMethodId': serializer.toJson<String>(bestMethodId),
+      'bestValuePaise': serializer.toJson<int>(bestValuePaise),
+      'defaultValuePaise': serializer.toJson<int>(defaultValuePaise),
+    };
+  }
+
+  Suggestion copyWith({
+    int? id,
+    DateTime? at,
+    String? bestMethodId,
+    int? bestValuePaise,
+    int? defaultValuePaise,
+  }) => Suggestion(
+    id: id ?? this.id,
+    at: at ?? this.at,
+    bestMethodId: bestMethodId ?? this.bestMethodId,
+    bestValuePaise: bestValuePaise ?? this.bestValuePaise,
+    defaultValuePaise: defaultValuePaise ?? this.defaultValuePaise,
+  );
+  Suggestion copyWithCompanion(SuggestionsCompanion data) {
+    return Suggestion(
+      id: data.id.present ? data.id.value : this.id,
+      at: data.at.present ? data.at.value : this.at,
+      bestMethodId: data.bestMethodId.present
+          ? data.bestMethodId.value
+          : this.bestMethodId,
+      bestValuePaise: data.bestValuePaise.present
+          ? data.bestValuePaise.value
+          : this.bestValuePaise,
+      defaultValuePaise: data.defaultValuePaise.present
+          ? data.defaultValuePaise.value
+          : this.defaultValuePaise,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Suggestion(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('bestMethodId: $bestMethodId, ')
+          ..write('bestValuePaise: $bestValuePaise, ')
+          ..write('defaultValuePaise: $defaultValuePaise')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, at, bestMethodId, bestValuePaise, defaultValuePaise);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Suggestion &&
+          other.id == this.id &&
+          other.at == this.at &&
+          other.bestMethodId == this.bestMethodId &&
+          other.bestValuePaise == this.bestValuePaise &&
+          other.defaultValuePaise == this.defaultValuePaise);
+}
+
+class SuggestionsCompanion extends UpdateCompanion<Suggestion> {
+  final Value<int> id;
+  final Value<DateTime> at;
+  final Value<String> bestMethodId;
+  final Value<int> bestValuePaise;
+  final Value<int> defaultValuePaise;
+  const SuggestionsCompanion({
+    this.id = const Value.absent(),
+    this.at = const Value.absent(),
+    this.bestMethodId = const Value.absent(),
+    this.bestValuePaise = const Value.absent(),
+    this.defaultValuePaise = const Value.absent(),
+  });
+  SuggestionsCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime at,
+    required String bestMethodId,
+    required int bestValuePaise,
+    required int defaultValuePaise,
+  }) : at = Value(at),
+       bestMethodId = Value(bestMethodId),
+       bestValuePaise = Value(bestValuePaise),
+       defaultValuePaise = Value(defaultValuePaise);
+  static Insertable<Suggestion> custom({
+    Expression<int>? id,
+    Expression<DateTime>? at,
+    Expression<String>? bestMethodId,
+    Expression<int>? bestValuePaise,
+    Expression<int>? defaultValuePaise,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (at != null) 'at': at,
+      if (bestMethodId != null) 'best_method_id': bestMethodId,
+      if (bestValuePaise != null) 'best_value_paise': bestValuePaise,
+      if (defaultValuePaise != null) 'default_value_paise': defaultValuePaise,
+    });
+  }
+
+  SuggestionsCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime>? at,
+    Value<String>? bestMethodId,
+    Value<int>? bestValuePaise,
+    Value<int>? defaultValuePaise,
+  }) {
+    return SuggestionsCompanion(
+      id: id ?? this.id,
+      at: at ?? this.at,
+      bestMethodId: bestMethodId ?? this.bestMethodId,
+      bestValuePaise: bestValuePaise ?? this.bestValuePaise,
+      defaultValuePaise: defaultValuePaise ?? this.defaultValuePaise,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (bestMethodId.present) {
+      map['best_method_id'] = Variable<String>(bestMethodId.value);
+    }
+    if (bestValuePaise.present) {
+      map['best_value_paise'] = Variable<int>(bestValuePaise.value);
+    }
+    if (defaultValuePaise.present) {
+      map['default_value_paise'] = Variable<int>(defaultValuePaise.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SuggestionsCompanion(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('bestMethodId: $bestMethodId, ')
+          ..write('bestValuePaise: $bestValuePaise, ')
+          ..write('defaultValuePaise: $defaultValuePaise')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MerchantOverridesTable extends MerchantOverrides
+    with TableInfo<$MerchantOverridesTable, MerchantOverride> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MerchantOverridesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _payeeKeyMeta = const VerificationMeta(
+    'payeeKey',
+  );
+  @override
+  late final GeneratedColumn<String> payeeKey = GeneratedColumn<String>(
+    'payee_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [payeeKey, category];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'merchant_overrides';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MerchantOverride> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('payee_key')) {
+      context.handle(
+        _payeeKeyMeta,
+        payeeKey.isAcceptableOrUnknown(data['payee_key']!, _payeeKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payeeKeyMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {payeeKey};
+  @override
+  MerchantOverride map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MerchantOverride(
+      payeeKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payee_key'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+    );
+  }
+
+  @override
+  $MerchantOverridesTable createAlias(String alias) {
+    return $MerchantOverridesTable(attachedDatabase, alias);
+  }
+}
+
+class MerchantOverride extends DataClass
+    implements Insertable<MerchantOverride> {
+  final String payeeKey;
+  final String category;
+  const MerchantOverride({required this.payeeKey, required this.category});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['payee_key'] = Variable<String>(payeeKey);
+    map['category'] = Variable<String>(category);
+    return map;
+  }
+
+  MerchantOverridesCompanion toCompanion(bool nullToAbsent) {
+    return MerchantOverridesCompanion(
+      payeeKey: Value(payeeKey),
+      category: Value(category),
+    );
+  }
+
+  factory MerchantOverride.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MerchantOverride(
+      payeeKey: serializer.fromJson<String>(json['payeeKey']),
+      category: serializer.fromJson<String>(json['category']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'payeeKey': serializer.toJson<String>(payeeKey),
+      'category': serializer.toJson<String>(category),
+    };
+  }
+
+  MerchantOverride copyWith({String? payeeKey, String? category}) =>
+      MerchantOverride(
+        payeeKey: payeeKey ?? this.payeeKey,
+        category: category ?? this.category,
+      );
+  MerchantOverride copyWithCompanion(MerchantOverridesCompanion data) {
+    return MerchantOverride(
+      payeeKey: data.payeeKey.present ? data.payeeKey.value : this.payeeKey,
+      category: data.category.present ? data.category.value : this.category,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MerchantOverride(')
+          ..write('payeeKey: $payeeKey, ')
+          ..write('category: $category')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(payeeKey, category);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MerchantOverride &&
+          other.payeeKey == this.payeeKey &&
+          other.category == this.category);
+}
+
+class MerchantOverridesCompanion extends UpdateCompanion<MerchantOverride> {
+  final Value<String> payeeKey;
+  final Value<String> category;
+  final Value<int> rowid;
+  const MerchantOverridesCompanion({
+    this.payeeKey = const Value.absent(),
+    this.category = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MerchantOverridesCompanion.insert({
+    required String payeeKey,
+    required String category,
+    this.rowid = const Value.absent(),
+  }) : payeeKey = Value(payeeKey),
+       category = Value(category);
+  static Insertable<MerchantOverride> custom({
+    Expression<String>? payeeKey,
+    Expression<String>? category,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (payeeKey != null) 'payee_key': payeeKey,
+      if (category != null) 'category': category,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MerchantOverridesCompanion copyWith({
+    Value<String>? payeeKey,
+    Value<String>? category,
+    Value<int>? rowid,
+  }) {
+    return MerchantOverridesCompanion(
+      payeeKey: payeeKey ?? this.payeeKey,
+      category: category ?? this.category,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (payeeKey.present) {
+      map['payee_key'] = Variable<String>(payeeKey.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MerchantOverridesCompanion(')
+          ..write('payeeKey: $payeeKey, ')
+          ..write('category: $category, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CatalogueCacheTable extends CatalogueCache
+    with TableInfo<$CatalogueCacheTable, CatalogueCacheData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CatalogueCacheTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _jsonMeta = const VerificationMeta('json');
+  @override
+  late final GeneratedColumn<String> json = GeneratedColumn<String>(
+    'json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _previousJsonMeta = const VerificationMeta(
+    'previousJson',
+  );
+  @override
+  late final GeneratedColumn<String> previousJson = GeneratedColumn<String>(
+    'previous_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _etagMeta = const VerificationMeta('etag');
+  @override
+  late final GeneratedColumn<String> etag = GeneratedColumn<String>(
+    'etag',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<String> version = GeneratedColumn<String>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fetchedAtMeta = const VerificationMeta(
+    'fetchedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> fetchedAt = GeneratedColumn<DateTime>(
+    'fetched_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastCheckAtMeta = const VerificationMeta(
+    'lastCheckAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastCheckAt = GeneratedColumn<DateTime>(
+    'last_check_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    json,
+    previousJson,
+    etag,
+    version,
+    fetchedAt,
+    lastCheckAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'catalogue_cache';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CatalogueCacheData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('json')) {
+      context.handle(
+        _jsonMeta,
+        json.isAcceptableOrUnknown(data['json']!, _jsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jsonMeta);
+    }
+    if (data.containsKey('previous_json')) {
+      context.handle(
+        _previousJsonMeta,
+        previousJson.isAcceptableOrUnknown(
+          data['previous_json']!,
+          _previousJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('etag')) {
+      context.handle(
+        _etagMeta,
+        etag.isAcceptableOrUnknown(data['etag']!, _etagMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('fetched_at')) {
+      context.handle(
+        _fetchedAtMeta,
+        fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fetchedAtMeta);
+    }
+    if (data.containsKey('last_check_at')) {
+      context.handle(
+        _lastCheckAtMeta,
+        lastCheckAt.isAcceptableOrUnknown(
+          data['last_check_at']!,
+          _lastCheckAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CatalogueCacheData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CatalogueCacheData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      json: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}json'],
+      )!,
+      previousJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}previous_json'],
+      ),
+      etag: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}etag'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}version'],
+      )!,
+      fetchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fetched_at'],
+      )!,
+      lastCheckAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_check_at'],
+      ),
+    );
+  }
+
+  @override
+  $CatalogueCacheTable createAlias(String alias) {
+    return $CatalogueCacheTable(attachedDatabase, alias);
+  }
+}
+
+class CatalogueCacheData extends DataClass
+    implements Insertable<CatalogueCacheData> {
+  final int id;
+  final String json;
+  final String? previousJson;
+  final String? etag;
+  final String version;
+  final DateTime fetchedAt;
+  final DateTime? lastCheckAt;
+  const CatalogueCacheData({
+    required this.id,
+    required this.json,
+    this.previousJson,
+    this.etag,
+    required this.version,
+    required this.fetchedAt,
+    this.lastCheckAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['json'] = Variable<String>(json);
+    if (!nullToAbsent || previousJson != null) {
+      map['previous_json'] = Variable<String>(previousJson);
+    }
+    if (!nullToAbsent || etag != null) {
+      map['etag'] = Variable<String>(etag);
+    }
+    map['version'] = Variable<String>(version);
+    map['fetched_at'] = Variable<DateTime>(fetchedAt);
+    if (!nullToAbsent || lastCheckAt != null) {
+      map['last_check_at'] = Variable<DateTime>(lastCheckAt);
+    }
+    return map;
+  }
+
+  CatalogueCacheCompanion toCompanion(bool nullToAbsent) {
+    return CatalogueCacheCompanion(
+      id: Value(id),
+      json: Value(json),
+      previousJson: previousJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(previousJson),
+      etag: etag == null && nullToAbsent ? const Value.absent() : Value(etag),
+      version: Value(version),
+      fetchedAt: Value(fetchedAt),
+      lastCheckAt: lastCheckAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastCheckAt),
+    );
+  }
+
+  factory CatalogueCacheData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CatalogueCacheData(
+      id: serializer.fromJson<int>(json['id']),
+      json: serializer.fromJson<String>(json['json']),
+      previousJson: serializer.fromJson<String?>(json['previousJson']),
+      etag: serializer.fromJson<String?>(json['etag']),
+      version: serializer.fromJson<String>(json['version']),
+      fetchedAt: serializer.fromJson<DateTime>(json['fetchedAt']),
+      lastCheckAt: serializer.fromJson<DateTime?>(json['lastCheckAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'json': serializer.toJson<String>(json),
+      'previousJson': serializer.toJson<String?>(previousJson),
+      'etag': serializer.toJson<String?>(etag),
+      'version': serializer.toJson<String>(version),
+      'fetchedAt': serializer.toJson<DateTime>(fetchedAt),
+      'lastCheckAt': serializer.toJson<DateTime?>(lastCheckAt),
+    };
+  }
+
+  CatalogueCacheData copyWith({
+    int? id,
+    String? json,
+    Value<String?> previousJson = const Value.absent(),
+    Value<String?> etag = const Value.absent(),
+    String? version,
+    DateTime? fetchedAt,
+    Value<DateTime?> lastCheckAt = const Value.absent(),
+  }) => CatalogueCacheData(
+    id: id ?? this.id,
+    json: json ?? this.json,
+    previousJson: previousJson.present ? previousJson.value : this.previousJson,
+    etag: etag.present ? etag.value : this.etag,
+    version: version ?? this.version,
+    fetchedAt: fetchedAt ?? this.fetchedAt,
+    lastCheckAt: lastCheckAt.present ? lastCheckAt.value : this.lastCheckAt,
+  );
+  CatalogueCacheData copyWithCompanion(CatalogueCacheCompanion data) {
+    return CatalogueCacheData(
+      id: data.id.present ? data.id.value : this.id,
+      json: data.json.present ? data.json.value : this.json,
+      previousJson: data.previousJson.present
+          ? data.previousJson.value
+          : this.previousJson,
+      etag: data.etag.present ? data.etag.value : this.etag,
+      version: data.version.present ? data.version.value : this.version,
+      fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+      lastCheckAt: data.lastCheckAt.present
+          ? data.lastCheckAt.value
+          : this.lastCheckAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CatalogueCacheData(')
+          ..write('id: $id, ')
+          ..write('json: $json, ')
+          ..write('previousJson: $previousJson, ')
+          ..write('etag: $etag, ')
+          ..write('version: $version, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('lastCheckAt: $lastCheckAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    json,
+    previousJson,
+    etag,
+    version,
+    fetchedAt,
+    lastCheckAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CatalogueCacheData &&
+          other.id == this.id &&
+          other.json == this.json &&
+          other.previousJson == this.previousJson &&
+          other.etag == this.etag &&
+          other.version == this.version &&
+          other.fetchedAt == this.fetchedAt &&
+          other.lastCheckAt == this.lastCheckAt);
+}
+
+class CatalogueCacheCompanion extends UpdateCompanion<CatalogueCacheData> {
+  final Value<int> id;
+  final Value<String> json;
+  final Value<String?> previousJson;
+  final Value<String?> etag;
+  final Value<String> version;
+  final Value<DateTime> fetchedAt;
+  final Value<DateTime?> lastCheckAt;
+  const CatalogueCacheCompanion({
+    this.id = const Value.absent(),
+    this.json = const Value.absent(),
+    this.previousJson = const Value.absent(),
+    this.etag = const Value.absent(),
+    this.version = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+    this.lastCheckAt = const Value.absent(),
+  });
+  CatalogueCacheCompanion.insert({
+    this.id = const Value.absent(),
+    required String json,
+    this.previousJson = const Value.absent(),
+    this.etag = const Value.absent(),
+    required String version,
+    required DateTime fetchedAt,
+    this.lastCheckAt = const Value.absent(),
+  }) : json = Value(json),
+       version = Value(version),
+       fetchedAt = Value(fetchedAt);
+  static Insertable<CatalogueCacheData> custom({
+    Expression<int>? id,
+    Expression<String>? json,
+    Expression<String>? previousJson,
+    Expression<String>? etag,
+    Expression<String>? version,
+    Expression<DateTime>? fetchedAt,
+    Expression<DateTime>? lastCheckAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (json != null) 'json': json,
+      if (previousJson != null) 'previous_json': previousJson,
+      if (etag != null) 'etag': etag,
+      if (version != null) 'version': version,
+      if (fetchedAt != null) 'fetched_at': fetchedAt,
+      if (lastCheckAt != null) 'last_check_at': lastCheckAt,
+    });
+  }
+
+  CatalogueCacheCompanion copyWith({
+    Value<int>? id,
+    Value<String>? json,
+    Value<String?>? previousJson,
+    Value<String?>? etag,
+    Value<String>? version,
+    Value<DateTime>? fetchedAt,
+    Value<DateTime?>? lastCheckAt,
+  }) {
+    return CatalogueCacheCompanion(
+      id: id ?? this.id,
+      json: json ?? this.json,
+      previousJson: previousJson ?? this.previousJson,
+      etag: etag ?? this.etag,
+      version: version ?? this.version,
+      fetchedAt: fetchedAt ?? this.fetchedAt,
+      lastCheckAt: lastCheckAt ?? this.lastCheckAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (json.present) {
+      map['json'] = Variable<String>(json.value);
+    }
+    if (previousJson.present) {
+      map['previous_json'] = Variable<String>(previousJson.value);
+    }
+    if (etag.present) {
+      map['etag'] = Variable<String>(etag.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<String>(version.value);
+    }
+    if (fetchedAt.present) {
+      map['fetched_at'] = Variable<DateTime>(fetchedAt.value);
+    }
+    if (lastCheckAt.present) {
+      map['last_check_at'] = Variable<DateTime>(lastCheckAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CatalogueCacheCompanion(')
+          ..write('id: $id, ')
+          ..write('json: $json, ')
+          ..write('previousJson: $previousJson, ')
+          ..write('etag: $etag, ')
+          ..write('version: $version, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('lastCheckAt: $lastCheckAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SeenAlertsTable extends SeenAlerts
+    with TableInfo<$SeenAlertsTable, SeenAlert> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SeenAlertsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dismissedMeta = const VerificationMeta(
+    'dismissed',
+  );
+  @override
+  late final GeneratedColumn<bool> dismissed = GeneratedColumn<bool>(
+    'dismissed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dismissed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, dismissed];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'seen_alerts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SeenAlert> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('dismissed')) {
+      context.handle(
+        _dismissedMeta,
+        dismissed.isAcceptableOrUnknown(data['dismissed']!, _dismissedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SeenAlert map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SeenAlert(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      dismissed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dismissed'],
+      )!,
+    );
+  }
+
+  @override
+  $SeenAlertsTable createAlias(String alias) {
+    return $SeenAlertsTable(attachedDatabase, alias);
+  }
+}
+
+class SeenAlert extends DataClass implements Insertable<SeenAlert> {
+  final String id;
+  final bool dismissed;
+  const SeenAlert({required this.id, required this.dismissed});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['dismissed'] = Variable<bool>(dismissed);
+    return map;
+  }
+
+  SeenAlertsCompanion toCompanion(bool nullToAbsent) {
+    return SeenAlertsCompanion(id: Value(id), dismissed: Value(dismissed));
+  }
+
+  factory SeenAlert.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SeenAlert(
+      id: serializer.fromJson<String>(json['id']),
+      dismissed: serializer.fromJson<bool>(json['dismissed']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'dismissed': serializer.toJson<bool>(dismissed),
+    };
+  }
+
+  SeenAlert copyWith({String? id, bool? dismissed}) =>
+      SeenAlert(id: id ?? this.id, dismissed: dismissed ?? this.dismissed);
+  SeenAlert copyWithCompanion(SeenAlertsCompanion data) {
+    return SeenAlert(
+      id: data.id.present ? data.id.value : this.id,
+      dismissed: data.dismissed.present ? data.dismissed.value : this.dismissed,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SeenAlert(')
+          ..write('id: $id, ')
+          ..write('dismissed: $dismissed')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, dismissed);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SeenAlert &&
+          other.id == this.id &&
+          other.dismissed == this.dismissed);
+}
+
+class SeenAlertsCompanion extends UpdateCompanion<SeenAlert> {
+  final Value<String> id;
+  final Value<bool> dismissed;
+  final Value<int> rowid;
+  const SeenAlertsCompanion({
+    this.id = const Value.absent(),
+    this.dismissed = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SeenAlertsCompanion.insert({
+    required String id,
+    this.dismissed = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id);
+  static Insertable<SeenAlert> custom({
+    Expression<String>? id,
+    Expression<bool>? dismissed,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (dismissed != null) 'dismissed': dismissed,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SeenAlertsCompanion copyWith({
+    Value<String>? id,
+    Value<bool>? dismissed,
+    Value<int>? rowid,
+  }) {
+    return SeenAlertsCompanion(
+      id: id ?? this.id,
+      dismissed: dismissed ?? this.dismissed,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (dismissed.present) {
+      map['dismissed'] = Variable<bool>(dismissed.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SeenAlertsCompanion(')
+          ..write('id: $id, ')
+          ..write('dismissed: $dismissed, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$ClutchDb extends GeneratedDatabase {
+  _$ClutchDb(QueryExecutor e) : super(e);
+  $ClutchDbManager get managers => $ClutchDbManager(this);
+  late final $CardsTable cards = $CardsTable(this);
+  late final $AccountsTable accounts = $AccountsTable(this);
+  late final $PaymentsTable payments = $PaymentsTable(this);
+  late final $SuggestionsTable suggestions = $SuggestionsTable(this);
+  late final $MerchantOverridesTable merchantOverrides =
+      $MerchantOverridesTable(this);
+  late final $CatalogueCacheTable catalogueCache = $CatalogueCacheTable(this);
+  late final $SeenAlertsTable seenAlerts = $SeenAlertsTable(this);
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    cards,
+    accounts,
+    payments,
+    suggestions,
+    merchantOverrides,
+    catalogueCache,
+    seenAlerts,
+  ];
+}
+
+typedef $$CardsTableCreateCompanionBuilder = CardsCompanion Function({
+  required String id,
+  required String catalogueCardId,
+  required String bank,
+  required String name,
+  required String last4,
+  required String network,
+  required int billingDay,
+  required int dueDay,
+  required int anniversaryMonth,
+  Value<bool> isDefault,
+  Value<bool> paysInFull,
+  Value<bool> upiLinked,
+  Value<int?> pointsBalance,
+  Value<int> rowid,
+});
+typedef $$CardsTableUpdateCompanionBuilder = CardsCompanion Function({
+  Value<String> id,
+  Value<String> catalogueCardId,
+  Value<String> bank,
+  Value<String> name,
+  Value<String> last4,
+  Value<String> network,
+  Value<int> billingDay,
+  Value<int> dueDay,
+  Value<int> anniversaryMonth,
+  Value<bool> isDefault,
+  Value<bool> paysInFull,
+  Value<bool> upiLinked,
+  Value<int?> pointsBalance,
+  Value<int> rowid,
+});
+
+class $$CardsTableFilterComposer extends Composer<_$ClutchDb, $CardsTable> {
+  $$CardsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get catalogueCardId => $composableBuilder(
+    column: $table.catalogueCardId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bank => $composableBuilder(
+    column: $table.bank,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get last4 => $composableBuilder(
+    column: $table.last4,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get network => $composableBuilder(
+    column: $table.network,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get billingDay => $composableBuilder(
+    column: $table.billingDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dueDay => $composableBuilder(
+    column: $table.dueDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get anniversaryMonth => $composableBuilder(
+    column: $table.anniversaryMonth,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get paysInFull => $composableBuilder(
+    column: $table.paysInFull,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get upiLinked => $composableBuilder(
+    column: $table.upiLinked,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pointsBalance => $composableBuilder(
+    column: $table.pointsBalance,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CardsTableOrderingComposer extends Composer<_$ClutchDb, $CardsTable> {
+  $$CardsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get catalogueCardId => $composableBuilder(
+    column: $table.catalogueCardId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bank => $composableBuilder(
+    column: $table.bank,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get last4 => $composableBuilder(
+    column: $table.last4,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get network => $composableBuilder(
+    column: $table.network,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get billingDay => $composableBuilder(
+    column: $table.billingDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dueDay => $composableBuilder(
+    column: $table.dueDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get anniversaryMonth => $composableBuilder(
+    column: $table.anniversaryMonth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get paysInFull => $composableBuilder(
+    column: $table.paysInFull,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get upiLinked => $composableBuilder(
+    column: $table.upiLinked,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pointsBalance => $composableBuilder(
+    column: $table.pointsBalance,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CardsTableAnnotationComposer extends Composer<_$ClutchDb, $CardsTable> {
+  $$CardsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get catalogueCardId => $composableBuilder(
+    column: $table.catalogueCardId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get bank =>
+      $composableBuilder(column: $table.bank, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get last4 =>
+      $composableBuilder(column: $table.last4, builder: (column) => column);
+
+  GeneratedColumn<String> get network =>
+      $composableBuilder(column: $table.network, builder: (column) => column);
+
+  GeneratedColumn<int> get billingDay => $composableBuilder(
+    column: $table.billingDay,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get dueDay =>
+      $composableBuilder(column: $table.dueDay, builder: (column) => column);
+
+  GeneratedColumn<int> get anniversaryMonth => $composableBuilder(
+    column: $table.anniversaryMonth,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
+
+  GeneratedColumn<bool> get paysInFull => $composableBuilder(
+    column: $table.paysInFull,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get upiLinked =>
+      $composableBuilder(column: $table.upiLinked, builder: (column) => column);
+
+  GeneratedColumn<int> get pointsBalance => $composableBuilder(
+    column: $table.pointsBalance,
+    builder: (column) => column,
+  );
+}
+
+class $$CardsTableTableManager
+    extends
+        RootTableManager<
+          _$ClutchDb,
+          $CardsTable,
+          Card,
+          $$CardsTableFilterComposer,
+          $$CardsTableOrderingComposer,
+          $$CardsTableAnnotationComposer,
+          $$CardsTableCreateCompanionBuilder,
+          $$CardsTableUpdateCompanionBuilder,
+          (Card, BaseReferences<_$ClutchDb, $CardsTable, Card>),
+          Card,
+          PrefetchHooks Function()
+        > {
+  $$CardsTableTableManager(_$ClutchDb db, $CardsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CardsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CardsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CardsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> catalogueCardId = const Value.absent(),
+                Value<String> bank = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> last4 = const Value.absent(),
+                Value<String> network = const Value.absent(),
+                Value<int> billingDay = const Value.absent(),
+                Value<int> dueDay = const Value.absent(),
+                Value<int> anniversaryMonth = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<bool> paysInFull = const Value.absent(),
+                Value<bool> upiLinked = const Value.absent(),
+                Value<int?> pointsBalance = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CardsCompanion(
+                id: id,
+                catalogueCardId: catalogueCardId,
+                bank: bank,
+                name: name,
+                last4: last4,
+                network: network,
+                billingDay: billingDay,
+                dueDay: dueDay,
+                anniversaryMonth: anniversaryMonth,
+                isDefault: isDefault,
+                paysInFull: paysInFull,
+                upiLinked: upiLinked,
+                pointsBalance: pointsBalance,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String catalogueCardId,
+                required String bank,
+                required String name,
+                required String last4,
+                required String network,
+                required int billingDay,
+                required int dueDay,
+                required int anniversaryMonth,
+                Value<bool> isDefault = const Value.absent(),
+                Value<bool> paysInFull = const Value.absent(),
+                Value<bool> upiLinked = const Value.absent(),
+                Value<int?> pointsBalance = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CardsCompanion.insert(
+                id: id,
+                catalogueCardId: catalogueCardId,
+                bank: bank,
+                name: name,
+                last4: last4,
+                network: network,
+                billingDay: billingDay,
+                dueDay: dueDay,
+                anniversaryMonth: anniversaryMonth,
+                isDefault: isDefault,
+                paysInFull: paysInFull,
+                upiLinked: upiLinked,
+                pointsBalance: pointsBalance,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CardsTable, Card>(table),
+                  BaseReferences<_$ClutchDb, $CardsTable, Card>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CardsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ClutchDb,
+      $CardsTable,
+      Card,
+      $$CardsTableFilterComposer,
+      $$CardsTableOrderingComposer,
+      $$CardsTableAnnotationComposer,
+      $$CardsTableCreateCompanionBuilder,
+      $$CardsTableUpdateCompanionBuilder,
+      (Card, BaseReferences<_$ClutchDb, $CardsTable, Card>),
+      Card,
+      PrefetchHooks Function()
+    >;
+typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
+  required String id,
+  required String bank,
+  required String label,
+  Value<bool> hasDebitCard,
+  Value<bool> upiEnabled,
+  Value<bool> isDefault,
+  Value<int> rowid,
+});
+typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
+  Value<String> id,
+  Value<String> bank,
+  Value<String> label,
+  Value<bool> hasDebitCard,
+  Value<bool> upiEnabled,
+  Value<bool> isDefault,
+  Value<int> rowid,
+});
+
+class $$AccountsTableFilterComposer
+    extends Composer<_$ClutchDb, $AccountsTable> {
+  $$AccountsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bank => $composableBuilder(
+    column: $table.bank,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hasDebitCard => $composableBuilder(
+    column: $table.hasDebitCard,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get upiEnabled => $composableBuilder(
+    column: $table.upiEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AccountsTableOrderingComposer
+    extends Composer<_$ClutchDb, $AccountsTable> {
+  $$AccountsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bank => $composableBuilder(
+    column: $table.bank,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hasDebitCard => $composableBuilder(
+    column: $table.hasDebitCard,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get upiEnabled => $composableBuilder(
+    column: $table.upiEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AccountsTableAnnotationComposer
+    extends Composer<_$ClutchDb, $AccountsTable> {
+  $$AccountsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get bank =>
+      $composableBuilder(column: $table.bank, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<bool> get hasDebitCard => $composableBuilder(
+    column: $table.hasDebitCard,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get upiEnabled => $composableBuilder(
+    column: $table.upiEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
+}
+
+class $$AccountsTableTableManager
+    extends
+        RootTableManager<
+          _$ClutchDb,
+          $AccountsTable,
+          Account,
+          $$AccountsTableFilterComposer,
+          $$AccountsTableOrderingComposer,
+          $$AccountsTableAnnotationComposer,
+          $$AccountsTableCreateCompanionBuilder,
+          $$AccountsTableUpdateCompanionBuilder,
+          (Account, BaseReferences<_$ClutchDb, $AccountsTable, Account>),
+          Account,
+          PrefetchHooks Function()
+        > {
+  $$AccountsTableTableManager(_$ClutchDb db, $AccountsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AccountsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AccountsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AccountsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> bank = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<bool> hasDebitCard = const Value.absent(),
+                Value<bool> upiEnabled = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AccountsCompanion(
+                id: id,
+                bank: bank,
+                label: label,
+                hasDebitCard: hasDebitCard,
+                upiEnabled: upiEnabled,
+                isDefault: isDefault,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String bank,
+                required String label,
+                Value<bool> hasDebitCard = const Value.absent(),
+                Value<bool> upiEnabled = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AccountsCompanion.insert(
+                id: id,
+                bank: bank,
+                label: label,
+                hasDebitCard: hasDebitCard,
+                upiEnabled: upiEnabled,
+                isDefault: isDefault,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AccountsTable, Account>(table),
+                  BaseReferences<_$ClutchDb, $AccountsTable, Account>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AccountsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ClutchDb,
+      $AccountsTable,
+      Account,
+      $$AccountsTableFilterComposer,
+      $$AccountsTableOrderingComposer,
+      $$AccountsTableAnnotationComposer,
+      $$AccountsTableCreateCompanionBuilder,
+      $$AccountsTableUpdateCompanionBuilder,
+      (Account, BaseReferences<_$ClutchDb, $AccountsTable, Account>),
+      Account,
+      PrefetchHooks Function()
+    >;
+typedef $$PaymentsTableCreateCompanionBuilder = PaymentsCompanion Function({
+  required String id,
+  required DateTime at,
+  required int amountPaise,
+  required String merchantName,
+  Value<String?> upiId,
+  Value<String?> mcc,
+  required String category,
+  Value<double> confidence,
+  Value<bool> isPerson,
+  required String channel,
+  Value<bool> isInternational,
+  required String methodId,
+  Value<String?> offerId,
+  required int usedValuePaise,
+  required int bestValuePaise,
+  required int defaultValuePaise,
+  required int rewardsPaise,
+  Value<int> extraDays,
+  Value<int> rowid,
+});
+typedef $$PaymentsTableUpdateCompanionBuilder = PaymentsCompanion Function({
+  Value<String> id,
+  Value<DateTime> at,
+  Value<int> amountPaise,
+  Value<String> merchantName,
+  Value<String?> upiId,
+  Value<String?> mcc,
+  Value<String> category,
+  Value<double> confidence,
+  Value<bool> isPerson,
+  Value<String> channel,
+  Value<bool> isInternational,
+  Value<String> methodId,
+  Value<String?> offerId,
+  Value<int> usedValuePaise,
+  Value<int> bestValuePaise,
+  Value<int> defaultValuePaise,
+  Value<int> rewardsPaise,
+  Value<int> extraDays,
+  Value<int> rowid,
+});
+
+class $$PaymentsTableFilterComposer
+    extends Composer<_$ClutchDb, $PaymentsTable> {
+  $$PaymentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get merchantName => $composableBuilder(
+    column: $table.merchantName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get upiId => $composableBuilder(
+    column: $table.upiId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mcc => $composableBuilder(
+    column: $table.mcc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPerson => $composableBuilder(
+    column: $table.isPerson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isInternational => $composableBuilder(
+    column: $table.isInternational,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get methodId => $composableBuilder(
+    column: $table.methodId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get offerId => $composableBuilder(
+    column: $table.offerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get usedValuePaise => $composableBuilder(
+    column: $table.usedValuePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bestValuePaise => $composableBuilder(
+    column: $table.bestValuePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get defaultValuePaise => $composableBuilder(
+    column: $table.defaultValuePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rewardsPaise => $composableBuilder(
+    column: $table.rewardsPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get extraDays => $composableBuilder(
+    column: $table.extraDays,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PaymentsTableOrderingComposer
+    extends Composer<_$ClutchDb, $PaymentsTable> {
+  $$PaymentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get merchantName => $composableBuilder(
+    column: $table.merchantName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get upiId => $composableBuilder(
+    column: $table.upiId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mcc => $composableBuilder(
+    column: $table.mcc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPerson => $composableBuilder(
+    column: $table.isPerson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isInternational => $composableBuilder(
+    column: $table.isInternational,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get methodId => $composableBuilder(
+    column: $table.methodId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get offerId => $composableBuilder(
+    column: $table.offerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get usedValuePaise => $composableBuilder(
+    column: $table.usedValuePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bestValuePaise => $composableBuilder(
+    column: $table.bestValuePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get defaultValuePaise => $composableBuilder(
+    column: $table.defaultValuePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rewardsPaise => $composableBuilder(
+    column: $table.rewardsPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get extraDays => $composableBuilder(
+    column: $table.extraDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PaymentsTableAnnotationComposer
+    extends Composer<_$ClutchDb, $PaymentsTable> {
+  $$PaymentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get merchantName => $composableBuilder(
+    column: $table.merchantName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get upiId =>
+      $composableBuilder(column: $table.upiId, builder: (column) => column);
+
+  GeneratedColumn<String> get mcc =>
+      $composableBuilder(column: $table.mcc, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isPerson =>
+      $composableBuilder(column: $table.isPerson, builder: (column) => column);
+
+  GeneratedColumn<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => column);
+
+  GeneratedColumn<bool> get isInternational => $composableBuilder(
+    column: $table.isInternational,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get methodId =>
+      $composableBuilder(column: $table.methodId, builder: (column) => column);
+
+  GeneratedColumn<String> get offerId =>
+      $composableBuilder(column: $table.offerId, builder: (column) => column);
+
+  GeneratedColumn<int> get usedValuePaise => $composableBuilder(
+    column: $table.usedValuePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get bestValuePaise => $composableBuilder(
+    column: $table.bestValuePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get defaultValuePaise => $composableBuilder(
+    column: $table.defaultValuePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rewardsPaise => $composableBuilder(
+    column: $table.rewardsPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get extraDays =>
+      $composableBuilder(column: $table.extraDays, builder: (column) => column);
+}
+
+class $$PaymentsTableTableManager
+    extends
+        RootTableManager<
+          _$ClutchDb,
+          $PaymentsTable,
+          Payment,
+          $$PaymentsTableFilterComposer,
+          $$PaymentsTableOrderingComposer,
+          $$PaymentsTableAnnotationComposer,
+          $$PaymentsTableCreateCompanionBuilder,
+          $$PaymentsTableUpdateCompanionBuilder,
+          (Payment, BaseReferences<_$ClutchDb, $PaymentsTable, Payment>),
+          Payment,
+          PrefetchHooks Function()
+        > {
+  $$PaymentsTableTableManager(_$ClutchDb db, $PaymentsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PaymentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PaymentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PaymentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+                Value<int> amountPaise = const Value.absent(),
+                Value<String> merchantName = const Value.absent(),
+                Value<String?> upiId = const Value.absent(),
+                Value<String?> mcc = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<double> confidence = const Value.absent(),
+                Value<bool> isPerson = const Value.absent(),
+                Value<String> channel = const Value.absent(),
+                Value<bool> isInternational = const Value.absent(),
+                Value<String> methodId = const Value.absent(),
+                Value<String?> offerId = const Value.absent(),
+                Value<int> usedValuePaise = const Value.absent(),
+                Value<int> bestValuePaise = const Value.absent(),
+                Value<int> defaultValuePaise = const Value.absent(),
+                Value<int> rewardsPaise = const Value.absent(),
+                Value<int> extraDays = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PaymentsCompanion(
+                id: id,
+                at: at,
+                amountPaise: amountPaise,
+                merchantName: merchantName,
+                upiId: upiId,
+                mcc: mcc,
+                category: category,
+                confidence: confidence,
+                isPerson: isPerson,
+                channel: channel,
+                isInternational: isInternational,
+                methodId: methodId,
+                offerId: offerId,
+                usedValuePaise: usedValuePaise,
+                bestValuePaise: bestValuePaise,
+                defaultValuePaise: defaultValuePaise,
+                rewardsPaise: rewardsPaise,
+                extraDays: extraDays,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime at,
+                required int amountPaise,
+                required String merchantName,
+                Value<String?> upiId = const Value.absent(),
+                Value<String?> mcc = const Value.absent(),
+                required String category,
+                Value<double> confidence = const Value.absent(),
+                Value<bool> isPerson = const Value.absent(),
+                required String channel,
+                Value<bool> isInternational = const Value.absent(),
+                required String methodId,
+                Value<String?> offerId = const Value.absent(),
+                required int usedValuePaise,
+                required int bestValuePaise,
+                required int defaultValuePaise,
+                required int rewardsPaise,
+                Value<int> extraDays = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PaymentsCompanion.insert(
+                id: id,
+                at: at,
+                amountPaise: amountPaise,
+                merchantName: merchantName,
+                upiId: upiId,
+                mcc: mcc,
+                category: category,
+                confidence: confidence,
+                isPerson: isPerson,
+                channel: channel,
+                isInternational: isInternational,
+                methodId: methodId,
+                offerId: offerId,
+                usedValuePaise: usedValuePaise,
+                bestValuePaise: bestValuePaise,
+                defaultValuePaise: defaultValuePaise,
+                rewardsPaise: rewardsPaise,
+                extraDays: extraDays,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PaymentsTable, Payment>(table),
+                  BaseReferences<_$ClutchDb, $PaymentsTable, Payment>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PaymentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ClutchDb,
+      $PaymentsTable,
+      Payment,
+      $$PaymentsTableFilterComposer,
+      $$PaymentsTableOrderingComposer,
+      $$PaymentsTableAnnotationComposer,
+      $$PaymentsTableCreateCompanionBuilder,
+      $$PaymentsTableUpdateCompanionBuilder,
+      (Payment, BaseReferences<_$ClutchDb, $PaymentsTable, Payment>),
+      Payment,
+      PrefetchHooks Function()
+    >;
+typedef $$SuggestionsTableCreateCompanionBuilder =
+    SuggestionsCompanion Function({
+      Value<int> id,
+      required DateTime at,
+      required String bestMethodId,
+      required int bestValuePaise,
+      required int defaultValuePaise,
+    });
+typedef $$SuggestionsTableUpdateCompanionBuilder =
+    SuggestionsCompanion Function({
+      Value<int> id,
+      Value<DateTime> at,
+      Value<String> bestMethodId,
+      Value<int> bestValuePaise,
+      Value<int> defaultValuePaise,
+    });
+
+class $$SuggestionsTableFilterComposer
+    extends Composer<_$ClutchDb, $SuggestionsTable> {
+  $$SuggestionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bestMethodId => $composableBuilder(
+    column: $table.bestMethodId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bestValuePaise => $composableBuilder(
+    column: $table.bestValuePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get defaultValuePaise => $composableBuilder(
+    column: $table.defaultValuePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SuggestionsTableOrderingComposer
+    extends Composer<_$ClutchDb, $SuggestionsTable> {
+  $$SuggestionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bestMethodId => $composableBuilder(
+    column: $table.bestMethodId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bestValuePaise => $composableBuilder(
+    column: $table.bestValuePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get defaultValuePaise => $composableBuilder(
+    column: $table.defaultValuePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SuggestionsTableAnnotationComposer
+    extends Composer<_$ClutchDb, $SuggestionsTable> {
+  $$SuggestionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<String> get bestMethodId => $composableBuilder(
+    column: $table.bestMethodId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get bestValuePaise => $composableBuilder(
+    column: $table.bestValuePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get defaultValuePaise => $composableBuilder(
+    column: $table.defaultValuePaise,
+    builder: (column) => column,
+  );
+}
+
+class $$SuggestionsTableTableManager
+    extends
+        RootTableManager<
+          _$ClutchDb,
+          $SuggestionsTable,
+          Suggestion,
+          $$SuggestionsTableFilterComposer,
+          $$SuggestionsTableOrderingComposer,
+          $$SuggestionsTableAnnotationComposer,
+          $$SuggestionsTableCreateCompanionBuilder,
+          $$SuggestionsTableUpdateCompanionBuilder,
+          (
+            Suggestion,
+            BaseReferences<_$ClutchDb, $SuggestionsTable, Suggestion>,
+          ),
+          Suggestion,
+          PrefetchHooks Function()
+        > {
+  $$SuggestionsTableTableManager(_$ClutchDb db, $SuggestionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SuggestionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SuggestionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SuggestionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+                Value<String> bestMethodId = const Value.absent(),
+                Value<int> bestValuePaise = const Value.absent(),
+                Value<int> defaultValuePaise = const Value.absent(),
+              }) => SuggestionsCompanion(
+                id: id,
+                at: at,
+                bestMethodId: bestMethodId,
+                bestValuePaise: bestValuePaise,
+                defaultValuePaise: defaultValuePaise,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required DateTime at,
+                required String bestMethodId,
+                required int bestValuePaise,
+                required int defaultValuePaise,
+              }) => SuggestionsCompanion.insert(
+                id: id,
+                at: at,
+                bestMethodId: bestMethodId,
+                bestValuePaise: bestValuePaise,
+                defaultValuePaise: defaultValuePaise,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SuggestionsTable, Suggestion>(table),
+                  BaseReferences<_$ClutchDb, $SuggestionsTable, Suggestion>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SuggestionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ClutchDb,
+      $SuggestionsTable,
+      Suggestion,
+      $$SuggestionsTableFilterComposer,
+      $$SuggestionsTableOrderingComposer,
+      $$SuggestionsTableAnnotationComposer,
+      $$SuggestionsTableCreateCompanionBuilder,
+      $$SuggestionsTableUpdateCompanionBuilder,
+      (Suggestion, BaseReferences<_$ClutchDb, $SuggestionsTable, Suggestion>),
+      Suggestion,
+      PrefetchHooks Function()
+    >;
+typedef $$MerchantOverridesTableCreateCompanionBuilder =
+    MerchantOverridesCompanion Function({
+      required String payeeKey,
+      required String category,
+      Value<int> rowid,
+    });
+typedef $$MerchantOverridesTableUpdateCompanionBuilder =
+    MerchantOverridesCompanion Function({
+      Value<String> payeeKey,
+      Value<String> category,
+      Value<int> rowid,
+    });
+
+class $$MerchantOverridesTableFilterComposer
+    extends Composer<_$ClutchDb, $MerchantOverridesTable> {
+  $$MerchantOverridesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get payeeKey => $composableBuilder(
+    column: $table.payeeKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MerchantOverridesTableOrderingComposer
+    extends Composer<_$ClutchDb, $MerchantOverridesTable> {
+  $$MerchantOverridesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get payeeKey => $composableBuilder(
+    column: $table.payeeKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MerchantOverridesTableAnnotationComposer
+    extends Composer<_$ClutchDb, $MerchantOverridesTable> {
+  $$MerchantOverridesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get payeeKey =>
+      $composableBuilder(column: $table.payeeKey, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+}
+
+class $$MerchantOverridesTableTableManager
+    extends
+        RootTableManager<
+          _$ClutchDb,
+          $MerchantOverridesTable,
+          MerchantOverride,
+          $$MerchantOverridesTableFilterComposer,
+          $$MerchantOverridesTableOrderingComposer,
+          $$MerchantOverridesTableAnnotationComposer,
+          $$MerchantOverridesTableCreateCompanionBuilder,
+          $$MerchantOverridesTableUpdateCompanionBuilder,
+          (
+            MerchantOverride,
+            BaseReferences<
+              _$ClutchDb,
+              $MerchantOverridesTable,
+              MerchantOverride
+            >,
+          ),
+          MerchantOverride,
+          PrefetchHooks Function()
+        > {
+  $$MerchantOverridesTableTableManager(
+    _$ClutchDb db,
+    $MerchantOverridesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MerchantOverridesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MerchantOverridesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MerchantOverridesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> payeeKey = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MerchantOverridesCompanion(
+                payeeKey: payeeKey,
+                category: category,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String payeeKey,
+                required String category,
+                Value<int> rowid = const Value.absent(),
+              }) => MerchantOverridesCompanion.insert(
+                payeeKey: payeeKey,
+                category: category,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MerchantOverridesTable, MerchantOverride>(table),
+                  BaseReferences<
+                    _$ClutchDb,
+                    $MerchantOverridesTable,
+                    MerchantOverride
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MerchantOverridesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ClutchDb,
+      $MerchantOverridesTable,
+      MerchantOverride,
+      $$MerchantOverridesTableFilterComposer,
+      $$MerchantOverridesTableOrderingComposer,
+      $$MerchantOverridesTableAnnotationComposer,
+      $$MerchantOverridesTableCreateCompanionBuilder,
+      $$MerchantOverridesTableUpdateCompanionBuilder,
+      (
+        MerchantOverride,
+        BaseReferences<_$ClutchDb, $MerchantOverridesTable, MerchantOverride>,
+      ),
+      MerchantOverride,
+      PrefetchHooks Function()
+    >;
+typedef $$CatalogueCacheTableCreateCompanionBuilder =
+    CatalogueCacheCompanion Function({
+      Value<int> id,
+      required String json,
+      Value<String?> previousJson,
+      Value<String?> etag,
+      required String version,
+      required DateTime fetchedAt,
+      Value<DateTime?> lastCheckAt,
+    });
+typedef $$CatalogueCacheTableUpdateCompanionBuilder =
+    CatalogueCacheCompanion Function({
+      Value<int> id,
+      Value<String> json,
+      Value<String?> previousJson,
+      Value<String?> etag,
+      Value<String> version,
+      Value<DateTime> fetchedAt,
+      Value<DateTime?> lastCheckAt,
+    });
+
+class $$CatalogueCacheTableFilterComposer
+    extends Composer<_$ClutchDb, $CatalogueCacheTable> {
+  $$CatalogueCacheTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get previousJson => $composableBuilder(
+    column: $table.previousJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get etag => $composableBuilder(
+    column: $table.etag,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastCheckAt => $composableBuilder(
+    column: $table.lastCheckAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CatalogueCacheTableOrderingComposer
+    extends Composer<_$ClutchDb, $CatalogueCacheTable> {
+  $$CatalogueCacheTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get previousJson => $composableBuilder(
+    column: $table.previousJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get etag => $composableBuilder(
+    column: $table.etag,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastCheckAt => $composableBuilder(
+    column: $table.lastCheckAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CatalogueCacheTableAnnotationComposer
+    extends Composer<_$ClutchDb, $CatalogueCacheTable> {
+  $$CatalogueCacheTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get json =>
+      $composableBuilder(column: $table.json, builder: (column) => column);
+
+  GeneratedColumn<String> get previousJson => $composableBuilder(
+    column: $table.previousJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get etag =>
+      $composableBuilder(column: $table.etag, builder: (column) => column);
+
+  GeneratedColumn<String> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fetchedAt =>
+      $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastCheckAt => $composableBuilder(
+    column: $table.lastCheckAt,
+    builder: (column) => column,
+  );
+}
+
+class $$CatalogueCacheTableTableManager
+    extends
+        RootTableManager<
+          _$ClutchDb,
+          $CatalogueCacheTable,
+          CatalogueCacheData,
+          $$CatalogueCacheTableFilterComposer,
+          $$CatalogueCacheTableOrderingComposer,
+          $$CatalogueCacheTableAnnotationComposer,
+          $$CatalogueCacheTableCreateCompanionBuilder,
+          $$CatalogueCacheTableUpdateCompanionBuilder,
+          (
+            CatalogueCacheData,
+            BaseReferences<
+              _$ClutchDb,
+              $CatalogueCacheTable,
+              CatalogueCacheData
+            >,
+          ),
+          CatalogueCacheData,
+          PrefetchHooks Function()
+        > {
+  $$CatalogueCacheTableTableManager(_$ClutchDb db, $CatalogueCacheTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CatalogueCacheTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CatalogueCacheTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CatalogueCacheTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> json = const Value.absent(),
+                Value<String?> previousJson = const Value.absent(),
+                Value<String?> etag = const Value.absent(),
+                Value<String> version = const Value.absent(),
+                Value<DateTime> fetchedAt = const Value.absent(),
+                Value<DateTime?> lastCheckAt = const Value.absent(),
+              }) => CatalogueCacheCompanion(
+                id: id,
+                json: json,
+                previousJson: previousJson,
+                etag: etag,
+                version: version,
+                fetchedAt: fetchedAt,
+                lastCheckAt: lastCheckAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String json,
+                Value<String?> previousJson = const Value.absent(),
+                Value<String?> etag = const Value.absent(),
+                required String version,
+                required DateTime fetchedAt,
+                Value<DateTime?> lastCheckAt = const Value.absent(),
+              }) => CatalogueCacheCompanion.insert(
+                id: id,
+                json: json,
+                previousJson: previousJson,
+                etag: etag,
+                version: version,
+                fetchedAt: fetchedAt,
+                lastCheckAt: lastCheckAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CatalogueCacheTable, CatalogueCacheData>(table),
+                  BaseReferences<
+                    _$ClutchDb,
+                    $CatalogueCacheTable,
+                    CatalogueCacheData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CatalogueCacheTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ClutchDb,
+      $CatalogueCacheTable,
+      CatalogueCacheData,
+      $$CatalogueCacheTableFilterComposer,
+      $$CatalogueCacheTableOrderingComposer,
+      $$CatalogueCacheTableAnnotationComposer,
+      $$CatalogueCacheTableCreateCompanionBuilder,
+      $$CatalogueCacheTableUpdateCompanionBuilder,
+      (
+        CatalogueCacheData,
+        BaseReferences<_$ClutchDb, $CatalogueCacheTable, CatalogueCacheData>,
+      ),
+      CatalogueCacheData,
+      PrefetchHooks Function()
+    >;
+typedef $$SeenAlertsTableCreateCompanionBuilder = SeenAlertsCompanion Function({
+  required String id,
+  Value<bool> dismissed,
+  Value<int> rowid,
+});
+typedef $$SeenAlertsTableUpdateCompanionBuilder = SeenAlertsCompanion Function({
+  Value<String> id,
+  Value<bool> dismissed,
+  Value<int> rowid,
+});
+
+class $$SeenAlertsTableFilterComposer
+    extends Composer<_$ClutchDb, $SeenAlertsTable> {
+  $$SeenAlertsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dismissed => $composableBuilder(
+    column: $table.dismissed,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SeenAlertsTableOrderingComposer
+    extends Composer<_$ClutchDb, $SeenAlertsTable> {
+  $$SeenAlertsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dismissed => $composableBuilder(
+    column: $table.dismissed,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SeenAlertsTableAnnotationComposer
+    extends Composer<_$ClutchDb, $SeenAlertsTable> {
+  $$SeenAlertsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get dismissed =>
+      $composableBuilder(column: $table.dismissed, builder: (column) => column);
+}
+
+class $$SeenAlertsTableTableManager
+    extends
+        RootTableManager<
+          _$ClutchDb,
+          $SeenAlertsTable,
+          SeenAlert,
+          $$SeenAlertsTableFilterComposer,
+          $$SeenAlertsTableOrderingComposer,
+          $$SeenAlertsTableAnnotationComposer,
+          $$SeenAlertsTableCreateCompanionBuilder,
+          $$SeenAlertsTableUpdateCompanionBuilder,
+          (SeenAlert, BaseReferences<_$ClutchDb, $SeenAlertsTable, SeenAlert>),
+          SeenAlert,
+          PrefetchHooks Function()
+        > {
+  $$SeenAlertsTableTableManager(_$ClutchDb db, $SeenAlertsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SeenAlertsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SeenAlertsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SeenAlertsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<bool> dismissed = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => SeenAlertsCompanion(id: id, dismissed: dismissed, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<bool> dismissed = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SeenAlertsCompanion.insert(
+                id: id,
+                dismissed: dismissed,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SeenAlertsTable, SeenAlert>(table),
+                  BaseReferences<_$ClutchDb, $SeenAlertsTable, SeenAlert>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SeenAlertsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ClutchDb,
+      $SeenAlertsTable,
+      SeenAlert,
+      $$SeenAlertsTableFilterComposer,
+      $$SeenAlertsTableOrderingComposer,
+      $$SeenAlertsTableAnnotationComposer,
+      $$SeenAlertsTableCreateCompanionBuilder,
+      $$SeenAlertsTableUpdateCompanionBuilder,
+      (SeenAlert, BaseReferences<_$ClutchDb, $SeenAlertsTable, SeenAlert>),
+      SeenAlert,
+      PrefetchHooks Function()
+    >;
+
+class $ClutchDbManager {
+  final _$ClutchDb _db;
+  $ClutchDbManager(this._db);
+  $$CardsTableTableManager get cards =>
+      $$CardsTableTableManager(_db, _db.cards);
+  $$AccountsTableTableManager get accounts =>
+      $$AccountsTableTableManager(_db, _db.accounts);
+  $$PaymentsTableTableManager get payments =>
+      $$PaymentsTableTableManager(_db, _db.payments);
+  $$SuggestionsTableTableManager get suggestions =>
+      $$SuggestionsTableTableManager(_db, _db.suggestions);
+  $$MerchantOverridesTableTableManager get merchantOverrides =>
+      $$MerchantOverridesTableTableManager(_db, _db.merchantOverrides);
+  $$CatalogueCacheTableTableManager get catalogueCache =>
+      $$CatalogueCacheTableTableManager(_db, _db.catalogueCache);
+  $$SeenAlertsTableTableManager get seenAlerts =>
+      $$SeenAlertsTableTableManager(_db, _db.seenAlerts);
+}

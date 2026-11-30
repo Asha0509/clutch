@@ -1,0 +1,158 @@
+import 'dart:io';
+
+import 'package:clutch/data/catalogue_store.dart';
+import 'package:clutch/data/db.dart';
+import 'package:clutch/data/real_repository.dart';
+import 'package:clutch_engine/clutch_engine.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+// Same fictional catalogue as the engine's golden tests.
+final _fixture = File(
+  '../packages/clutch_engine/test/fixtures/catalogue_example.json',
+).readAsStringSync();
+
+/// Friday 11 Dec 2026, 19:40.
+final _now = DateTime(2026, 12, 11, 19, 40);
+
+const _cashback = UserCard(
+  id: 'cb',
+  catalogueCardId: 'testbank-cashback',
+  bank: 'Testbank',
+  name: 'Cashback',
+  last4: '1111',
+  network: CardNetwork.visa,
+  billingDay: 10,
+  dueDay: 30,
+  anniversaryMonth: 3,
+);
+const _flat = UserCard(
+  id: 'fl',
+  catalogueCardId: 'otherbank-flat',
+  bank: 'Otherbank',
+  name: 'Flat',
+  last4: '3333',
+  network: CardNetwork.visa,
+  billingDay: 3,
+  dueDay: 23,
+  anniversaryMonth: 8,
+  isDefault: true,
+);
+const _croma = Merchant(
+  name: 'Croma',
+  category: SpendCategory.electronics,
+  mcc: '5732',
+  confidence: 0.95,
+);
+
+void main() {
+  late ClutchDb db;
+  late RealClutchRepository repo;
+
+  setUp(() async {
+    db = ClutchDb(NativeDatabase.memory());
+    repo = RealClutchRepository(
+      db,
+      CatalogueStore(db, loadSeed: () async => _fixture),
+      clock: () => _now,
+    );
+    await repo.saveCard(_cashback);
+    await repo.saveCard(_flat);
+  });
+  tearDown(() => db.close());
+
+  Purchase croma(int rupeesAmount) => Purchase(
+    amountPaise: rupees(rupeesAmount),
+    merchant: _croma,
+    channel: PayChannel.cardTap,
+    at: _now,
+  );
+
+  test('cards round-trip; one default at a time', () async {
+    await repo.saveCard(
+      const UserCard(
+        id: 'cb',
+        catalogueCardId: 'testbank-cashback',
+        bank: 'Testbank',
+        name: 'Cashback',
+        last4: '1111',
+        network: CardNetwork.visa,
+        billingDay: 10,
+        dueDay: 30,
+        anniversaryMonth: 3,
+        isDefault: true,
+      ),
+    );
+    final cards = await repo.watchCards().first;
+    expect(cards.map((c) => c.id), unorderedEquals(['cb', 'fl']));
+    expect(cards.where((c) => c.isDefault).single.id, 'cb');
+  });
+
+  test('recommend matches the engine golden and logs the suggestion', () async {
+    final r = await repo.recommend(croma(20000));
+    expect(r.best.methodId, 'cb');
+    expect(r.best.valuePaise, 136666);
+    expect(r.best.savedVsDefaultPaise, 106666);
+    final logged = await db.select(db.suggestions).getSingle();
+    expect(logged.defaultValuePaise, rupees(300));
+  });
+
+  test('confirming a payment moves savings, insights and offer use', () async {
+    await repo.confirmPayment(croma(20000), methodId: 'cb');
+
+    final dash = await repo.watchDashboard().first;
+    expect(dash.savedThisMonthPaise, 106666); // ₹1,366.66 − ₹300
+    expect(dash.savedTodayPaise, 106666);
+
+    final ins = await repo.watchInsights(Period.month).first;
+    expect(ins.spendPaise, rupees(20000));
+    expect(ins.rewardsPaise, rupees(200)); // 1% on Cashback
+    expect(ins.missedPaise, 0);
+    expect(ins.byCard, {'Testbank Cashback': rupees(20000)});
+
+    // Once per card per month: a second Croma payment gets no offer.
+    final again = await repo.recommend(croma(20000));
+    expect(again.best.offerLabel, isNull);
+  });
+
+  test('not following the suggestion counts as missed savings', () async {
+    await repo.confirmPayment(croma(20000), methodId: 'fl');
+    final ins = await repo.watchInsights(Period.month).first;
+    expect(ins.savedPaise, 0);
+    expect(ins.missedPaise, 136666 - rupees(300));
+  });
+
+  test('a category picked once is remembered for that payee', () async {
+    const raw = 'upi://pay?pa=corner@ybl&pn=Corner%20Shop';
+    final before = await repo.resolveScan(raw);
+    expect(before.category, SpendCategory.other);
+    await repo.setMerchantCategory(before, SpendCategory.grocery);
+    final after = await repo.resolveScan(raw);
+    expect(after.category, SpendCategory.grocery);
+    expect(after.confidence, 1.0);
+  });
+
+  test('offers list eligible held cards; bank change is priced', () async {
+    final offers = await repo.offers(query: 'cro');
+    expect(offers.single.eligibleCardLabels, ['Testbank Cashback']);
+    expect(offers.single.maxDiscountPaise, rupees(3500));
+
+    final alerts = await repo.watchAlerts().first;
+    final change = alerts.firstWhere((a) => a.kind == AlertKind.bankChange);
+    expect(change.deepLink, '/bank-change/testbank-cashback-2027-01');
+    final detail = await repo.bankChange('testbank-cashback-2027-01');
+    expect(detail.cardLabel, 'Testbank Cashback');
+    expect(detail.diffs.single.after, '3%');
+  });
+
+  test('new alerts are notified once', () async {
+    final first = await repo.takeUnnotifiedAlerts();
+    expect(first, isNotEmpty);
+    expect(await repo.takeUnnotifiedAlerts(), isEmpty);
+  });
+
+  test('catalogue info comes from the seed until a fetch', () async {
+    final info = await repo.catalogueInfo();
+    expect(info.version, '2026.12.01-1');
+  });
+}

@@ -1,0 +1,732 @@
+import 'dart:async';
+
+import 'package:clutch_engine/clutch_engine.dart';
+import 'package:clutch_engine/clutch_engine.dart' as engine show recommend;
+import 'package:drift/drift.dart';
+
+import 'catalogue_store.dart';
+import 'db.dart';
+
+/// The shipped repository: drift for state, the engine for every rupee.
+class RealClutchRepository implements ClutchRepository {
+  RealClutchRepository(this.db, this.catalogue, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
+
+  final ClutchDb db;
+  final CatalogueStore catalogue;
+  final DateTime Function() _clock;
+
+  /// Categories shown on Home and the widget.
+  static const pickCategories = [
+    SpendCategory.grocery,
+    SpendCategory.dining,
+    SpendCategory.fuel,
+    SpendCategory.electronics,
+    SpendCategory.travel,
+  ];
+
+  // --- state assembly ---
+
+  Future<Wallet> wallet() async {
+    final cards = await db.select(db.cards).get();
+    final accounts = await db.select(db.accounts).get();
+    return Wallet(
+      cards: cards.map(_card).toList(),
+      accounts: accounts.map(_account).toList(),
+    );
+  }
+
+  Future<TrackerState> tracker() async {
+    final rows = await (db.select(
+      db.payments,
+    )..orderBy([(p) => OrderingTerm.asc(p.at)])).get();
+    return TrackerState(payments: rows.map(_payment).toList());
+  }
+
+  /// Re-runs [compute] whenever any table changes.
+  Stream<T> _watch<T>(Future<T> Function() compute) async* {
+    yield await compute();
+    await for (final _ in db.tableUpdates()) {
+      yield await compute();
+    }
+  }
+
+  // --- Home and widget ---
+
+  @override
+  Stream<DashboardSummary> watchDashboard() => _watch(() async {
+    final now = _clock();
+    final rows = await db.select(db.payments).get();
+    int savedSince(DateTime from) => rows
+        .where((p) => !p.at.isBefore(from))
+        .fold(0, (a, p) => a + _saved(p));
+    final alerts = await _alerts(now);
+    return DashboardSummary(
+      savedThisMonthPaise: savedSince(DateTime(now.year, now.month)),
+      savedThisYearPaise: savedSince(DateTime(now.year)),
+      savedTodayPaise: savedSince(DateTime(now.year, now.month, now.day)),
+      nextMilestone: await _nextMilestone(now),
+      todaysBest: await _picks(now),
+      topAlerts: alerts.take(2).toList(),
+    );
+  });
+
+  @override
+  Future<WidgetSnapshot> widgetSnapshot() async {
+    final now = _clock();
+    final w = await wallet();
+    final s = await tracker();
+    // Next bill due: the soonest due date from today, and what Clutch
+    // tracked in the cycle it bills.
+    ({UserCard card, DateTime due, DateRange cycle})? next;
+    final today = dateOnly(now);
+    for (final card in w.cards) {
+      final current = statementCycle(today, card.billingDay);
+      final closed = statementCycle(
+        current.start.subtract(const Duration(days: 1)),
+        card.billingDay,
+      );
+      final lastDue = dueDateFor(closed.lastDay, card);
+      final pick = lastDue.isBefore(today)
+          ? (card: card, due: dueDateFor(today, card), cycle: current)
+          : (card: card, due: lastDue, cycle: closed);
+      if (next == null || pick.due.isBefore(next.due)) next = pick;
+    }
+    final duePaise = next == null
+        ? null
+        : spendIn(s, next.card.id, next.cycle, next.cycle.end);
+    final dash = await watchDashboard().first;
+    final alerts = await _alerts(now);
+    return WidgetSnapshot(
+      picks: dash.todaysBest,
+      savedThisMonthPaise: dash.savedThisMonthPaise,
+      nextMilestone: dash.nextMilestone,
+      nextDueLabel: next?.card.label,
+      nextDuePaise: duePaise,
+      topAlertTitle: alerts.firstOrNull?.title,
+      updatedAt: now,
+    );
+  }
+
+  // --- Pay moment ---
+
+  @override
+  Future<Merchant> resolveScan(String rawQr) async {
+    final m = resolveMerchant(rawQr, await catalogue.current());
+    return _withOverride(m);
+  }
+
+  @override
+  Future<List<Merchant>> searchStores(String query) async {
+    final c = await catalogue.current();
+    return [
+      for (final e in searchMerchants(c, query))
+        Merchant(
+          name: e.names.first,
+          category: e.category,
+          mcc: e.mcc,
+          confidence: 0.95,
+        ),
+    ];
+  }
+
+  @override
+  Future<Recommendation> recommend(Purchase purchase) async {
+    final now = _clock();
+    final r = _recommend(
+      purchase,
+      await wallet(),
+      await tracker(),
+      await catalogue.current(),
+      now,
+    );
+    await db
+        .into(db.suggestions)
+        .insert(
+          SuggestionsCompanion.insert(
+            at: now,
+            bestMethodId: r.best.methodId,
+            bestValuePaise: r.best.valuePaise,
+            defaultValuePaise: r.best.valuePaise - r.best.savedVsDefaultPaise,
+          ),
+        );
+    return r;
+  }
+
+  @override
+  Future<void> confirmPayment(
+    Purchase purchase, {
+    required String methodId,
+  }) async {
+    final now = _clock();
+    final w = await wallet();
+    final s = await tracker();
+    final c = await catalogue.current();
+    final r = _recommend(purchase, w, s, c, purchase.at);
+    final options = [r.best, ...r.others];
+    final used = options.where((o) => o.methodId == methodId).firstOrNull;
+    final defaultValue = r.best.valuePaise - r.best.savedVsDefaultPaise;
+
+    // Terms of the method actually used: rewards and the offer it got.
+    final card = w.card(methodId);
+    final method = card != null
+        ? Method.card(card, c.card(card.catalogueCardId))
+        : _accountMethod(w, methodId);
+    final t = method == null
+        ? null
+        : score(method, purchase, w, s, c, purchase.at);
+
+    final defaultCard = w.defaultCard;
+    final extra = card != null && card.paysInFull && defaultCard != null
+        ? daysToPay(purchase.at, card) - daysToPay(purchase.at, defaultCard)
+        : 0;
+
+    final m = purchase.merchant;
+    final id = '${now.microsecondsSinceEpoch}';
+    await db
+        .into(db.payments)
+        .insert(
+          PaymentsCompanion.insert(
+            id: id,
+            at: purchase.at,
+            amountPaise: purchase.amountPaise,
+            merchantName: m.name,
+            upiId: Value(m.upiId),
+            mcc: Value(m.mcc),
+            category: m.category.name,
+            confidence: Value(m.confidence),
+            isPerson: Value(m.isPerson),
+            channel: purchase.channel.name,
+            isInternational: Value(purchase.isInternational),
+            methodId: methodId,
+            offerId: Value(t?.offer?.id),
+            usedValuePaise: used?.valuePaise ?? 0,
+            bestValuePaise: r.best.valuePaise,
+            defaultValuePaise: defaultValue,
+            rewardsPaise: t?.rewards ?? 0,
+            extraDays: Value(extra > 0 ? extra : 0),
+          ),
+        );
+    if (card != null) {
+      final rules = c.card(card.catalogueCardId);
+      final pay = ConfirmedPayment(
+        id: id,
+        purchase: purchase,
+        methodId: methodId,
+        offerId: t?.offer?.id,
+      );
+      if (rules != null && card.pointsBalance != null) {
+        final pts = pointsEarned(pay, card, rules, s, w, c);
+        if (pts > 0) {
+          await (db.update(db.cards)..where((x) => x.id.equals(card.id))).write(
+            CardsCompanion(pointsBalance: Value(card.pointsBalance! + pts)),
+          );
+        }
+      }
+    }
+  }
+
+  @override
+  Future<void> setMerchantCategory(Merchant merchant, SpendCategory category) =>
+      db
+          .into(db.merchantOverrides)
+          .insertOnConflictUpdate(
+            MerchantOverridesCompanion.insert(
+              payeeKey: _payeeKey(merchant),
+              category: category.name,
+            ),
+          );
+
+  // --- Cards and accounts ---
+
+  @override
+  Stream<List<UserCard>> watchCards() =>
+      db.select(db.cards).watch().map((rows) => rows.map(_card).toList());
+
+  @override
+  Future<List<CatalogueCardSummary>> searchCatalogue(String query) async {
+    final q = query.toLowerCase().trim();
+    final c = await catalogue.current();
+    return [
+      for (final card in c.cards)
+        if (q.isEmpty || card.label.toLowerCase().contains(q)) card.summary,
+    ];
+  }
+
+  @override
+  Future<void> saveCard(UserCard card) => db.transaction(() async {
+    if (card.isDefault) {
+      await db
+          .update(db.cards)
+          .write(const CardsCompanion(isDefault: Value(false)));
+    }
+    await db
+        .into(db.cards)
+        .insertOnConflictUpdate(
+          CardsCompanion.insert(
+            id: card.id,
+            catalogueCardId: card.catalogueCardId,
+            bank: card.bank,
+            name: card.name,
+            last4: card.last4,
+            network: card.network.name,
+            billingDay: card.billingDay,
+            dueDay: card.dueDay,
+            anniversaryMonth: card.anniversaryMonth,
+            isDefault: Value(card.isDefault),
+            paysInFull: Value(card.paysInFull),
+            upiLinked: Value(card.upiLinked),
+            pointsBalance: Value(card.pointsBalance),
+          ),
+        );
+  });
+
+  @override
+  Future<void> removeCard(String cardId) =>
+      (db.delete(db.cards)..where((c) => c.id.equals(cardId))).go();
+
+  @override
+  Future<List<MilestoneStatus>> milestones(String cardId) async {
+    final w = await wallet();
+    final card = w.card(cardId);
+    if (card == null) return const [];
+    return milestoneStatuses(
+      card,
+      await tracker(),
+      await catalogue.current(),
+      _clock(),
+    );
+  }
+
+  @override
+  Future<List<CapStatus>> caps(String cardId) async {
+    final w = await wallet();
+    final card = w.card(cardId);
+    if (card == null) return const [];
+    return capStatuses(
+      card,
+      await tracker(),
+      w,
+      await catalogue.current(),
+      _clock(),
+    );
+  }
+
+  @override
+  Stream<List<BankAccount>> watchAccounts() =>
+      db.select(db.accounts).watch().map((rows) => rows.map(_account).toList());
+
+  @override
+  Future<void> saveAccount(BankAccount account) => db.transaction(() async {
+    if (account.isDefault) {
+      await db
+          .update(db.accounts)
+          .write(const AccountsCompanion(isDefault: Value(false)));
+    }
+    await db
+        .into(db.accounts)
+        .insertOnConflictUpdate(
+          AccountsCompanion.insert(
+            id: account.id,
+            bank: account.bank,
+            label: account.label,
+            hasDebitCard: Value(account.hasDebitCard),
+            upiEnabled: Value(account.upiEnabled),
+            isDefault: Value(account.isDefault),
+          ),
+        );
+  });
+
+  @override
+  Future<void> removeAccount(String accountId) =>
+      (db.delete(db.accounts)..where((a) => a.id.equals(accountId))).go();
+
+  // --- Alerts and changes ---
+
+  @override
+  Stream<List<ClutchAlert>> watchAlerts() => _watch(() => _alerts(_clock()));
+
+  /// Due alerts not dismissed, plus priced changes from the last catalogue update.
+  Future<List<ClutchAlert>> _alerts(DateTime now) async {
+    final dismissed = (await (db.select(
+      db.seenAlerts,
+    )..where((a) => a.dismissed.equals(true))).get()).map((a) => a.id).toSet();
+    final alerts = dueAlerts(
+      await tracker(),
+      await wallet(),
+      await catalogue.current(),
+      now,
+    );
+    final changes = {for (final ch in await _changes(now)) ch.id: ch};
+    return [
+      for (final a in alerts)
+        if (!dismissed.contains(a.id))
+          a.kind == AlertKind.bankChange &&
+                  changes[a.id.replaceFirst('change-', '')] != null
+              ? _withImpact(a, changes[a.id.replaceFirst('change-', '')]!)
+              : a,
+      for (final ch in changes.values)
+        if (!alerts.any((a) => a.id == 'change-${ch.id}') &&
+            !dismissed.contains('change-${ch.id}'))
+          ClutchAlert(
+            id: 'change-${ch.id}',
+            kind: AlertKind.bankChange,
+            title: '${ch.cardLabel} rules changed',
+            body: ch.headline,
+            actionLabel: 'See what it costs you',
+            deepLink: '/bank-change/${ch.id}',
+            createdAt: now,
+            impactPaisePerYear: ch.impactPaisePerYear,
+          ),
+    ]..sort((a, b) => _rank(a).compareTo(_rank(b)));
+  }
+
+  static int _rank(ClutchAlert a) => switch (a.kind) {
+    AlertKind.dueDate => 0,
+    AlertKind.bankChange => 1,
+    AlertKind.renewalFee => 2,
+    AlertKind.pointsExpiring => 3,
+    AlertKind.milestoneClose => 4,
+    AlertKind.capNearlyUsed => 5,
+  };
+
+  ClutchAlert _withImpact(ClutchAlert a, BankChange ch) => ClutchAlert(
+    id: a.id,
+    kind: a.kind,
+    title: a.title,
+    body: a.body,
+    actionLabel: a.actionLabel,
+    deepLink: a.deepLink,
+    createdAt: a.createdAt,
+    impactPaisePerYear: ch.impactPaisePerYear,
+  );
+
+  /// Announced changes (priced against the current rules) plus rule changes
+  /// between the previous and current catalogue.
+  Future<List<BankChange>> _changes(DateTime now) async {
+    final c = await catalogue.current();
+    final prev = await catalogue.previous();
+    final w = await wallet();
+    final s = await tracker();
+    final withoutAnnounced = Catalogue(
+      version: c.version,
+      generatedAt: c.generatedAt,
+      mccCategories: c.mccCategories,
+      upiCreditBlockedMccs: c.upiCreditBlockedMccs,
+      merchants: c.merchants,
+      cards: c.cards,
+      offers: c.offers,
+    );
+    return [
+      ...priceChanges(withoutAnnounced, c, s, w, now),
+      if (prev != null)
+        ...priceChanges(
+          prev,
+          c,
+          s,
+          w,
+          now,
+        ).where((ch) => !c.changes.any((x) => x.id == ch.id)),
+    ];
+  }
+
+  @override
+  Future<BankChange> bankChange(String id) async {
+    final all = await _changes(_clock());
+    return all.firstWhere(
+      (ch) => ch.id == id,
+      orElse: () => throw StateError('No bank change $id'),
+    );
+  }
+
+  /// Alerts not yet sent as notifications; marks them as sent.
+  Future<List<ClutchAlert>> takeUnnotifiedAlerts() async {
+    final seen = (await db.select(db.seenAlerts).get())
+        .map((a) => a.id)
+        .toSet();
+    final fresh = [
+      for (final a in await _alerts(_clock()))
+        if (!seen.contains(a.id)) a,
+    ];
+    for (final a in fresh) {
+      await db
+          .into(db.seenAlerts)
+          .insertOnConflictUpdate(SeenAlertsCompanion.insert(id: a.id));
+    }
+    return fresh;
+  }
+
+  /// Marks an alert as handled so it stops showing.
+  Future<void> dismissAlert(String id) => db
+      .into(db.seenAlerts)
+      .insertOnConflictUpdate(
+        SeenAlertsCompanion.insert(id: id, dismissed: const Value(true)),
+      );
+
+  // --- Offers and insights ---
+
+  @override
+  Future<List<OfferSummary>> offers({String? query}) async {
+    final c = await catalogue.current();
+    final w = await wallet();
+    final today = dateOnly(_clock());
+    final q = query?.toLowerCase().trim() ?? '';
+    final names = {for (final m in c.merchants) m.id: m.names.first};
+    final out = <OfferSummary>[];
+    for (final o in c.offers) {
+      if (o.validTo.isBefore(today)) continue;
+      final merchant = names[o.merchant] ?? o.merchant;
+      if (q.isNotEmpty && !merchant.toLowerCase().contains(q)) continue;
+      out.add(
+        OfferSummary(
+          id: o.id,
+          merchant: merchant,
+          bank: o.bank,
+          headline: o.title,
+          validTo: o.validTo,
+          eligibleCardLabels: [
+            for (final card in w.cards)
+              if (o.instrument == OfferInstrument.credit &&
+                  card.bank.toLowerCase() == o.bank.toLowerCase() &&
+                  (o.cardIds.isEmpty ||
+                      o.cardIds.contains(card.catalogueCardId)))
+                card.label,
+            for (final a in w.accounts)
+              if (o.instrument != OfferInstrument.credit &&
+                  a.bank.toLowerCase() == o.bank.toLowerCase())
+                a.label,
+          ],
+          minSpendPaise: o.minTxnPaise,
+          maxDiscountPaise: o.maxPaise,
+          sourceUrl: o.source.url,
+          checkedAt: o.source.verifiedAt,
+        ),
+      );
+    }
+    out.sort((a, b) => a.validTo.compareTo(b.validTo));
+    return out;
+  }
+
+  @override
+  Stream<InsightsSummary> watchInsights(Period period) => _watch(() async {
+    final now = _clock();
+    final from = switch (period) {
+      Period.month => DateTime(now.year, now.month),
+      Period.quarter => calendarQuarter(now).start,
+      Period.year => DateTime(now.year),
+    };
+    final rows = (await db.select(db.payments).get())
+        .where((p) => !p.at.isBefore(from))
+        .toList();
+    final w = await wallet();
+    final labels = {for (final c in w.cards) c.id: c.label};
+    for (final a in w.accounts) {
+      for (final k in [
+        MethodKind.upiFromAccount,
+        MethodKind.debitCard,
+        MethodKind.netBanking,
+      ]) {
+        labels[accountMethodId(a, k)] = a.label;
+      }
+    }
+    final byCategory = <SpendCategory, int>{};
+    final byCard = <String, int>{};
+    for (final p in rows) {
+      final cat = SpendCategory.values.byName(p.category);
+      byCategory[cat] = (byCategory[cat] ?? 0) + p.amountPaise;
+      final label = labels[p.methodId] ?? 'Removed card';
+      byCard[label] = (byCard[label] ?? 0) + p.amountPaise;
+    }
+    return InsightsSummary(
+      period: period,
+      spendPaise: rows.fold(0, (a, p) => a + p.amountPaise),
+      rewardsPaise: rows.fold(0, (a, p) => a + p.rewardsPaise),
+      savedPaise: rows.fold(0, (a, p) => a + _saved(p)),
+      missedPaise: rows.fold(
+        0,
+        (a, p) => a + (p.bestValuePaise - p.usedValuePaise).clamp(0, 1 << 40),
+      ),
+      byCategory: byCategory,
+      byCard: byCard,
+      atRiskPaise: await _atRisk(now),
+      extraDaysToPay: rows.fold(0, (a, p) => a + p.extraDays),
+    );
+  });
+
+  /// Card checkup: fees not on track to be waived + points expiring in 60
+  /// days + milestone value off pace.
+  Future<int> _atRisk(DateTime now) async {
+    final w = await wallet();
+    final s = await tracker();
+    final c = await catalogue.current();
+    var risk = 0;
+    for (final card in w.cards) {
+      final rules = c.card(card.catalogueCardId);
+      if (rules == null) continue;
+      final statuses = milestoneStatuses(card, s, c, now);
+      for (var i = 0; i < rules.milestones.length; i++) {
+        final st = statuses[i];
+        if (!st.onTrack && st.remainingPaise > 0) {
+          risk += rules.milestones[i].valuePaise ?? 0;
+        }
+      }
+      if (statuses.length > rules.milestones.length) {
+        final fee = statuses.last;
+        if (!fee.onTrack && fee.remainingPaise > 0) {
+          risk += rules.fee.annualPaise ?? 0;
+        }
+      }
+    }
+    for (final lot in s.expiringPoints) {
+      if (daysBetween(now, lot.expiresOn) > 60) continue;
+      final card = w.card(lot.cardId);
+      final rules = card == null ? null : c.card(card.catalogueCardId);
+      if (rules != null) risk += lot.points * pointValue(rules, w.pointRoute);
+    }
+    return risk;
+  }
+
+  @override
+  Future<({String version, DateTime fetchedAt})> catalogueInfo() =>
+      catalogue.info();
+
+  // --- helpers ---
+
+  Recommendation _recommend(
+    Purchase p,
+    Wallet w,
+    TrackerState s,
+    Catalogue c,
+    DateTime now,
+  ) => engine.recommend(p, w, s, c, now);
+
+  static int _saved(Payment p) =>
+      (p.usedValuePaise - p.defaultValuePaise).clamp(0, 1 << 40);
+
+  Method? _accountMethod(Wallet w, String methodId) {
+    final i = methodId.lastIndexOf(':');
+    if (i < 0) return null;
+    final a = w.accounts
+        .where((a) => a.id == methodId.substring(0, i))
+        .firstOrNull;
+    if (a == null) return null;
+    final kind = switch (methodId.substring(i + 1)) {
+      'upi' => MethodKind.upiFromAccount,
+      'debit' => MethodKind.debitCard,
+      _ => MethodKind.netBanking,
+    };
+    return Method.account(a, kind);
+  }
+
+  Future<MilestoneStatus?> _nextMilestone(DateTime now) async {
+    final w = await wallet();
+    final s = await tracker();
+    final c = await catalogue.current();
+    MilestoneStatus? best;
+    for (final card in w.cards) {
+      for (final m in milestoneStatuses(card, s, c, now)) {
+        if (m.remainingPaise <= 0) continue;
+        if (best == null || m.progress > best.progress) best = m;
+      }
+    }
+    return best;
+  }
+
+  /// Best card per category today, for a typical ₹1,000 payment at a shop.
+  Future<List<CategoryPick>> _picks(DateTime now) async {
+    final w = await wallet();
+    if (w.cards.isEmpty) return const [];
+    final s = await tracker();
+    final c = await catalogue.current();
+    const amount = 100000;
+    return [
+      for (final cat in pickCategories)
+        () {
+          final r = _recommend(
+            Purchase(
+              amountPaise: amount,
+              merchant: Merchant(name: cat.name, category: cat),
+              channel: PayChannel.cardTap,
+              at: now,
+            ),
+            Wallet(cards: w.cards, pointRoute: w.pointRoute),
+            s,
+            c,
+            now,
+          );
+          return CategoryPick(
+            category: cat,
+            cardLabel: r.best.label,
+            bank: r.best.bank,
+            rateLabel: r.best.offerLabel != null
+                ? 'Offer'
+                : pctLabel(r.best.valuePaise * 10000 ~/ amount),
+          );
+        }(),
+    ];
+  }
+
+  Future<Merchant> _withOverride(Merchant m) async {
+    final o = await (db.select(
+      db.merchantOverrides,
+    )..where((x) => x.payeeKey.equals(_payeeKey(m)))).getSingleOrNull();
+    if (o == null) return m;
+    return Merchant(
+      name: m.name,
+      category: SpendCategory.values.byName(o.category),
+      upiId: m.upiId,
+      mcc: m.mcc,
+      confidence: 1.0,
+      isPerson: m.isPerson,
+      qrAmountPaise: m.qrAmountPaise,
+    );
+  }
+
+  static String _payeeKey(Merchant m) =>
+      (m.upiId ?? m.name).toLowerCase().trim();
+
+  static UserCard _card(Card r) => UserCard(
+    id: r.id,
+    catalogueCardId: r.catalogueCardId,
+    bank: r.bank,
+    name: r.name,
+    last4: r.last4,
+    network: CardNetwork.values.byName(r.network),
+    billingDay: r.billingDay,
+    dueDay: r.dueDay,
+    anniversaryMonth: r.anniversaryMonth,
+    isDefault: r.isDefault,
+    paysInFull: r.paysInFull,
+    upiLinked: r.upiLinked,
+    pointsBalance: r.pointsBalance,
+  );
+
+  static BankAccount _account(Account r) => BankAccount(
+    id: r.id,
+    bank: r.bank,
+    label: r.label,
+    hasDebitCard: r.hasDebitCard,
+    upiEnabled: r.upiEnabled,
+    isDefault: r.isDefault,
+  );
+
+  static ConfirmedPayment _payment(Payment r) => ConfirmedPayment(
+    id: r.id,
+    methodId: r.methodId,
+    offerId: r.offerId,
+    purchase: Purchase(
+      amountPaise: r.amountPaise,
+      at: r.at,
+      channel: PayChannel.values.byName(r.channel),
+      isInternational: r.isInternational,
+      merchant: Merchant(
+        name: r.merchantName,
+        category: SpendCategory.values.byName(r.category),
+        upiId: r.upiId,
+        mcc: r.mcc,
+        confidence: r.confidence,
+        isPerson: r.isPerson,
+      ),
+    ),
+  );
+}

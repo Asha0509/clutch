@@ -16,6 +16,7 @@ export 'src/score.dart'
         ZeroReason,
         score,
         earn,
+        spendIn,
         pointValue,
         merchantIdOf,
         pctLabel;
