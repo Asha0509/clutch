@@ -1,0 +1,12 @@
+# Verification fixes to apply
+- ALL: drop 6012 from cash/quasi-cash mappings (not a cash-advance MCC; my brief's error)
+- hdfc-millennia: forex_markup_pct → remove (blank cell in Millennia row); networks → [] (only stale uncited AMP page); utilities mapping 4900 only → note
+- axis-flipkart: no mismatch (31). Gap: "Stoga by FITPASS" in preferred list not modelled. 4% rate source = T&C, not merchants PDF.
+- axis-ace: no mismatch (35). Add 4784 (tolls) to reward_excluded_mcc (bank excludes tolls; standard code). Gap note: gift cards no code.
+- amex-mrcc: no mismatch (14). Cite SFC PDF for forex via new card.sources[] (https://www.americanexpress.com/content/dam/amex/in/legal-disclosures/Schedule-of-Fee-and-Charges.pdf).
+- SCHEMA: add optional card.sources[] (supporting docs for card-level facts: forex, min_txn, exclusions, networks).
+- sbi-simplyclick: no mismatch (34). sources[] += MITC https://www.sbicard.com/en/most-important-terms-and-conditions.page (forex). Gaps: 10X only in INR; "online" depends on acquirer flag; fuel MCC exclusion over-excludes online fuel; networks basis is "accepts Visa/MasterCard" (weak).
+- hdfc-swiggy: no mismatch (27). fee.source → product page https://www.hdfc.bank.in/credit-cards/swiggy-hdfc-bank-credit-card (₹500 not in T&C). Gaps: Ajio only 5399; gift card/grocery on 5% merchants earn 0 not modelled; 6012 removal (global).
+- tata-neu: no mismatch (56). sources[] MITC. Gaps: EMI on partner brand earns 1.5% not 5% (over-estimate).
+- idfc: no mismatch (24). Gaps: rent fee domestic only.
+- icici: no mismatch (23). sources[] MITC. Gaps: MITC footnote says 3.50% CCF vs fee table 1.99%; points rounded down per txn.
