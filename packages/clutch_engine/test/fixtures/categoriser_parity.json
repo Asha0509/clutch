@@ -1,0 +1,252 @@
+[
+ {
+  "name": "Patel Baba General Store",
+  "category": "grocery",
+  "confidence": 0.9756288432698381
+ },
+ {
+  "name": "BCC Model School",
+  "category": "education",
+  "confidence": 0.9994045443094937
+ },
+ {
+  "name": "Daj Jewellers",
+  "category": "jewellery",
+  "confidence": 0.996921986315054
+ },
+ {
+  "name": "MSW College Satara",
+  "category": "education",
+  "confidence": 0.9861329564046535
+ },
+ {
+  "name": "Himachal Crockery House",
+  "category": "travel",
+  "confidence": 0.3475272234917078
+ },
+ {
+  "name": "Darja Misal",
+  "category": "dining",
+  "confidence": 0.9271532723377024
+ },
+ {
+  "name": "M/s. Shivan Auto Centre",
+  "category": "other",
+  "confidence": 0.7750937106932272
+ },
+ {
+  "name": "Ekalavya Shikshan Sanstha",
+  "category": "education",
+  "confidence": 0.3548504738927911
+ },
+ {
+  "name": "Tirupati Medical and General Stores",
+  "category": "pharmacy",
+  "confidence": 0.5792988049390881
+ },
+ {
+  "name": "Kayosm",
+  "category": "fashion",
+  "confidence": 0.30145366867018863
+ },
+ {
+  "name": "Pearls Boutique",
+  "category": "fashion",
+  "confidence": 0.8540714153832337
+ },
+ {
+  "name": "Jai Mata Di",
+  "category": "dining",
+  "confidence": 0.5083842557462854
+ },
+ {
+  "name": "Rajpurohit Bakery",
+  "category": "grocery",
+  "confidence": 0.6879150749168083
+ },
+ {
+  "name": "Army Public School, Pune",
+  "category": "education",
+  "confidence": 0.9732517083216541
+ },
+ {
+  "name": "GMC Nursing Hostel",
+  "category": "pharmacy",
+  "confidence": 0.6582637284585422
+ },
+ {
+  "name": "PVG's College of Engineering and Technology",
+  "category": "education",
+  "confidence": 0.9955753182160494
+ },
+ {
+  "name": "Dr. Tiwari Clinic",
+  "category": "pharmacy",
+  "confidence": 0.9998930406249684
+ },
+ {
+  "name": "Nice Stationery",
+  "category": "other",
+  "confidence": 0.9606229504147906
+ },
+ {
+  "name": "Kukreja Store",
+  "category": "grocery",
+  "confidence": 0.6725003688508752
+ },
+ {
+  "name": "Cakes",
+  "category": "grocery",
+  "confidence": 0.9684146078267617
+ },
+ {
+  "name": "MPS CBSE Natwar Parekh Compound",
+  "category": "education",
+  "confidence": 0.26832789099975485
+ },
+ {
+  "name": "Shivraj Higher Primary School",
+  "category": "education",
+  "confidence": 0.9963243681477709
+ },
+ {
+  "name": "Nav Krishna Valley School",
+  "category": "education",
+  "confidence": 0.9931861629977247
+ },
+ {
+  "name": "Aviraj Creations",
+  "category": "fashion",
+  "confidence": 0.7581321222993017
+ },
+ {
+  "name": "Maruti Air Couriers and Cargo",
+  "category": "government",
+  "confidence": 0.6231352618883733
+ },
+ {
+  "name": "Mittal Communication",
+  "category": "telecom",
+  "confidence": 0.4726368861013121
+ },
+ {
+  "name": "Bakare Super Market",
+  "category": "grocery",
+  "confidence": 0.9992473950622439
+ },
+ {
+  "name": "NZO",
+  "category": "dining",
+  "confidence": 0.46555629423673506
+ },
+ {
+  "name": "Saraswati Mandir School",
+  "category": "education",
+  "confidence": 0.99952966133374
+ },
+ {
+  "name": "New Noor Hospital",
+  "category": "pharmacy",
+  "confidence": 0.9960867184982978
+ },
+ {
+  "name": "Infinity's Dental Planet",
+  "category": "pharmacy",
+  "confidence": 0.5930318956602102
+ },
+ {
+  "name": "Lokmanya Tilak college",
+  "category": "education",
+  "confidence": 0.9725220582866569
+ },
+ {
+  "name": "Karyalaya Nagar Palika Office municipality",
+  "category": "government",
+  "confidence": 0.9983617961919181
+ },
+ {
+  "name": "Chatori Gali",
+  "category": "dining",
+  "confidence": 0.6763578838185258
+ },
+ {
+  "name": "Shri Ramdev Marble Traders",
+  "category": "grocery",
+  "confidence": 0.574243440200053
+ },
+ {
+  "name": "Metrocity Sports and Health Club",
+  "category": "entertainment",
+  "confidence": 0.9826789590979202
+ },
+ {
+  "name": "New Taj Fancy Store Cloth House",
+  "category": "fashion",
+  "confidence": 0.9812940765818076
+ },
+ {
+  "name": "Guru Kipa Bhaban",
+  "category": "travel",
+  "confidence": 0.3121415058835403
+ },
+ {
+  "name": "Airtel / Jio",
+  "category": "telecom",
+  "confidence": 0.9940380874469847
+ },
+ {
+  "name": "Aaria Residency",
+  "category": "travel",
+  "confidence": 0.9592126218995172
+ },
+ {
+  "name": "Starbucks",
+  "category": "dining",
+  "confidence": 0.823819312015842
+ },
+ {
+  "name": "Pizza Hut",
+  "category": "dining",
+  "confidence": 0.9869558574007791
+ },
+ {
+  "name": "Apple Music",
+  "category": "electronics",
+  "confidence": 0.7775397939234018
+ },
+ {
+  "name": "CESC",
+  "category": "education",
+  "confidence": 0.43785907072365954
+ },
+ {
+  "name": "Social",
+  "category": "entertainment",
+  "confidence": 0.408053709525895
+ },
+ {
+  "name": "Tata Play Fiber",
+  "category": "entertainment",
+  "confidence": 0.24976746657872295
+ },
+ {
+  "name": "Metro Cash and Carry",
+  "category": "grocery",
+  "confidence": 0.46979389877691813
+ },
+ {
+  "name": "BlueStone",
+  "category": "dining",
+  "confidence": 0.4859777457460312
+ },
+ {
+  "name": "Disney+ Hotstar",
+  "category": "dining",
+  "confidence": 0.3759661918588289
+ },
+ {
+  "name": "KSRTC",
+  "category": "travel",
+  "confidence": 0.7384485130090932
+ }
+]

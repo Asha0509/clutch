@@ -1,0 +1,498 @@
+name,category
+BigBasket,grocery
+Blinkit,grocery
+Zepto,grocery
+Swiggy Instamart,grocery
+DMart,grocery
+Reliance Fresh,grocery
+Reliance Smart,grocery
+More Supermarket,grocery
+Spencer's,grocery
+Star Bazaar,grocery
+Nature's Basket,grocery
+JioMart,grocery
+Grofers,grocery
+Ratnadeep,grocery
+Nilgiris,grocery
+Heritage Fresh,grocery
+Easyday,grocery
+Vishal Mega Mart,grocery
+Big Bazaar,grocery
+Spar Hypermarket,grocery
+Lulu Hypermarket,grocery
+Metro Cash and Carry,grocery
+Walmart Best Price,grocery
+Amazon Fresh,grocery
+Flipkart Minutes,grocery
+Milkbasket,grocery
+Country Delight,grocery
+Licious,grocery
+FreshToHome,grocery
+Daily Ninja,grocery
+Kirana Store,grocery
+Haldiram's,grocery
+Bikanervala,grocery
+Mother Dairy,grocery
+Amul Parlour,grocery
+Nandini Milk Parlour,grocery
+Aavin,grocery
+Chitale Bandhu,grocery
+Theobroma,grocery
+Monginis,grocery
+Swiggy,dining
+Zomato,dining
+Domino's Pizza,dining
+Pizza Hut,dining
+McDonald's,dining
+KFC,dining
+Burger King,dining
+Subway,dining
+Starbucks,dining
+Cafe Coffee Day,dining
+Chaayos,dining
+Third Wave Coffee,dining
+Blue Tokai,dining
+Barbeque Nation,dining
+Haldiram Restaurant,dining
+Wow Momo,dining
+Behrouz Biryani,dining
+Faasos,dining
+Box8,dining
+EatSure,dining
+Rebel Foods,dining
+Paradise Biryani,dining
+Saravana Bhavan,dining
+Adyar Ananda Bhavan,dining
+MTR,dining
+A2B,dining
+Social,dining
+Mainland China,dining
+Punjab Grill,dining
+Taco Bell,dining
+Dunkin,dining
+Baskin Robbins,dining
+Naturals Ice Cream,dining
+Keventers,dining
+Chai Point,dining
+Sagar Ratna,dining
+Bikanervala Restaurant,dining
+Copper Chimney,dining
+Dineout,dining
+EazyDiner,dining
+Magicpin,dining
+La Pino'z Pizza,dining
+Burger Singh,dining
+Biryani By Kilo,dining
+Meghana Foods,dining
+Truffles,dining
+Theka Coffee,dining
+Indian Oil,fuel
+IndianOil,fuel
+IOCL,fuel
+HP Petrol Pump,fuel
+Hindustan Petroleum,fuel
+HPCL,fuel
+Bharat Petroleum,fuel
+BPCL,fuel
+Nayara Energy,fuel
+Shell,fuel
+Jio-bp,fuel
+Reliance Petrol Pump,fuel
+Essar Petrol,fuel
+IndianOil Petrol Pump,fuel
+Bharat Petroleum Fuel Station,fuel
+HP Fuel Station,fuel
+Indane Gas,fuel
+HP Gas,fuel
+Bharatgas,fuel
+Ather Grid,fuel
+Tata Power EZ Charge,fuel
+Statiq,fuel
+Croma,electronics
+Reliance Digital,electronics
+Vijay Sales,electronics
+Poorvika,electronics
+Sangeetha Mobiles,electronics
+Apple Store,electronics
+Samsung SmartCafe,electronics
+Mi Store,electronics
+Xiaomi,electronics
+OnePlus,electronics
+Lenovo,electronics
+HP World,electronics
+Dell Exclusive Store,electronics
+Bajaj Electronics,electronics
+Girias,electronics
+Pai International,electronics
+Ezone,electronics
+Great Eastern,electronics
+Next Retail,electronics
+Sony Center,electronics
+LG Brand Shop,electronics
+Boat Lifestyle,electronics
+Noise,electronics
+Amazon,electronics
+Flipkart,electronics
+Tata Croma,electronics
+Unboxed,electronics
+iPlanet,electronics
+Imagine Apple,electronics
+Lot Mobiles,electronics
+Big C Mobiles,electronics
+Myntra,fashion
+Ajio,fashion
+Westside,fashion
+Zudio,fashion
+Max Fashion,fashion
+Pantaloons,fashion
+Lifestyle,fashion
+Shoppers Stop,fashion
+Trends,fashion
+Reliance Trends,fashion
+H&M,fashion
+Zara,fashion
+Uniqlo,fashion
+Marks & Spencer,fashion
+Levi's,fashion
+Allen Solly,fashion
+Peter England,fashion
+Van Heusen,fashion
+Louis Philippe,fashion
+Raymond,fashion
+Manyavar,fashion
+FabIndia,fashion
+Biba,fashion
+W for Woman,fashion
+Aurelia,fashion
+Bata,fashion
+Metro Shoes,fashion
+Mochi,fashion
+Puma,fashion
+Adidas,fashion
+Nike,fashion
+Decathlon,fashion
+Nykaa Fashion,fashion
+Tata CLiQ,fashion
+Meesho,fashion
+Snitch,fashion
+The Souled Store,fashion
+Bewakoof,fashion
+Libas,fashion
+Global Desi,fashion
+Jockey,fashion
+Liberty Shoes,fashion
+Woodland,fashion
+Red Tape,fashion
+Campus Shoes,fashion
+Kalyan Silks,fashion
+Pothys,fashion
+Nalli,fashion
+RmKV,fashion
+MakeMyTrip,travel
+Goibibo,travel
+Cleartrip,travel
+Yatra,travel
+EaseMyTrip,travel
+IRCTC,travel
+Indian Railways,travel
+IndiGo,travel
+Air India,travel
+Air India Express,travel
+Akasa Air,travel
+SpiceJet,travel
+Vistara,travel
+redBus,travel
+AbhiBus,travel
+Uber,travel
+Ola,travel
+Rapido,travel
+BluSmart,travel
+Namma Yatri,travel
+Taj Hotels,travel
+OYO,travel
+Treebo,travel
+FabHotels,travel
+Marriott,travel
+ITC Hotels,travel
+Lemon Tree,travel
+Ginger Hotels,travel
+Airbnb,travel
+Booking.com,travel
+Agoda,travel
+Zoomcar,travel
+Revv,travel
+Delhi Metro,travel
+Mumbai Metro,travel
+BMTC,travel
+KSRTC,travel
+MSRTC,travel
+TSRTC,travel
+Thomas Cook,travel
+SOTC,travel
+Ixigo,travel
+ConfirmTkt,travel
+FASTag,travel
+BESCOM,utilities
+Tata Power,utilities
+Adani Electricity,utilities
+BSES Rajdhani,utilities
+BSES Yamuna,utilities
+MSEDCL,utilities
+TANGEDCO,utilities
+TNEB,utilities
+KSEB,utilities
+CESC,utilities
+UPPCL,utilities
+Torrent Power,utilities
+APSPDCL,utilities
+TSSPDCL,utilities
+PSPCL,utilities
+DHBVN,utilities
+Mahanagar Gas,utilities
+Indraprastha Gas,utilities
+IGL,utilities
+Gujarat Gas,utilities
+Adani Total Gas,utilities
+Delhi Jal Board,utilities
+BWSSB,utilities
+Hyderabad Water Board,utilities
+Piped Gas Bill,utilities
+Electricity Bill,utilities
+Water Bill,utilities
+Airtel,telecom
+Jio,telecom
+Reliance Jio,telecom
+Vodafone Idea,telecom
+Vi,telecom
+BSNL,telecom
+MTNL,telecom
+ACT Fibernet,telecom
+Hathway,telecom
+Tata Play,telecom
+Dish TV,telecom
+Sun Direct,telecom
+Airtel Xstream,telecom
+JioFiber,telecom
+Excitel,telecom
+You Broadband,telecom
+Airtel Digital TV,telecom
+Tata Play Fiber,telecom
+Mobile Recharge,telecom
+DTH Recharge,telecom
+NoBroker,rent
+NoBroker Rent,rent
+Housing.com,rent
+MagicBricks Rent,rent
+Nestaway,rent
+Stanza Living,rent
+Zolo,rent
+CRED RentPay,rent
+RentPay,rent
+Rent Payment,rent
+Landlord Rent,rent
+PG Rent,rent
+House Owner,rent
+Society Maintenance,rent
+MyGate,rent
+NoBrokerHood,rent
+ApnaComplex,rent
+LIC,insurance
+Life Insurance Corporation,insurance
+HDFC Life,insurance
+ICICI Prudential,insurance
+SBI Life,insurance
+Max Life,insurance
+Bajaj Allianz,insurance
+Tata AIA,insurance
+Star Health,insurance
+Niva Bupa,insurance
+Care Health,insurance
+ICICI Lombard,insurance
+HDFC Ergo,insurance
+Digit Insurance,insurance
+Acko,insurance
+PolicyBazaar,insurance
+New India Assurance,insurance
+United India Insurance,insurance
+Kotak Life,insurance
+Aditya Birla Health,insurance
+BYJU'S,education
+Unacademy,education
+Physics Wallah,education
+Vedantu,education
+upGrad,education
+Simplilearn,education
+Coursera,education
+Udemy,education
+Great Learning,education
+Aakash Institute,education
+Allen Career Institute,education
+FIITJEE,education
+Resonance,education
+Delhi Public School,education
+Kendriya Vidyalaya,education
+Ryan International School,education
+Amity University,education
+Manipal University,education
+VIT University,education
+SRM University,education
+Christ University,education
+Narayana School,education
+Sri Chaitanya,education
+School Fees,education
+College Fees,education
+Tuition Fees,education
+Duolingo,education
+Toppr,education
+Classplus,education
+Testbook,education
+Income Tax Department,government
+GST Payment,government
+Passport Seva,government
+MCD Property Tax,government
+BBMP Property Tax,government
+GHMC,government
+Municipal Corporation,government
+Traffic Challan,government
+e-Challan,government
+Parivahan,government
+RTO,government
+DigiLocker,government
+UIDAI,government
+India Post,government
+Post Office,government
+Indian Post Payments Bank,government
+Court Fees,government
+Stamp Duty,government
+Registration Fees,government
+EPFO,government
+BookMyShow,entertainment
+PVR,entertainment
+INOX,entertainment
+PVR INOX,entertainment
+Cinepolis,entertainment
+Carnival Cinemas,entertainment
+Netflix,entertainment
+Amazon Prime Video,entertainment
+Disney+ Hotstar,entertainment
+JioCinema,entertainment
+JioHotstar,entertainment
+SonyLIV,entertainment
+ZEE5,entertainment
+Spotify,entertainment
+YouTube Premium,entertainment
+Gaana,entertainment
+JioSaavn,entertainment
+Wonderla,entertainment
+Imagica,entertainment
+Smaaash,entertainment
+Timezone,entertainment
+Cult.fit,entertainment
+Cultfit,entertainment
+Gold's Gym,entertainment
+Anytime Fitness,entertainment
+Fitpass,entertainment
+Paytm Insider,entertainment
+District,entertainment
+Dream11,entertainment
+Steam,entertainment
+PlayStation Store,entertainment
+Xbox,entertainment
+Apple Music,entertainment
+Audible,entertainment
+Kindle,entertainment
+Apollo Pharmacy,pharmacy
+MedPlus,pharmacy
+Netmeds,pharmacy
+PharmEasy,pharmacy
+Tata 1mg,pharmacy
+1mg,pharmacy
+Wellness Forever,pharmacy
+Frank Ross,pharmacy
+Guardian Pharmacy,pharmacy
+Truemeds,pharmacy
+Apollo 24,pharmacy
+Apollo Hospitals,pharmacy
+Fortis,pharmacy
+Max Healthcare,pharmacy
+Manipal Hospitals,pharmacy
+Narayana Health,pharmacy
+Medanta,pharmacy
+AIIMS,pharmacy
+Dr Lal PathLabs,pharmacy
+Thyrocare,pharmacy
+Metropolis,pharmacy
+SRL Diagnostics,pharmacy
+Practo,pharmacy
+Lenskart,pharmacy
+Titan Eye Plus,pharmacy
+Clove Dental,pharmacy
+Cloudnine,pharmacy
+Rainbow Hospitals,pharmacy
+Aster Pharmacy,pharmacy
+Davaindia,pharmacy
+Tanishq,jewellery
+Kalyan Jewellers,jewellery
+Malabar Gold,jewellery
+Joyalukkas,jewellery
+PC Jeweller,jewellery
+Senco Gold,jewellery
+CaratLane,jewellery
+BlueStone,jewellery
+GRT Jewellers,jewellery
+Bhima Jewellers,jewellery
+Lalithaa Jewellery,jewellery
+Khazana Jewellery,jewellery
+Reliance Jewels,jewellery
+Mia by Tanishq,jewellery
+PN Gadgil,jewellery
+TBZ,jewellery
+Waman Hari Pethe,jewellery
+Orra,jewellery
+Augmont,jewellery
+MMTC-PAMP,jewellery
+Ikea,other
+Pepperfry,other
+Urban Ladder,other
+Home Centre,other
+HomeTown,other
+Asian Paints,other
+Berger Paints,other
+Nykaa,other
+Purplle,other
+Sugar Cosmetics,other
+Mamaearth,other
+Lakme Salon,other
+Naturals Salon,other
+Jawed Habib,other
+Urban Company,other
+Ferns N Petals,other
+IGP,other
+Archies,other
+Crossword,other
+Sapna Book House,other
+Higginbotham,other
+Hamleys,other
+FirstCry,other
+Hopscotch,other
+Titan,other
+Fastrack,other
+Casio,other
+Sharekhan,other
+Zerodha,other
+Groww,other
+CRED,other
+Paytm,other
+PhonePe,other
+Google Pay,other
+Amazon Pay,other
+Mobikwik,other
+Freecharge,other
+Pine Labs,other
+Cars24,other
+Spinny,other
+Ola Electric,other
+Hero MotoCorp,other
+Maruti Suzuki,other
+Tata Motors,other
+Mahindra,other
