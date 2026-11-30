@@ -1,0 +1,501 @@
+import 'dart:math';
+
+import 'package:clutch_contract/clutch_contract.dart';
+
+import 'periods.dart';
+import 'types.dart';
+import 'upi.dart';
+
+/// Fuel MCCs that fuel-surcharge waivers apply to.
+const fuelMccs = {'5541', '5542', '5983'};
+
+/// A way to pay: a card the user holds, or an account used as UPI / debit / net banking.
+class Method {
+  Method.card(UserCard this.card, this.rules)
+    : account = null,
+      kind = MethodKind.creditCard,
+      id = card.id;
+  Method.account(BankAccount this.account, this.kind)
+    : card = null,
+      rules = null,
+      id = accountMethodId(account, kind);
+
+  final String id;
+  final MethodKind kind;
+  final UserCard? card;
+  final CatalogueCard? rules;
+  final BankAccount? account;
+
+  String get bank => card?.bank ?? account!.bank;
+
+  String get label => switch (kind) {
+    MethodKind.creditCard => card!.label,
+    MethodKind.upiFromAccount => '${account!.label} · UPI',
+    MethodKind.debitCard => '${account!.label} · debit card',
+    MethodKind.netBanking => '${account!.label} · net banking',
+  };
+}
+
+/// Why a card earned nothing extra.
+enum ZeroReason { mccExcluded, underMinimum, capUsed }
+
+/// Reward units earned: paise for cashback rules, points for points rules.
+class Earned {
+  const Earned({
+    this.rule,
+    this.units = 0,
+    this.value = 0,
+    this.cappedUnits = 0,
+    this.baseRule,
+    this.baseValue = 0,
+    this.zeroReason,
+    this.capPeriod,
+  });
+
+  /// The rule that matched; null when nothing was earned.
+  final EarnRule? rule;
+
+  /// Units earned under [rule] (counted against its cap).
+  final int units;
+
+  /// ₹ value of [units], in paise.
+  final int value;
+
+  /// Units under [rule] that went to its cap (equal to [units] if capped).
+  final int cappedUnits;
+
+  /// The base rule that earned on the part over the cap.
+  final EarnRule? baseRule;
+  final int baseValue;
+  final ZeroReason? zeroReason;
+  final CapPeriod? capPeriod;
+
+  int get total => value + baseValue;
+}
+
+int pointValue(CatalogueCard c, String route) =>
+    c.pointValuePaise[route] ?? c.pointValuePaise.values.firstOrNull ?? 0;
+
+int ruleUnits(EarnRule r, int amountPaise) => r.isPoints
+    ? (r.perPaise == null || r.perPaise == 0
+          ? 0
+          : amountPaise ~/ r.perPaise! * r.points!)
+    : amountPaise * (r.rateBp ?? 0) ~/ 10000;
+
+int unitValue(EarnRule r, int units, int pointValuePaise) =>
+    r.isPoints ? units * pointValuePaise : units;
+
+bool _channelMatches(List<PayChannel> channels, PayChannel ch) =>
+    channels.isEmpty ||
+    channels.contains(ch) ||
+    (ch == PayChannel.netBanking && channels.contains(PayChannel.online));
+
+bool ruleMatches(EarnRule r, Purchase p, String? merchantId) {
+  final m = r.match;
+  if (!_channelMatches(m.channels, p.channel)) return false;
+  if (m.isDefault) return true;
+  if (m.merchants.isEmpty && m.categories.isEmpty && m.mccs.isEmpty) {
+    return m.channels.isNotEmpty;
+  }
+  return (merchantId != null && m.merchants.contains(merchantId)) ||
+      m.categories.contains(p.merchant.category) ||
+      (p.merchant.mcc != null && m.mccs.contains(p.merchant.mcc));
+}
+
+String? merchantIdOf(Catalogue c, Merchant m) =>
+    findMerchant(c, vpa: m.upiId, name: m.name)?.id;
+
+/// Rewards for one purchase on a card, given cap units already used.
+///
+/// rewards = earn rate × part under the cap + base rate × part over the cap.
+/// Zero if the MCC is excluded or the amount is under the minimum.
+Earned earn(
+  CatalogueCard c,
+  Purchase p, {
+  required String? merchantId,
+  required int capUsedUnits,
+  required String pointRoute,
+}) {
+  final mcc = p.merchant.mcc;
+  if (mcc != null && c.rewardExcludedMccs.contains(mcc)) {
+    return const Earned(zeroReason: ZeroReason.mccExcluded);
+  }
+  if (c.minTxnPaise != null && p.amountPaise < c.minTxnPaise!) {
+    return const Earned(zeroReason: ZeroReason.underMinimum);
+  }
+  final rule = c.earn.where((r) => ruleMatches(r, p, merchantId)).firstOrNull;
+  if (rule == null) return const Earned();
+  final pv = pointValue(c, pointRoute);
+  final units = ruleUnits(rule, p.amountPaise);
+  final cap = c.cap(rule.capId);
+  final limit = cap?.limitPoints ?? cap?.limitPaise;
+  if (cap == null || limit == null) {
+    return Earned(rule: rule, units: units, value: unitValue(rule, units, pv));
+  }
+  final used = cap.period == CapPeriod.perTransaction ? 0 : capUsedUnits;
+  final room = max(0, limit - used);
+  if (units <= room) {
+    return Earned(
+      rule: rule,
+      units: units,
+      value: unitValue(rule, units, pv),
+      cappedUnits: units,
+      capPeriod: cap.period,
+    );
+  }
+  // Part of the amount fits under the cap; the rest earns the base rate.
+  final amountUnder = units == 0 ? 0 : p.amountPaise * room ~/ units;
+  final base = c.earn
+      .where((r) => r.match.isDefault && r != rule && r.capId == null)
+      .firstOrNull;
+  final baseUnits = base == null
+      ? 0
+      : ruleUnits(base, p.amountPaise - amountUnder);
+  return Earned(
+    rule: rule,
+    units: room,
+    value: unitValue(rule, room, pv),
+    cappedUnits: room,
+    baseRule: base,
+    baseValue: base == null ? 0 : unitValue(base, baseUnits, pv),
+    zeroReason: ZeroReason.capUsed,
+    capPeriod: cap.period,
+  );
+}
+
+/// Cap units used on [card] in the cap period holding [now], by payments
+/// strictly before [now].
+int capUsed(
+  RewardCap cap,
+  UserCard card,
+  CatalogueCard rules,
+  TrackerState s,
+  Catalogue c,
+  DateTime now,
+  String pointRoute,
+) {
+  if (cap.period == CapPeriod.perTransaction) return 0;
+  final range = capRange(cap.period, now, card);
+  var used = 0;
+  for (final pay in s.forMethod(card.id)) {
+    if (!range.contains(pay.at) || !pay.at.isBefore(now)) continue;
+    final e = earn(
+      rules,
+      pay.purchase,
+      merchantId: merchantIdOf(c, pay.purchase.merchant),
+      capUsedUnits: used,
+      pointRoute: pointRoute,
+    );
+    if (e.rule?.capId == cap.id) used += e.cappedUnits;
+  }
+  return used;
+}
+
+/// Spend on [card] in [range] before [now], leaving out [excludedMccs].
+int spendIn(
+  TrackerState s,
+  String cardId,
+  DateRange range,
+  DateTime now, {
+  List<String> excludedMccs = const [],
+}) {
+  var sum = 0;
+  for (final pay in s.forMethod(cardId)) {
+    if (!range.contains(pay.at) || !pay.at.isBefore(now)) continue;
+    if (excludedMccs.contains(pay.purchase.merchant.mcc)) continue;
+    sum += pay.purchase.amountPaise;
+  }
+  return sum;
+}
+
+/// Chance of reaching a spend target in [range], in halves (2 = sure, 1 = maybe, 0 = no).
+///
+/// 1 if the current pace gets there, 0 if it can't be reached in time,
+/// 0.5 if more spend is needed than usual.
+int chanceHalves(int spent, int target, DateRange range, DateTime now) {
+  final daysLeft = daysBetween(now, range.end);
+  if (daysLeft <= 0) return 0;
+  final daysGone = max(1, daysBetween(range.start, now) + 1);
+  if (spent == 0) return 1; // no history in this period yet
+  if (spent * range.days ~/ daysGone >= target) return 2;
+  final needed = target - spent;
+  // ponytail: "can't be reached" = needs over 3× the current daily pace.
+  // A guess; tune it against pilot data.
+  if (needed * daysGone > 3 * spent * daysLeft) return 0;
+  return 1;
+}
+
+/// value if this payment crosses [target], else value × amount/target × chance.
+({int value, bool completes}) progressValue({
+  required int valuePaise,
+  required int target,
+  required int spent,
+  required int amount,
+  required DateRange range,
+  required DateTime now,
+}) {
+  if (target <= 0 || valuePaise <= 0 || spent >= target) {
+    return (value: 0, completes: false);
+  }
+  if (spent + amount >= target) return (value: valuePaise, completes: true);
+  final halves = chanceHalves(spent, target, range, now);
+  return (
+    value: valuePaise * amount * halves ~/ (target * 2),
+    completes: false,
+  );
+}
+
+/// The best usable offer for [m] on this purchase, and whether the merchant
+/// has any offer at all today.
+({Offer? offer, int value}) bestOffer(
+  Method m,
+  Purchase p,
+  String? merchantId,
+  TrackerState s,
+  Catalogue c,
+  DateTime now,
+) {
+  if (merchantId == null) return (offer: null, value: 0);
+  Offer? best;
+  var bestValue = 0;
+  for (final o in c.offers) {
+    if (!offerApplies(o, m, p, merchantId, s, now)) continue;
+    final v = offerValue(o, p.amountPaise);
+    if (v > bestValue) {
+      best = o;
+      bestValue = v;
+    }
+  }
+  return (offer: best, value: bestValue);
+}
+
+int offerValue(Offer o, int amount) {
+  final raw = switch (o.benefitType) {
+    OfferBenefitType.instantPct ||
+    OfferBenefitType.cashbackPct => amount * (o.rateBp ?? 0) ~/ 10000,
+    OfferBenefitType.instantFlat ||
+    OfferBenefitType.cashbackFlat => o.flatPaise ?? 0,
+  };
+  return min(raw, min(o.maxPaise ?? raw, amount));
+}
+
+bool _inStore(PayChannel ch) =>
+    ch == PayChannel.upiQr || ch == PayChannel.cardTap;
+
+bool offerApplies(
+  Offer o,
+  Method m,
+  Purchase p,
+  String merchantId,
+  TrackerState s,
+  DateTime now,
+) {
+  if (o.merchant != merchantId || o.emiOnly) return false;
+  final channel = _inStore(p.channel)
+      ? OfferChannel.inStore
+      : OfferChannel.online;
+  if (!o.channels.contains(channel)) return false;
+  if (o.bank.toLowerCase() != m.bank.toLowerCase()) return false;
+  final onUpi = p.channel == PayChannel.upiQr;
+  final instrumentOk = switch (o.instrument) {
+    OfferInstrument.credit =>
+      m.kind == MethodKind.creditCard &&
+          !onUpi &&
+          (o.cardIds.isEmpty || o.cardIds.contains(m.card!.catalogueCardId)) &&
+          (o.networks.isEmpty || o.networks.contains(m.card!.network)),
+    OfferInstrument.debit => m.kind == MethodKind.debitCard && !onUpi,
+    OfferInstrument.netBanking => m.kind == MethodKind.netBanking,
+    OfferInstrument.upi => m.kind == MethodKind.upiFromAccount,
+    OfferInstrument.any => true,
+  };
+  if (!instrumentOk) return false;
+  final day = dateOnly(now);
+  if (day.isBefore(o.validFrom) || day.isAfter(o.validTo)) return false;
+  if (o.daysOfWeek.isNotEmpty && !o.daysOfWeek.contains(now.weekday)) {
+    return false;
+  }
+  if (o.minTxnPaise != null && p.amountPaise < o.minTxnPaise!) return false;
+  if (o.limitCount != null && o.limitPeriod != null) {
+    final range = switch (o.limitPeriod!) {
+      OfferLimitPeriod.day => DateRange(day, day.add(const Duration(days: 1))),
+      OfferLimitPeriod.week => DateRange(
+        DateTime(day.year, day.month, day.day - (day.weekday - 1)),
+        DateTime(day.year, day.month, day.day - (day.weekday - 1) + 7),
+      ),
+      OfferLimitPeriod.month => calendarMonth(day),
+      OfferLimitPeriod.offer => DateRange(
+        o.validFrom,
+        o.validTo.add(const Duration(days: 1)),
+      ),
+    };
+    final used = s.payments.where(
+      (pay) =>
+          pay.offerId == o.id &&
+          range.contains(pay.at) &&
+          (o.limitPer == OfferLimitPer.user || pay.methodId == m.id),
+    );
+    if (used.length >= o.limitCount!) return false;
+  }
+  return true;
+}
+
+/// Every term of a method's value for one purchase.
+class Terms {
+  Terms(this.method);
+  final Method method;
+
+  Offer? offer;
+  int offerValue = 0;
+  Earned earned = const Earned();
+  int pointRouteValue = 0;
+  int milestone = 0;
+  Milestone? milestoneHit;
+  bool completesMilestone = false;
+  int feeWaiver = 0;
+  int fees = 0;
+  final List<WorkingLine> feeLines = [];
+  int fuelWaiver = 0;
+
+  /// Why this method can't be used here; null when usable.
+  String? blocker;
+
+  int get rewards => earned.total;
+
+  /// value = offer + rewards + milestone + fee waiver − fees (fuel waiver offsets fees).
+  int get value =>
+      offerValue + rewards + milestone + feeWaiver - fees + fuelWaiver;
+}
+
+/// Scores [m] for [p]. Does not check whether [m] can be used (see recommend).
+Terms score(
+  Method m,
+  Purchase p,
+  Wallet w,
+  TrackerState s,
+  Catalogue c,
+  DateTime now,
+) {
+  final t = Terms(m);
+  final merchantId = merchantIdOf(c, p.merchant);
+  final o = bestOffer(m, p, merchantId, s, c, now);
+  t.offer = o.offer;
+  t.offerValue = o.value;
+
+  final card = m.card;
+  final rules = m.rules;
+  if (card == null || rules == null) return t;
+
+  final rule = rules.earn
+      .where((r) => ruleMatches(r, p, merchantId))
+      .firstOrNull;
+  final cap = rules.cap(rule?.capId);
+  t.earned = earn(
+    rules,
+    p,
+    merchantId: merchantId,
+    capUsedUnits: cap == null
+        ? 0
+        : capUsed(cap, card, rules, s, c, now, w.pointRoute),
+    pointRoute: w.pointRoute,
+  );
+  t.pointRouteValue = pointValue(rules, w.pointRoute);
+
+  final mcc = p.merchant.mcc;
+  final milestoneExcluded =
+      mcc != null && rules.milestoneExcludedMccs.contains(mcc);
+  if (!milestoneExcluded) {
+    for (final ms in rules.milestones) {
+      if (ms.valuePaise == null) continue;
+      final range = milestoneRange(ms.period, now, card);
+      final r = progressValue(
+        valuePaise: ms.valuePaise!,
+        target: ms.spendPaise,
+        spent: spendIn(
+          s,
+          card.id,
+          range,
+          now,
+          excludedMccs: rules.milestoneExcludedMccs,
+        ),
+        amount: p.amountPaise,
+        range: range,
+        now: now,
+      );
+      if (r.value > 0) {
+        t.milestone += r.value;
+        t.milestoneHit ??= ms;
+        t.completesMilestone |= r.completes;
+      }
+    }
+    final fee = rules.fee.annualPaise ?? 0;
+    final waiver = rules.fee.waiverSpendPaise ?? 0;
+    if (fee > 0 && waiver > 0) {
+      final range = feeYear(now, card.anniversaryMonth);
+      t.feeWaiver = progressValue(
+        valuePaise: fee,
+        target: waiver,
+        spent: spendIn(
+          s,
+          card.id,
+          range,
+          now,
+          excludedMccs: rules.milestoneExcludedMccs,
+        ),
+        amount: p.amountPaise,
+        range: range,
+        now: now,
+      ).value;
+    }
+  }
+
+  for (final sc in rules.surcharges) {
+    if (mcc == null || !sc.mccs.contains(mcc)) continue;
+    if (sc.minTxnPaise != null && p.amountPaise < sc.minTxnPaise!) continue;
+    final f = p.amountPaise * sc.rateBp ~/ 10000;
+    t.fees += f;
+    t.feeLines.add(WorkingLine(label: sc.label, amountPaise: -f));
+  }
+  if (p.isInternational && (rules.forexMarkupBp ?? 0) > 0) {
+    final f = p.amountPaise * rules.forexMarkupBp! ~/ 10000;
+    t.fees += f;
+    t.feeLines.add(
+      WorkingLine(
+        label: 'Forex markup ${pctLabel(rules.forexMarkupBp!)}',
+        amountPaise: -f,
+      ),
+    );
+  }
+  final fw = rules.fuelWaiver;
+  final isFuel =
+      fuelMccs.contains(mcc) ||
+      (mcc == null && p.merchant.category == SpendCategory.fuel);
+  if (fw != null &&
+      isFuel &&
+      p.amountPaise >= (fw.minTxnPaise ?? 0) &&
+      p.amountPaise <= (fw.maxTxnPaise ?? p.amountPaise)) {
+    var waiver = p.amountPaise * fw.rateBp ~/ 10000;
+    if (fw.maxPerCyclePaise != null) {
+      final cycle = statementCycle(now, card.billingDay);
+      var usedThisCycle = 0;
+      for (final pay in s.forMethod(card.id)) {
+        final pp = pay.purchase;
+        if (!cycle.contains(pay.at) || !pay.at.isBefore(now)) continue;
+        if (!fuelMccs.contains(pp.merchant.mcc)) continue;
+        if (pp.amountPaise < (fw.minTxnPaise ?? 0) ||
+            pp.amountPaise > (fw.maxTxnPaise ?? pp.amountPaise)) {
+          continue;
+        }
+        usedThisCycle += pp.amountPaise * fw.rateBp ~/ 10000;
+      }
+      waiver = min(waiver, max(0, fw.maxPerCyclePaise! - usedThisCycle));
+    }
+    t.fuelWaiver = waiver;
+  }
+  return t;
+}
+
+/// 350 bp → '3.5%', 500 → '5%'.
+String pctLabel(int bp) {
+  final s = (bp / 100).toStringAsFixed(2);
+  return '${s.replaceFirst(RegExp(r'\.?0+$'), '')}%';
+}

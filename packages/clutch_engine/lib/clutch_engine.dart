@@ -1,5 +1,24 @@
 /// Clutch engine: resolveMerchant, recommend, applyPayment, dueAlerts, priceChanges.
-/// Claude Code builds this. Pure functions over (purchase, wallet, tracker state, catalogue, now).
+/// Pure functions over (purchase, wallet, tracker state, catalogue, now). No Flutter, no I/O.
 library;
 
-export 'package:clutch_contract/clutch_contract.dart' show formatRupees, rupees;
+export 'package:clutch_contract/clutch_contract.dart';
+
+export 'src/alerts.dart' show dueAlerts;
+export 'src/changes.dart' show priceChanges, ruleDiffs, applyChange;
+export 'src/periods.dart';
+export 'src/recommend.dart' show recommend;
+export 'src/score.dart'
+    show
+        Method,
+        Terms,
+        Earned,
+        ZeroReason,
+        score,
+        earn,
+        pointValue,
+        merchantIdOf,
+        pctLabel;
+export 'src/tracker.dart';
+export 'src/types.dart';
+export 'src/upi.dart';
