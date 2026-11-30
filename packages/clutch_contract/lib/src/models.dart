@@ -121,6 +121,7 @@ class Merchant {
     this.mcc,
     this.confidence = 1.0,
     this.isPerson = false,
+    this.qrAmountPaise,
   });
 
   final String name;
@@ -133,6 +134,9 @@ class Merchant {
 
   /// A personal UPI ID: credit cards cannot pay people on UPI.
   final bool isPerson;
+
+  /// Amount fixed by the QR (its `am` field), to pre-fill Pay. Null if none.
+  final int? qrAmountPaise;
 }
 
 class Purchase {
