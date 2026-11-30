@@ -1,0 +1,68 @@
+import 'package:flutter/widgets.dart';
+import 'package:workmanager/workmanager.dart';
+
+import '../catalogue_store.dart';
+import '../db.dart';
+import '../real_repository.dart';
+import 'notifications.dart';
+import 'widget_data.dart';
+
+const taskCatalogue = 'catalogue-refresh';
+const taskNightly = 'nightly-refresh';
+
+/// Runs in a background isolate started by WorkManager.
+@pragma('vm:entry-point')
+void callbackDispatcher() {
+  Workmanager().executeTask((task, _) async {
+    WidgetsFlutterBinding.ensureInitialized();
+    final db = ClutchDb();
+    try {
+      final repo = RealClutchRepository(db, CatalogueStore(db));
+      await runBackgroundTask(task, repo, AlertNotifier());
+      return true;
+    } on Object {
+      return false;
+    } finally {
+      await db.close();
+    }
+  });
+}
+
+/// Refreshes the catalogue (conditional GET), notifies new alerts and
+/// redraws the widget. Shared by WorkManager and app start.
+Future<void> runBackgroundTask(
+  String task,
+  RealClutchRepository repo,
+  AlertNotifier notifier,
+) async {
+  final now = DateTime.now();
+  if (task == taskCatalogue || task == taskNightly) {
+    await repo.catalogue.refresh(now: now);
+  }
+  await notifier.init();
+  for (final a in await repo.takeUnnotifiedAlerts()) {
+    await notifier.show(a);
+  }
+  await writeWidget(await repo.widgetSnapshot(), now);
+}
+
+/// Catalogue every 6 h (network needed); widget and alerts nightly.
+Future<void> scheduleBackgroundWork() async {
+  await Workmanager().initialize(callbackDispatcher);
+  await Workmanager().registerPeriodicTask(
+    taskCatalogue,
+    taskCatalogue,
+    frequency: const Duration(hours: 6),
+    constraints: Constraints(networkType: NetworkType.connected),
+    existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
+  );
+  final now = DateTime.now();
+  final midnight = DateTime(now.year, now.month, now.day + 1, 0, 5);
+  await Workmanager().registerPeriodicTask(
+    taskNightly,
+    taskNightly,
+    frequency: const Duration(hours: 24),
+    initialDelay: midnight.difference(now),
+    existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
+  );
+}
