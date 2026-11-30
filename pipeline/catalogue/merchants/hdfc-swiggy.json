@@ -1,0 +1,61 @@
+[
+  {
+    "id": "swiggy",
+    "names": [
+      "Swiggy",
+      "Swiggy Instamart",
+      "Swiggy Dineout"
+    ],
+    "category": "dining"
+  },
+  {
+    "id": "amazon",
+    "names": [
+      "Amazon"
+    ],
+    "category": "electronics"
+  },
+  {
+    "id": "flipkart",
+    "names": [
+      "Flipkart"
+    ],
+    "category": "electronics"
+  },
+  {
+    "id": "meesho",
+    "names": [
+      "Meesho"
+    ],
+    "category": "fashion"
+  },
+  {
+    "id": "ajio",
+    "names": [
+      "Ajio"
+    ],
+    "category": "fashion"
+  },
+  {
+    "id": "ola",
+    "names": [
+      "Ola",
+      "ANI Technologies"
+    ],
+    "category": "travel"
+  },
+  {
+    "id": "uber",
+    "names": [
+      "Uber"
+    ],
+    "category": "travel"
+  },
+  {
+    "id": "cleartrip",
+    "names": [
+      "Cleartrip"
+    ],
+    "category": "travel"
+  }
+]

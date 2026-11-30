@@ -1,0 +1,31 @@
+[
+  {
+    "id": "google-pay",
+    "names": [
+      "Google Pay",
+      "GPay"
+    ],
+    "category": "utilities"
+  },
+  {
+    "id": "swiggy",
+    "names": [
+      "Swiggy"
+    ],
+    "category": "dining"
+  },
+  {
+    "id": "zomato",
+    "names": [
+      "Zomato"
+    ],
+    "category": "dining"
+  },
+  {
+    "id": "ola",
+    "names": [
+      "Ola"
+    ],
+    "category": "travel"
+  }
+]

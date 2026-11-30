@@ -1,0 +1,176 @@
+{
+  "id": "sbi-simplyclick",
+  "bank": "SBI Card",
+  "name": "SimplyCLICK SBI Card",
+  "networks": [
+    "visa",
+    "mastercard"
+  ],
+  "fee": {
+    "annual_inr": 499,
+    "joining_inr": 499,
+    "waiver_spend_inr": 100000,
+    "source": {
+      "url": "https://www.sbicard.com/en/personal/credit-cards/simplyclick-sbi-card.page",
+      "verified_at": "2026-11-30"
+    }
+  },
+  "earn": [
+    {
+      "match": {
+        "merchants": [
+          "apollo-247",
+          "bookmyshow",
+          "cleartrip",
+          "dominos",
+          "igp",
+          "myntra",
+          "netmeds",
+          "swiggy",
+          "yatra",
+          "gyftr",
+          "tata-cliq"
+        ],
+        "channels": [
+          "online"
+        ]
+      },
+      "label": "10X points online at Apollo 24|7, BookMyShow, Cleartrip, Domino's, IGP, Myntra, Netmeds, Swiggy, Yatra, GyFTR, Tata CLiQ",
+      "points": 10,
+      "per_inr": 100,
+      "source": {
+        "url": "https://www.sbicard.com/en/personal/credit-cards/simplyclick-sbi-card.page",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "channels": [
+          "online"
+        ]
+      },
+      "label": "5X points on other online spends (up to 10,000 points a month)",
+      "points": 5,
+      "per_inr": 100,
+      "cap_id": "online-5x",
+      "source": {
+        "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/SimplyClick-TnC.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "default": true
+      },
+      "label": "1 point per ₹100 on other spends",
+      "points": 1,
+      "per_inr": 100,
+      "source": {
+        "url": "https://www.sbicard.com/en/personal/credit-cards/simplyclick-sbi-card.page",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "caps": [
+    {
+      "id": "online-5x",
+      "period": "calendar_month",
+      "limit_points": 10000,
+      "source": {
+        "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/SimplyClick-TnC.pdf",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "reward_excluded_mcc": [
+    "6540",
+    "6541",
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "6513",
+    "9311",
+    "9399",
+    "5816",
+    "7993",
+    "7994"
+  ],
+  "surcharges": [
+    {
+      "mccs": [
+        "6540",
+        "6541"
+      ],
+      "pct": 1,
+      "min_txn_inr": 1000,
+      "label": "1% fee on wallet loads over ₹1,000",
+      "source": {
+        "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "mccs": [
+        "4111",
+        "4784",
+        "4131"
+      ],
+      "pct": 1,
+      "min_txn_inr": 30000,
+      "label": "1% fee on transport spends over ₹30,000 (from 1 Dec 2026)",
+      "source": {
+        "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 3000,
+    "max_per_cycle_inr": 100,
+    "source": {
+      "url": "https://www.sbicard.com/en/personal/credit-cards/simplyclick-sbi-card.page",
+      "verified_at": "2026-11-30"
+    }
+  },
+  "milestones": [
+    {
+      "id": "online-1l",
+      "spend_inr": 100000,
+      "period": "year",
+      "value_inr": 2000,
+      "label": "₹2,000 Cleartrip/Yatra e-voucher at ₹1 lakh annual online spend",
+      "source": {
+        "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/SimplyClick-TnC.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "id": "online-2l",
+      "spend_inr": 200000,
+      "period": "year",
+      "value_inr": 2000,
+      "label": "Another ₹2,000 Cleartrip/Yatra e-voucher at ₹2 lakh annual online spend",
+      "source": {
+        "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/SimplyClick-TnC.pdf",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "point_value_inr": {
+    "vouchers": 0.25
+  },
+  "forex_markup_pct": 3.5,
+  "source": {
+    "url": "https://www.sbicard.com/en/personal/credit-cards/simplyclick-sbi-card.page",
+    "verified_at": "2026-11-30"
+  },
+  "sources": [
+    {
+      "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
+      "verified_at": "2026-11-30"
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "id": "axis-ace",
+  "bank": "Axis Bank",
+  "name": "ACE",
+  "networks": [
+    "visa"
+  ],
+  "fee": {
+    "annual_inr": 499,
+    "joining_inr": 499,
+    "waiver_spend_inr": 200000,
+    "source": {
+      "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-ace-credit-card",
+      "verified_at": "2026-11-30"
+    }
+  },
+  "earn": [
+    {
+      "match": {
+        "merchants": [
+          "google-pay"
+        ]
+      },
+      "label": "5% cashback on bills & recharges paid on Google Pay",
+      "rate_pct": 5,
+      "cap_id": "accelerated",
+      "source": {
+        "url": "https://www.axis.bank.in/docs/default-source/default-document-library/axis-bank-ace-credit-card-tncs.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "merchants": [
+          "swiggy",
+          "zomato",
+          "ola"
+        ]
+      },
+      "label": "4% cashback on Swiggy, Zomato, Ola",
+      "rate_pct": 4,
+      "cap_id": "accelerated",
+      "source": {
+        "url": "https://www.axis.bank.in/docs/default-source/default-document-library/axis-bank-ace-credit-card-tncs.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "default": true
+      },
+      "label": "1.5% cashback on other spends",
+      "rate_pct": 1.5,
+      "source": {
+        "url": "https://www.axis.bank.in/docs/default-source/default-document-library/axis-bank-ace-credit-card-tncs.pdf",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "caps": [
+    {
+      "id": "accelerated",
+      "period": "statement_cycle",
+      "limit_inr": 500,
+      "source": {
+        "url": "https://www.axis.bank.in/docs/default-source/default-document-library/axis-bank-ace-credit-card-tncs.pdf",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "reward_excluded_mcc": [
+    "4784",
+    "4814",
+    "4900",
+    "5541",
+    "5542",
+    "5944",
+    "5960",
+    "5983",
+    "6010",
+    "6011",
+    "6051",
+    "6300",
+    "6513",
+    "6540",
+    "8211",
+    "8220",
+    "8241",
+    "8244",
+    "8249",
+    "8299",
+    "9211",
+    "9222",
+    "9311",
+    "9399",
+    "9402"
+  ],
+  "milestone_excluded_mcc": [
+    "6513",
+    "6540"
+  ],
+  "surcharges": [
+    {
+      "mccs": [
+        "6513"
+      ],
+      "pct": 1,
+      "label": "1% fee on rent",
+      "source": {
+        "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-ace-credit-card",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "mccs": [
+        "8211",
+        "8220",
+        "8241",
+        "8244",
+        "8249",
+        "8299"
+      ],
+      "pct": 1,
+      "label": "1% fee on education paid via third-party apps",
+      "source": {
+        "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-ace-credit-card",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 400,
+    "max_txn_inr": 4000,
+    "max_per_cycle_inr": 500,
+    "source": {
+      "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-ace-credit-card",
+      "verified_at": "2026-11-30"
+    }
+  },
+  "milestones": [],
+  "forex_markup_pct": 3.5,
+  "source": {
+    "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-ace-credit-card",
+    "verified_at": "2026-11-30"
+  }
+}

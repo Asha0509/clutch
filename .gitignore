@@ -22,3 +22,8 @@ categoriser/data/raw/
 .env
 *.env
 .DS_Store
+
+# catalogue build output
+pipeline/build/
+__pycache__/
+.pytest_cache/

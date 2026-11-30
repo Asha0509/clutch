@@ -1,0 +1,161 @@
+{
+  "id": "hdfc-millennia",
+  "bank": "HDFC Bank",
+  "name": "Millennia",
+  "networks": [],
+  "fee": {
+    "annual_inr": 1000,
+    "joining_inr": 1000,
+    "waiver_spend_inr": 100000,
+    "source": {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/millennia-credit-card/pdf/faq-millennia.pdf",
+      "verified_at": "2026-11-30"
+    }
+  },
+  "earn": [
+    {
+      "match": {
+        "merchants": [
+          "amazon",
+          "bookmyshow",
+          "cult-fit",
+          "flipkart",
+          "myntra",
+          "sony-liv",
+          "swiggy",
+          "tata-cliq",
+          "uber",
+          "zomato"
+        ]
+      },
+      "label": "5% cashback on Amazon, Flipkart, Myntra, Swiggy, Zomato, Uber and 4 more",
+      "rate_pct": 5,
+      "cap_id": "five-pct",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/millennia-credit-card/pdf/millennia-tnc-20th-jul26.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "default": true
+      },
+      "label": "1% cashback on other spends",
+      "rate_pct": 1,
+      "cap_id": "one-pct",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/millennia-credit-card/pdf/millennia-tnc-20th-jul26.pdf",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "caps": [
+    {
+      "id": "five-pct",
+      "period": "calendar_month",
+      "limit_inr": 1000,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/millennia-credit-card/pdf/millennia-tnc-20th-jul26.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "id": "one-pct",
+      "period": "calendar_month",
+      "limit_inr": 1000,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/millennia-credit-card/pdf/millennia-tnc-20th-jul26.pdf",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "min_txn_inr": 0,
+  "reward_excluded_mcc": [
+    "5541",
+    "5542",
+    "5983",
+    "6513",
+    "6540",
+    "9211",
+    "9222",
+    "9311",
+    "9399",
+    "9402",
+    "6010",
+    "6011",
+    "6051"
+  ],
+  "surcharges": [
+    {
+      "mccs": [
+        "6513"
+      ],
+      "pct": 1,
+      "label": "1% fee on rent payments (max ₹3,000)",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/millennia-credit-card/pdf/millennia-tnc-20th-jul26.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "mccs": [
+        "5541",
+        "5542",
+        "5983"
+      ],
+      "pct": 1,
+      "min_txn_inr": 15000,
+      "label": "1% fee on fuel above ₹15,000 (max ₹3,000)",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/millennia-credit-card/pdf/millennia-tnc-20th-jul26.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "mccs": [
+        "4900"
+      ],
+      "pct": 1,
+      "min_txn_inr": 50000,
+      "label": "1% fee on utility bills above ₹50,000 (max ₹3,000)",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/millennia-credit-card/pdf/millennia-tnc-20th-jul26.pdf",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 400,
+    "max_txn_inr": 5000,
+    "max_per_cycle_inr": 250,
+    "source": {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/millennia-credit-card/pdf/millennia-tnc-20th-jul26.pdf",
+      "verified_at": "2026-11-30"
+    }
+  },
+  "milestones": [
+    {
+      "id": "q-voucher",
+      "spend_inr": 100000,
+      "period": "quarter",
+      "value_inr": 1000,
+      "label": "₹1,000 gift voucher (or 1 lounge visit) on ₹1 lakh spend per calendar quarter",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/millennia-credit-card/pdf/millennia-tnc-20th-jul26.pdf",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "forex_markup_pct": 3.5,
+  "source": {
+    "url": "https://www.hdfc.bank.in/credit-cards/millennia-credit-card",
+    "verified_at": "2026-11-30"
+  },
+  "sources": [
+    {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+      "verified_at": "2026-11-30"
+    }
+  ]
+}

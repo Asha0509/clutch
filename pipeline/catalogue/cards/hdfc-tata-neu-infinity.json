@@ -1,0 +1,466 @@
+{
+  "id": "hdfc-tata-neu-infinity",
+  "bank": "HDFC Bank",
+  "name": "Tata Neu Infinity",
+  "networks": [
+    "visa",
+    "rupay"
+  ],
+  "fee": {
+    "annual_inr": 1499,
+    "joining_inr": 1499,
+    "waiver_spend_inr": 300000,
+    "source": {
+      "url": "https://www.hdfc.bank.in/credit-cards/tata-neu-infinity-hdfc-bank-credit-card",
+      "verified_at": "2026-11-30"
+    }
+  },
+  "earn": [
+    {
+      "match": {
+        "channels": [
+          "upi"
+        ]
+      },
+      "label": "0.5% back as NeuCoins on UPI (RuPay card); +1% more if paid with the Tata Neu UPI ID; max 500 NeuCoins a month",
+      "points": 0.5,
+      "per_inr": 100,
+      "cap_id": "upi",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "merchants": [
+          "tata-pay"
+        ]
+      },
+      "label": "5% back as NeuCoins on Tata Pay bill payments (not on UPI or EMI)",
+      "points": 5,
+      "per_inr": 100,
+      "cap_id": "fu-tata-pay",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "merchants": [
+          "bigbasket"
+        ]
+      },
+      "label": "5% back as NeuCoins on bigbasket (not on UPI or EMI)",
+      "points": 5,
+      "per_inr": 100,
+      "cap_id": "grocery",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "merchants": [
+          "croma"
+        ]
+      },
+      "label": "5% back as NeuCoins on Croma (not on UPI or EMI)",
+      "points": 5,
+      "per_inr": 100,
+      "cap_id": "fu-electronics",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "merchants": [
+          "tata-cliq",
+          "westside"
+        ]
+      },
+      "label": "5% back as NeuCoins on Tata CLiQ, Westside (not on UPI or EMI)",
+      "points": 5,
+      "per_inr": 100,
+      "cap_id": "fu-fashion",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "merchants": [
+          "ihcl",
+          "air-india-express",
+          "air-india"
+        ]
+      },
+      "label": "5% back as NeuCoins on Taj/IHCL, Air India, Air India Express (not on UPI or EMI)",
+      "points": 5,
+      "per_inr": 100,
+      "cap_id": "fu-travel",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "merchants": [
+          "titan",
+          "tanishq"
+        ]
+      },
+      "label": "5% back as NeuCoins on Titan, Tanishq (not on UPI or EMI)",
+      "points": 5,
+      "per_inr": 100,
+      "cap_id": "fu-jewellery",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "merchants": [
+          "tata-1mg",
+          "cult-fit",
+          "tata-play"
+        ]
+      },
+      "label": "5% back as NeuCoins on Tata 1mg, Cult, Tata Play (not on UPI or EMI)",
+      "points": 5,
+      "per_inr": 100,
+      "cap_id": "fu-others",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "merchants": [
+          "qmin"
+        ]
+      },
+      "label": "5% back as NeuCoins on Qmin (not on UPI or EMI)",
+      "points": 5,
+      "per_inr": 100,
+      "cap_id": "fu-qmin",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "categories": [
+          "grocery"
+        ]
+      },
+      "label": "1.5% back as NeuCoins on grocery, max 2,000 NeuCoins a month",
+      "points": 1.5,
+      "per_inr": 100,
+      "cap_id": "grocery",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "categories": [
+          "insurance"
+        ]
+      },
+      "label": "1.5% back as NeuCoins on insurance, max 2,000 NeuCoins a month",
+      "points": 1.5,
+      "per_inr": 100,
+      "cap_id": "insurance",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "categories": [
+          "utilities"
+        ]
+      },
+      "label": "1.5% back as NeuCoins on utility bills, max 2,000 NeuCoins a month",
+      "points": 1.5,
+      "per_inr": 100,
+      "cap_id": "utilities",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "categories": [
+          "telecom"
+        ],
+        "mccs": [
+          "4899"
+        ]
+      },
+      "label": "1.5% back as NeuCoins on telecom and cable, max 2,000 NeuCoins a month",
+      "points": 1.5,
+      "per_inr": 100,
+      "cap_id": "telecom",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "default": true
+      },
+      "label": "1.5% back as NeuCoins on other spends",
+      "points": 1.5,
+      "per_inr": 100,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "caps": [
+    {
+      "id": "upi",
+      "period": "calendar_month",
+      "limit_points": 500,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "id": "fu-tata-pay",
+      "period": "calendar_month",
+      "limit_points": 5000,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "id": "fu-electronics",
+      "period": "calendar_month",
+      "limit_points": 30000,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "id": "fu-fashion",
+      "period": "calendar_month",
+      "limit_points": 15000,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "id": "fu-travel",
+      "period": "calendar_month",
+      "limit_points": 40000,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "id": "fu-jewellery",
+      "period": "calendar_month",
+      "limit_points": 30000,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "id": "fu-others",
+      "period": "calendar_month",
+      "limit_points": 10000,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "id": "fu-qmin",
+      "period": "calendar_month",
+      "limit_points": 2500,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "id": "grocery",
+      "period": "calendar_month",
+      "limit_points": 2000,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "id": "insurance",
+      "period": "calendar_month",
+      "limit_points": 2000,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "id": "utilities",
+      "period": "calendar_month",
+      "limit_points": 2000,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "id": "telecom",
+      "period": "calendar_month",
+      "limit_points": 2000,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "reward_excluded_mcc": [
+    "5541",
+    "5542",
+    "5983",
+    "6540",
+    "6513",
+    "9211",
+    "9222",
+    "9311",
+    "9399",
+    "9402",
+    "5816",
+    "6010",
+    "6011",
+    "6051"
+  ],
+  "milestone_excluded_mcc": [
+    "6010",
+    "6011"
+  ],
+  "surcharges": [
+    {
+      "mccs": [
+        "6513"
+      ],
+      "pct": 1,
+      "label": "1% fee on rent payments (max ₹4,999)",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "mccs": [
+        "5541",
+        "5542",
+        "5983"
+      ],
+      "pct": 1,
+      "min_txn_inr": 15000,
+      "label": "1% fee on fuel payments over ₹15,000 (max ₹4,999)",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "mccs": [
+        "4900"
+      ],
+      "pct": 1,
+      "min_txn_inr": 50000,
+      "label": "1% fee once utility spends pass ₹50,000 in a month (max ₹4,999)",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "mccs": [
+        "6540"
+      ],
+      "pct": 1,
+      "min_txn_inr": 10000,
+      "label": "1% fee once wallet loads pass ₹10,000 in a month (max ₹4,999)",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "mccs": [
+        "5816"
+      ],
+      "pct": 1,
+      "min_txn_inr": 10000,
+      "label": "1% fee once online gaming passes ₹10,000 in a month (max ₹4,999)",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 400,
+    "max_txn_inr": 5000,
+    "max_per_cycle_inr": 500,
+    "source": {
+      "url": "https://www.hdfc.bank.in/credit-cards/tata-neu-infinity-hdfc-bank-credit-card",
+      "verified_at": "2026-11-30"
+    }
+  },
+  "milestones": [
+    {
+      "id": "q-lounge",
+      "spend_inr": 50000,
+      "period": "quarter",
+      "value_inr": null,
+      "label": "2 domestic airport lounge vouchers on ₹50,000 spend in a calendar quarter",
+      "source": {
+        "url": "https://www.hdfc.bank.in/credit-cards/tata-neu-infinity-hdfc-bank-credit-card",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "point_value_inr": {
+    "neucoins": 1
+  },
+  "forex_markup_pct": 2,
+  "source": {
+    "url": "https://www.hdfc.bank.in/credit-cards/tata-neu-infinity-hdfc-bank-credit-card",
+    "verified_at": "2026-11-30"
+  },
+  "sources": [
+    {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+      "verified_at": "2026-11-30"
+    }
+  ]
+}

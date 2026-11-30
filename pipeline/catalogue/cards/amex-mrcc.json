@@ -1,0 +1,70 @@
+{
+  "id": "amex-mrcc",
+  "bank": "American Express",
+  "name": "Membership Rewards Credit Card",
+  "networks": [
+    "amex"
+  ],
+  "fee": {
+    "annual_inr": 4500,
+    "joining_inr": 1000,
+    "waiver_spend_inr": 150000,
+    "source": {
+      "url": "https://www.americanexpress.com/in/credit-cards/membership-rewards-card/",
+      "verified_at": "2026-11-30"
+    }
+  },
+  "earn": [
+    {
+      "match": {
+        "default": true
+      },
+      "label": "1 point per ₹50 (none on fuel, insurance, utilities)",
+      "points": 1,
+      "per_inr": 50,
+      "source": {
+        "url": "https://www.americanexpress.com/in/credit-cards/membership-rewards-card/",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "reward_excluded_mcc": [
+    "5541",
+    "5542",
+    "5983",
+    "6300",
+    "5960",
+    "4900",
+    "6010",
+    "6011",
+    "6051"
+  ],
+  "milestones": [
+    {
+      "id": "monthly-20k",
+      "spend_inr": 20000,
+      "period": "calendar_month",
+      "value_inr": null,
+      "label": "1,000 bonus points for ₹20,000 spend in a month (enrolment needed)",
+      "source": {
+        "url": "https://www.americanexpress.com/in/credit-cards/membership-rewards-card/",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "point_value_inr": {
+    "vouchers": 0.3333
+  },
+  "forex_markup_pct": 3.5,
+  "source": {
+    "url": "https://www.americanexpress.com/in/credit-cards/membership-rewards-card/",
+    "verified_at": "2026-11-30"
+  },
+  "surcharges": [],
+  "sources": [
+    {
+      "url": "https://www.americanexpress.com/content/dam/amex/in/legal-disclosures/Schedule-of-Fee-and-Charges.pdf",
+      "verified_at": "2026-11-30"
+    }
+  ]
+}

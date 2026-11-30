@@ -1,0 +1,17 @@
+[
+  {
+    "id": "amazon",
+    "names": [
+      "Amazon",
+      "Amazon.in"
+    ],
+    "category": "electronics"
+  },
+  {
+    "id": "amazon-pay",
+    "names": [
+      "Amazon Pay"
+    ],
+    "category": "other"
+  }
+]

@@ -1,0 +1,340 @@
+[
+ {
+  "id": "air-india",
+  "names": [
+   "Air India"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "travel"
+ },
+ {
+  "id": "air-india-express",
+  "names": [
+   "Air India Express"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "travel"
+ },
+ {
+  "id": "ajio",
+  "names": [
+   "Ajio"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "fashion"
+ },
+ {
+  "id": "amazon",
+  "names": [
+   "Amazon",
+   "Amazon.in"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "electronics"
+ },
+ {
+  "id": "amazon-pay",
+  "names": [
+   "Amazon Pay"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "other"
+ },
+ {
+  "id": "apollo-247",
+  "names": [
+   "Apollo 24|7"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "pharmacy"
+ },
+ {
+  "id": "bigbasket",
+  "names": [
+   "bigbasket",
+   "BigBasket"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "grocery"
+ },
+ {
+  "id": "bookmyshow",
+  "names": [
+   "BookMyShow"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "entertainment"
+ },
+ {
+  "id": "cleartrip",
+  "names": [
+   "Cleartrip"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "travel"
+ },
+ {
+  "id": "croma",
+  "names": [
+   "Croma"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "electronics"
+ },
+ {
+  "id": "cult-fit",
+  "names": [
+   "Cult.fit",
+   "cult.fit",
+   "Cult"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "other"
+ },
+ {
+  "id": "dominos",
+  "names": [
+   "Domino's"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "dining"
+ },
+ {
+  "id": "fitpass",
+  "names": [
+   "FITPASS",
+   "Stoga by FITPASS"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "other"
+ },
+ {
+  "id": "flipkart",
+  "names": [
+   "Flipkart"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "electronics"
+ },
+ {
+  "id": "google-pay",
+  "names": [
+   "Google Pay",
+   "GPay"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "utilities"
+ },
+ {
+  "id": "gyftr",
+  "names": [
+   "GyFTR"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "other"
+ },
+ {
+  "id": "igp",
+  "names": [
+   "IGP"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "other"
+ },
+ {
+  "id": "ihcl",
+  "names": [
+   "IHCL",
+   "Taj Hotels"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "travel"
+ },
+ {
+  "id": "meesho",
+  "names": [
+   "Meesho"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "fashion"
+ },
+ {
+  "id": "myntra",
+  "names": [
+   "Myntra"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "fashion"
+ },
+ {
+  "id": "netmeds",
+  "names": [
+   "Netmeds"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "pharmacy"
+ },
+ {
+  "id": "ola",
+  "names": [
+   "Ola",
+   "ANI Technologies"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "travel"
+ },
+ {
+  "id": "pvr",
+  "names": [
+   "PVR",
+   "PVR INOX"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "entertainment"
+ },
+ {
+  "id": "qmin",
+  "names": [
+   "Qmin"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "dining"
+ },
+ {
+  "id": "sony-liv",
+  "names": [
+   "Sony LIV",
+   "SonyLIV"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "entertainment"
+ },
+ {
+  "id": "swiggy",
+  "names": [
+   "Swiggy",
+   "Swiggy Instamart",
+   "Swiggy Dineout"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "dining"
+ },
+ {
+  "id": "tanishq",
+  "names": [
+   "Tanishq"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "jewellery"
+ },
+ {
+  "id": "tata-1mg",
+  "names": [
+   "Tata 1mg",
+   "1mg"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "pharmacy"
+ },
+ {
+  "id": "tata-cliq",
+  "names": [
+   "Tata CLiQ"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "fashion"
+ },
+ {
+  "id": "tata-pay",
+  "names": [
+   "Tata Pay",
+   "Tata Neu bill payment"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "utilities"
+ },
+ {
+  "id": "tata-play",
+  "names": [
+   "Tata Play"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "entertainment"
+ },
+ {
+  "id": "titan",
+  "names": [
+   "Titan"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "jewellery"
+ },
+ {
+  "id": "uber",
+  "names": [
+   "Uber"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "travel"
+ },
+ {
+  "id": "westside",
+  "names": [
+   "Westside"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "fashion"
+ },
+ {
+  "id": "yatra",
+  "names": [
+   "Yatra"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "travel"
+ },
+ {
+  "id": "zomato",
+  "names": [
+   "Zomato"
+  ],
+  "upi_handles": [],
+  "mcc": null,
+  "category": "dining"
+ }
+]

@@ -1,0 +1,170 @@
+{
+  "id": "hdfc-swiggy",
+  "bank": "HDFC Bank",
+  "name": "Swiggy HDFC Bank Credit Card",
+  "networks": [
+    "mastercard"
+  ],
+  "fee": {
+    "annual_inr": 500,
+    "joining_inr": 500,
+    "waiver_spend_inr": 200000,
+    "source": {
+      "url": "https://www.hdfc.bank.in/credit-cards/swiggy-hdfc-bank-credit-card",
+      "verified_at": "2026-11-30"
+    }
+  },
+  "earn": [
+    {
+      "match": {
+        "merchants": [
+          "swiggy"
+        ]
+      },
+      "label": "10% cashback on Swiggy food, Instamart, Dineout (₹249+ orders)",
+      "rate_pct": 10,
+      "cap_id": "swiggy",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/swiggy-hdfc-bank-credit-card/pdf/terms-and-conditions-swiggy-hdfc-bank-credit-card-18092026.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "merchants": [
+          "amazon",
+          "flipkart",
+          "meesho",
+          "ajio",
+          "ola",
+          "uber",
+          "cleartrip"
+        ],
+        "channels": [
+          "online"
+        ]
+      },
+      "label": "5% cashback online on Amazon, Flipkart, Meesho, Ajio, Ola, Uber, Cleartrip",
+      "rate_pct": 5,
+      "cap_id": "online",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/swiggy-hdfc-bank-credit-card/pdf/terms-and-conditions-swiggy-hdfc-bank-credit-card-18092026.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "match": {
+        "default": true
+      },
+      "label": "1% cashback on other spends",
+      "rate_pct": 1,
+      "cap_id": "other",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/swiggy-hdfc-bank-credit-card/pdf/terms-and-conditions-swiggy-hdfc-bank-credit-card-18092026.pdf",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "caps": [
+    {
+      "id": "swiggy",
+      "period": "statement_cycle",
+      "limit_inr": 1500,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/swiggy-hdfc-bank-credit-card/pdf/terms-and-conditions-swiggy-hdfc-bank-credit-card-18092026.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "id": "online",
+      "period": "statement_cycle",
+      "limit_inr": 1500,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/swiggy-hdfc-bank-credit-card/pdf/terms-and-conditions-swiggy-hdfc-bank-credit-card-18092026.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "id": "other",
+      "period": "statement_cycle",
+      "limit_inr": 500,
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/swiggy-hdfc-bank-credit-card/pdf/terms-and-conditions-swiggy-hdfc-bank-credit-card-18092026.pdf",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "min_txn_inr": 100,
+  "reward_excluded_mcc": [
+    "5541",
+    "5542",
+    "5983",
+    "6513",
+    "6540",
+    "9211",
+    "9222",
+    "9311",
+    "9399",
+    "9402",
+    "5944",
+    "6010",
+    "6011",
+    "6051"
+  ],
+  "surcharges": [
+    {
+      "mccs": [
+        "6513"
+      ],
+      "pct": 1,
+      "label": "1% fee on rent payments",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/combined-mitc-02-sept-2026-swiggy.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "mccs": [
+        "5541",
+        "5542",
+        "5983"
+      ],
+      "pct": 1,
+      "min_txn_inr": 15000,
+      "label": "1% fee on fuel above ₹15,000",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/combined-mitc-02-sept-2026-swiggy.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "mccs": [
+        "4900"
+      ],
+      "pct": 1,
+      "min_txn_inr": 50000,
+      "label": "1% fee on utility bills above ₹50,000 a month",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/combined-mitc-02-sept-2026-swiggy.pdf",
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "mccs": [
+        "6540"
+      ],
+      "pct": 1,
+      "min_txn_inr": 10000,
+      "label": "1% fee on wallet loads above ₹10,000 a month",
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/combined-mitc-02-sept-2026-swiggy.pdf",
+        "verified_at": "2026-11-30"
+      }
+    }
+  ],
+  "fuel_waiver": null,
+  "source": {
+    "url": "https://www.hdfc.bank.in/credit-cards/swiggy-hdfc-bank-credit-card",
+    "verified_at": "2026-11-30"
+  }
+}

@@ -1,0 +1,105 @@
+[
+ {
+  "id": "tata-pay",
+  "names": [
+   "Tata Pay",
+   "Tata Neu bill payment"
+  ],
+  "category": "utilities"
+ },
+ {
+  "id": "bigbasket",
+  "names": [
+   "bigbasket",
+   "BigBasket"
+  ],
+  "category": "grocery"
+ },
+ {
+  "id": "croma",
+  "names": [
+   "Croma"
+  ],
+  "category": "electronics"
+ },
+ {
+  "id": "tata-cliq",
+  "names": [
+   "Tata CLiQ"
+  ],
+  "category": "fashion"
+ },
+ {
+  "id": "westside",
+  "names": [
+   "Westside"
+  ],
+  "category": "fashion"
+ },
+ {
+  "id": "ihcl",
+  "names": [
+   "IHCL",
+   "Taj Hotels"
+  ],
+  "category": "travel"
+ },
+ {
+  "id": "air-india-express",
+  "names": [
+   "Air India Express"
+  ],
+  "category": "travel"
+ },
+ {
+  "id": "air-india",
+  "names": [
+   "Air India"
+  ],
+  "category": "travel"
+ },
+ {
+  "id": "titan",
+  "names": [
+   "Titan"
+  ],
+  "category": "jewellery"
+ },
+ {
+  "id": "tanishq",
+  "names": [
+   "Tanishq"
+  ],
+  "category": "jewellery"
+ },
+ {
+  "id": "tata-1mg",
+  "names": [
+   "Tata 1mg",
+   "1mg"
+  ],
+  "category": "pharmacy"
+ },
+ {
+  "id": "cult-fit",
+  "names": [
+   "Cult",
+   "cult.fit"
+  ],
+  "category": "other"
+ },
+ {
+  "id": "tata-play",
+  "names": [
+   "Tata Play"
+  ],
+  "category": "entertainment"
+ },
+ {
+  "id": "qmin",
+  "names": [
+   "Qmin"
+  ],
+  "category": "dining"
+ }
+]
