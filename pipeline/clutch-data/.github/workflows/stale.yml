@@ -1,0 +1,24 @@
+# Opens an issue if the daily crawl hasn't committed in 3 days.
+name: stale-crawl
+on:
+  schedule: [{ cron: "41 6 * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 50 }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          last=$(git log -1 --format=%ct -- snapshots || echo 0)
+          age=$(( ($(date +%s) - last) / 86400 ))
+          echo "last crawl commit: $age days ago"
+          [ "$age" -lt 3 ] && exit 0
+          gh issue list --label stale-crawl --state open --json number -q '.[0].number' | grep -q . && exit 0
+          gh label create stale-crawl --color B60205 2>/dev/null || true
+          gh issue create --label stale-crawl --title "Crawl hasn't run for $age days" \
+            --body "No snapshot commit since $(date -d @$last -u +%F). Check the crawl workflow."

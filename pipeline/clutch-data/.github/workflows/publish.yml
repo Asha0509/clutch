@@ -1,0 +1,25 @@
+# On merge: build catalogue.json with a new version and publish it.
+# Phones fetch it from raw.githubusercontent.com with a conditional GET.
+name: publish
+on:
+  push:
+    branches: [main]
+    paths: ["catalogue/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: publish
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv run python tools/build_catalogue.py
+      - run: |
+          git config user.name "clutch-publisher"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalogue.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "publish: $(jq -r .version catalogue.json)"
+          git push -q

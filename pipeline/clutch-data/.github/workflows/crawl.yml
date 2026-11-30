@@ -1,0 +1,30 @@
+# Daily crawl at 05:47 IST (odd minute: jobs on the hour often start late).
+# Commits snapshots every day (also keeps the repo "active" so GitHub doesn't
+# disable this schedule after 60 days). Changed pages go to changes/YYYY-MM-DD
+# for local extraction (make extract in the private repo).
+name: crawl
+on:
+  schedule: [{ cron: "17 0 * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: crawl
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv run python crawler/crawl.py
+      - name: Commit snapshots, branch for changed pages
+        run: |
+          git config user.name "clutch-crawler"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add snapshots
+          git diff --cached --quiet && exit 0
+          git commit -q -m "crawl: $(date -u +%F)"
+          git push -q
+          if [ "$(jq '.changed | length' snapshots/changed.json)" -gt 0 ]; then
+            git push -q origin "HEAD:refs/heads/changes/$(date -u +%F)"
+          fi

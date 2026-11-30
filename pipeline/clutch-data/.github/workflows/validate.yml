@@ -1,0 +1,24 @@
+# Every catalogue change arrives as a pull request. It must pass:
+# schema, sanity bounds, every number found in its source text, and the tests.
+name: validate
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ["catalogue/**", "schema/**", "tools/**", "crawler/**", "tests/**"]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: astral-sh/setup-uv@v5
+      - run: uv run pytest -q
+      - name: Schema + sanity bounds
+        run: uv run python tools/build_catalogue.py --check
+      - name: Numbers must appear in their sources (changed records only)
+        if: github.event_name == 'pull_request'
+        run: |
+          files=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- 'catalogue/cards/*.json' 'catalogue/offers/*.json')
+          [ -z "$files" ] && { echo "no record changes"; exit 0; }
+          uv run python tools/validate_numbers.py $files

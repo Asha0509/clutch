@@ -1,0 +1,12 @@
+[project]
+name = "clutch-data"
+version = "0.1.0"
+description = "Clutch card catalogue: crawler, validators, build"
+requires-python = ">=3.11"
+dependencies = ["httpx>=0.27", "pdfplumber>=0.11", "jsonschema>=4.22"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
