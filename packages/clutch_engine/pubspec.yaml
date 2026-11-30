@@ -1,0 +1,15 @@
+name: clutch_engine
+description: Pure-Dart recommender and tracker for Clutch. No Flutter, no I/O.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ">=3.9.0 <4.0.0"
+
+dependencies:
+  clutch_contract:
+    path: ../clutch_contract
+
+dev_dependencies:
+  test: any
+  lints: any

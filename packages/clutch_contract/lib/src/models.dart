@@ -1,0 +1,424 @@
+// Plain immutable models. Money = int paise. Dates = DateTime (local).
+// Additive changes only: new fields must have defaults.
+
+enum SpendCategory {
+  grocery,
+  dining,
+  fuel,
+  electronics,
+  fashion,
+  travel,
+  utilities,
+  telecom,
+  rent,
+  insurance,
+  education,
+  government,
+  entertainment,
+  pharmacy,
+  jewellery,
+  other,
+}
+
+enum PayChannel { upiQr, cardTap, online, netBanking }
+
+enum MethodKind { creditCard, upiFromAccount, debitCard, netBanking }
+
+enum CardNetwork { visa, mastercard, rupay, amex, diners }
+
+enum AlertKind {
+  dueDate,
+  renewalFee,
+  milestoneClose,
+  pointsExpiring,
+  bankChange,
+  capNearlyUsed,
+}
+
+enum Period { month, quarter, year }
+
+/// A card the user holds. No card number, CVV or PIN, ever.
+class UserCard {
+  const UserCard({
+    required this.id,
+    required this.catalogueCardId,
+    required this.bank,
+    required this.name,
+    required this.last4,
+    required this.network,
+    required this.billingDay,
+    required this.dueDay,
+    required this.anniversaryMonth,
+    this.isDefault = false,
+    this.paysInFull = true,
+    this.pointsBalance,
+  });
+
+  final String id;
+  final String catalogueCardId;
+  final String bank;
+  final String name;
+  final String last4;
+  final CardNetwork network;
+  final int billingDay;
+  final int dueDay;
+  final int anniversaryMonth;
+  final bool isDefault;
+  final bool paysInFull;
+  final int? pointsBalance;
+
+  String get label => '$bank $name';
+}
+
+/// A card as listed in the catalogue, for the Add card search.
+class CatalogueCardSummary {
+  const CatalogueCardSummary({
+    required this.id,
+    required this.bank,
+    required this.name,
+    required this.networks,
+    this.annualFeePaise = 0,
+  });
+
+  final String id;
+  final String bank;
+  final String name;
+  final List<CardNetwork> networks;
+  final int annualFeePaise;
+}
+
+class Merchant {
+  const Merchant({
+    required this.name,
+    required this.category,
+    this.upiId,
+    this.mcc,
+    this.confidence = 1.0,
+    this.isPerson = false,
+  });
+
+  final String name;
+  final SpendCategory category;
+  final String? upiId;
+  final String? mcc;
+
+  /// 0–1. Below 0.7 the UI asks the user to confirm the category.
+  final double confidence;
+
+  /// A personal UPI ID: credit cards cannot pay people on UPI.
+  final bool isPerson;
+}
+
+class Purchase {
+  const Purchase({
+    required this.amountPaise,
+    required this.merchant,
+    required this.channel,
+    required this.at,
+  });
+
+  final int amountPaise;
+  final Merchant merchant;
+  final PayChannel channel;
+  final DateTime at;
+}
+
+/// One line of "How we worked this out".
+class WorkingLine {
+  const WorkingLine({
+    required this.label,
+    required this.amountPaise,
+    this.note,
+  });
+
+  final String label;
+  final int amountPaise;
+  final String? note;
+}
+
+/// One way to pay, scored for a purchase.
+class PayOption {
+  const PayOption({
+    required this.methodId,
+    required this.kind,
+    required this.label,
+    required this.valuePaise,
+    required this.savedVsDefaultPaise,
+    required this.reasonLines,
+    this.bank,
+    this.last4,
+    this.whyNot,
+    this.working = const [],
+    this.offerLabel,
+    this.extraDaysToPay,
+    this.completesMilestone = false,
+  });
+
+  final String methodId;
+  final MethodKind kind;
+  final String label;
+  final String? bank;
+  final String? last4;
+  final int valuePaise;
+  final int savedVsDefaultPaise;
+
+  /// Exactly 1–2 short lines.
+  final List<String> reasonLines;
+
+  /// Why this option lost, e.g. "Monthly cap used up". Null for the winner.
+  final String? whyNot;
+  final List<WorkingLine> working;
+  final String? offerLabel;
+  final int? extraDaysToPay;
+  final bool completesMilestone;
+}
+
+class Recommendation {
+  const Recommendation({
+    required this.best,
+    required this.others,
+    required this.catalogueVersion,
+    required this.checkedAt,
+    this.sources = const [],
+  });
+
+  final PayOption best;
+
+  /// Ranked, best first. others.first is the runner-up.
+  final List<PayOption> others;
+  final String catalogueVersion;
+  final DateTime checkedAt;
+  final List<Uri> sources;
+}
+
+class MilestoneStatus {
+  const MilestoneStatus({
+    required this.cardId,
+    required this.cardLabel,
+    required this.rewardLabel,
+    required this.spentPaise,
+    required this.thresholdPaise,
+    required this.endsOn,
+    required this.onTrack,
+    this.weeklyNeededPaise,
+  });
+
+  final String cardId;
+  final String cardLabel;
+  final String rewardLabel;
+  final int spentPaise;
+  final int thresholdPaise;
+  final DateTime endsOn;
+  final bool onTrack;
+  final int? weeklyNeededPaise;
+
+  int get remainingPaise =>
+      (thresholdPaise - spentPaise).clamp(0, thresholdPaise);
+  double get progress => thresholdPaise == 0
+      ? 0
+      : (spentPaise / thresholdPaise).clamp(0, 1).toDouble();
+}
+
+class CapStatus {
+  const CapStatus({
+    required this.cardId,
+    required this.label,
+    required this.usedPaise,
+    required this.limitPaise,
+    required this.resetsOn,
+  });
+
+  final String cardId;
+  final String label;
+  final int usedPaise;
+  final int limitPaise;
+  final DateTime resetsOn;
+}
+
+class CategoryPick {
+  const CategoryPick({
+    required this.category,
+    required this.cardLabel,
+    required this.rateLabel,
+    this.bank,
+    this.switchedRecently = false,
+  });
+
+  final SpendCategory category;
+  final String cardLabel;
+  final String? bank;
+  final String rateLabel;
+  final bool switchedRecently;
+}
+
+class ClutchAlert {
+  const ClutchAlert({
+    required this.id,
+    required this.kind,
+    required this.title,
+    required this.body,
+    required this.actionLabel,
+    required this.deepLink,
+    required this.createdAt,
+    this.impactPaisePerYear,
+  });
+
+  final String id;
+  final AlertKind kind;
+  final String title;
+  final String body;
+  final String actionLabel;
+
+  /// go_router location, e.g. '/bank-change/hdfc-millennia-2027-01'.
+  final String deepLink;
+  final DateTime createdAt;
+  final int? impactPaisePerYear;
+}
+
+class DashboardSummary {
+  const DashboardSummary({
+    required this.savedThisMonthPaise,
+    required this.savedThisYearPaise,
+    required this.savedTodayPaise,
+    required this.todaysBest,
+    required this.topAlerts,
+    this.nextMilestone,
+  });
+
+  final int savedThisMonthPaise;
+  final int savedThisYearPaise;
+  final int savedTodayPaise;
+  final MilestoneStatus? nextMilestone;
+  final List<CategoryPick> todaysBest;
+  final List<ClutchAlert> topAlerts;
+}
+
+class RuleDiff {
+  const RuleDiff({
+    required this.label,
+    required this.before,
+    required this.after,
+  });
+
+  final String label;
+  final String before;
+  final String after;
+}
+
+class BankChange {
+  const BankChange({
+    required this.id,
+    required this.cardLabel,
+    required this.headline,
+    required this.effectiveOn,
+    required this.impactPaisePerYear,
+    required this.basis,
+    required this.diffs,
+    required this.actions,
+    required this.sourceUrl,
+    required this.verifiedAt,
+  });
+
+  final String id;
+  final String cardLabel;
+  final String headline;
+  final DateTime effectiveOn;
+  final int impactPaisePerYear;
+
+  /// e.g. "From your last 90 days: about ₹2,670 a month on these stores."
+  final String basis;
+  final List<RuleDiff> diffs;
+  final List<ChangeAction> actions;
+  final Uri sourceUrl;
+  final DateTime verifiedAt;
+}
+
+class ChangeAction {
+  const ChangeAction({
+    required this.title,
+    required this.caption,
+    this.savesPaisePerYear,
+    this.recommended = false,
+  });
+
+  final String title;
+  final String caption;
+  final int? savesPaisePerYear;
+  final bool recommended;
+}
+
+class OfferSummary {
+  const OfferSummary({
+    required this.id,
+    required this.merchant,
+    required this.bank,
+    required this.headline,
+    required this.validTo,
+    required this.eligibleCardLabels,
+    required this.sourceUrl,
+    required this.checkedAt,
+    this.minSpendPaise,
+    this.maxDiscountPaise,
+  });
+
+  final String id;
+  final String merchant;
+  final String bank;
+  final String headline;
+  final DateTime validTo;
+  final List<String> eligibleCardLabels;
+  final int? minSpendPaise;
+  final int? maxDiscountPaise;
+  final Uri sourceUrl;
+  final DateTime checkedAt;
+}
+
+class InsightsSummary {
+  const InsightsSummary({
+    required this.period,
+    required this.spendPaise,
+    required this.rewardsPaise,
+    required this.savedPaise,
+    required this.missedPaise,
+    required this.byCategory,
+    required this.byCard,
+    required this.atRiskPaise,
+    this.extraDaysToPay = 0,
+  });
+
+  final Period period;
+  final int spendPaise;
+  final int rewardsPaise;
+  final int savedPaise;
+  final int missedPaise;
+  final Map<SpendCategory, int> byCategory;
+  final Map<String, int> byCard;
+
+  /// Card checkup: unwaived fees + points at risk + milestone value off pace.
+  final int atRiskPaise;
+  final int extraDaysToPay;
+
+  double get effectiveRewardRate =>
+      spendPaise == 0 ? 0 : rewardsPaise / spendPaise;
+}
+
+/// What the Android home-screen widgets show.
+class WidgetSnapshot {
+  const WidgetSnapshot({
+    required this.picks,
+    required this.savedThisMonthPaise,
+    required this.updatedAt,
+    this.nextMilestone,
+    this.nextDueLabel,
+    this.nextDuePaise,
+    this.topAlertTitle,
+  });
+
+  final List<CategoryPick> picks;
+  final int savedThisMonthPaise;
+  final MilestoneStatus? nextMilestone;
+  final String? nextDueLabel;
+  final int? nextDuePaise;
+  final String? topAlertTitle;
+  final DateTime updatedAt;
+}

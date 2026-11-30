@@ -1,0 +1,410 @@
+import 'dart:async';
+
+import 'models.dart';
+import 'money.dart';
+import 'repository.dart';
+
+/// Illustrative data for designing the UI. NOT real bank terms.
+/// Every value here is made up to look realistic.
+class FakeClutchRepository implements ClutchRepository {
+  FakeClutchRepository({DateTime? now})
+    : _now = now ?? DateTime(2026, 12, 2, 19, 40);
+
+  final DateTime _now;
+
+  final List<UserCard> _cards = [
+    const UserCard(
+      id: 'c1',
+      catalogueCardId: 'hdfc-millennia',
+      bank: 'HDFC',
+      name: 'Millennia',
+      last4: '4321',
+      network: CardNetwork.mastercard,
+      billingDay: 10,
+      dueDay: 30,
+      anniversaryMonth: 3,
+    ),
+    const UserCard(
+      id: 'c2',
+      catalogueCardId: 'sbi-simplyclick',
+      bank: 'SBI',
+      name: 'SimplyCLICK',
+      last4: '8810',
+      network: CardNetwork.visa,
+      billingDay: 18,
+      dueDay: 7,
+      anniversaryMonth: 1,
+      isDefault: true,
+    ),
+    const UserCard(
+      id: 'c3',
+      catalogueCardId: 'axis-ace',
+      bank: 'Axis',
+      name: 'ACE',
+      last4: '2207',
+      network: CardNetwork.visa,
+      billingDay: 3,
+      dueDay: 23,
+      anniversaryMonth: 8,
+    ),
+    const UserCard(
+      id: 'c4',
+      catalogueCardId: 'icici-amazonpay',
+      bank: 'ICICI',
+      name: 'Amazon Pay',
+      last4: '5519',
+      network: CardNetwork.visa,
+      billingDay: 22,
+      dueDay: 10,
+      anniversaryMonth: 6,
+    ),
+  ];
+
+  late final MilestoneStatus _milestone = MilestoneStatus(
+    cardId: 'c1',
+    cardLabel: 'HDFC Millennia',
+    rewardLabel: '₹1,000 voucher',
+    spentPaise: rupees(112500),
+    thresholdPaise: rupees(150000),
+    endsOn: _now.add(const Duration(days: 18)),
+    onTrack: true,
+  );
+
+  late final List<ClutchAlert> _alerts = [
+    ClutchAlert(
+      id: 'a1',
+      kind: AlertKind.bankChange,
+      title: 'HDFC is cutting Millennia rewards',
+      body: 'Amazon and Flipkart drop from 5% to 3% on 1 Jan.',
+      actionLabel: 'See what it costs you',
+      deepLink: '/bank-change/hdfc-millennia-2027-01',
+      createdAt: _now,
+      impactPaisePerYear: rupees(640),
+    ),
+    ClutchAlert(
+      id: 'a2',
+      kind: AlertKind.renewalFee,
+      title: 'SBI SimplyCLICK renews in 41 days',
+      body: 'Spend ₹18,400 more by 12 Jan to waive the ₹499 fee.',
+      actionLabel: 'See options',
+      deepLink: '/cards/c2',
+      createdAt: _now.subtract(const Duration(hours: 5)),
+    ),
+    ClutchAlert(
+      id: 'a3',
+      kind: AlertKind.dueDate,
+      title: 'Axis ACE bill due in 3 days',
+      body: '₹12,480 due on 5 Dec.',
+      actionLabel: 'View card',
+      deepLink: '/cards/c3',
+      createdAt: _now.subtract(const Duration(hours: 9)),
+    ),
+  ];
+
+  final List<CategoryPick> _picks = const [
+    CategoryPick(
+      category: SpendCategory.grocery,
+      cardLabel: 'Axis ACE',
+      bank: 'Axis',
+      rateLabel: '5%',
+      switchedRecently: true,
+    ),
+    CategoryPick(
+      category: SpendCategory.dining,
+      cardLabel: 'HDFC Millennia',
+      bank: 'HDFC',
+      rateLabel: '5%',
+    ),
+    CategoryPick(
+      category: SpendCategory.fuel,
+      cardLabel: 'SBI SimplyCLICK',
+      bank: 'SBI',
+      rateLabel: '1% + waiver',
+    ),
+    CategoryPick(
+      category: SpendCategory.electronics,
+      cardLabel: 'HDFC Millennia',
+      bank: 'HDFC',
+      rateLabel: 'Offer',
+    ),
+  ];
+
+  @override
+  Stream<DashboardSummary> watchDashboard() => Stream.value(
+    DashboardSummary(
+      savedThisMonthPaise: rupees(1240),
+      savedThisYearPaise: rupees(8960),
+      savedTodayPaise: rupees(125),
+      nextMilestone: _milestone,
+      todaysBest: _picks,
+      topAlerts: _alerts.take(2).toList(),
+    ),
+  );
+
+  @override
+  Future<WidgetSnapshot> widgetSnapshot() async => WidgetSnapshot(
+    picks: _picks,
+    savedThisMonthPaise: rupees(1240),
+    nextMilestone: _milestone,
+    nextDueLabel: 'Axis ACE',
+    nextDuePaise: rupees(12480),
+    topAlertTitle: _alerts.first.title,
+    updatedAt: _now,
+  );
+
+  @override
+  Future<Merchant> resolveScan(String rawQr) async {
+    if (rawQr.contains('pn=Ravi')) {
+      return const Merchant(
+        name: 'Ravi Kumar',
+        category: SpendCategory.other,
+        upiId: 'ravi.k@okaxis',
+        isPerson: true,
+      );
+    }
+    return const Merchant(
+      name: 'Croma',
+      category: SpendCategory.electronics,
+      upiId: 'croma.retail@hdfcbank',
+      mcc: '5732',
+      confidence: 0.98,
+    );
+  }
+
+  @override
+  Future<List<Merchant>> searchStores(String query) async => const [
+    Merchant(name: 'Croma', category: SpendCategory.electronics, mcc: '5732'),
+    Merchant(name: 'Amazon', category: SpendCategory.electronics, mcc: '5399'),
+    Merchant(name: 'Swiggy', category: SpendCategory.dining, mcc: '5812'),
+    Merchant(name: 'BigBasket', category: SpendCategory.grocery, mcc: '5411'),
+  ].where((m) => m.name.toLowerCase().contains(query.toLowerCase())).toList();
+
+  @override
+  Future<Recommendation> recommend(Purchase purchase) async {
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    final amount = purchase.amountPaise;
+    final offer = (amount * 5 ~/ 100).clamp(0, rupees(1500));
+    final cashback = (amount - offer) ~/ 100;
+    final best = PayOption(
+      methodId: 'c1',
+      kind: MethodKind.creditCard,
+      label: 'HDFC Millennia',
+      bank: 'HDFC',
+      last4: '4321',
+      valuePaise: offer + cashback,
+      savedVsDefaultPaise: offer + cashback - amount ~/ 100,
+      reasonLines: [
+        '5% HDFC instant discount at Croma, plus 1% cashback.',
+        'Also completes your quarterly milestone.',
+      ],
+      working: [
+        WorkingLine(
+          label: 'HDFC instant discount (5%, up to ₹1,500)',
+          amountPaise: offer,
+        ),
+        WorkingLine(
+          label: '1% cashback on the amount charged',
+          amountPaise: cashback,
+        ),
+      ],
+      offerLabel: '5% instant discount',
+      extraDaysToPay: 30,
+      completesMilestone: true,
+    );
+    return Recommendation(
+      best: best,
+      others: [
+        PayOption(
+          methodId: 'c2',
+          kind: MethodKind.creditCard,
+          label: 'SBI SimplyCLICK',
+          bank: 'SBI',
+          last4: '8810',
+          valuePaise: amount ~/ 100,
+          savedVsDefaultPaise: 0,
+          reasonLines: const ['1 point per ₹100.'],
+          whyNot: 'No offer at Croma this week',
+        ),
+        PayOption(
+          methodId: 'c3',
+          kind: MethodKind.creditCard,
+          label: 'Axis ACE',
+          bank: 'Axis',
+          last4: '2207',
+          valuePaise: 0,
+          savedVsDefaultPaise: -(amount ~/ 100),
+          reasonLines: const [],
+          whyNot: 'Monthly cap used up',
+        ),
+      ],
+      catalogueVersion: '2026.12.02-1',
+      checkedAt: _now.subtract(const Duration(hours: 2)),
+      sources: [Uri.parse('https://example.com/offer-source')],
+    );
+  }
+
+  @override
+  Future<void> confirmPayment(
+    Purchase purchase, {
+    required String methodId,
+  }) async {}
+
+  @override
+  Future<void> setMerchantCategory(
+    Merchant merchant,
+    SpendCategory category,
+  ) async {}
+
+  @override
+  Stream<List<UserCard>> watchCards() =>
+      Stream.value(List.unmodifiable(_cards));
+
+  @override
+  Future<List<CatalogueCardSummary>> searchCatalogue(String query) async =>
+      const [
+            CatalogueCardSummary(
+              id: 'hdfc-millennia',
+              bank: 'HDFC',
+              name: 'Millennia',
+              networks: [
+                CardNetwork.mastercard,
+                CardNetwork.visa,
+                CardNetwork.rupay,
+              ],
+              annualFeePaise: 100000,
+            ),
+            CatalogueCardSummary(
+              id: 'sbi-simplyclick',
+              bank: 'SBI',
+              name: 'SimplyCLICK',
+              networks: [CardNetwork.visa],
+              annualFeePaise: 49900,
+            ),
+            CatalogueCardSummary(
+              id: 'axis-ace',
+              bank: 'Axis',
+              name: 'ACE',
+              networks: [CardNetwork.visa],
+              annualFeePaise: 49900,
+            ),
+          ]
+          .where(
+            (c) => '${c.bank} ${c.name}'.toLowerCase().contains(
+              query.toLowerCase(),
+            ),
+          )
+          .toList();
+
+  @override
+  Future<void> saveCard(UserCard card) async {}
+
+  @override
+  Future<void> removeCard(String cardId) async {}
+
+  @override
+  Future<List<MilestoneStatus>> milestones(String cardId) async =>
+      cardId == 'c1' ? [_milestone] : const [];
+
+  @override
+  Future<List<CapStatus>> caps(String cardId) async => [
+    CapStatus(
+      cardId: cardId,
+      label: 'Online partners 5%',
+      usedPaise: rupees(620),
+      limitPaise: rupees(1000),
+      resetsOn: _now.add(const Duration(days: 8)),
+    ),
+  ];
+
+  @override
+  Stream<List<ClutchAlert>> watchAlerts() => Stream.value(_alerts);
+
+  @override
+  Future<BankChange> bankChange(String id) async => BankChange(
+    id: id,
+    cardLabel: 'HDFC Millennia',
+    headline: "Millennia's cashback on Amazon and Flipkart drops from 5% to 3%",
+    effectiveOn: DateTime(2027, 1, 1),
+    impactPaisePerYear: rupees(640),
+    basis: 'From your last 90 days: about ₹2,670 a month on these two stores.',
+    diffs: const [
+      RuleDiff(label: 'Amazon, Flipkart', before: '5%', after: '3%'),
+      RuleDiff(label: 'Monthly cap', before: '₹1,000', after: '₹1,000'),
+    ],
+    actions: [
+      ChangeAction(
+        title: 'Move Amazon spend to ICICI Amazon Pay',
+        caption: 'A card you already hold',
+        savesPaisePerYear: rupees(560),
+        recommended: true,
+      ),
+      const ChangeAction(
+        title: 'Keep Millennia for dining',
+        caption: 'Still your best dining card',
+      ),
+    ],
+    sourceUrl: Uri.parse('https://example.com/bank-notice'),
+    verifiedAt: _now,
+  );
+
+  @override
+  Future<List<OfferSummary>> offers({String? query}) async => [
+    OfferSummary(
+      id: 'o1',
+      merchant: 'Croma',
+      bank: 'HDFC',
+      headline: '5% instant discount, up to ₹1,500',
+      validTo: DateTime(2026, 12, 31),
+      eligibleCardLabels: const ['HDFC Millennia'],
+      minSpendPaise: rupees(15000),
+      maxDiscountPaise: rupees(1500),
+      sourceUrl: Uri.parse('https://example.com/offer'),
+      checkedAt: _now,
+    ),
+    OfferSummary(
+      id: 'o2',
+      merchant: 'Swiggy',
+      bank: 'Axis',
+      headline: '₹120 off on orders above ₹500',
+      validTo: DateTime(2026, 12, 15),
+      eligibleCardLabels: const ['Axis ACE'],
+      minSpendPaise: rupees(500),
+      sourceUrl: Uri.parse('https://example.com/offer2'),
+      checkedAt: _now,
+    ),
+  ];
+
+  @override
+  Stream<InsightsSummary> watchInsights(Period period) => Stream.value(
+    InsightsSummary(
+      period: period,
+      spendPaise: rupees(64250),
+      rewardsPaise: rupees(1890),
+      savedPaise: rupees(1240),
+      missedPaise: rupees(310),
+      atRiskPaise: rupees(4850),
+      extraDaysToPay: 46,
+      byCategory: {
+        SpendCategory.grocery: rupees(14200),
+        SpendCategory.dining: rupees(9800),
+        SpendCategory.electronics: rupees(24999),
+        SpendCategory.fuel: rupees(6300),
+        SpendCategory.other: rupees(8951),
+      },
+      byCard: {
+        'HDFC Millennia': rupees(34800),
+        'Axis ACE': rupees(16100),
+        'SBI SimplyCLICK': rupees(13350),
+      },
+    ),
+  );
+
+  @override
+  Future<({String version, DateTime fetchedAt})> catalogueInfo() async => (
+    version: '2026.12.02-1',
+    fetchedAt: _now.subtract(const Duration(hours: 2)),
+  );
+
+  /// Handy for previews: format with the shared helper.
+  static String money(int paise) => formatRupees(paise);
+}

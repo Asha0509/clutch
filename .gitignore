@@ -1,0 +1,24 @@
+# Dart / Flutter
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/pubspec_overrides.yaml
+*.iml
+.idea/
+app/android/local.properties
+app/android/key.properties
+*.jks
+*.keystore
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Data and secrets
+pipeline/snapshots/
+categoriser/data/raw/
+.env
+*.env
+.DS_Store

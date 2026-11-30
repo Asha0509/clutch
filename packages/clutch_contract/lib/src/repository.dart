@@ -1,0 +1,37 @@
+import 'models.dart';
+
+/// Everything the UI may ask for. The UI talks to nothing else.
+///
+/// FakeClutchRepository (this package) powers the UI during design.
+/// RealClutchRepository (app/lib/data, Claude Code) powers the shipped app.
+abstract interface class ClutchRepository {
+  // Home and widget
+  Stream<DashboardSummary> watchDashboard();
+  Future<WidgetSnapshot> widgetSnapshot();
+
+  // Pay moment
+  Future<Merchant> resolveScan(String rawQr);
+  Future<List<Merchant>> searchStores(String query);
+  Future<Recommendation> recommend(Purchase purchase);
+  Future<void> confirmPayment(Purchase purchase, {required String methodId});
+  Future<void> setMerchantCategory(Merchant merchant, SpendCategory category);
+
+  // Cards
+  Stream<List<UserCard>> watchCards();
+  Future<List<CatalogueCardSummary>> searchCatalogue(String query);
+  Future<void> saveCard(UserCard card);
+  Future<void> removeCard(String cardId);
+  Future<List<MilestoneStatus>> milestones(String cardId);
+  Future<List<CapStatus>> caps(String cardId);
+
+  // Alerts and changes
+  Stream<List<ClutchAlert>> watchAlerts();
+  Future<BankChange> bankChange(String id);
+
+  // Offers and insights
+  Future<List<OfferSummary>> offers({String? query});
+  Stream<InsightsSummary> watchInsights(Period period);
+
+  // Data freshness, shown in Settings and on every suggestion
+  Future<({String version, DateTime fetchedAt})> catalogueInfo();
+}
