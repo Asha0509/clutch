@@ -13,3 +13,9 @@ dependencies:
 dev_dependencies:
   test: any
   lints: any
+
+# Read by the Flutter app as packages/clutch_engine/assets/categoriser.json.
+# The engine itself never does I/O: the app loads this and passes it in.
+flutter:
+  assets:
+    - assets/categoriser.json

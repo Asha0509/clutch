@@ -9,12 +9,20 @@ import 'db.dart';
 
 /// The shipped repository: drift for state, the engine for every rupee.
 class RealClutchRepository implements ClutchRepository {
-  RealClutchRepository(this.db, this.catalogue, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  RealClutchRepository(
+    this.db,
+    this.catalogue, {
+    DateTime Function()? clock,
+    this.loadCategoriser,
+  }) : _clock = clock ?? DateTime.now;
 
   final ClutchDb db;
   final CatalogueStore catalogue;
   final DateTime Function() _clock;
+
+  /// Loads the merchant categoriser once, on the first scan. Null = none.
+  final Future<MerchantCategoriser?> Function()? loadCategoriser;
+  Future<MerchantCategoriser?>? _categoriser;
 
   /// Categories shown on Home and the widget.
   static const pickCategories = [
@@ -112,7 +120,13 @@ class RealClutchRepository implements ClutchRepository {
 
   @override
   Future<Merchant> resolveScan(String rawQr) async {
-    final m = resolveMerchant(rawQr, await catalogue.current());
+    final model = await (_categoriser ??=
+        loadCategoriser?.call() ?? Future.value());
+    final m = resolveMerchant(
+      rawQr,
+      await catalogue.current(),
+      categoriser: model?.call,
+    );
     return _withOverride(m);
   }
 

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:go_router/go_router.dart';
 
 import '../data/catalogue_store.dart';
+import '../data/categoriser_loader.dart';
 import '../data/db.dart';
 import '../data/platform/background.dart';
 import '../data/platform/notifications.dart';
@@ -14,7 +15,11 @@ import 'router.dart';
 /// Opens the database, picks the real repository, starts background work.
 Future<({List<Override> overrides, GoRouter router})> bootstrap() async {
   final db = ClutchDb();
-  final repo = RealClutchRepository(db, CatalogueStore(db));
+  final repo = RealClutchRepository(
+    db,
+    CatalogueStore(db),
+    loadCategoriser: loadCategoriser,
+  );
   final notifier = AlertNotifier();
   final router = buildRouter(initialLocation: await notifier.launchLink());
 

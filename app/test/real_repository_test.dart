@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:clutch/data/catalogue_store.dart';
@@ -150,6 +151,29 @@ void main() {
     expect(first, isNotEmpty);
     expect(await repo.takeUnnotifiedAlerts(), isEmpty);
   });
+
+  test(
+    'unknown payee: categoriser fills the category when confident',
+    () async {
+      final model = MerchantCategoriser.fromJson(
+        jsonDecode(
+          File('../packages/clutch_engine/assets/categoriser.json')
+              .readAsStringSync(),
+        ) as Map<String, dynamic>,
+      );
+      final withModel = RealClutchRepository(
+        db,
+        CatalogueStore(db, loadSeed: () async => _fixture),
+        clock: () => _now,
+        loadCategoriser: () async => model,
+      );
+      final m = await withModel.resolveScan(
+        'upi://pay?pa=q9@ybl&pn=Apollo%20Pharmacy&mc=1234',
+      );
+      expect(m.category, SpendCategory.pharmacy);
+      expect(m.confidence, greaterThanOrEqualTo(0.7));
+    },
+  );
 
   test('catalogue info comes from the seed until a fetch', () async {
     final info = await repo.catalogueInfo();

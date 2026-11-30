@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../catalogue_store.dart';
+import '../categoriser_loader.dart';
 import '../db.dart';
 import '../real_repository.dart';
 import 'notifications.dart';
@@ -17,7 +18,11 @@ void callbackDispatcher() {
     WidgetsFlutterBinding.ensureInitialized();
     final db = ClutchDb();
     try {
-      final repo = RealClutchRepository(db, CatalogueStore(db));
+      final repo = RealClutchRepository(
+        db,
+        CatalogueStore(db),
+        loadCategoriser: loadCategoriser,
+      );
       await runBackgroundTask(task, repo, AlertNotifier());
       return true;
     } on Object {
