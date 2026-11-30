@@ -52,6 +52,7 @@ class UserCard {
     this.isDefault = false,
     this.paysInFull = true,
     this.pointsBalance,
+    this.upiLinked = false,
   });
 
   final String id;
@@ -67,7 +68,32 @@ class UserCard {
   final bool paysInFull;
   final int? pointsBalance;
 
+  /// Linked to a UPI app. Only RuPay credit cards can be, and only these pay merchants on UPI.
+  final bool upiLinked;
+
   String get label => '$bank $name';
+}
+
+/// A bank account the user pays from: UPI from the account, its debit card,
+/// or net banking. No account number, ever.
+class BankAccount {
+  const BankAccount({
+    required this.id,
+    required this.bank,
+    required this.label,
+    this.hasDebitCard = true,
+    this.upiEnabled = true,
+    this.isDefault = false,
+  });
+
+  final String id;
+  final String bank;
+
+  /// e.g. "HDFC Savings".
+  final String label;
+  final bool hasDebitCard;
+  final bool upiEnabled;
+  final bool isDefault;
 }
 
 /// A card as listed in the catalogue, for the Add card search.
@@ -115,12 +141,16 @@ class Purchase {
     required this.merchant,
     required this.channel,
     required this.at,
+    this.isInternational = false,
   });
 
   final int amountPaise;
   final Merchant merchant;
   final PayChannel channel;
   final DateTime at;
+
+  /// Charged in a foreign currency or by a merchant abroad: forex markup applies.
+  final bool isInternational;
 }
 
 /// One line of "How we worked this out".
@@ -180,6 +210,7 @@ class Recommendation {
     required this.catalogueVersion,
     required this.checkedAt,
     this.sources = const [],
+    this.note,
   });
 
   final PayOption best;
@@ -189,6 +220,10 @@ class Recommendation {
   final String catalogueVersion;
   final DateTime checkedAt;
   final List<Uri> sources;
+
+  /// A caveat to show with the suggestion, e.g. "Rewards likely: the bank may
+  /// see a different merchant code." Null when there is nothing to add.
+  final String? note;
 }
 
 class MilestoneStatus {

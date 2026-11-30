@@ -4,6 +4,7 @@
 /// `contract` GitHub issue agrees otherwise.
 library;
 
+export 'src/catalogue.dart';
 export 'src/models.dart';
 export 'src/money.dart';
 export 'src/repository.dart';

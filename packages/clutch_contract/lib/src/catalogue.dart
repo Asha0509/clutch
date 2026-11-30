@@ -1,0 +1,552 @@
+// Catalogue models: the parsed form of catalogue.json.
+//
+// The JSON uses the bank's own units (rupees, percent, "N points per ₹X") so
+// every number can be found in the source text. Parsing converts money to int
+// paise and percentages to int basis points (1% = 100 bp). Unknown facts are
+// null, never guessed. Schema: packages/clutch_engine/schema/catalogue.schema.json
+
+import 'models.dart';
+
+/// Where a fact came from.
+class SourceRef {
+  const SourceRef({required this.url, required this.verifiedAt});
+
+  final Uri url;
+  final DateTime verifiedAt;
+
+  factory SourceRef.fromJson(Map<String, dynamic> j) => SourceRef(
+    url: Uri.parse(j['url'] as String),
+    verifiedAt: DateTime.parse(j['verified_at'] as String),
+  );
+}
+
+enum CapPeriod { statementCycle, calendarMonth, quarter, year, perTransaction }
+
+enum MilestonePeriod { statementCycle, calendarMonth, quarter, year, feeYear }
+
+enum OfferInstrument { credit, debit, netBanking, upi, any }
+
+enum OfferBenefitType { instantPct, instantFlat, cashbackPct, cashbackFlat }
+
+enum OfferLimitPer { card, user }
+
+enum OfferLimitPeriod { day, week, month, offer }
+
+enum OfferChannel { inStore, online }
+
+/// What an earn rule applies to. Empty lists mean "any". [isDefault] matches everything.
+class EarnMatch {
+  const EarnMatch({
+    this.merchants = const [],
+    this.categories = const [],
+    this.mccs = const [],
+    this.channels = const [],
+    this.isDefault = false,
+  });
+
+  /// Merchant ids from [Catalogue.merchants].
+  final List<String> merchants;
+  final List<SpendCategory> categories;
+  final List<String> mccs;
+  final List<PayChannel> channels;
+  final bool isDefault;
+
+  factory EarnMatch.fromJson(Map<String, dynamic> j) => EarnMatch(
+    merchants: _strings(j['merchants']),
+    categories: _strings(
+      j['categories'],
+    ).map(SpendCategory.values.byName).toList(),
+    mccs: _strings(j['mccs']),
+    channels: _strings(j['channels']).map(_payChannel).toList(),
+    isDefault: j['default'] as bool? ?? false,
+  );
+}
+
+/// One earn rule. Rules are checked in order; the first match wins.
+///
+/// Cashback: [rateBp] of the amount. Points: [points] per [perPaise] spent,
+/// counted in whole blocks.
+class EarnRule {
+  const EarnRule({
+    required this.match,
+    required this.label,
+    this.rateBp,
+    this.points,
+    this.perPaise,
+    this.capId,
+    this.source,
+  });
+
+  final EarnMatch match;
+  final String label;
+  final int? rateBp;
+  final int? points;
+  final int? perPaise;
+  final String? capId;
+  final SourceRef? source;
+
+  bool get isPoints => points != null;
+
+  factory EarnRule.fromJson(Map<String, dynamic> j) => EarnRule(
+    match: EarnMatch.fromJson(j['match'] as Map<String, dynamic>),
+    label: j['label'] as String,
+    rateBp: _bp(j['rate_pct']),
+    points: (j['points'] as num?)?.toInt(),
+    perPaise: _paise(j['per_inr']),
+    capId: j['cap_id'] as String?,
+    source: _source(j['source']),
+  );
+}
+
+/// A limit on rewards earned, in rupees (cashback) or points.
+class RewardCap {
+  const RewardCap({
+    required this.id,
+    required this.period,
+    this.limitPaise,
+    this.limitPoints,
+    this.source,
+  });
+
+  final String id;
+  final CapPeriod period;
+  final int? limitPaise;
+  final int? limitPoints;
+  final SourceRef? source;
+
+  factory RewardCap.fromJson(Map<String, dynamic> j) => RewardCap(
+    id: j['id'] as String,
+    period: _enum(CapPeriod.values, j['period']),
+    limitPaise: _paise(j['limit_inr']),
+    limitPoints: (j['limit_points'] as num?)?.toInt(),
+    source: _source(j['source']),
+  );
+}
+
+class Milestone {
+  const Milestone({
+    required this.id,
+    required this.spendPaise,
+    required this.period,
+    required this.label,
+    this.valuePaise,
+    this.source,
+  });
+
+  final String id;
+  final int spendPaise;
+  final MilestonePeriod period;
+  final String label;
+
+  /// Null when the reward's rupee value isn't stated by the bank.
+  final int? valuePaise;
+  final SourceRef? source;
+
+  factory Milestone.fromJson(Map<String, dynamic> j) => Milestone(
+    id: j['id'] as String,
+    spendPaise: _paise(j['spend_inr'])!,
+    period: _enum(MilestonePeriod.values, j['period']),
+    label: j['label'] as String,
+    valuePaise: _paise(j['value_inr']),
+    source: _source(j['source']),
+  );
+}
+
+/// Fees exclude GST, as banks quote them.
+class FeeRule {
+  const FeeRule({
+    this.annualPaise,
+    this.joiningPaise,
+    this.waiverSpendPaise,
+    this.source,
+  });
+
+  final int? annualPaise;
+  final int? joiningPaise;
+  final int? waiverSpendPaise;
+  final SourceRef? source;
+
+  factory FeeRule.fromJson(Map<String, dynamic> j) => FeeRule(
+    annualPaise: _paise(j['annual_inr']),
+    joiningPaise: _paise(j['joining_inr']),
+    waiverSpendPaise: _paise(j['waiver_spend_inr']),
+    source: _source(j['source']),
+  );
+}
+
+/// A fee the bank adds for some merchant codes, e.g. 1% on rent.
+class Surcharge {
+  const Surcharge({
+    required this.mccs,
+    required this.rateBp,
+    required this.label,
+    this.minTxnPaise,
+    this.source,
+  });
+
+  final List<String> mccs;
+  final int rateBp;
+  final String label;
+
+  /// Applies only at or above this amount (e.g. utilities over ₹50,000).
+  final int? minTxnPaise;
+  final SourceRef? source;
+
+  factory Surcharge.fromJson(Map<String, dynamic> j) => Surcharge(
+    mccs: _strings(j['mccs']),
+    rateBp: _bp(j['pct'])!,
+    label: j['label'] as String,
+    minTxnPaise: _paise(j['min_txn_inr']),
+    source: _source(j['source']),
+  );
+}
+
+class FuelWaiver {
+  const FuelWaiver({
+    required this.rateBp,
+    this.minTxnPaise,
+    this.maxTxnPaise,
+    this.maxPerCyclePaise,
+    this.source,
+  });
+
+  final int rateBp;
+  final int? minTxnPaise;
+  final int? maxTxnPaise;
+  final int? maxPerCyclePaise;
+  final SourceRef? source;
+
+  factory FuelWaiver.fromJson(Map<String, dynamic> j) => FuelWaiver(
+    rateBp: _bp(j['pct'])!,
+    minTxnPaise: _paise(j['min_txn_inr']),
+    maxTxnPaise: _paise(j['max_txn_inr']),
+    maxPerCyclePaise: _paise(j['max_per_cycle_inr']),
+    source: _source(j['source']),
+  );
+}
+
+class CatalogueCard {
+  const CatalogueCard({
+    required this.id,
+    required this.bank,
+    required this.name,
+    required this.networks,
+    required this.earn,
+    required this.source,
+    this.fee = const FeeRule(),
+    this.caps = const [],
+    this.minTxnPaise,
+    this.rewardExcludedMccs = const [],
+    this.milestoneExcludedMccs = const [],
+    this.surcharges = const [],
+    this.fuelWaiver,
+    this.milestones = const [],
+    this.pointValuePaise = const {},
+    this.forexMarkupBp,
+  });
+
+  final String id;
+  final String bank;
+  final String name;
+  final List<CardNetwork> networks;
+  final FeeRule fee;
+  final List<EarnRule> earn;
+  final List<RewardCap> caps;
+  final int? minTxnPaise;
+  final List<String> rewardExcludedMccs;
+
+  /// Also used for fee-waiver spend.
+  final List<String> milestoneExcludedMccs;
+  final List<Surcharge> surcharges;
+  final FuelWaiver? fuelWaiver;
+  final List<Milestone> milestones;
+
+  /// ₹ value of one point by redemption route, e.g. {'statement_credit': 25}.
+  /// Empty for cashback cards.
+  final Map<String, int> pointValuePaise;
+  final int? forexMarkupBp;
+  final SourceRef source;
+
+  String get label => '$bank $name';
+
+  CatalogueCardSummary get summary => CatalogueCardSummary(
+    id: id,
+    bank: bank,
+    name: name,
+    networks: networks,
+    annualFeePaise: fee.annualPaise ?? 0,
+  );
+
+  RewardCap? cap(String? id) =>
+      id == null ? null : caps.where((c) => c.id == id).firstOrNull;
+
+  factory CatalogueCard.fromJson(Map<String, dynamic> j) => CatalogueCard(
+    id: j['id'] as String,
+    bank: j['bank'] as String,
+    name: j['name'] as String,
+    networks: _strings(j['networks']).map(CardNetwork.values.byName).toList(),
+    fee: j['fee'] == null
+        ? const FeeRule()
+        : FeeRule.fromJson(j['fee'] as Map<String, dynamic>),
+    earn: _list(j['earn'], EarnRule.fromJson),
+    caps: _list(j['caps'], RewardCap.fromJson),
+    minTxnPaise: _paise(j['min_txn_inr']),
+    rewardExcludedMccs: _strings(j['reward_excluded_mcc']),
+    milestoneExcludedMccs: _strings(j['milestone_excluded_mcc']),
+    surcharges: _list(j['surcharges'], Surcharge.fromJson),
+    fuelWaiver: j['fuel_waiver'] == null
+        ? null
+        : FuelWaiver.fromJson(j['fuel_waiver'] as Map<String, dynamic>),
+    milestones: _list(j['milestones'], Milestone.fromJson),
+    pointValuePaise: {
+      for (final e
+          in ((j['point_value_inr'] as Map<String, dynamic>?) ?? const {})
+              .entries)
+        e.key: _paise(e.value)!,
+    },
+    forexMarkupBp: _bp(j['forex_markup_pct']),
+    source: SourceRef.fromJson(j['source'] as Map<String, dynamic>),
+  );
+}
+
+/// A known store: its names, UPI handles and merchant code.
+class MerchantEntry {
+  const MerchantEntry({
+    required this.id,
+    required this.names,
+    required this.category,
+    this.upiHandles = const [],
+    this.mcc,
+  });
+
+  final String id;
+  final List<String> names;
+  final SpendCategory category;
+
+  /// Exact VPAs, or a prefix ending in '@' or '.' matched against the VPA.
+  final List<String> upiHandles;
+  final String? mcc;
+
+  factory MerchantEntry.fromJson(Map<String, dynamic> j) => MerchantEntry(
+    id: j['id'] as String,
+    names: _strings(j['names']),
+    category: SpendCategory.values.byName(j['category'] as String),
+    upiHandles: _strings(j['upi_handles']),
+    mcc: j['mcc'] as String?,
+  );
+}
+
+class Offer {
+  const Offer({
+    required this.id,
+    required this.bank,
+    required this.title,
+    required this.instrument,
+    required this.merchant,
+    required this.channels,
+    required this.benefitType,
+    required this.validFrom,
+    required this.validTo,
+    required this.source,
+    this.cardIds = const [],
+    this.networks = const [],
+    this.rateBp,
+    this.flatPaise,
+    this.maxPaise,
+    this.minTxnPaise,
+    this.emiOnly = false,
+    this.limitPer,
+    this.limitCount,
+    this.limitPeriod,
+    this.daysOfWeek = const [],
+    this.promoCode,
+  });
+
+  final String id;
+  final String bank;
+  final String title;
+  final OfferInstrument instrument;
+
+  /// Empty = every card of [bank] with [instrument].
+  final List<String> cardIds;
+  final List<CardNetwork> networks;
+
+  /// Merchant id from [Catalogue.merchants].
+  final String merchant;
+  final List<OfferChannel> channels;
+  final OfferBenefitType benefitType;
+  final int? rateBp;
+  final int? flatPaise;
+  final int? maxPaise;
+  final int? minTxnPaise;
+  final bool emiOnly;
+  final OfferLimitPer? limitPer;
+  final int? limitCount;
+  final OfferLimitPeriod? limitPeriod;
+
+  /// Inclusive dates (local).
+  final DateTime validFrom;
+  final DateTime validTo;
+
+  /// ISO weekdays, 1 = Monday. Empty = every day.
+  final List<int> daysOfWeek;
+  final String? promoCode;
+  final SourceRef source;
+
+  factory Offer.fromJson(Map<String, dynamic> j) {
+    final eligible = j['eligible'] as Map<String, dynamic>;
+    final benefit = j['benefit'] as Map<String, dynamic>;
+    final limit = j['limit'] as Map<String, dynamic>?;
+    final valid = j['valid'] as Map<String, dynamic>;
+    return Offer(
+      id: j['id'] as String,
+      bank: j['bank'] as String,
+      title: j['title'] as String,
+      instrument: _enum(OfferInstrument.values, eligible['instrument']),
+      cardIds: _strings(eligible['card_ids']),
+      networks: _strings(
+        eligible['networks'],
+      ).map(CardNetwork.values.byName).toList(),
+      merchant: j['merchant'] as String,
+      channels: _strings(
+        j['channels'],
+      ).map((c) => _enum(OfferChannel.values, c)).toList(),
+      benefitType: _enum(OfferBenefitType.values, benefit['type']),
+      rateBp: _bp(benefit['value_pct']),
+      flatPaise: _paise(benefit['value_inr']),
+      maxPaise: _paise(benefit['max_inr']),
+      minTxnPaise: _paise(j['min_txn_inr']),
+      emiOnly: j['emi_only'] as bool? ?? false,
+      limitPer: limit == null
+          ? null
+          : _enum(OfferLimitPer.values, limit['per']),
+      limitCount: (limit?['count'] as num?)?.toInt(),
+      limitPeriod: limit == null
+          ? null
+          : _enum(OfferLimitPeriod.values, limit['period']),
+      validFrom: DateTime.parse(valid['from'] as String),
+      validTo: DateTime.parse(valid['to'] as String),
+      daysOfWeek: ((valid['days_of_week'] as List?) ?? const [])
+          .map((d) => (d as num).toInt())
+          .toList(),
+      promoCode: j['promo_code'] as String?,
+      source: SourceRef.fromJson(j['source'] as Map<String, dynamic>),
+    );
+  }
+}
+
+/// An announced rule change, e.g. a reward rate cut from a date.
+class CatalogueChange {
+  const CatalogueChange({
+    required this.id,
+    required this.cardId,
+    required this.field,
+    required this.summary,
+    required this.effective,
+    required this.source,
+    this.from,
+    this.to,
+  });
+
+  final String id;
+  final String cardId;
+
+  /// A path into the card record, e.g. 'earn[0].rate_pct'.
+  final String field;
+  final Object? from;
+  final Object? to;
+  final DateTime effective;
+  final String summary;
+  final SourceRef source;
+
+  factory CatalogueChange.fromJson(Map<String, dynamic> j) => CatalogueChange(
+    id: j['id'] as String,
+    cardId: j['card_id'] as String,
+    field: j['field'] as String,
+    from: j['from'],
+    to: j['to'],
+    effective: DateTime.parse(j['effective'] as String),
+    summary: j['summary'] as String,
+    source: SourceRef.fromJson(j['source'] as Map<String, dynamic>),
+  );
+}
+
+class Catalogue {
+  const Catalogue({
+    required this.version,
+    required this.generatedAt,
+    this.mccCategories = const {},
+    this.upiCreditBlockedMccs = const [],
+    this.merchants = const [],
+    this.cards = const [],
+    this.offers = const [],
+    this.changes = const [],
+  });
+
+  final String version;
+  final DateTime generatedAt;
+  final Map<String, SpendCategory> mccCategories;
+
+  /// Merchant codes where RuPay credit cards can't be used on UPI (NPCI).
+  final List<String> upiCreditBlockedMccs;
+  final List<MerchantEntry> merchants;
+  final List<CatalogueCard> cards;
+  final List<Offer> offers;
+  final List<CatalogueChange> changes;
+
+  CatalogueCard? card(String id) => cards.where((c) => c.id == id).firstOrNull;
+
+  factory Catalogue.fromJson(Map<String, dynamic> j) => Catalogue(
+    version: j['version'] as String,
+    generatedAt: DateTime.parse(j['generated_at'] as String),
+    mccCategories: {
+      for (final e
+          in ((j['mcc_categories'] as Map<String, dynamic>?) ?? const {})
+              .entries)
+        e.key: SpendCategory.values.byName(e.value as String),
+    },
+    upiCreditBlockedMccs: _strings(
+      (j['upi_credit_blocked'] as Map<String, dynamic>?)?['mccs'],
+    ),
+    merchants: _list(j['merchants'], MerchantEntry.fromJson),
+    cards: _list(j['cards'], CatalogueCard.fromJson),
+    offers: _list(j['offers'], Offer.fromJson),
+    changes: _list(j['changes'], CatalogueChange.fromJson),
+  );
+}
+
+// --- parsing helpers ---
+
+List<String> _strings(Object? v) =>
+    ((v as List?) ?? const []).cast<String>().toList();
+
+List<T> _list<T>(Object? v, T Function(Map<String, dynamic>) f) =>
+    ((v as List?) ?? const [])
+        .map((e) => f(e as Map<String, dynamic>))
+        .toList();
+
+SourceRef? _source(Object? v) =>
+    v == null ? null : SourceRef.fromJson(v as Map<String, dynamic>);
+
+/// Rupees (as written by the bank) → paise.
+int? _paise(Object? v) => v == null ? null : ((v as num) * 100).round();
+
+/// Percent → basis points: 3.5 → 350.
+int? _bp(Object? v) => v == null ? null : ((v as num) * 100).round();
+
+/// snake_case JSON value → camelCase enum value.
+T _enum<T extends Enum>(List<T> values, Object? v) {
+  final camel = (v as String).replaceAllMapped(
+    RegExp(r'_([a-z])'),
+    (m) => m[1]!.toUpperCase(),
+  );
+  return values.byName(camel);
+}
+
+PayChannel _payChannel(String v) => switch (v) {
+  'upi' => PayChannel.upiQr,
+  'in_store' => PayChannel.cardTap,
+  'online' => PayChannel.online,
+  'net_banking' => PayChannel.netBanking,
+  _ => throw FormatException('Unknown channel: $v'),
+};

@@ -24,6 +24,11 @@ abstract interface class ClutchRepository {
   Future<List<MilestoneStatus>> milestones(String cardId);
   Future<List<CapStatus>> caps(String cardId);
 
+  // Bank accounts (UPI from account, debit card, net banking)
+  Stream<List<BankAccount>> watchAccounts();
+  Future<void> saveAccount(BankAccount account);
+  Future<void> removeAccount(String accountId);
+
   // Alerts and changes
   Stream<List<ClutchAlert>> watchAlerts();
   Future<BankChange> bankChange(String id);

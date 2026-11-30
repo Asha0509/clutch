@@ -317,6 +317,17 @@ class FakeClutchRepository implements ClutchRepository {
   ];
 
   @override
+  Stream<List<BankAccount>> watchAccounts() => Stream.value(const [
+    BankAccount(id: 'b1', bank: 'HDFC', label: 'HDFC Savings', isDefault: true),
+  ]);
+
+  @override
+  Future<void> saveAccount(BankAccount account) async {}
+
+  @override
+  Future<void> removeAccount(String accountId) async {}
+
+  @override
   Stream<List<ClutchAlert>> watchAlerts() => Stream.value(_alerts);
 
   @override
