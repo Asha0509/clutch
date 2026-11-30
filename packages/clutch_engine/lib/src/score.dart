@@ -85,6 +85,10 @@ int ruleUnits(EarnRule r, int amountPaise) => r.isPoints
 int unitValue(EarnRule r, int units, int pointValuePaise) =>
     r.isPoints ? units * pointValuePaise : units;
 
+/// Cashback in whole rupees, rounded down, for banks that credit it that way.
+int _rounded(CatalogueCard c, EarnRule r, int units) =>
+    c.roundsRewardsDownToRupee && !r.isPoints ? units ~/ 100 * 100 : units;
+
 bool _channelMatches(List<PayChannel> channels, PayChannel ch) =>
     channels.isEmpty ||
     channels.contains(ch) ||
@@ -126,7 +130,7 @@ Earned earn(
   final rule = c.earn.where((r) => ruleMatches(r, p, merchantId)).firstOrNull;
   if (rule == null) return const Earned();
   final pv = pointValue(c, pointRoute);
-  final units = ruleUnits(rule, p.amountPaise);
+  final units = _rounded(c, rule, ruleUnits(rule, p.amountPaise));
   final cap = c.cap(rule.capId);
   final limit = cap?.limitPoints ?? cap?.limitPaise;
   if (cap == null || limit == null) {
@@ -150,7 +154,7 @@ Earned earn(
       .firstOrNull;
   final baseUnits = base == null
       ? 0
-      : ruleUnits(base, p.amountPaise - amountUnder);
+      : _rounded(c, base, ruleUnits(base, p.amountPaise - amountUnder));
   return Earned(
     rule: rule,
     units: room,

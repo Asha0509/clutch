@@ -243,6 +243,7 @@ class CatalogueCard {
     this.milestones = const [],
     this.pointValuePaise = const {},
     this.forexMarkupBp,
+    this.roundsRewardsDownToRupee = false,
   });
 
   final String id;
@@ -265,6 +266,10 @@ class CatalogueCard {
   /// Empty for cashback cards.
   final Map<String, int> pointValuePaise;
   final int? forexMarkupBp;
+
+  /// The bank credits cashback in whole rupees per transaction, rounded down
+  /// (e.g. SBI: ₹2,999 × 5% = ₹149).
+  final bool roundsRewardsDownToRupee;
   final SourceRef source;
 
   String get label => '$bank $name';
@@ -305,6 +310,7 @@ class CatalogueCard {
         e.key: _paise(e.value)!,
     },
     forexMarkupBp: _bp(j['forex_markup_pct']),
+    roundsRewardsDownToRupee: j['reward_rounding'] == 'rupee_down',
     source: SourceRef.fromJson(j['source'] as Map<String, dynamic>),
   );
 }

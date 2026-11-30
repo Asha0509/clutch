@@ -133,7 +133,7 @@
         "id": { "$ref": "#/$defs/id" },
         "bank": { "type": "string" },
         "name": { "type": "string" },
-        "networks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/network" } },
+        "networks": { "type": "array", "description": "Empty when no official source names the network; the user picks it when adding the card.", "items": { "$ref": "#/$defs/network" } },
         "fee": {
           "type": "object",
           "additionalProperties": false,
@@ -169,7 +169,16 @@
           "additionalProperties": { "type": "number", "minimum": 0 }
         },
         "forex_markup_pct": { "$ref": "#/$defs/pct" },
-        "source": { "$ref": "#/$defs/source" }
+        "reward_rounding": {
+          "enum": ["rupee_down"],
+          "description": "Cashback is credited in whole rupees per transaction, rounded down. Absent = not stated."
+        },
+        "source": { "$ref": "#/$defs/source" },
+        "sources": {
+          "type": "array",
+          "description": "Other official documents the card-level facts come from (MITC, fee schedule): forex, minimum spend, exclusions, networks.",
+          "items": { "$ref": "#/$defs/source" }
+        }
       }
     },
     "offer": {
