@@ -37,3 +37,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    # Catalogue shipped in the APK until the first fetch (pipeline/build_catalogue.py --seed).
+    - lib/data/seed/catalogue.json
