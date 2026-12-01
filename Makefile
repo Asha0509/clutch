@@ -38,9 +38,9 @@ sync-main:
 	git merge origin/main -m "merge: main into ui/main"
 
 # The catalogue lives in the public clutch-data repo (checked out next to this one).
-# Pull it, build it, and ship it as the app's seed catalogue.
+# Ship the version its publish workflow built as the app's seed catalogue.
 catalogue:
-	cd ../clutch-data && git pull -q && uv run -q python tools/build_catalogue.py
+	cd ../clutch-data && git pull -q --ff-only
 	cp ../clutch-data/catalogue.json app/lib/data/seed/catalogue.json
 
 # The engine owns the schema; clutch-data keeps a copy for its validators.

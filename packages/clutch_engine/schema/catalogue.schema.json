@@ -81,6 +81,8 @@
         "points": { "type": ["number", "null"], "minimum": 0 },
         "per_inr": { "$ref": "#/$defs/inr" },
         "cap_id": { "type": ["string", "null"] },
+        "min_txn_inr": { "$ref": "#/$defs/inr", "description": "This rule applies only from this amount; below it the next matching rule applies." },
+        "ignores_exclusions": { "type": "boolean", "description": "The bank says this rule earns even on codes it otherwise excludes." },
         "source": { "$ref": "#/$defs/source" }
       },
       "oneOf": [
@@ -115,11 +117,17 @@
     },
     "surcharge": {
       "type": "object",
-      "required": ["mccs", "pct", "label"],
+      "required": ["mccs", "label"],
+      "anyOf": [{ "required": ["pct"] }, { "required": ["flat_inr"] }],
       "additionalProperties": false,
       "properties": {
         "mccs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/mcc" } },
         "pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "flat_inr": { "$ref": "#/$defs/inr", "description": "Flat fee per payment instead of a percentage." },
+        "max_inr": { "$ref": "#/$defs/inr", "description": "Most the fee can be." },
+        "period_threshold_inr": { "$ref": "#/$defs/inr", "description": "Fee starts once spend on these codes in the period passes this." },
+        "threshold_period": { "enum": ["statement_cycle", "calendar_month"] },
+        "basis": { "enum": ["all", "excess"], "description": "Past the threshold: fee on all of the period's spend, or only the excess. Default all." },
         "min_txn_inr": { "$ref": "#/$defs/inr" },
         "label": { "type": "string" },
         "source": { "$ref": "#/$defs/source" }

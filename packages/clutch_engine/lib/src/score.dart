@@ -94,6 +94,16 @@ bool _channelMatches(List<PayChannel> channels, PayChannel ch) =>
     channels.contains(ch) ||
     (ch == PayChannel.netBanking && channels.contains(PayChannel.online));
 
+/// The earn rule that applies: first match whose own minimum is met.
+EarnRule? matchingRule(CatalogueCard c, Purchase p, String? merchantId) => c
+    .earn
+    .where(
+      (r) =>
+          ruleMatches(r, p, merchantId) &&
+          p.amountPaise >= (r.minTxnPaise ?? 0),
+    )
+    .firstOrNull;
+
 bool ruleMatches(EarnRule r, Purchase p, String? merchantId) {
   final m = r.match;
   if (!_channelMatches(m.channels, p.channel)) return false;
@@ -121,13 +131,15 @@ Earned earn(
   required String pointRoute,
 }) {
   final mcc = p.merchant.mcc;
-  if (mcc != null && c.rewardExcludedMccs.contains(mcc)) {
+  final rule = matchingRule(c, p, merchantId);
+  if (mcc != null &&
+      c.rewardExcludedMccs.contains(mcc) &&
+      !(rule?.ignoresExclusions ?? false)) {
     return const Earned(zeroReason: ZeroReason.mccExcluded);
   }
   if (c.minTxnPaise != null && p.amountPaise < c.minTxnPaise!) {
     return const Earned(zeroReason: ZeroReason.underMinimum);
   }
-  final rule = c.earn.where((r) => ruleMatches(r, p, merchantId)).firstOrNull;
   if (rule == null) return const Earned();
   final pv = pointValue(c, pointRoute);
   final units = _rounded(c, rule, ruleUnits(rule, p.amountPaise));
@@ -389,9 +401,7 @@ Terms score(
   final rules = m.rules;
   if (card == null || rules == null) return t;
 
-  final rule = rules.earn
-      .where((r) => ruleMatches(r, p, merchantId))
-      .firstOrNull;
+  final rule = matchingRule(rules, p, merchantId);
   final cap = rules.cap(rule?.capId);
   t.earned = earn(
     rules,
@@ -454,8 +464,19 @@ Terms score(
 
   for (final sc in rules.surcharges) {
     if (mcc == null || !sc.mccs.contains(mcc)) continue;
-    if (sc.minTxnPaise != null && p.amountPaise < sc.minTxnPaise!) continue;
-    final f = p.amountPaise * sc.rateBp ~/ 10000;
+    final prior = sc.periodThresholdPaise == null
+        ? 0
+        : _spendOnCodes(
+            s,
+            card.id,
+            sc.mccs,
+            sc.thresholdPeriod == SurchargePeriod.calendarMonth
+                ? calendarMonth(now)
+                : statementCycle(now, card.billingDay),
+            now,
+          );
+    final f = surchargeFee(sc, p.amountPaise, priorInPeriodPaise: prior);
+    if (f == 0) continue;
     t.fees += f;
     t.feeLines.add(WorkingLine(label: sc.label, amountPaise: -f));
   }
@@ -496,6 +517,47 @@ Terms score(
     t.fuelWaiver = waiver;
   }
   return t;
+}
+
+/// The fee one payment adds under [sc], given earlier spend on its codes in
+/// the threshold period.
+///
+/// Period threshold, basis "all": the payment that crosses the threshold
+/// carries the fee on the whole period's spend; later ones on their own amount.
+/// Basis "excess": only the part above the threshold.
+int surchargeFee(Surcharge sc, int amount, {int priorInPeriodPaise = 0}) {
+  var base = amount;
+  final threshold = sc.periodThresholdPaise;
+  if (threshold != null) {
+    final total = priorInPeriodPaise + amount;
+    if (total <= threshold) return 0;
+    base = sc.basis == SurchargeBasis.excess
+        ? total - max(priorInPeriodPaise, threshold)
+        : priorInPeriodPaise <= threshold
+        ? total
+        : amount;
+  } else if (sc.minTxnPaise != null && amount < sc.minTxnPaise!) {
+    return 0;
+  }
+  final fee = sc.flatPaise ?? base * sc.rateBp ~/ 10000;
+  return sc.maxPaise == null ? fee : min(fee, sc.maxPaise!);
+}
+
+int _spendOnCodes(
+  TrackerState s,
+  String cardId,
+  List<String> mccs,
+  DateRange range,
+  DateTime now,
+) {
+  var sum = 0;
+  for (final pay in s.forMethod(cardId)) {
+    if (!range.contains(pay.at) || !pay.at.isBefore(now)) continue;
+    if (mccs.contains(pay.purchase.merchant.mcc)) {
+      sum += pay.purchase.amountPaise;
+    }
+  }
+  return sum;
 }
 
 /// 350 bp → '3.5%', 500 → '5%'.
