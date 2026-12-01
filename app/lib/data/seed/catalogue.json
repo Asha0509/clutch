@@ -1,6 +1,6 @@
 {
- "version": "2026.12.01-7",
- "generated_at": "2026-12-01T09:26:36Z",
+ "version": "2026.12.01-8",
+ "generated_at": "2026-12-01T10:23:32Z",
  "mcc_categories": {
   "3000": "travel",
   "4011": "travel",
@@ -268,6 +268,15 @@
    "category": "electronics"
   },
   {
+   "id": "flipkart-wholesale",
+   "names": [
+    "Flipkart Wholesale"
+   ],
+   "upi_handles": [],
+   "mcc": null,
+   "category": "grocery"
+  },
+  {
    "id": "google-pay",
    "names": [
     "Google Pay",
@@ -315,6 +324,17 @@
    "category": "travel"
   },
   {
+   "id": "marks-and-spencer",
+   "names": [
+    "Marks & Spencer",
+    "Marks and Spencer",
+    "M&S"
+   ],
+   "upi_handles": [],
+   "mcc": null,
+   "category": "fashion"
+  },
+  {
    "id": "meesho",
    "names": [
     "Meesho"
@@ -322,6 +342,16 @@
    "upi_handles": [],
    "mcc": null,
    "category": "fashion"
+  },
+  {
+   "id": "metro-cash-carry",
+   "names": [
+    "Metro Cash & Carry",
+    "Metro Cash and Carry"
+   ],
+   "upi_handles": [],
+   "mcc": null,
+   "category": "grocery"
   },
   {
    "id": "myntra",
@@ -340,6 +370,15 @@
    "upi_handles": [],
    "mcc": null,
    "category": "pharmacy"
+  },
+  {
+   "id": "nykaa",
+   "names": [
+    "Nykaa"
+   ],
+   "upi_handles": [],
+   "mcc": null,
+   "category": "fashion"
   },
   {
    "id": "ola",
@@ -464,6 +503,15 @@
    "upi_handles": [],
    "mcc": null,
    "category": "travel"
+  },
+  {
+   "id": "walmart",
+   "names": [
+    "Walmart"
+   ],
+   "upi_handles": [],
+   "mcc": null,
+   "category": "grocery"
   },
   {
    "id": "westside",
@@ -936,6 +984,167 @@
    }
   },
   {
+   "id": "axis-my-zone",
+   "bank": "Axis Bank",
+   "name": "MY Zone",
+   "networks": [
+    "visa",
+    "rupay"
+   ],
+   "fee": {
+    "annual_inr": 500,
+    "joining_inr": 500,
+    "source": {
+     "url": "https://www.axis.bank.in/docs/default-source/default-document-library/mitc-credit-cards.pdf",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "default": true
+     },
+     "label": "4 EDGE REWARD points per ₹200 spent",
+     "points": 4,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-my-zone-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "4814",
+    "4900",
+    "5541",
+    "5542",
+    "5944",
+    "5960",
+    "5983",
+    "6010",
+    "6011",
+    "6051",
+    "6300",
+    "6513",
+    "6540",
+    "8211",
+    "8220",
+    "8241",
+    "8244",
+    "8249",
+    "8299",
+    "9211",
+    "9222",
+    "9311",
+    "9399",
+    "9402"
+   ],
+   "milestone_excluded_mcc": [
+    "4900",
+    "5541",
+    "5542",
+    "5944",
+    "5960",
+    "5983",
+    "6300",
+    "6513",
+    "6540",
+    "8211",
+    "8220",
+    "8241",
+    "8244",
+    "8249",
+    "8299",
+    "9211",
+    "9222",
+    "9311",
+    "9399",
+    "9402"
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "label": "1% fee on rent",
+     "source": {
+      "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-my-zone-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "8211",
+      "8220",
+      "8241",
+      "8244",
+      "8249",
+      "8299"
+     ],
+     "pct": 1,
+     "label": "1% fee on education paid via third-party apps",
+     "source": {
+      "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-my-zone-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 400,
+    "max_txn_inr": 4000,
+    "max_per_cycle_inr": 400,
+    "source": {
+     "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-my-zone-credit-card",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "milestones": [
+    {
+     "id": "annual-1000-points",
+     "spend_inr": 150000,
+     "period": "fee_year",
+     "value_inr": null,
+     "label": "1,000 EDGE REWARD points on ₹1.5 lakh spend in a card year",
+     "source": {
+      "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-my-zone-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "point_value_inr": {
+    "vouchers": 0.2
+   },
+   "forex_markup_pct": 3.5,
+   "source": {
+    "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-my-zone-credit-card",
+    "verified_at": "2026-12-01"
+   },
+   "sources": [
+    {
+     "url": "https://www.axis.bank.in/docs/default-source/default-document-library/mitc-credit-cards.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.axis.bank.in/docs/default-source/default-document-library/credit-cards/terms-and-conditions-for-myzone-credit-card.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://campaign.axis.bank.in/generic/terms-and-conditions-myzone.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.axis.bank.in/cards/credit-card/rewards-credit-card",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.axis.bank.in/cards/credit-card/rupay-credit-card",
+     "verified_at": "2026-12-01"
+    }
+   ]
+  },
+  {
    "id": "hdfc-millennia",
    "bank": "HDFC Bank",
    "name": "Millennia",
@@ -1096,6 +1305,252 @@
     {
      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
      "verified_at": "2026-11-30"
+    }
+   ]
+  },
+  {
+   "id": "hdfc-regalia-gold",
+   "bank": "HDFC Bank",
+   "name": "Regalia Gold",
+   "networks": [],
+   "fee": {
+    "annual_inr": 2500,
+    "joining_inr": 2500,
+    "waiver_spend_inr": 400000,
+    "source": {
+     "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "merchants": [
+       "myntra",
+       "nykaa",
+       "reliance-digital",
+       "marks-and-spencer"
+      ]
+     },
+     "label": "5X points (25 per ₹200) at Myntra, Nykaa, Reliance Digital, Marks & Spencer",
+     "points": 25,
+     "per_inr": 200,
+     "cap_id": "five-x",
+     "source": {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/regalia-gold-credit-card/pdfs/regalia-gold-credit-card-reward-points-t-and-cs.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "categories": [
+       "grocery"
+      ]
+     },
+     "label": "5 points per ₹200 on grocery (max 2,000 points a month)",
+     "points": 5,
+     "per_inr": 200,
+     "cap_id": "grocery",
+     "source": {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/regalia-gold-credit-card/pdfs/regalia-gold-credit-card-reward-points-t-and-cs.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "categories": [
+       "insurance"
+      ]
+     },
+     "label": "5 points per ₹200 on insurance (max 2,000 points a month)",
+     "points": 5,
+     "per_inr": 200,
+     "cap_id": "insurance",
+     "source": {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/regalia-gold-credit-card/pdfs/regalia-gold-credit-card-reward-points-t-and-cs.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "5 points per ₹200 on other spends",
+     "points": 5,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/common/Credit-Cards/Regalia-Gold-Product-feature-change.pdf",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "five-x",
+     "period": "calendar_month",
+     "limit_points": 5000,
+     "source": {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/regalia-gold-credit-card/pdfs/regalia-gold-credit-card-reward-points-t-and-cs.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "id": "grocery",
+     "period": "calendar_month",
+     "limit_points": 2000,
+     "source": {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/regalia-gold-credit-card/pdfs/regalia-gold-credit-card-reward-points-t-and-cs.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "id": "insurance",
+     "period": "calendar_month",
+     "limit_points": 2000,
+     "source": {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/regalia-gold-credit-card/pdfs/regalia-gold-credit-card-reward-points-t-and-cs.pdf",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "min_txn_inr": 200,
+   "reward_excluded_mcc": [
+    "5541",
+    "5542",
+    "5983",
+    "6540",
+    "6513",
+    "9211",
+    "9222",
+    "9311",
+    "9399",
+    "9402",
+    "6010",
+    "6011",
+    "6051"
+   ],
+   "milestone_excluded_mcc": [
+    "6010",
+    "6011",
+    "6051"
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "max_inr": 4999,
+     "label": "1% fee on rent payments (max ₹4,999)",
+     "source": {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "5541",
+      "5542",
+      "5983"
+     ],
+     "pct": 1,
+     "min_txn_inr": 15000,
+     "max_inr": 4999,
+     "label": "1% fee on fuel payments above ₹15,000 (max ₹4,999)",
+     "source": {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "4900"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 50000,
+     "threshold_period": "calendar_month",
+     "basis": "all",
+     "max_inr": 4999,
+     "label": "1% fee on all utility bills once the month's total passes ₹50,000 (max ₹4,999 a month)",
+     "source": {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "6540"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 10000,
+     "threshold_period": "calendar_month",
+     "basis": "all",
+     "max_inr": 4999,
+     "label": "1% fee on all wallet loads once the month's total passes ₹10,000 (max ₹4,999 a month)",
+     "source": {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "fuel_waiver": null,
+   "milestones": [
+    {
+     "id": "q-voucher",
+     "spend_inr": 150000,
+     "period": "quarter",
+     "value_inr": 1500,
+     "label": "₹1,500 Myntra/Nykaa/Reliance Digital/Marriott voucher on ₹1.5 lakh spend per calendar quarter",
+     "source": {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/regalia-gold-credit-card/terms-and-conditions.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "id": "annual-5l",
+     "spend_inr": 500000,
+     "period": "fee_year",
+     "value_inr": 5000,
+     "label": "₹5,000 flight voucher on ₹5 lakh spend in a card year",
+     "source": {
+      "url": "https://www.hdfc.bank.in/credit-cards/regalia-gold-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "id": "annual-7-5l",
+     "spend_inr": 750000,
+     "period": "fee_year",
+     "value_inr": 5000,
+     "label": "Another ₹5,000 flight voucher on ₹7.5 lakh spend in a card year",
+     "source": {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/regalia-gold-credit-card/terms-and-conditions.pdf",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "point_value_inr": {
+    "statement_credit": 0.15,
+    "travel": 0.5,
+    "gold_catalogue": 0.65
+   },
+   "forex_markup_pct": 2,
+   "source": {
+    "url": "https://www.hdfc.bank.in/credit-cards/regalia-gold-credit-card",
+    "verified_at": "2026-12-01"
+   },
+   "sources": [
+    {
+     "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/regalia-gold-credit-card/pdfs/regalia-gold-credit-card-reward-points-t-and-cs.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/regalia-gold-credit-card/reward-points-redemption-through-smartbuy.pdf",
+     "verified_at": "2026-12-01"
     }
    ]
   },
@@ -1994,6 +2449,394 @@
    "reward_rounding": "rupee_down"
   },
   {
+   "id": "icici-coral",
+   "bank": "ICICI Bank",
+   "name": "Coral Credit Card",
+   "networks": [
+    "rupay",
+    "amex"
+   ],
+   "fee": {
+    "annual_inr": 500,
+    "joining_inr": 500,
+    "waiver_spend_inr": 150000,
+    "source": {
+     "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "categories": [
+       "utilities",
+       "government"
+      ],
+      "mccs": [
+       "4899",
+       "4900",
+       "4901",
+       "4814",
+       "4821"
+      ]
+     },
+     "label": "1 point per ₹100 on utility bills",
+     "points": 1,
+     "per_inr": 100,
+     "cap_id": "utility",
+     "source": {
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "categories": [
+       "insurance"
+      ]
+     },
+     "label": "1 point per ₹100 on insurance",
+     "points": 1,
+     "per_inr": 100,
+     "cap_id": "insurance",
+     "source": {
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "categories": [
+       "grocery"
+      ]
+     },
+     "label": "2 points per ₹100 on grocery (up to ₹20,000 a cycle)",
+     "points": 2,
+     "per_inr": 100,
+     "cap_id": "grocery",
+     "source": {
+      "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc_cc.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "4111",
+       "4112",
+       "4784",
+       "4131"
+      ]
+     },
+     "label": "2 points per ₹100 on transport (up to ₹10,000 a cycle)",
+     "points": 2,
+     "per_inr": 100,
+     "cap_id": "transport",
+     "source": {
+      "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc_cc.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "2 points per ₹100 on other spends, incl. UPI on RuPay",
+     "points": 2,
+     "per_inr": 100,
+     "source": {
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "utility",
+     "period": "statement_cycle",
+     "limit_points": 400,
+     "source": {
+      "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc_cc.pdf",
+      "verified_at": "2026-12-01"
+     },
+     "over_cap": "none"
+    },
+    {
+     "id": "insurance",
+     "period": "statement_cycle",
+     "limit_points": 400,
+     "source": {
+      "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc_cc.pdf",
+      "verified_at": "2026-12-01"
+     },
+     "over_cap": "none"
+    },
+    {
+     "id": "grocery",
+     "period": "statement_cycle",
+     "limit_points": 400,
+     "source": {
+      "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc_cc.pdf",
+      "verified_at": "2026-12-01"
+     },
+     "over_cap": "none"
+    },
+    {
+     "id": "transport",
+     "period": "statement_cycle",
+     "limit_points": 200,
+     "source": {
+      "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc_cc.pdf",
+      "verified_at": "2026-12-01"
+     },
+     "over_cap": "none"
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6010",
+    "6011",
+    "6051",
+    "6513",
+    "6540",
+    "1361",
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "9752",
+    "5555",
+    "3851"
+   ],
+   "milestone_excluded_mcc": [
+    "6513",
+    "9211",
+    "9222",
+    "9311",
+    "9399",
+    "9402",
+    "8211",
+    "8220",
+    "8241",
+    "8244",
+    "8249",
+    "8299",
+    "8493",
+    "8494",
+    "7911"
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "label": "1% fee on rent",
+     "source": {
+      "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc_cc.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "1361",
+      "5172",
+      "5541",
+      "5542",
+      "5983",
+      "9752",
+      "5555",
+      "3851"
+     ],
+     "pct": 1,
+     "min_txn_inr": 10000,
+     "label": "1% fee on fuel over ₹10,000",
+     "source": {
+      "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc_cc.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "4899",
+      "4900",
+      "4901",
+      "4814",
+      "4821"
+     ],
+     "pct": 1,
+     "min_txn_inr": 50000,
+     "label": "1% fee on utility bills over ₹50,000",
+     "source": {
+      "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc_cc.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "4111",
+      "4112",
+      "4784",
+      "4131"
+     ],
+     "pct": 1,
+     "min_txn_inr": 50000,
+     "label": "1% fee on transport over ₹50,000",
+     "source": {
+      "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc_cc.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "5816"
+     ],
+     "pct": 2,
+     "label": "2% fee on skill-based gaming",
+     "source": {
+      "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc_cc.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "6540"
+     ],
+     "pct": 1,
+     "min_txn_inr": 5000,
+     "label": "1% fee on wallet loads of ₹5,000 or more",
+     "source": {
+      "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc_cc.pdf",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 400,
+    "max_txn_inr": 4000,
+    "source": {
+     "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "milestones": [
+    {
+     "id": "fy-200k",
+     "spend_inr": 200000,
+     "period": "fee_year",
+     "value_inr": null,
+     "label": "2,000 bonus points at ₹2 lakh spend in a card year",
+     "source": {
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "id": "fy-300k",
+     "spend_inr": 300000,
+     "period": "fee_year",
+     "value_inr": null,
+     "label": "1,000 bonus points at ₹3 lakh spend in a card year (max 10,000 a year)",
+     "source": {
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "id": "fy-400k",
+     "spend_inr": 400000,
+     "period": "fee_year",
+     "value_inr": null,
+     "label": "1,000 bonus points at ₹4 lakh spend in a card year (max 10,000 a year)",
+     "source": {
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "id": "fy-500k",
+     "spend_inr": 500000,
+     "period": "fee_year",
+     "value_inr": null,
+     "label": "1,000 bonus points at ₹5 lakh spend in a card year (max 10,000 a year)",
+     "source": {
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "id": "fy-600k",
+     "spend_inr": 600000,
+     "period": "fee_year",
+     "value_inr": null,
+     "label": "1,000 bonus points at ₹6 lakh spend in a card year (max 10,000 a year)",
+     "source": {
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "id": "fy-700k",
+     "spend_inr": 700000,
+     "period": "fee_year",
+     "value_inr": null,
+     "label": "1,000 bonus points at ₹7 lakh spend in a card year (max 10,000 a year)",
+     "source": {
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "id": "fy-800k",
+     "spend_inr": 800000,
+     "period": "fee_year",
+     "value_inr": null,
+     "label": "1,000 bonus points at ₹8 lakh spend in a card year (max 10,000 a year)",
+     "source": {
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "id": "fy-900k",
+     "spend_inr": 900000,
+     "period": "fee_year",
+     "value_inr": null,
+     "label": "1,000 bonus points at ₹9 lakh spend in a card year (max 10,000 a year)",
+     "source": {
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "id": "fy-1000k",
+     "spend_inr": 1000000,
+     "period": "fee_year",
+     "value_inr": null,
+     "label": "1,000 bonus points at ₹10 lakh spend in a card year (max 10,000 a year)",
+     "source": {
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "forex_markup_pct": 3.5,
+   "source": {
+    "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+    "verified_at": "2026-12-01"
+   },
+   "sources": [
+    {
+     "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc_cc.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/rupay-credit-card",
+     "verified_at": "2026-12-01"
+    }
+   ]
+  },
+  {
    "id": "idfc-first-millennia",
    "bank": "IDFC FIRST Bank",
    "name": "FIRST Millennia",
@@ -2877,6 +3720,254 @@
    }
   },
   {
+   "id": "kotak-league-platinum",
+   "bank": "Kotak Mahindra Bank",
+   "name": "League Platinum Credit Card",
+   "networks": [],
+   "fee": {
+    "annual_inr": 499,
+    "joining_inr": 499,
+    "waiver_spend_inr": 50000,
+    "source": {
+     "url": "https://www.kotak.bank.in/content/dam/Kotak/files/key-fact-statement/key-fact-statement-kfs-league-platinum.pdf",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "4812",
+       "4814",
+       "4899",
+       "4900"
+      ]
+     },
+     "label": "4 points per ₹150 on utility/telecom, up to ₹35,000 spend a cycle",
+     "points": 4,
+     "per_inr": 150,
+     "cap_id": "utility",
+     "source": {
+      "url": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/league-platinum-card/league-platinum-card-faqs.html",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "4722",
+       "4723",
+       "4511",
+       "5311"
+      ]
+     },
+     "label": "8 points per ₹150 on travel agencies, airlines, department stores",
+     "points": 8,
+     "per_inr": 150,
+     "source": {
+      "url": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/league-platinum-card/league-platinum-card-faqs.html",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "4 points per ₹150 on other spends",
+     "points": 4,
+     "per_inr": 150,
+     "source": {
+      "url": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/league-platinum-card/league-platinum-card-faqs.html",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "utility",
+     "period": "statement_cycle",
+     "source": {
+      "url": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/league-platinum-card/league-platinum-card-faqs.html",
+      "verified_at": "2026-12-01"
+     },
+     "limit_spend_inr": 35000
+    }
+   ],
+   "reward_excluded_mcc": [
+    "5960",
+    "6300",
+    "6381",
+    "6399",
+    "8211",
+    "8220",
+    "8241",
+    "8244",
+    "8249",
+    "8299",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "6513",
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "6540",
+    "5816",
+    "4011",
+    "4112",
+    "9211",
+    "4111",
+    "4784",
+    "2741",
+    "2791",
+    "2842",
+    "5021",
+    "5039",
+    "5046",
+    "5051",
+    "5065",
+    "5072",
+    "5074",
+    "5085",
+    "5099",
+    "5111",
+    "5131",
+    "5137",
+    "5139",
+    "5169",
+    "5199",
+    "7311",
+    "7361",
+    "7372",
+    "7375",
+    "7379",
+    "7395",
+    "7399",
+    "8734",
+    "0763",
+    "0780",
+    "5261",
+    "1520",
+    "1711",
+    "1731",
+    "1740",
+    "1750",
+    "1761",
+    "1771",
+    "1799"
+   ],
+   "milestone_excluded_mcc": [
+    "5960",
+    "6300",
+    "6540",
+    "6513",
+    "9211",
+    "9222",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "5541",
+    "5542",
+    "8211",
+    "8220",
+    "8241",
+    "8244",
+    "8249",
+    "8299",
+    "5816",
+    "4111",
+    "4112",
+    "4784",
+    "2741",
+    "2791",
+    "2842",
+    "5021",
+    "5039",
+    "5046",
+    "5051",
+    "5065",
+    "5072",
+    "5074",
+    "5085",
+    "5099",
+    "5111",
+    "5131",
+    "5137",
+    "5139",
+    "5169",
+    "5199",
+    "7311",
+    "7361",
+    "7372",
+    "7375",
+    "7379",
+    "7395",
+    "7399",
+    "8734",
+    "0763",
+    "0780",
+    "5261",
+    "1520",
+    "1711",
+    "1731",
+    "1740",
+    "1750",
+    "1761",
+    "1771",
+    "1799"
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "label": "1% fee on rent payments",
+     "source": {
+      "url": "https://www.kotak.bank.in/content/dam/Kotak/files/key-fact-statement/key-fact-statement-kfs-league-platinum.pdf",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 4000,
+    "source": {
+     "url": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/league-platinum-card/league-platinum-card-faqs.html",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "point_value_inr": {
+    "vouchers": 0.1,
+    "statement_credit": 0.07
+   },
+   "forex_markup_pct": 3.5,
+   "source": {
+    "url": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/league-platinum-card.html",
+    "verified_at": "2026-12-01"
+   },
+   "sources": [
+    {
+     "url": "https://www.kotak.bank.in/content/dam/Kotak/files/key-fact-statement/key-fact-statement-kfs-league-platinum.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.kotak.bank.in/content/dam/Kotak/gsfcfiles/credit-cards/list-of-mccs-with-respect-to-revised-fees-and-rewards_june_01_2025.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/league-platinum-card/league-platinum-card-faqs.html",
+     "verified_at": "2026-12-01"
+    }
+   ]
+  },
+  {
    "id": "sbi-cashback",
    "bank": "SBI Card",
    "name": "CASHBACK SBI Card",
@@ -3043,6 +4134,246 @@
     "verified_at": "2026-11-30"
    },
    "reward_rounding": "rupee_down"
+  },
+  {
+   "id": "sbi-elite",
+   "bank": "SBI Card",
+   "name": "SBI Card ELITE",
+   "networks": [
+    "visa",
+    "mastercard",
+    "amex"
+   ],
+   "fee": {
+    "annual_inr": 4999,
+    "joining_inr": 4999,
+    "waiver_spend_inr": 1000000,
+    "source": {
+     "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "merchants": [
+       "metro-cash-carry",
+       "flipkart-wholesale",
+       "walmart"
+      ]
+     },
+     "label": "2 points per ₹100 at Metro Cash & Carry, Flipkart Wholesale, Walmart (no 5X)",
+     "points": 2,
+     "per_inr": 100,
+     "source": {
+      "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/Shop-Smile-TC-updated.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "5812",
+       "5813",
+       "5814",
+       "5311",
+       "5411"
+      ]
+     },
+     "label": "10 points per ₹100 (5X) on dining, departmental stores, grocery",
+     "points": 10,
+     "per_inr": 100,
+     "cap_id": "accelerated",
+     "source": {
+      "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/personal/credit-cards/lifestyle/sbi-card-elite/elite-terms-and-conditions-2016.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "2 points per ₹100 on other spends",
+     "points": 2,
+     "per_inr": 100,
+     "source": {
+      "url": "https://www.sbicard.com/json/templatedata/product/card/data/en/personal/sbi-card-elite.json",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "accelerated",
+     "period": "calendar_month",
+     "limit_points": 10000,
+     "source": {
+      "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/personal/credit-cards/lifestyle/sbi-card-elite/elite-terms-and-conditions-2016.pdf",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "6540",
+    "6541"
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "flat_inr": 199,
+     "label": "₹199 fee on each rent payment",
+     "source": {
+      "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "6540",
+      "6541"
+     ],
+     "pct": 1,
+     "min_txn_inr": 1000,
+     "label": "1% fee on wallet loads above ₹1,000",
+     "source": {
+      "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "4111",
+      "4784",
+      "4131"
+     ],
+     "pct": 1,
+     "min_txn_inr": 30000,
+     "label": "1% fee on transport spends above ₹30,000",
+     "source": {
+      "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "4900"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 50000,
+     "threshold_period": "statement_cycle",
+     "basis": "all",
+     "label": "1% fee on all utility bills once they pass ₹50,000 in a cycle",
+     "source": {
+      "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "5172",
+      "5541",
+      "5542",
+      "5983"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 50000,
+     "threshold_period": "statement_cycle",
+     "basis": "all",
+     "label": "1% fee on all fuel once it passes ₹50,000 in a cycle",
+     "source": {
+      "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 4000,
+    "max_per_cycle_inr": 250,
+    "source": {
+     "url": "https://www.sbicard.com/json/templatedata/product/card/data/en/personal/sbi-card-elite.json",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "milestones": [
+    {
+     "id": "y-3l",
+     "spend_inr": 300000,
+     "period": "fee_year",
+     "value_inr": null,
+     "label": "10,000 bonus points at ₹3 lakh yearly spend",
+     "source": {
+      "url": "https://www.sbicard.com/json/templatedata/product/card/data/en/personal/sbi-card-elite.json",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "id": "y-4l",
+     "spend_inr": 400000,
+     "period": "fee_year",
+     "value_inr": null,
+     "label": "10,000 bonus points at ₹4 lakh yearly spend",
+     "source": {
+      "url": "https://www.sbicard.com/json/templatedata/product/card/data/en/personal/sbi-card-elite.json",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "id": "y-5l",
+     "spend_inr": 500000,
+     "period": "fee_year",
+     "value_inr": null,
+     "label": "15,000 bonus points at ₹5 lakh yearly spend",
+     "source": {
+      "url": "https://www.sbicard.com/json/templatedata/product/card/data/en/personal/sbi-card-elite.json",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "id": "y-8l",
+     "spend_inr": 800000,
+     "period": "fee_year",
+     "value_inr": null,
+     "label": "15,000 bonus points at ₹8 lakh yearly spend",
+     "source": {
+      "url": "https://www.sbicard.com/json/templatedata/product/card/data/en/personal/sbi-card-elite.json",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "point_value_inr": {
+    "statement_credit": 0.25
+   },
+   "forex_markup_pct": 1.99,
+   "source": {
+    "url": "https://www.sbicard.com/en/personal/credit-cards/lifestyle/sbi-card-elite.page",
+    "verified_at": "2026-12-01"
+   },
+   "sources": [
+    {
+     "url": "https://www.sbicard.com/json/templatedata/product/card/data/en/personal/sbi-card-elite.json",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/personal/credit-cards/lifestyle/sbi-card-elite/elite-terms-and-conditions-2016.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/Shop-Smile-TC-updated.pdf",
+     "verified_at": "2026-12-01"
+    }
+   ]
   },
   {
    "id": "sbi-simplyclick",
