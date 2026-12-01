@@ -509,13 +509,15 @@ class RealClutchRepository implements ClutchRepository {
           eligibleCardLabels: [
             for (final card in w.cards)
               if (o.instrument == OfferInstrument.credit &&
-                  card.bank.toLowerCase() == o.bank.toLowerCase() &&
+                  bankKey(card.bank) == bankKey(o.bank) &&
                   (o.cardIds.isEmpty ||
-                      o.cardIds.contains(card.catalogueCardId)))
+                      o.cardIds.contains(card.catalogueCardId)) &&
+                  !o.excludedCardIds.contains(card.catalogueCardId) &&
+                  (o.networks.isEmpty || o.networks.contains(card.network)))
                 card.label,
             for (final a in w.accounts)
               if (o.instrument != OfferInstrument.credit &&
-                  a.bank.toLowerCase() == o.bank.toLowerCase())
+                  bankKey(a.bank) == bankKey(o.bank))
                 a.label,
           ],
           minSpendPaise: o.minTxnPaise,
