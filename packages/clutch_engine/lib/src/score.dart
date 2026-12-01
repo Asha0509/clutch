@@ -532,6 +532,7 @@ Terms score(
       (mcc == null && p.merchant.category == SpendCategory.fuel);
   if (fw != null &&
       isFuel &&
+      (fw.merchants.isEmpty || fw.merchants.contains(merchantId)) &&
       p.amountPaise >= (fw.minTxnPaise ?? 0) &&
       p.amountPaise <= (fw.maxTxnPaise ?? p.amountPaise)) {
     var waiver = p.amountPaise * fw.rateBp ~/ 10000;

@@ -170,6 +170,7 @@
             "min_txn_inr": { "$ref": "#/$defs/inr" },
             "max_txn_inr": { "$ref": "#/$defs/inr" },
             "max_per_cycle_inr": { "$ref": "#/$defs/inr" },
+            "merchants": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "Only at these merchants (e.g. bpcl). Absent = any fuel station." },
             "source": { "$ref": "#/$defs/source" }
           }
         },

@@ -39,4 +39,13 @@ void main() {
   test('forex applies only to international payments', () {
     expect(termsFor(flat(), buy(10000, grocer)).fees, 0);
   });
+
+  test('a waiver limited to one fuel brand only applies there', () {
+    final c = catalogue((j) {
+      final card = (j['cards'] as List)[1] as Map<String, dynamic>;
+      (card['fuel_waiver'] as Map<String, dynamic>)['merchants'] = ['swiggy'];
+    });
+    // City Fuels isn't the listed merchant: no waiver.
+    expect(termsFor(rupayPoints(), buy(2000, pump), c: c).fuelWaiver, 0);
+  });
 }

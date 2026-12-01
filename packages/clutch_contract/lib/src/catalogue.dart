@@ -272,6 +272,7 @@ class FuelWaiver {
     this.maxTxnPaise,
     this.maxPerCyclePaise,
     this.source,
+    this.merchants = const [],
   });
 
   final int rateBp;
@@ -280,12 +281,16 @@ class FuelWaiver {
   final int? maxPerCyclePaise;
   final SourceRef? source;
 
+  /// Only at these merchant ids (e.g. BPCL pumps). Empty = any fuel station.
+  final List<String> merchants;
+
   factory FuelWaiver.fromJson(Map<String, dynamic> j) => FuelWaiver(
     rateBp: _bp(j['pct'])!,
     minTxnPaise: _paise(j['min_txn_inr']),
     maxTxnPaise: _paise(j['max_txn_inr']),
     maxPerCyclePaise: _paise(j['max_per_cycle_inr']),
     source: _source(j['source']),
+    merchants: _strings(j['merchants']),
   );
 }
 
