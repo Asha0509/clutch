@@ -1,6 +1,6 @@
 {
- "version": "2026.12.01-9",
- "generated_at": "2026-12-01T12:08:12Z",
+ "version": "2026.12.01-10",
+ "generated_at": "2026-12-01T15:48:13Z",
  "mcc_categories": {
   "3000": "travel",
   "4011": "travel",
@@ -676,6 +676,98 @@
     {
      "url": "https://www.americanexpress.com/content/dam/amex/in/legal-disclosures/Schedule-of-Fee-and-Charges.pdf",
      "verified_at": "2026-11-30"
+    }
+   ]
+  },
+  {
+   "id": "amex-platinum-travel",
+   "bank": "American Express",
+   "name": "Platinum Travel Credit Card",
+   "networks": [
+    "amex"
+   ],
+   "fee": {
+    "annual_inr": 5000,
+    "joining_inr": 5000,
+    "source": {
+     "url": "https://www.americanexpress.com/in/credit-cards/platinum-travel-credit-card/",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "default": true
+     },
+     "label": "1 point per ₹50 (none on fuel, insurance, utilities)",
+     "points": 1,
+     "per_inr": 50,
+     "source": {
+      "url": "https://www.americanexpress.com/in/credit-cards/platinum-travel-credit-card/",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "5541",
+    "5542",
+    "5983",
+    "6300",
+    "5960",
+    "4900",
+    "6010",
+    "6011",
+    "6051"
+   ],
+   "surcharges": [],
+   "milestones": [
+    {
+     "id": "year-4l",
+     "spend_inr": 400000,
+     "period": "fee_year",
+     "value_inr": null,
+     "label": "10,000 bonus points (for Platinum Travel Collection) on ₹4 lakh spend in a card year",
+     "source": {
+      "url": "https://www.americanexpress.com/in/credit-cards/platinum-travel-credit-card/",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "id": "year-7l-taj",
+     "spend_inr": 700000,
+     "period": "fee_year",
+     "value_inr": 20000,
+     "label": "₹20,000 Taj stay voucher on ₹7 lakh spend in a card year",
+     "source": {
+      "url": "https://www.americanexpress.com/in/credit-cards/platinum-travel-credit-card/",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "point_value_inr": {
+    "travel": 0.3
+   },
+   "forex_markup_pct": 3.5,
+   "source": {
+    "url": "https://www.americanexpress.com/in/credit-cards/platinum-travel-credit-card/",
+    "verified_at": "2026-12-01"
+   },
+   "sources": [
+    {
+     "url": "https://www.americanexpress.com/in/benefits/platinum-travel-credit-card/",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.americanexpress.com/content/dam/amex/in/legal-disclosures/Schedule-of-Fee-and-Charges.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.americanexpress.com/content/dam/amex/in/legal-disclosures/taj-terms-and-conditions.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.americanexpress.com/content/dam/amex/in/benefits/Membership_Rewards_Terms_Others.pdf",
+     "verified_at": "2026-12-01"
     }
    ]
   },
@@ -1396,6 +1488,165 @@
    ]
   },
   {
+   "id": "axis-neo",
+   "bank": "Axis Bank",
+   "name": "Neo",
+   "networks": [
+    "rupay"
+   ],
+   "fee": {
+    "annual_inr": 250,
+    "joining_inr": 250,
+    "source": {
+     "url": "https://www.axis.bank.in/docs/default-source/default-document-library/mitc-credit-cards.pdf",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "merchants": [
+       "blinkit"
+      ]
+     },
+     "label": "10% off on Blinkit (min ₹750, up to ₹250 a month, code AXISNEO)",
+     "rate_pct": 10,
+     "min_txn_inr": 750,
+     "cap_id": "blinkit",
+     "source": {
+      "url": "https://www.axis.bank.in/docs/default-source/default-document-library/axis-bank-neo-power-of-10.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "1 EDGE REWARD point per ₹200 spent",
+     "points": 1,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-neo-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "blinkit",
+     "period": "calendar_month",
+     "limit_inr": 250,
+     "source": {
+      "url": "https://www.axis.bank.in/docs/default-source/default-document-library/axis-bank-neo-power-of-10.pdf",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "4814",
+    "4900",
+    "5541",
+    "5542",
+    "5944",
+    "5960",
+    "5983",
+    "6010",
+    "6011",
+    "6051",
+    "6300",
+    "6513",
+    "6540",
+    "8211",
+    "8220",
+    "8241",
+    "8244",
+    "8249",
+    "8299",
+    "9211",
+    "9222",
+    "9311",
+    "9399",
+    "9402"
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "label": "1% fee on rent",
+     "source": {
+      "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-neo-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "8211",
+      "8220",
+      "8241",
+      "8244",
+      "8249",
+      "8299"
+     ],
+     "pct": 1,
+     "label": "1% fee on education paid via third-party apps",
+     "source": {
+      "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-neo-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "5541",
+      "5542",
+      "5983"
+     ],
+     "pct": 1,
+     "label": "1% fuel surcharge (no refund on this card)",
+     "source": {
+      "url": "https://www.axis.bank.in/docs/default-source/default-document-library/mitc-credit-cards.pdf",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "fuel_waiver": null,
+   "point_value_inr": {
+    "vouchers": 0.2
+   },
+   "forex_markup_pct": 3.5,
+   "source": {
+    "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-neo-credit-card",
+    "verified_at": "2026-12-01"
+   },
+   "sources": [
+    {
+     "url": "https://www.axis.bank.in/docs/default-source/default-document-library/mitc-credit-cards.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.axis.bank.in/docs/default-source/default-document-library/credit-cards/neo-edge-rewards-mcc-exclusions.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.axis.bank.in/docs/default-source/default-document-library/credit-cards/terms-and-conditions-for-neo-credit-card.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://campaign.axis.bank.in/generic/terms-and-conditions-neo.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.axis.bank.in/cards/credit-card/rewards-credit-card",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.axis.bank.in/cards/credit-card/rupay-credit-card",
+     "verified_at": "2026-12-01"
+    }
+   ]
+  },
+  {
    "id": "hdfc-diners-black-metal",
    "bank": "HDFC Bank",
    "name": "Diners Club Black Metal Edition",
@@ -1412,6 +1663,27 @@
     }
    },
    "earn": [
+    {
+     "match": {
+      "mccs": [
+       "5812",
+       "5813",
+       "5814"
+      ],
+      "days_of_week": [
+       6,
+       7
+      ]
+     },
+     "label": "10 points per ₹150 on weekend dining (2X)",
+     "points": 10,
+     "per_inr": 150,
+     "min_txn_inr": 150,
+     "source": {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/diners-club-black-metal-edition-credit-card/diners-club-metal-tandc.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
     {
      "match": {
       "categories": [
@@ -1667,11 +1939,28 @@
        "sony-liv",
        "swiggy",
        "tata-cliq",
-       "uber",
        "zomato"
       ]
      },
      "label": "5% cashback on Amazon, Flipkart, Myntra, Swiggy, Zomato, Uber and 4 more",
+     "rate_pct": 5,
+     "cap_id": "five-pct",
+     "source": {
+      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/millennia-credit-card/pdf/millennia-tnc-20th-jul26.pdf",
+      "verified_at": "2026-11-30"
+     }
+    },
+    {
+     "match": {
+      "merchants": [
+       "uber"
+      ],
+      "mccs": [
+       "4121"
+      ],
+      "require_all": true
+     },
+     "label": "5% cashback on Uber rides (MCC 4121)",
      "rate_pct": 5,
      "cap_id": "five-pct",
      "source": {
@@ -4466,6 +4755,1017 @@
    }
   },
   {
+   "id": "idfc-first-select",
+   "bank": "IDFC FIRST Bank",
+   "name": "FIRST Select",
+   "networks": [
+    "mastercard"
+   ],
+   "fee": {
+    "annual_inr": 0,
+    "joining_inr": 0,
+    "source": {
+     "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/MITC-Document-Customer.pdf",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "4814",
+       "4816",
+       "4899",
+       "4900"
+      ]
+     },
+     "label": "1 point per ₹200 on utility bills",
+     "points": 1,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/credit-card/select",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "6300",
+       "5960"
+      ]
+     },
+     "label": "1 point per ₹200 on insurance premiums",
+     "points": 1,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/credit-card/select",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "4111",
+       "4112",
+       "4784"
+      ]
+     },
+     "label": "1 point per ₹200 on railways and FASTag",
+     "points": 1,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/credit-card/select",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "6513",
+       "6540",
+       "9211",
+       "9222",
+       "9311",
+       "9399",
+       "9402",
+       "8211",
+       "8220",
+       "8241",
+       "8244",
+       "8249",
+       "8299"
+      ]
+     },
+     "label": "3 points per ₹200 on rent, government, education and wallet loads (no 10X)",
+     "points": 3,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/credit-card/select",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "channels": [
+       "upi"
+      ]
+     },
+     "max_txn_inr": 2000,
+     "label": "1 point per ₹200 on UPI payments up to ₹2,000",
+     "points": 1,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/FIRST-Select-Credit-Card-Communication-May-26.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "channels": [
+       "upi"
+      ]
+     },
+     "label": "3 points per ₹200 on UPI payments above ₹2,000",
+     "points": 3,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/FIRST-Select-Credit-Card-Communication-May-26.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "international": true
+     },
+     "label": "10 points per ₹200 on international spends",
+     "points": 10,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/FIRST-Select-Credit-Card-Communication-May-26.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "5812",
+       "5813",
+       "5814"
+      ]
+     },
+     "label": "10 points per ₹200 on dining and food delivery",
+     "points": 10,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/FIRST-Select-Credit-Card-Communication-May-26.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "3000",
+       "3001",
+       "3002",
+       "3003",
+       "3004",
+       "3005",
+       "3006",
+       "3007",
+       "3008",
+       "3009",
+       "3010",
+       "3011",
+       "3012",
+       "3013",
+       "3014",
+       "3015",
+       "3016",
+       "3017",
+       "3018",
+       "3019",
+       "3020",
+       "3021",
+       "3022",
+       "3023",
+       "3024",
+       "3025",
+       "3026",
+       "3027",
+       "3028",
+       "3029",
+       "3030",
+       "3031",
+       "3032",
+       "3033",
+       "3034",
+       "3035",
+       "3036",
+       "3037",
+       "3038",
+       "3039",
+       "3040",
+       "3041",
+       "3042",
+       "3043",
+       "3044",
+       "3045",
+       "3046",
+       "3047",
+       "3048",
+       "3049",
+       "3050",
+       "3051",
+       "3052",
+       "3053",
+       "3054",
+       "3055",
+       "3056",
+       "3057",
+       "3058",
+       "3059",
+       "3060",
+       "3061",
+       "3062",
+       "3063",
+       "3064",
+       "3065",
+       "3066",
+       "3067",
+       "3068",
+       "3069",
+       "3070",
+       "3071",
+       "3072",
+       "3073",
+       "3074",
+       "3075",
+       "3076",
+       "3077",
+       "3078",
+       "3079",
+       "3080",
+       "3081",
+       "3082",
+       "3083",
+       "3084",
+       "3085",
+       "3086",
+       "3087",
+       "3088",
+       "3089",
+       "3090",
+       "3091",
+       "3092",
+       "3093",
+       "3094",
+       "3095",
+       "3096",
+       "3097",
+       "3098",
+       "3099",
+       "3100",
+       "3101",
+       "3102",
+       "3103",
+       "3104",
+       "3105",
+       "3106",
+       "3107",
+       "3108",
+       "3109",
+       "3110",
+       "3111",
+       "3112",
+       "3113",
+       "3114",
+       "3115",
+       "3116",
+       "3117",
+       "3118",
+       "3119",
+       "3120",
+       "3121",
+       "3122",
+       "3123",
+       "3124",
+       "3125",
+       "3126",
+       "3127",
+       "3128",
+       "3129",
+       "3130",
+       "3131",
+       "3132",
+       "3133",
+       "3134",
+       "3135",
+       "3136",
+       "3137",
+       "3138",
+       "3139",
+       "3140",
+       "3141",
+       "3142",
+       "3143",
+       "3144",
+       "3145",
+       "3146",
+       "3147",
+       "3148",
+       "3149",
+       "3150",
+       "3151",
+       "3152",
+       "3153",
+       "3154",
+       "3155",
+       "3156",
+       "3157",
+       "3158",
+       "3159",
+       "3160",
+       "3161",
+       "3162",
+       "3163",
+       "3164",
+       "3165",
+       "3166",
+       "3167",
+       "3168",
+       "3169",
+       "3170",
+       "3171",
+       "3172",
+       "3173",
+       "3174",
+       "3175",
+       "3176",
+       "3177",
+       "3178",
+       "3179",
+       "3180",
+       "3181",
+       "3182",
+       "3183",
+       "3184",
+       "3185",
+       "3186",
+       "3187",
+       "3188",
+       "3189",
+       "3190",
+       "3191",
+       "3192",
+       "3193",
+       "3194",
+       "3195",
+       "3196",
+       "3197",
+       "3198",
+       "3199",
+       "3200",
+       "3201",
+       "3202",
+       "3203",
+       "3204",
+       "3205",
+       "3206",
+       "3207",
+       "3208",
+       "3209",
+       "3210",
+       "3211",
+       "3212",
+       "3213",
+       "3214",
+       "3215",
+       "3216",
+       "3217",
+       "3218",
+       "3219",
+       "3220",
+       "3221",
+       "3222",
+       "3223",
+       "3224",
+       "3225",
+       "3226",
+       "3227",
+       "3228",
+       "3229",
+       "3230",
+       "3231",
+       "3232",
+       "3233",
+       "3234",
+       "3235",
+       "3236",
+       "3237",
+       "3238",
+       "3239",
+       "3240",
+       "3241",
+       "3242",
+       "3243",
+       "3244",
+       "3245",
+       "3246",
+       "3247",
+       "3248",
+       "3249",
+       "3250",
+       "3251",
+       "3252",
+       "3253",
+       "3254",
+       "3255",
+       "3256",
+       "3257",
+       "3258",
+       "3259",
+       "3260",
+       "3261",
+       "3262",
+       "3263",
+       "3264",
+       "3265",
+       "3266",
+       "3267",
+       "3268",
+       "3269",
+       "3270",
+       "3271",
+       "3272",
+       "3273",
+       "3274",
+       "3275",
+       "3276",
+       "3277",
+       "3278",
+       "3279",
+       "3280",
+       "3281",
+       "3282",
+       "3283",
+       "3284",
+       "3285",
+       "3286",
+       "3287",
+       "3288",
+       "3289",
+       "3290",
+       "3291",
+       "3292",
+       "3293",
+       "3294",
+       "3295",
+       "3296",
+       "3297",
+       "3298",
+       "3299",
+       "3300",
+       "3301",
+       "3302",
+       "3303",
+       "3304",
+       "3305",
+       "3306",
+       "3307",
+       "3308",
+       "3309",
+       "3310",
+       "3311",
+       "3312",
+       "3313",
+       "3314",
+       "3315",
+       "3316",
+       "3317",
+       "3318",
+       "3319",
+       "3320",
+       "3321",
+       "3322",
+       "3323",
+       "3324",
+       "3325",
+       "3326",
+       "3327",
+       "3328",
+       "3329",
+       "3330",
+       "3331",
+       "3332",
+       "3333",
+       "3334",
+       "3335",
+       "3336",
+       "3337",
+       "3338",
+       "3339",
+       "3340",
+       "3341",
+       "3342",
+       "3343",
+       "3344",
+       "3345",
+       "3346",
+       "3347",
+       "3348",
+       "3349",
+       "3350",
+       "3501",
+       "3502",
+       "3503",
+       "3504",
+       "3505",
+       "3506",
+       "3507",
+       "3508",
+       "3509",
+       "3510",
+       "3511",
+       "3512",
+       "3513",
+       "3514",
+       "3515",
+       "3516",
+       "3517",
+       "3518",
+       "3519",
+       "3520",
+       "3521",
+       "3522",
+       "3523",
+       "3524",
+       "3525",
+       "3526",
+       "3527",
+       "3528",
+       "3529",
+       "3530",
+       "3531",
+       "3532",
+       "3533",
+       "3534",
+       "3535",
+       "3536",
+       "3537",
+       "3538",
+       "3539",
+       "3540",
+       "3541",
+       "3542",
+       "3543",
+       "3544",
+       "3545",
+       "3546",
+       "3547",
+       "3548",
+       "3549",
+       "3550",
+       "3551",
+       "3552",
+       "3553",
+       "3554",
+       "3555",
+       "3556",
+       "3557",
+       "3558",
+       "3559",
+       "3560",
+       "3561",
+       "3562",
+       "3563",
+       "3564",
+       "3565",
+       "3566",
+       "3567",
+       "3568",
+       "3569",
+       "3570",
+       "3571",
+       "3572",
+       "3573",
+       "3574",
+       "3575",
+       "3576",
+       "3577",
+       "3578",
+       "3579",
+       "3580",
+       "3581",
+       "3582",
+       "3583",
+       "3584",
+       "3585",
+       "3586",
+       "3587",
+       "3588",
+       "3589",
+       "3590",
+       "3591",
+       "3592",
+       "3593",
+       "3594",
+       "3595",
+       "3596",
+       "3597",
+       "3598",
+       "3599",
+       "3600",
+       "3601",
+       "3602",
+       "3603",
+       "3604",
+       "3605",
+       "3606",
+       "3607",
+       "3608",
+       "3609",
+       "3610",
+       "3611",
+       "3612",
+       "3613",
+       "3614",
+       "3615",
+       "3616",
+       "3617",
+       "3618",
+       "3619",
+       "3620",
+       "3621",
+       "3622",
+       "3623",
+       "3624",
+       "3625",
+       "3626",
+       "3627",
+       "3628",
+       "3629",
+       "3630",
+       "3631",
+       "3632",
+       "3633",
+       "3634",
+       "3635",
+       "3636",
+       "3637",
+       "3638",
+       "3639",
+       "3640",
+       "3641",
+       "3642",
+       "3643",
+       "3644",
+       "3645",
+       "3646",
+       "3647",
+       "3648",
+       "3649",
+       "3650",
+       "3651",
+       "3652",
+       "3653",
+       "3654",
+       "3655",
+       "3656",
+       "3657",
+       "3658",
+       "3659",
+       "3660",
+       "3661",
+       "3662",
+       "3663",
+       "3664",
+       "3665",
+       "3666",
+       "3667",
+       "3668",
+       "3669",
+       "3670",
+       "3671",
+       "3672",
+       "3673",
+       "3674",
+       "3675",
+       "3676",
+       "3677",
+       "3678",
+       "3679",
+       "3680",
+       "3681",
+       "3682",
+       "3683",
+       "3684",
+       "3685",
+       "3686",
+       "3687",
+       "3688",
+       "3689",
+       "3690",
+       "3691",
+       "3692",
+       "3693",
+       "3694",
+       "3695",
+       "3696",
+       "3697",
+       "3698",
+       "3699",
+       "3700",
+       "3701",
+       "3702",
+       "3703",
+       "3704",
+       "3705",
+       "3706",
+       "3707",
+       "3708",
+       "3709",
+       "3710",
+       "3711",
+       "3712",
+       "3713",
+       "3714",
+       "3715",
+       "3716",
+       "3717",
+       "3718",
+       "3719",
+       "3720",
+       "3721",
+       "3722",
+       "3723",
+       "3724",
+       "3725",
+       "3726",
+       "3727",
+       "3728",
+       "3729",
+       "3730",
+       "3731",
+       "3732",
+       "3733",
+       "3734",
+       "3735",
+       "3736",
+       "3737",
+       "3738",
+       "3739",
+       "3740",
+       "3741",
+       "3742",
+       "3743",
+       "3744",
+       "3745",
+       "3746",
+       "3747",
+       "3748",
+       "3749",
+       "3750",
+       "3751",
+       "3752",
+       "3753",
+       "3754",
+       "3755",
+       "3756",
+       "3757",
+       "3758",
+       "3759",
+       "3760",
+       "3761",
+       "3762",
+       "3763",
+       "3764",
+       "3765",
+       "3766",
+       "3767",
+       "3768",
+       "3769",
+       "3770",
+       "3771",
+       "3772",
+       "3773",
+       "3774",
+       "3775",
+       "3776",
+       "3777",
+       "3778",
+       "3779",
+       "3780",
+       "3781",
+       "3782",
+       "3783",
+       "3784",
+       "3785",
+       "3786",
+       "3787",
+       "3788",
+       "3789",
+       "3790",
+       "3791",
+       "3792",
+       "3793",
+       "3794",
+       "3795",
+       "3796",
+       "3797",
+       "3798",
+       "3799",
+       "3800",
+       "3801",
+       "3802",
+       "3803",
+       "3804",
+       "3805",
+       "3806",
+       "3807",
+       "3808",
+       "3809",
+       "3810",
+       "3811",
+       "3812",
+       "3813",
+       "3814",
+       "3815",
+       "3816",
+       "3817",
+       "3818",
+       "3819",
+       "3820",
+       "3821",
+       "3822",
+       "3823",
+       "3824",
+       "3825",
+       "3826",
+       "3827",
+       "3828",
+       "3829",
+       "3830",
+       "3831",
+       "3832",
+       "3833",
+       "3834",
+       "3835",
+       "3836",
+       "3837",
+       "3838",
+       "3839",
+       "3840",
+       "3841",
+       "3842",
+       "3843",
+       "3844",
+       "3845",
+       "3846",
+       "3847",
+       "3848",
+       "3849",
+       "3850",
+       "3851",
+       "3852",
+       "3853",
+       "7011",
+       "4511",
+       "4722",
+       "4723"
+      ]
+     },
+     "label": "10 points per ₹200 on travel (airlines, hotels, travel agents)",
+     "points": 10,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/FIRST-Select-Credit-Card-Communication-May-26.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "3 points per ₹200 on other spends",
+     "points": 3,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/credit-card/select",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "6010",
+    "6011",
+    "6051"
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "label": "1% fee on rent (min ₹249)",
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/MITC-Document-Customer.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "8211",
+      "8220",
+      "8241",
+      "8244",
+      "8249",
+      "8299"
+     ],
+     "pct": 1,
+     "label": "1% fee on education fees paid via third-party apps (min ₹249)",
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/MITC-Document-Customer.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "4814",
+      "4816",
+      "4899",
+      "4900"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 20000,
+     "threshold_period": "statement_cycle",
+     "basis": "all",
+     "label": "1% fee on all utility bills once they pass ₹20,000 in a cycle",
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/MITC-Document-Customer.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "5172",
+      "5541",
+      "5542",
+      "5983"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 30000,
+     "threshold_period": "statement_cycle",
+     "basis": "all",
+     "label": "1% fee on all fuel once it passes ₹30,000 in a cycle",
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/MITC-Document-Customer.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "4111",
+      "4112"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 25000,
+     "threshold_period": "statement_cycle",
+     "basis": "all",
+     "label": "1% fee on all railway tickets once they pass ₹25,000 in a cycle",
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/MITC-Document-Customer.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "4784"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 10000,
+     "threshold_period": "statement_cycle",
+     "basis": "all",
+     "label": "1% fee on all tolls/FASTag once they pass ₹10,000 in a cycle",
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/MITC-Document-Customer.pdf",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 200,
+    "max_txn_inr": 5000,
+    "max_per_cycle_inr": 300,
+    "source": {
+     "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/MITC-Document-Customer.pdf",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "point_value_inr": {
+    "pay_with_points": 0.25
+   },
+   "forex_markup_pct": 0,
+   "source": {
+    "url": "https://www.idfcfirst.bank.in/credit-card/select",
+    "verified_at": "2026-12-01"
+   },
+   "sources": [
+    {
+     "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/MITC-Document-Customer.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/FIRST-Select-Credit-Card-Communication-May-26.pdf",
+     "verified_at": "2026-12-01"
+    }
+   ]
+  },
+  {
    "id": "indusind-platinum-rupay",
    "bank": "IndusInd Bank",
    "name": "Platinum RuPay Credit Card",
@@ -4573,6 +5873,153 @@
      "verified_at": "2026-12-01"
     }
    ]
+  },
+  {
+   "id": "kotak-811",
+   "bank": "Kotak Mahindra Bank",
+   "name": "811 #DreamDifferent Credit Card",
+   "networks": [
+    "rupay"
+   ],
+   "fee": {
+    "annual_inr": 0,
+    "joining_inr": 424,
+    "source": {
+     "url": "https://www.kotak.bank.in/content/dam/Kotak/files/key-fact-statement/DreamDifferent.pdf",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "channels": [
+       "upi"
+      ]
+     },
+     "label": "2% cashback on UPI paid in the Kotak811 app (not other UPI apps), max ₹200 a cycle; needs ₹10,000 spend in the cycle",
+     "rate_pct": 2,
+     "cap_id": "upi",
+     "source": {
+      "url": "https://www.kotak811.bank.in/credit-cards/811-dream-different-credit-card-against-fd/terms-and-conditions",
+      "verified_at": "2026-12-01"
+     },
+     "max_reward_inr": 100
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "2% cashback on spends, max ₹500 a cycle; needs ₹10,000 spend in the cycle",
+     "rate_pct": 2,
+     "cap_id": "cycle",
+     "source": {
+      "url": "https://www.kotak811.bank.in/credit-cards/811-dream-different-credit-card-against-fd/terms-and-conditions",
+      "verified_at": "2026-12-01"
+     },
+     "max_reward_inr": 100
+    }
+   ],
+   "caps": [
+    {
+     "id": "cycle",
+     "period": "statement_cycle",
+     "limit_inr": 500,
+     "source": {
+      "url": "https://www.kotak811.bank.in/credit-cards/811-dream-different-credit-card-against-fd/terms-and-conditions",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "id": "upi",
+     "period": "statement_cycle",
+     "limit_inr": 200,
+     "source": {
+      "url": "https://www.kotak811.bank.in/credit-cards/811-dream-different-credit-card-against-fd/terms-and-conditions",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "5169",
+    "5085",
+    "5199",
+    "2842",
+    "5122",
+    "5039",
+    "5198",
+    "7375",
+    "5051",
+    "5021",
+    "5046",
+    "5099",
+    "7395",
+    "8734",
+    "5044",
+    "5074",
+    "2791",
+    "7995",
+    "7273",
+    "5960",
+    "6012",
+    "7800",
+    "7801",
+    "7802",
+    "5723",
+    "6381",
+    "6300",
+    "6010",
+    "4829",
+    "6051",
+    "8651",
+    "6540",
+    "5300",
+    "6513",
+    "5171",
+    "5541",
+    "5981",
+    "5542",
+    "5983",
+    "6011",
+    "5944"
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 2,
+     "label": "2% fee on rent payments",
+     "source": {
+      "url": "https://www.kotak.bank.in/content/dam/Kotak/files/key-fact-statement/DreamDifferent.pdf",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 4000,
+    "source": {
+     "url": "https://www.kotak.bank.in/content/dam/Kotak/files/key-fact-statement/DreamDifferent.pdf",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "forex_markup_pct": 2,
+   "source": {
+    "url": "https://www.kotak811.bank.in/credit-cards/811-dream-different-credit-card-against-fd",
+    "verified_at": "2026-12-01"
+   },
+   "sources": [
+    {
+     "url": "https://www.kotak.bank.in/content/dam/Kotak/files/key-fact-statement/DreamDifferent.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.kotak811.bank.in/credit-cards/811-dream-different-credit-card-against-fd/terms-and-conditions",
+     "verified_at": "2026-12-01"
+    }
+   ],
+   "min_cycle_spend_inr": 10000
   },
   {
    "id": "kotak-league-platinum",
@@ -5686,6 +7133,252 @@
     {
      "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
      "verified_at": "2026-11-30"
+    }
+   ]
+  },
+  {
+   "id": "yes-kiwi",
+   "bank": "YES Bank",
+   "name": "Kiwi YES Bank Klick RuPay Credit Card",
+   "networks": [
+    "rupay"
+   ],
+   "fee": {
+    "annual_inr": 0,
+    "joining_inr": 0,
+    "source": {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONTAA57595B2EF245259C4C623B1F7D33B3/native/ybl_mitc_pdf.pdf",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "channels": [
+       "upi"
+      ]
+     },
+     "label": "1.5% back (6 Kiwis per ₹100) on UPI Scan & Pay in the Kiwi app",
+     "points": 6,
+     "per_inr": 100,
+     "source": {
+      "url": "https://gokiwi.in/rewards-policy-v2/",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "channels": [
+       "online"
+      ]
+     },
+     "label": "0.5% back (2 Kiwis per ₹100) on online spends",
+     "points": 2,
+     "per_inr": 100,
+     "source": {
+      "url": "https://gokiwi.in/rewards-policy-v2/",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "2 YES reward points per ₹200 on other non-UPI spends",
+     "points": 2,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONTD761E1D607794FB484485C383950BC34/native/ybl_yes_bank_user_guide_klick_rupay_credit_card.pdf",
+      "verified_at": "2026-12-01"
+     },
+     "point_value_inr": 0.1
+    }
+   ],
+   "reward_excluded_mcc": [
+    "0742",
+    "0743",
+    "0744",
+    "0763",
+    "0780",
+    "0820",
+    "0821",
+    "0822",
+    "0823",
+    "0824",
+    "0825",
+    "4784",
+    "4789",
+    "4812",
+    "4813",
+    "4814",
+    "4816",
+    "4821",
+    "4829",
+    "4899",
+    "4900",
+    "5094",
+    "5172",
+    "5451",
+    "5511",
+    "5521",
+    "5531",
+    "5532",
+    "5533",
+    "5541",
+    "5542",
+    "5599",
+    "5944",
+    "5947",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5967",
+    "5968",
+    "5969",
+    "5983",
+    "6011",
+    "6012",
+    "6051",
+    "6300",
+    "6381",
+    "6399",
+    "6513",
+    "6529",
+    "6540",
+    "7311",
+    "7512",
+    "7523",
+    "7531",
+    "7535",
+    "7538",
+    "7631",
+    "8111",
+    "8211",
+    "8220",
+    "8241",
+    "8244",
+    "8249",
+    "8299",
+    "8675",
+    "8931",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9400",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950"
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "label": "1% fee on rent (min ₹199 above ₹1,000)",
+     "source": {
+      "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONTAA57595B2EF245259C4C623B1F7D33B3/native/ybl_mitc_pdf.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "6540"
+     ],
+     "pct": 1,
+     "min_txn_inr": 2000,
+     "max_inr": 5000,
+     "label": "1% fee on wallet loads above ₹2,000",
+     "source": {
+      "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONTAA57595B2EF245259C4C623B1F7D33B3/native/ybl_mitc_pdf.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "5172",
+      "5541",
+      "5542",
+      "5983",
+      "9752"
+     ],
+     "pct": 1,
+     "min_txn_inr": 10000,
+     "max_inr": 5000,
+     "label": "1% fee on fuel payments above ₹10,000",
+     "source": {
+      "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONTAA57595B2EF245259C4C623B1F7D33B3/native/ybl_mitc_pdf.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "4784",
+      "4131",
+      "4214",
+      "4789",
+      "4011"
+     ],
+     "pct": 1,
+     "min_txn_inr": 10000,
+     "max_inr": 5000,
+     "label": "1% fee on tolls/transport payments above ₹10,000",
+     "source": {
+      "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONTAA57595B2EF245259C4C623B1F7D33B3/native/ybl_mitc_pdf.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "mccs": [
+      "4111",
+      "4112"
+     ],
+     "pct": 1,
+     "min_txn_inr": 30000,
+     "max_inr": 5000,
+     "label": "1% fee on railway tickets above ₹30,000",
+     "source": {
+      "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONTAA57595B2EF245259C4C623B1F7D33B3/native/ybl_mitc_pdf.pdf",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "point_value_inr": {
+    "cashback": 0.25
+   },
+   "forex_markup_pct": 3.5,
+   "source": {
+    "url": "https://gokiwi.in/cards/yesbank/",
+    "verified_at": "2026-12-01"
+   },
+   "sources": [
+    {
+     "url": "https://gokiwi.in/rewards-policy-v2/",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONTAA57595B2EF245259C4C623B1F7D33B3/native/ybl_mitc_pdf.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONTD761E1D607794FB484485C383950BC34/native/ybl_yes_bank_user_guide_klick_rupay_credit_card.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONT0D7487AE860E45A6A28CEF0199C9AC63/native/redemption_rules.pdf",
+     "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONT07A77C257C7A4BDD85DB97E51D2B5B8F/native/yesbank_key_fact_statement.pdf",
+     "verified_at": "2026-12-01"
     }
    ]
   }
