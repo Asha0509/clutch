@@ -1,6 +1,6 @@
 {
- "version": "2026.12.01-10",
- "generated_at": "2026-12-01T15:48:13Z",
+ "version": "2026.12.01-11",
+ "generated_at": "2026-12-01T15:50:50Z",
  "mcc_categories": {
   "3000": "travel",
   "4011": "travel",
@@ -916,6 +916,130 @@
    "source": {
     "url": "https://www.axis.bank.in/cards/credit-card/axis-bank-ace-credit-card",
     "verified_at": "2026-11-30"
+   }
+  },
+  {
+   "id": "axis-airtel",
+   "bank": "Axis Bank",
+   "name": "Airtel",
+   "networks": [],
+   "fee": {
+    "annual_inr": 500,
+    "joining_inr": 500,
+    "source": {
+     "url": "https://www.axis.bank.in/cards/credit-card/airtel-axis-bank-credit-card",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "merchants": [
+       "zomato",
+       "blinkit"
+      ]
+     },
+     "label": "10% value back on Zomato and Blinkit (min ₹499, up to ₹200/month per partner)",
+     "rate_pct": 10,
+     "min_txn_inr": 499,
+     "cap_id": "partner-10pct",
+     "source": {
+      "url": "https://www.axis.bank.in/cards/credit-card/airtel-axis-bank-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "1% base cashback on other spends",
+     "rate_pct": 1,
+     "source": {
+      "url": "https://www.axis.bank.in/cards/credit-card/airtel-axis-bank-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "partner-10pct",
+     "period": "calendar_month",
+     "limit_inr": 200,
+     "source": {
+      "url": "https://www.axis.bank.in/cards/credit-card/airtel-axis-bank-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 400,
+    "max_txn_inr": 4000,
+    "max_per_cycle_inr": 500,
+    "source": {
+     "url": "https://www.axis.bank.in/cards/credit-card/airtel-axis-bank-credit-card",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "surcharges": [
+    {
+     "label": "1% fee on rent",
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "source": {
+      "url": "https://www.axis.bank.in/cards/credit-card/airtel-axis-bank-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "label": "1% fee on wallet loads (₹10,000+/cycle)",
+     "mccs": [
+      "6540"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 10000,
+     "source": {
+      "url": "https://www.axis.bank.in/cards/credit-card/airtel-axis-bank-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "label": "1% fee on utilities (₹25,000+/cycle)",
+     "mccs": [
+      "4900"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 25000,
+     "source": {
+      "url": "https://www.axis.bank.in/cards/credit-card/airtel-axis-bank-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "label": "1% fee on fuel (₹50,000+/cycle)",
+     "mccs": [
+      "5541",
+      "5542"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 50000,
+     "source": {
+      "url": "https://www.axis.bank.in/cards/credit-card/airtel-axis-bank-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "5541",
+    "5542",
+    "6513",
+    "6540"
+   ],
+   "source": {
+    "url": "https://www.axis.bank.in/cards/credit-card/airtel-axis-bank-credit-card",
+    "verified_at": "2026-12-01"
    }
   },
   {
@@ -1914,6 +2038,95 @@
    ]
   },
   {
+   "id": "hdfc-freedom",
+   "bank": "HDFC Bank",
+   "name": "Freedom",
+   "networks": [],
+   "fee": {
+    "annual_inr": 500,
+    "joining_inr": 500,
+    "waiver_spend_inr": 50000,
+    "source": {
+     "url": "https://www.hdfc.bank.in/credit-cards/freedom-credit-card",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "merchants": [
+       "bigbasket",
+       "bookmyshow",
+       "swiggy",
+       "uber"
+      ]
+     },
+     "label": "10X Reward Points on BigBasket, BookMyShow, OYO, Swiggy, and Uber",
+     "points": 10,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.hdfc.bank.in/credit-cards/freedom-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "1 Reward Point per ₹200 on other spends",
+     "points": 1,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.hdfc.bank.in/credit-cards/freedom-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "source": {
+    "url": "https://www.hdfc.bank.in/credit-cards/freedom-credit-card",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "hdfc-infinia",
+   "bank": "HDFC Bank",
+   "name": "Infinia Metal",
+   "networks": [],
+   "fee": {
+    "annual_inr": 12500,
+    "joining_inr": 12500,
+    "waiver_spend_inr": 1000000,
+    "source": {
+     "url": "https://www.hdfc.bank.in/credit-cards/infinia-credit-card",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "default": true
+     },
+     "label": "5 reward points per ₹150 spent",
+     "points": 5,
+     "per_inr": 150,
+     "source": {
+      "url": "https://www.hdfc.bank.in/credit-cards/infinia-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "source": {
+    "url": "https://www.hdfc.bank.in/credit-cards/infinia-credit-card",
+    "verified_at": "2026-12-01"
+   },
+   "sources": [
+    {
+     "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+     "verified_at": "2026-12-01"
+    }
+   ]
+  },
+  {
    "id": "hdfc-millennia",
    "bank": "HDFC Bank",
    "name": "Millennia",
@@ -2093,6 +2306,78 @@
      "verified_at": "2026-11-30"
     }
    ]
+  },
+  {
+   "id": "hdfc-moneyback-plus",
+   "bank": "HDFC Bank",
+   "name": "MoneyBack+",
+   "networks": [],
+   "fee": {
+    "annual_inr": 500,
+    "joining_inr": 500,
+    "waiver_spend_inr": 50000,
+    "source": {
+     "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "merchants": [
+       "amazon",
+       "flipkart",
+       "swiggy",
+       "bigbasket"
+      ]
+     },
+     "label": "10X CashPoints on Amazon, Flipkart, Swiggy, and BigBasket",
+     "rate_pct": 2.5,
+     "source": {
+      "url": "https://www.hdfc.bank.in/credit-cards/moneyback-plus-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "2 CashPoints per ₹200 on other spends",
+     "points": 2,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.hdfc.bank.in/credit-cards/moneyback-plus-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "milestones": [
+    {
+     "id": "quarterly-50k",
+     "period": "quarter",
+     "spend_inr": 50000,
+     "value_inr": 500,
+     "label": "₹500 gift voucher on ₹50,000 spend per calendar quarter",
+     "source": {
+      "url": "https://www.hdfc.bank.in/credit-cards/moneyback-plus-credit-card",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 400,
+    "max_txn_inr": 5000,
+    "max_per_cycle_inr": 250,
+    "source": {
+     "url": "https://www.hdfc.bank.in/credit-cards/moneyback-plus-credit-card",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "source": {
+    "url": "https://www.hdfc.bank.in/credit-cards/moneyback-plus-credit-card",
+    "verified_at": "2026-12-01"
+   }
   },
   {
    "id": "hdfc-regalia-gold",
@@ -3870,6 +4155,101 @@
      "verified_at": "2026-12-01"
     }
    ]
+  },
+  {
+   "id": "idfc-first-classic",
+   "bank": "IDFC FIRST Bank",
+   "name": "FIRST Classic",
+   "networks": [],
+   "fee": {
+    "annual_inr": 0,
+    "joining_inr": 0,
+    "source": {
+     "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/MITC-Document-Customer.pdf",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "point_value_inr": {
+    "default": 0.25
+   },
+   "earn": [
+    {
+     "match": {
+      "international": true
+     },
+     "label": "10X Reward Points on international spends",
+     "points": 10,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/credit-card/classic",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "5812",
+       "5813",
+       "5814"
+      ]
+     },
+     "label": "10X Reward Points on dining",
+     "points": 10,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/credit-card/classic",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "4814",
+       "4816",
+       "4899",
+       "4900",
+       "5960",
+       "6300",
+       "4111",
+       "4112",
+       "4784"
+      ]
+     },
+     "label": "1X Reward Point per ₹200 on utilities, insurance, railways, and FASTag",
+     "points": 1,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/credit-card/classic",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "3X Reward Points per ₹200 on other spends",
+     "points": 3,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/credit-card/classic",
+      "verified_at": "2026-12-01"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 200,
+    "max_txn_inr": 5000,
+    "max_per_cycle_inr": 200,
+    "source": {
+     "url": "https://www.idfcfirst.bank.in/credit-card/classic",
+     "verified_at": "2026-12-01"
+    }
+   },
+   "source": {
+    "url": "https://www.idfcfirst.bank.in/credit-card/classic",
+    "verified_at": "2026-12-01"
+   }
   },
   {
    "id": "idfc-first-millennia",
