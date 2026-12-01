@@ -100,6 +100,7 @@
         "period": { "enum": ["statement_cycle", "calendar_month", "quarter", "year", "per_transaction"] },
         "limit_inr": { "$ref": "#/$defs/inr" },
         "limit_points": { "type": ["number", "null"], "minimum": 0 },
+        "limit_spend_inr": { "$ref": "#/$defs/inr", "description": "Cap on eligible spend in the period (the rate applies only up to this much spend)." },
         "source": { "$ref": "#/$defs/source" }
       }
     },

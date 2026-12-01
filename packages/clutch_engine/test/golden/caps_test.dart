@@ -72,4 +72,41 @@ void main() {
       expect(caps.single.resetsOn, DateTime(2027, 1, 1));
     },
   );
+
+  group('spend cap (rate only on the first ₹35,000 a cycle)', () {
+    // Cashback card's 5% partner rule, but capped on spend instead of cashback.
+    final spendCap = catalogue((j) {
+      final card = (j['cards'] as List)[0] as Map<String, dynamic>;
+      card['caps'] = [
+        {
+          'id': 'partners',
+          'period': 'statement_cycle',
+          'limit_spend_inr': 35000,
+        },
+      ];
+    });
+
+    test('under the limit: 5% of ₹2,400 = ₹120', () {
+      expect(
+        termsFor(cashback(), buy(2400, amazon), c: spendCap).rewards,
+        12000,
+      );
+    });
+
+    test('crossing it: ₹1,000 at 5% + ₹1,400 at 1% = ₹50 + ₹14', () {
+      // ₹34,000 already this cycle → ₹1,000 of room.
+      final s = history([paid(34000, amazon, 'cb', DateTime(2026, 12, 11, 9))]);
+      final t = termsFor(cashback(), buy(2400, amazon), s: s, c: spendCap);
+      expect(t.earned.value, rupees(50));
+      expect(t.earned.baseValue, rupees(14));
+      expect(t.earned.zeroReason, ZeroReason.capUsed);
+    });
+
+    test('status shows spend used of the spend limit', () {
+      final s = history([paid(34000, amazon, 'cb', DateTime(2026, 12, 11, 9))]);
+      final cap = capStatuses(cashback(), s, spendCap, now).single;
+      expect(cap.usedPaise, rupees(34000));
+      expect(cap.limitPaise, rupees(35000));
+    });
+  });
 }

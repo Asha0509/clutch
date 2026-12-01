@@ -149,6 +149,32 @@ Earned earn(
   final pv = pointValue(c);
   final units = _rounded(c, rule, ruleUnits(rule, p.amountPaise));
   final cap = c.cap(rule.capId);
+  final base = c.earn
+      .where((r) => r.match.isDefault && r != rule && r.capId == null)
+      .firstOrNull;
+  int baseValueOn(int amount) => base == null
+      ? 0
+      : unitValue(base, _rounded(c, base, ruleUnits(base, amount)), pv);
+
+  // A cap on spend: the rule's rate up to the remaining spend, base rate above.
+  // For these caps, cap "units" are paise of spend.
+  if (cap?.limitSpendPaise != null) {
+    final used = cap!.period == CapPeriod.perTransaction ? 0 : capUsedUnits;
+    final under = min(p.amountPaise, max(0, cap.limitSpendPaise! - used));
+    final underUnits = _rounded(c, rule, ruleUnits(rule, under));
+    final over = p.amountPaise - under;
+    return Earned(
+      rule: rule,
+      units: underUnits,
+      value: unitValue(rule, underUnits, pv),
+      cappedUnits: under,
+      baseRule: over > 0 ? base : null,
+      baseValue: over > 0 ? baseValueOn(over) : 0,
+      zeroReason: over > 0 ? ZeroReason.capUsed : null,
+      capPeriod: cap.period,
+    );
+  }
+
   final limit = cap?.limitPoints ?? cap?.limitPaise;
   if (cap == null || limit == null) {
     return Earned(rule: rule, units: units, value: unitValue(rule, units, pv));
@@ -166,19 +192,13 @@ Earned earn(
   }
   // Part of the amount fits under the cap; the rest earns the base rate.
   final amountUnder = units == 0 ? 0 : p.amountPaise * room ~/ units;
-  final base = c.earn
-      .where((r) => r.match.isDefault && r != rule && r.capId == null)
-      .firstOrNull;
-  final baseUnits = base == null
-      ? 0
-      : _rounded(c, base, ruleUnits(base, p.amountPaise - amountUnder));
   return Earned(
     rule: rule,
     units: room,
     value: unitValue(rule, room, pv),
     cappedUnits: room,
     baseRule: base,
-    baseValue: base == null ? 0 : unitValue(base, baseUnits, pv),
+    baseValue: baseValueOn(p.amountPaise - amountUnder),
     zeroReason: ZeroReason.capUsed,
     capPeriod: cap.period,
   );

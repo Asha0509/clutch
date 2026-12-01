@@ -56,7 +56,7 @@ List<CapStatus> capStatuses(
   return [
     for (final cap in rules.caps)
       if (cap.period != CapPeriod.perTransaction &&
-          (cap.limitPaise ?? cap.limitPoints) != null)
+          (cap.limitPaise ?? cap.limitPoints ?? cap.limitSpendPaise) != null)
         () {
           final rule = rules.earn.where((r) => r.capId == cap.id).firstOrNull;
           final used = capUsed(cap, card, rules, s, c, now);
@@ -65,7 +65,10 @@ List<CapStatus> capStatuses(
             cardId: card.id,
             label: rule?.label ?? 'Rewards cap',
             usedPaise: isPoints ? used * pv : used,
-            limitPaise: isPoints ? cap.limitPoints! * pv : cap.limitPaise!,
+            // Spend caps show spend used of the spend limit.
+            limitPaise: isPoints
+                ? cap.limitPoints! * pv
+                : cap.limitPaise ?? cap.limitSpendPaise!,
             resetsOn: capRange(cap.period, now, card).end,
           );
         }(),
