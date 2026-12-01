@@ -3,9 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The repository the UI reads from.
 ///
-/// TODO(issue #1): replace with the provider from lib/app/providers.dart once
-/// Claude Code adds it. Until then the UI defaults to fake data, and the real
-/// app must override this provider in its ProviderScope.
+/// Defaults to [FakeClutchRepository] for previews and tests. The real app
+/// overrides this in `main.dart` with `RealClutchRepository`.
 final clutchRepositoryProvider = Provider<ClutchRepository>(
   (ref) => FakeClutchRepository(),
 );
@@ -17,6 +16,11 @@ final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 /// The user's cards, for labels such as "your default card".
 final cardsProvider = StreamProvider<List<UserCard>>(
   (ref) => ref.watch(clutchRepositoryProvider).watchCards(),
+);
+
+/// The user's bank accounts (UPI from account, debit card, net banking).
+final accountsProvider = StreamProvider<List<BankAccount>>(
+  (ref) => ref.watch(clutchRepositoryProvider).watchAccounts(),
 );
 
 /// Catalogue version and fetch time, for "Checked …" captions.

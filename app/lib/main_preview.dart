@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app/router.dart';
 import 'ui/components/gallery_screen.dart';
 import 'ui/providers.dart';
 import 'ui/screens/pay/pay_screen.dart';
@@ -33,6 +34,13 @@ class ClutchPreviewApp extends StatefulWidget {
 }
 
 class _ClutchPreviewAppState extends State<ClutchPreviewApp> {
+  static const _previewMerchant = Merchant(
+    name: 'Croma',
+    category: SpendCategory.electronics,
+    mcc: '5732',
+    confidence: 0.98,
+  );
+
   ThemeMode _themeMode = ThemeMode.light;
 
   void _toggleTheme() {
@@ -44,33 +52,69 @@ class _ClutchPreviewAppState extends State<ClutchPreviewApp> {
   }
 
   late final GoRouter _router = GoRouter(
-    initialLocation: '/pay',
+    initialLocation: Routes.pay,
     routes: [
       GoRoute(
         path: '/gallery',
         builder: (context, state) => GalleryScreen(
           isDark: _themeMode == ThemeMode.dark,
           onToggleTheme: _toggleTheme,
-          onOpenPay: () => context.go('/pay'),
+          onOpenPay: () => context.go(Routes.pay),
         ),
       ),
       GoRoute(
-        path: '/pay',
-        builder: (context, state) =>
-            PayScreen(onOpenGallery: () => context.go('/gallery')),
-      ),
-      GoRoute(
-        path: '/home',
+        path: Routes.home,
         builder: (context, state) => const _ComingSoonScreen(title: 'Home'),
       ),
       GoRoute(
-        path: '/bank-change/:id',
-        builder: (context, state) =>
-            const _ComingSoonScreen(title: 'Bank change'),
+        path: Routes.scan,
+        builder: (context, state) => const _ComingSoonScreen(title: 'Scan'),
       ),
       GoRoute(
-        path: '/cards/add',
-        builder: (context, state) => const _ComingSoonScreen(title: 'Add card'),
+        path: Routes.pay,
+        builder: (context, state) {
+          final extra = state.extra is Merchant
+              ? state.extra! as Merchant
+              : null;
+          return PayScreen(
+            initialMerchant: extra ?? _previewMerchant,
+            initialAmountPaise: extra?.qrAmountPaise ?? rupees(24999),
+            initialChannel: extra?.upiId != null
+                ? PayChannel.upiQr
+                : PayChannel.cardTap,
+            onOpenGallery: () => context.go('/gallery'),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.stores,
+        builder: (context, state) =>
+            const _ComingSoonScreen(title: 'Store search'),
+      ),
+      GoRoute(
+        path: Routes.offers,
+        builder: (context, state) => const _ComingSoonScreen(title: 'Offers'),
+      ),
+      GoRoute(
+        path: '/offers/:id',
+        builder: (context, state) =>
+            const _ComingSoonScreen(title: 'Offer detail'),
+      ),
+      GoRoute(
+        path: Routes.wallet,
+        builder: (context, state) => const _ComingSoonScreen(title: 'Wallet'),
+      ),
+      GoRoute(
+        path: Routes.insights,
+        builder: (context, state) => const _ComingSoonScreen(title: 'Insights'),
+      ),
+      GoRoute(
+        path: Routes.alerts,
+        builder: (context, state) => const _ComingSoonScreen(title: 'Alerts'),
+      ),
+      GoRoute(
+        path: Routes.settings,
+        builder: (context, state) => const _ComingSoonScreen(title: 'Settings'),
       ),
       GoRoute(
         path: '/cards/:id',
@@ -78,29 +122,14 @@ class _ClutchPreviewAppState extends State<ClutchPreviewApp> {
             const _ComingSoonScreen(title: 'Card detail'),
       ),
       GoRoute(
-        path: '/offers',
-        builder: (context, state) => const _ComingSoonScreen(title: 'Offers'),
-      ),
-      GoRoute(
-        path: '/wallet',
-        builder: (context, state) => const _ComingSoonScreen(title: 'Wallet'),
-      ),
-      GoRoute(
-        path: '/insights',
-        builder: (context, state) => const _ComingSoonScreen(title: 'Insights'),
-      ),
-      GoRoute(
-        path: '/alerts',
-        builder: (context, state) => const _ComingSoonScreen(title: 'Alerts'),
-      ),
-      GoRoute(
-        path: '/settings',
-        builder: (context, state) => const _ComingSoonScreen(title: 'Settings'),
-      ),
-      GoRoute(
-        path: '/onboarding',
+        path: '/cards/:id/renewal',
         builder: (context, state) =>
-            const _ComingSoonScreen(title: 'Onboarding'),
+            const _ComingSoonScreen(title: 'Renewal decision'),
+      ),
+      GoRoute(
+        path: '/bank-change/:id',
+        builder: (context, state) =>
+            const _ComingSoonScreen(title: 'Bank change'),
       ),
     ],
   );

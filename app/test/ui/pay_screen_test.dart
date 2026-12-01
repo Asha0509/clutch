@@ -6,6 +6,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'test_helpers.dart';
 
+const _croma = Merchant(
+  name: 'Croma',
+  category: SpendCategory.electronics,
+  mcc: '5732',
+  confidence: 0.98,
+);
+
 class _FailingRepo extends FakeClutchRepository {
   _FailingRepo() : super(now: fixedTestNow);
 
@@ -15,14 +22,51 @@ class _FailingRepo extends FakeClutchRepository {
   }
 }
 
+class _NoteRepo extends FakeClutchRepository {
+  _NoteRepo() : super(now: fixedTestNow);
+
+  @override
+  Future<Recommendation> recommend(Purchase purchase) async {
+    final base = await super.recommend(purchase);
+    return Recommendation(
+      best: base.best,
+      others: base.others,
+      catalogueVersion: base.catalogueVersion,
+      checkedAt: base.checkedAt,
+      sources: base.sources,
+      note: 'Rewards likely: the bank may see a different merchant code.',
+    );
+  }
+}
+
 void main() {
   setUpAll(loadBundledFonts);
+
+  testWidgets(
+    'PayScreen defaults to empty state when initialMerchant is null',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+      await tester.pumpWidget(buildTestApp(child: const PayScreen()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Scan or search a store'), findsNWidgets(2));
+      expect(find.text('Choose a store to continue'), findsOneWidget);
+      expect(find.text('Croma'), findsNothing);
+    },
+  );
 
   testWidgets(
     'PayScreen renders loaded recommendation and opens WorkingSheet',
     (tester) async {
       await setViewport(tester, const Size(390, 844));
-      await tester.pumpWidget(buildTestApp(child: const PayScreen()));
+      await tester.pumpWidget(
+        buildTestApp(
+          child: PayScreen(
+            initialMerchant: _croma,
+            initialAmountPaise: rupees(24999),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Pay'), findsOneWidget);
@@ -38,10 +82,33 @@ void main() {
     },
   );
 
+  testWidgets('PayScreen renders Recommendation.note when present', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    await tester.pumpWidget(
+      buildTestApp(
+        repository: _NoteRepo(),
+        child: PayScreen(
+          initialMerchant: _croma,
+          initialAmountPaise: rupees(24999),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Rewards likely: the bank may see a different merchant code.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('PayScreen empty amount state disables CTA', (tester) async {
     await setViewport(tester, const Size(390, 844));
     await tester.pumpWidget(
-      buildTestApp(child: const PayScreen(initialAmountPaise: 0)),
+      buildTestApp(
+        child: const PayScreen(initialMerchant: _croma, initialAmountPaise: 0),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -55,8 +122,9 @@ void main() {
     await setViewport(tester, const Size(390, 844));
     await tester.pumpWidget(
       buildTestApp(
-        child: const PayScreen(
-          initialMerchant: Merchant(
+        child: PayScreen(
+          initialAmountPaise: rupees(500),
+          initialMerchant: const Merchant(
             name: 'Ravi Kumar',
             category: SpendCategory.other,
             upiId: 'ravi.k@okaxis',
@@ -74,7 +142,13 @@ void main() {
   testWidgets('PayScreen error state offers retry', (tester) async {
     await setViewport(tester, const Size(390, 844));
     await tester.pumpWidget(
-      buildTestApp(repository: _FailingRepo(), child: const PayScreen()),
+      buildTestApp(
+        repository: _FailingRepo(),
+        child: PayScreen(
+          initialMerchant: _croma,
+          initialAmountPaise: rupees(24999),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -87,7 +161,13 @@ void main() {
   ) async {
     await setViewport(tester, const Size(360, 800));
     await tester.pumpWidget(
-      buildTestApp(textScale: 1.3, child: const PayScreen()),
+      buildTestApp(
+        textScale: 1.3,
+        child: PayScreen(
+          initialMerchant: _croma,
+          initialAmountPaise: rupees(24999),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -99,7 +179,14 @@ void main() {
     tester,
   ) async {
     await setViewport(tester, const Size(390, 844));
-    await tester.pumpWidget(buildTestApp(child: const PayScreen()));
+    await tester.pumpWidget(
+      buildTestApp(
+        child: PayScreen(
+          initialMerchant: _croma,
+          initialAmountPaise: rupees(24999),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Paid with HDFC Millennia'));
@@ -124,10 +211,16 @@ void main() {
     for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
       final label = '${size.width.toInt()}x${size.height.toInt()}_${mode.name}';
 
-      testWidgets('PayScreen golden $label', (tester) async {
+      testWidgets('PayScreen golden $label', tags: ['golden'], (tester) async {
         await setViewport(tester, size);
         await tester.pumpWidget(
-          buildTestApp(themeMode: mode, child: const PayScreen()),
+          buildTestApp(
+            themeMode: mode,
+            child: PayScreen(
+              initialMerchant: _croma,
+              initialAmountPaise: rupees(24999),
+            ),
+          ),
         );
         await tester.pumpAndSettle();
 
@@ -137,10 +230,18 @@ void main() {
         );
       });
 
-      testWidgets('ConfirmSheet golden $label', (tester) async {
+      testWidgets('ConfirmSheet golden $label', tags: ['golden'], (
+        tester,
+      ) async {
         await setViewport(tester, size);
         await tester.pumpWidget(
-          buildTestApp(themeMode: mode, child: const PayScreen()),
+          buildTestApp(
+            themeMode: mode,
+            child: PayScreen(
+              initialMerchant: _croma,
+              initialAmountPaise: rupees(24999),
+            ),
+          ),
         );
         await tester.pumpAndSettle();
 
