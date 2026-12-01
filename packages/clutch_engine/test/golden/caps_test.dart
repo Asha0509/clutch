@@ -55,7 +55,7 @@ void main() {
   test('cap status: ₹900 of ₹1,000 used, resets 11 Jan', () {
     final card = cashback();
     final s = history([paid(18000, amazon, 'cb', DateTime(2026, 12, 11, 9))]);
-    final caps = capStatuses(card, s, Wallet(cards: [card]), cat, now);
+    final caps = capStatuses(card, s, cat, now);
     expect(caps.single.usedPaise, rupees(900));
     expect(caps.single.limitPaise, rupees(1000));
     expect(caps.single.resetsOn, DateTime(2027, 1, 11));
@@ -66,7 +66,7 @@ void main() {
     () {
       final card = rupayPoints();
       final s = history([paid(74250, swiggy, 'rp', DateTime(2026, 12, 2))]);
-      final caps = capStatuses(card, s, Wallet(cards: [card]), cat, now);
+      final caps = capStatuses(card, s, cat, now);
       expect(caps.single.usedPaise, 123750);
       expect(caps.single.limitPaise, rupees(1250));
       expect(caps.single.resetsOn, DateTime(2027, 1, 1));

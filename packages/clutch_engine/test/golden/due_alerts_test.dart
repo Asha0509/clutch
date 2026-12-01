@@ -72,21 +72,4 @@ void main() {
       'Amazon and Swiggy cashback drops from 5% to 3% from 1 Jan.',
     );
   });
-
-  test('1,200 points expiring in 20 days, worth ₹300', () {
-    final s = TrackerState(
-      expiringPoints: [
-        PointsLot(
-          cardId: 'rp',
-          points: 1200,
-          expiresOn: DateTime(2026, 12, 31),
-        ),
-      ],
-    );
-    final a = alertsFor([
-      rupayPoints(),
-    ], s).where((a) => a.kind == AlertKind.pointsExpiring).single;
-    expect(a.title, '1200 Testbank RuPay Points points expire in 20 days');
-    expect(a.impactPaisePerYear, rupees(300));
-  });
 }

@@ -199,7 +199,7 @@ int _rewards(
   var total = 0;
   for (final p in history.forMethod(card.id)) {
     if (ids != null ? !ids.contains(p.id) : !pays.contains(p)) continue;
-    total += earnedBy(p, card, rules, history, w, cat).total;
+    total += earnedBy(p, card, rules, history, cat).total;
   }
   return total;
 }

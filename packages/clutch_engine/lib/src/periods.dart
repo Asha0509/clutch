@@ -11,9 +11,6 @@ class DateRange {
 
   /// Last day inside the range.
   DateTime get lastDay => DateTime(end.year, end.month, end.day - 1);
-
-  @override
-  String toString() => '[$start, $end)';
 }
 
 DateTime dateOnly(DateTime t) => DateTime(t.year, t.month, t.day);

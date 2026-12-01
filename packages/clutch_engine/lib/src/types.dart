@@ -2,17 +2,10 @@ import 'package:clutch_contract/clutch_contract.dart';
 
 /// What the user can pay with.
 class Wallet {
-  const Wallet({
-    this.cards = const [],
-    this.accounts = const [],
-    this.pointRoute = 'statement_credit',
-  });
+  const Wallet({this.cards = const [], this.accounts = const []});
 
   final List<UserCard> cards;
   final List<BankAccount> accounts;
-
-  /// How the user values points: a key of [CatalogueCard.pointValuePaise].
-  final String pointRoute;
 
   UserCard? card(String id) => cards.where((c) => c.id == id).firstOrNull;
   UserCard? get defaultCard => cards.where((c) => c.isDefault).firstOrNull;
@@ -47,36 +40,15 @@ class ConfirmedPayment {
   DateTime get at => purchase.at;
 }
 
-/// Points that expire on a date, as entered by the user.
-class PointsLot {
-  const PointsLot({
-    required this.cardId,
-    required this.points,
-    required this.expiresOn,
-  });
-
-  final String cardId;
-  final int points;
-  final DateTime expiresOn;
-}
-
 /// Everything the tracker knows. Caps, milestones and offer use are derived
 /// from [payments] on demand.
 // ponytail: recomputed from the full log each time; fine for one person's
 // payments (hundreds a year). Add per-cycle snapshots if it ever gets slow.
 class TrackerState {
-  const TrackerState({
-    this.payments = const [],
-    this.pointsBalance = const {},
-    this.expiringPoints = const [],
-  });
+  const TrackerState({this.payments = const []});
 
   /// Oldest first.
   final List<ConfirmedPayment> payments;
-
-  /// Points per [UserCard.id], as entered plus estimated earnings.
-  final Map<String, int> pointsBalance;
-  final List<PointsLot> expiringPoints;
 
   Iterable<ConfirmedPayment> forMethod(String methodId) =>
       payments.where((p) => p.methodId == methodId);

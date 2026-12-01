@@ -73,8 +73,11 @@ class Earned {
   int get total => value + baseValue;
 }
 
-int pointValue(CatalogueCard c, String route) =>
-    c.pointValuePaise[route] ?? c.pointValuePaise.values.firstOrNull ?? 0;
+/// ₹ per point when redeemed as statement credit (else the first route the bank lists).
+int pointValue(CatalogueCard c) =>
+    c.pointValuePaise['statement_credit'] ??
+    c.pointValuePaise.values.firstOrNull ??
+    0;
 
 int ruleUnits(EarnRule r, int amountPaise) => r.isPoints
     ? (r.perPaise == null || r.perPaise == 0
@@ -131,7 +134,6 @@ Earned earn(
   Purchase p, {
   required String? merchantId,
   required int capUsedUnits,
-  required String pointRoute,
 }) {
   final mcc = p.merchant.mcc;
   final rule = matchingRule(c, p, merchantId);
@@ -144,7 +146,7 @@ Earned earn(
     return const Earned(zeroReason: ZeroReason.underMinimum);
   }
   if (rule == null) return const Earned();
-  final pv = pointValue(c, pointRoute);
+  final pv = pointValue(c);
   final units = _rounded(c, rule, ruleUnits(rule, p.amountPaise));
   final cap = c.cap(rule.capId);
   final limit = cap?.limitPoints ?? cap?.limitPaise;
@@ -191,7 +193,6 @@ int capUsed(
   TrackerState s,
   Catalogue c,
   DateTime now,
-  String pointRoute,
 ) {
   if (cap.period == CapPeriod.perTransaction) return 0;
   final range = capRange(cap.period, now, card);
@@ -203,7 +204,6 @@ int capUsed(
       pay.purchase,
       merchantId: merchantIdOf(c, pay.purchase.merchant),
       capUsedUnits: used,
-      pointRoute: pointRoute,
     );
     if (e.rule?.capId == cap.id) used += e.cappedUnits;
   }
@@ -379,7 +379,7 @@ class Terms {
   Offer? offer;
   int offerValue = 0;
   Earned earned = const Earned();
-  int pointRouteValue = 0;
+  int pointPaise = 0;
   int milestone = 0;
   Milestone? milestoneHit;
   bool completesMilestone = false;
@@ -423,12 +423,9 @@ Terms score(
     rules,
     p,
     merchantId: merchantId,
-    capUsedUnits: cap == null
-        ? 0
-        : capUsed(cap, card, rules, s, c, now, w.pointRoute),
-    pointRoute: w.pointRoute,
+    capUsedUnits: cap == null ? 0 : capUsed(cap, card, rules, s, c, now),
   );
-  t.pointRouteValue = pointValue(rules, w.pointRoute);
+  t.pointPaise = pointValue(rules);
 
   final mcc = p.merchant.mcc;
   final milestoneExcluded =

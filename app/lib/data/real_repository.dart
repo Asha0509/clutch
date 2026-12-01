@@ -148,7 +148,7 @@ class RealClutchRepository implements ClutchRepository {
   @override
   Future<Recommendation> recommend(Purchase purchase) async {
     final now = _clock();
-    final r = _recommend(
+    final r = engine.recommend(
       purchase,
       await wallet(),
       await tracker(),
@@ -177,7 +177,7 @@ class RealClutchRepository implements ClutchRepository {
     final w = await wallet();
     final s = await tracker();
     final c = await catalogue.current();
-    final r = _recommend(purchase, w, s, c, purchase.at);
+    final r = engine.recommend(purchase, w, s, c, purchase.at);
     final options = [r.best, ...r.others];
     final used = options.where((o) => o.methodId == methodId).firstOrNull;
     final defaultValue = r.best.valuePaise - r.best.savedVsDefaultPaise;
@@ -231,7 +231,7 @@ class RealClutchRepository implements ClutchRepository {
         offerId: t?.offer?.id,
       );
       if (rules != null && card.pointsBalance != null) {
-        final pts = pointsEarned(pay, card, rules, s, w, c);
+        final pts = pointsEarned(pay, card, rules, s, c);
         if (pts > 0) {
           await (db.update(db.cards)..where((x) => x.id.equals(card.id))).write(
             CardsCompanion(pointsBalance: Value(card.pointsBalance! + pts)),
@@ -328,7 +328,6 @@ class RealClutchRepository implements ClutchRepository {
     return capStatuses(
       card,
       await tracker(),
-      w,
       await catalogue.current(),
       _clock(),
     );
@@ -577,8 +576,7 @@ class RealClutchRepository implements ClutchRepository {
     );
   });
 
-  /// Card checkup: fees not on track to be waived + points expiring in 60
-  /// days + milestone value off pace.
+  /// Card checkup: fees not on track to be waived + milestone value off pace.
   Future<int> _atRisk(DateTime now) async {
     final w = await wallet();
     final s = await tracker();
@@ -600,12 +598,6 @@ class RealClutchRepository implements ClutchRepository {
           risk += rules.fee.annualPaise ?? 0;
         }
       }
-    }
-    for (final lot in s.expiringPoints) {
-      if (daysBetween(now, lot.expiresOn) > 60) continue;
-      final card = w.card(lot.cardId);
-      final rules = card == null ? null : c.card(card.catalogueCardId);
-      if (rules != null) risk += lot.points * pointValue(rules, w.pointRoute);
     }
     return risk;
   }
@@ -655,14 +647,6 @@ class RealClutchRepository implements ClutchRepository {
 
   // --- helpers ---
 
-  Recommendation _recommend(
-    Purchase p,
-    Wallet w,
-    TrackerState s,
-    Catalogue c,
-    DateTime now,
-  ) => engine.recommend(p, w, s, c, now);
-
   static int _saved(Payment p) =>
       (p.usedValuePaise - p.defaultValuePaise).clamp(0, 1 << 40);
 
@@ -705,14 +689,14 @@ class RealClutchRepository implements ClutchRepository {
     return [
       for (final cat in pickCategories)
         () {
-          final r = _recommend(
+          final r = engine.recommend(
             Purchase(
               amountPaise: amount,
               merchant: Merchant(name: cat.name, category: cat),
               channel: PayChannel.cardTap,
               at: now,
             ),
-            Wallet(cards: w.cards, pointRoute: w.pointRoute),
+            Wallet(cards: w.cards),
             s,
             c,
             now,

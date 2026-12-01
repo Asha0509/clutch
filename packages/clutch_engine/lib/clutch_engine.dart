@@ -1,4 +1,4 @@
-/// Clutch engine: resolveMerchant, recommend, applyPayment, dueAlerts, priceChanges.
+/// Clutch engine: resolveMerchant, recommend, dueAlerts, priceChanges, tracker queries.
 /// Pure functions over (purchase, wallet, tracker state, catalogue, now). No Flutter, no I/O.
 library;
 

@@ -4,37 +4,12 @@ import 'periods.dart';
 import 'score.dart';
 import 'types.dart';
 
-/// Adds a confirmed payment. Points cards also get the points it earned.
-TrackerState applyPayment(
-  TrackerState s,
-  ConfirmedPayment pay,
-  Wallet w,
-  Catalogue c,
-) {
-  final payments = [...s.payments, pay]..sort((a, b) => a.at.compareTo(b.at));
-  var balance = s.pointsBalance;
-  final card = w.card(pay.methodId);
-  final rules = card == null ? null : c.card(card.catalogueCardId);
-  if (card != null && rules != null) {
-    final points = pointsEarned(pay, card, rules, s, w, c);
-    if (points > 0) {
-      balance = {...balance, card.id: (balance[card.id] ?? 0) + points};
-    }
-  }
-  return TrackerState(
-    payments: payments,
-    pointsBalance: balance,
-    expiringPoints: s.expiringPoints,
-  );
-}
-
 /// Rewards a past payment earned, scored against the payments before it.
 Earned earnedBy(
   ConfirmedPayment pay,
   UserCard card,
   CatalogueCard rules,
   TrackerState s,
-  Wallet w,
   Catalogue c,
 ) {
   final rule = matchingRule(
@@ -47,10 +22,7 @@ Earned earnedBy(
     rules,
     pay.purchase,
     merchantId: merchantIdOf(c, pay.purchase.merchant),
-    capUsedUnits: cap == null
-        ? 0
-        : capUsed(cap, card, rules, s, c, pay.at, w.pointRoute),
-    pointRoute: w.pointRoute,
+    capUsedUnits: cap == null ? 0 : capUsed(cap, card, rules, s, c, pay.at),
   );
 }
 
@@ -59,11 +31,10 @@ int pointsEarned(
   UserCard card,
   CatalogueCard rules,
   TrackerState s,
-  Wallet w,
   Catalogue c,
 ) {
-  final e = earnedBy(pay, card, rules, s, w, c);
-  final pv = pointValue(rules, w.pointRoute);
+  final e = earnedBy(pay, card, rules, s, c);
+  final pv = pointValue(rules);
   var points = 0;
   if (e.rule?.isPoints ?? false) points += e.units;
   if (e.baseRule?.isPoints ?? false) {
@@ -76,20 +47,19 @@ int pointsEarned(
 List<CapStatus> capStatuses(
   UserCard card,
   TrackerState s,
-  Wallet w,
   Catalogue c,
   DateTime now,
 ) {
   final rules = c.card(card.catalogueCardId);
   if (rules == null) return const [];
-  final pv = pointValue(rules, w.pointRoute);
+  final pv = pointValue(rules);
   return [
     for (final cap in rules.caps)
       if (cap.period != CapPeriod.perTransaction &&
           (cap.limitPaise ?? cap.limitPoints) != null)
         () {
           final rule = rules.earn.where((r) => r.capId == cap.id).firstOrNull;
-          final used = capUsed(cap, card, rules, s, c, now, w.pointRoute);
+          final used = capUsed(cap, card, rules, s, c, now);
           final isPoints = cap.limitPoints != null;
           return CapStatus(
             cardId: card.id,

@@ -19,9 +19,6 @@ abstract final class Routes {
   static const alerts = '/alerts';
   static const settings = '/settings';
   static String card(String id) => '/cards/$id';
-  static String renewal(String id) => '/cards/$id/renewal';
-  static String bankChange(String id) => '/bank-change/$id';
-  static String offer(String id) => '/offers/$id';
 }
 
 // TODO(ui): swap each _Pending for Antigravity's screen as it lands on ui/main

@@ -41,9 +41,7 @@ Future<void> runBackgroundTask(
   AlertNotifier notifier,
 ) async {
   final now = DateTime.now();
-  if (task == taskCatalogue || task == taskNightly) {
-    await repo.catalogue.refresh(now: now);
-  }
+  await repo.catalogue.refresh(now: now);
   await notifier.init();
   for (final a in await repo.takeUnnotifiedAlerts()) {
     await notifier.show(a);

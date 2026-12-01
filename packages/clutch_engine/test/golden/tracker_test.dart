@@ -4,45 +4,37 @@ import 'package:test/test.dart';
 import 'fixture.dart';
 
 void main() {
-  test('points card: ₹1,500 dining adds 100 points', () {
-    final card = rupayPoints();
-    final w = Wallet(cards: [card]);
-    const s = TrackerState(pointsBalance: {'rp': 8400});
-    final next = applyPayment(s, paid(1500, swiggy, 'rp', now), w, cat);
-    expect(next.pointsBalance['rp'], 8500);
-    expect(next.payments, hasLength(1));
+  final card = rupayPoints();
+  final rules = cat.card(card.catalogueCardId)!;
+
+  test('points card: ₹1,500 dining earns 100 points', () {
+    final pay = paid(1500, swiggy, 'rp', now);
+    expect(pointsEarned(pay, card, rules, const TrackerState(), cat), 100);
   });
 
   test('points earned respect the cap from earlier payments', () {
     // 4,950 pts already this month → only 50 bonus + 10 base = 60 points.
-    final card = rupayPoints();
-    final w = Wallet(cards: [card]);
-    var s = const TrackerState();
-    s = applyPayment(
-      s,
-      paid(74250, swiggy, 'rp', DateTime(2026, 12, 2)),
-      w,
-      cat,
+    final earlier = paid(74250, swiggy, 'rp', DateTime(2026, 12, 2));
+    expect(pointsEarned(earlier, card, rules, const TrackerState(), cat), 4950);
+    final s = history([earlier]);
+    expect(
+      pointsEarned(paid(1500, swiggy, 'rp', now), card, rules, s, cat),
+      60,
     );
-    expect(s.pointsBalance['rp'], 4950);
-    s = applyPayment(s, paid(1500, swiggy, 'rp', now), w, cat);
-    expect(s.pointsBalance['rp'], 5010);
   });
 
-  test(
-    'cashback cards and accounts add no points; payments stay in date order',
-    () {
-      final w = Wallet(cards: [cashback()], accounts: const [otherbankSavings]);
-      var s = const TrackerState();
-      s = applyPayment(s, paid(500, grocer, 'cb', now), w, cat);
-      s = applyPayment(
-        s,
-        paid(300, grocer, 'ob:upi', DateTime(2026, 12, 1)),
-        w,
+  test('cashback cards earn no points', () {
+    final cb = cashback();
+    final pay = paid(500, grocer, 'cb', now);
+    expect(
+      pointsEarned(
+        pay,
+        cb,
+        cat.card(cb.catalogueCardId)!,
+        const TrackerState(),
         cat,
-      );
-      expect(s.pointsBalance, isEmpty);
-      expect(s.payments.map((p) => p.methodId), ['ob:upi', 'cb']);
-    },
-  );
+      ),
+      0,
+    );
+  });
 }

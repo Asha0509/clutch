@@ -19,7 +19,6 @@ String _key(DateTime d) =>
 /// - renewal fee within 45 days, with the spend left to waive it
 /// - milestone within 25% of its target
 /// - capped rewards at 80% or more
-/// - points expiring within 30 days (only when the user entered an expiry)
 /// - announced bank changes on cards the user holds
 List<ClutchAlert> dueAlerts(
   TrackerState s,
@@ -121,7 +120,7 @@ List<ClutchAlert> dueAlerts(
     }
 
     // Caps nearly used.
-    for (final cap in capStatuses(card, s, w, c, now)) {
+    for (final cap in capStatuses(card, s, c, now)) {
       if (cap.limitPaise <= 0) continue;
       if (cap.usedPaise * 5 >= cap.limitPaise * 4 &&
           cap.usedPaise < cap.limitPaise) {
@@ -159,30 +158,5 @@ List<ClutchAlert> dueAlerts(
     }
   }
 
-  // Points expiring.
-  for (final lot in s.expiringPoints) {
-    final card = w.card(lot.cardId);
-    if (card == null) continue;
-    final days = daysBetween(today, lot.expiresOn);
-    if (days < 0 || days > 30) continue;
-    final rules = c.card(card.catalogueCardId);
-    final value = rules == null
-        ? 0
-        : lot.points * pointValue(rules, w.pointRoute);
-    alerts.add(
-      ClutchAlert(
-        id: 'points-${card.id}-${_key(lot.expiresOn)}',
-        kind: AlertKind.pointsExpiring,
-        title: '${lot.points} ${card.label} points expire in $days days',
-        body: value > 0
-            ? 'Worth about ${formatRupees(value)}. Use them by ${_date(lot.expiresOn)}.'
-            : 'Use them by ${_date(lot.expiresOn)}.',
-        actionLabel: 'View card',
-        deepLink: '/cards/${card.id}',
-        createdAt: now,
-        impactPaisePerYear: value > 0 ? value : null,
-      ),
-    );
-  }
   return alerts;
 }

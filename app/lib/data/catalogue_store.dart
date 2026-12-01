@@ -64,20 +64,17 @@ class CatalogueStore {
 
   /// Fetches a newer catalogue with a conditional GET. Returns true if it changed.
   ///
-  /// Skips the network if the last check was under [minAge] ago. Never throws:
+  /// Skips the network if the last check was under 6 hours ago. Never throws:
   /// offline just means the cached catalogue stays in use.
-  Future<bool> refresh({
-    Duration minAge = const Duration(hours: 6),
-    DateTime? now,
-    HttpClient? client,
-  }) async {
+  Future<bool> refresh({DateTime? now}) async {
     final t = now ?? DateTime.now();
     await current();
     final row = await _row();
-    if (row?.lastCheckAt != null && t.difference(row!.lastCheckAt!) < minAge) {
+    if (row?.lastCheckAt != null &&
+        t.difference(row!.lastCheckAt!) < const Duration(hours: 6)) {
       return false;
     }
-    final http = client ?? HttpClient();
+    final http = HttpClient();
     try {
       final req = await http.getUrl(Uri.parse(catalogueUrl));
       if (row?.etag != null) req.headers.set('If-None-Match', row!.etag!);
@@ -113,7 +110,7 @@ class CatalogueStore {
     } on Object {
       return false;
     } finally {
-      if (client == null) http.close();
+      http.close();
     }
   }
 

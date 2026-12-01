@@ -146,10 +146,7 @@ int _bestRateBp(CatalogueCard rules, Set<SpendCategory> cats, Wallet w) {
     final bp = r.isPoints
         ? (r.perPaise ?? 0) == 0
               ? 0
-              : r.points! *
-                    pointValue(rules, w.pointRoute) *
-                    10000 ~/
-                    r.perPaise!
+              : r.points! * pointValue(rules) * 10000 ~/ r.perPaise!
         : r.rateBp ?? 0;
     if (bp > best) best = bp;
   }
@@ -268,7 +265,7 @@ String _whyNot(Terms t, Terms best, Purchase p, DateTime now) {
 
 List<WorkingLine> _working(Terms t, Purchase p) {
   final e = t.earned;
-  final pv = t.pointRouteValue;
+  final pv = t.pointPaise;
   String? pointsNote(EarnRule r, int value) => r.isPoints && pv > 0
       ? '${value ~/ pv} points × ${formatRupees(pv, showPaise: true)}'
       : null;
