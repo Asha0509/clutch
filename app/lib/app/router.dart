@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:clutch_engine/clutch_engine.dart';
 import 'package:go_router/go_router.dart';
+
+import '../ui/screens/pay/pay_screen.dart';
 
 /// Every location the app deep-links to (alerts, notifications, widget taps).
 abstract final class Routes {
@@ -25,7 +28,22 @@ GoRouter buildRouter({String? initialLocation}) => GoRouter(
   routes: [
     _page(Routes.home, 'Home'),
     _page(Routes.scan, 'Scan'),
-    _page(Routes.pay, 'Pay'),
+    GoRoute(
+      path: Routes.pay,
+      // Scan passes the resolved Merchant as `extra`; a QR amount pre-fills Pay.
+      builder: (context, state) {
+        final merchant = state.extra is Merchant
+            ? state.extra! as Merchant
+            : null;
+        return PayScreen(
+          initialMerchant: merchant,
+          initialAmountPaise: merchant?.qrAmountPaise ?? 0,
+          initialChannel: merchant?.upiId != null
+              ? PayChannel.upiQr
+              : PayChannel.cardTap,
+        );
+      },
+    ),
     _page(Routes.stores, 'Store search'),
     _page(Routes.offers, 'Offers'),
     _page('/offers/:id', 'Offer detail'),

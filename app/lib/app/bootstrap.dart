@@ -9,6 +9,7 @@ import '../data/db.dart';
 import '../data/platform/background.dart';
 import '../data/platform/notifications.dart';
 import '../data/real_repository.dart';
+import '../ui/providers.dart';
 import 'providers.dart';
 import 'router.dart';
 
@@ -36,8 +37,8 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap() async {
       databaseProvider.overrideWithValue(db),
       realRepositoryProvider.overrideWithValue(repo),
       notifierProvider.overrideWithValue(notifier),
-      // TODO(sync-ui): also override the UI's clutchRepositoryProvider
-      // (ui/providers.dart) with [repo] once it is merged into main.
+      // The UI reads only this provider: real data, no UI change needed.
+      clutchRepositoryProvider.overrideWithValue(repo),
     ],
   );
 }
