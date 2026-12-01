@@ -16,6 +16,11 @@ abstract interface class ClutchRepository {
   Future<void> confirmPayment(Purchase purchase, {required String methodId});
   Future<void> setMerchantCategory(Merchant merchant, SpendCategory category);
 
+  /// "Pay in UPI app": opens the user's UPI app with the payee and amount
+  /// filled in. Clutch never moves money. False if no UPI app took it; then
+  /// show [Merchant.upiId] to copy.
+  Future<bool> openPayApp(Merchant merchant, int amountPaise);
+
   // Cards
   Stream<List<UserCard>> watchCards();
   Future<List<CatalogueCardSummary>> searchCatalogue(String query);
@@ -31,6 +36,9 @@ abstract interface class ClutchRepository {
 
   // Alerts and changes
   Stream<List<ClutchAlert>> watchAlerts();
+
+  /// The user handled or closed an alert: it stops showing.
+  Future<void> dismissAlert(String alertId);
   Future<BankChange> bankChange(String id);
 
   // Offers and insights
