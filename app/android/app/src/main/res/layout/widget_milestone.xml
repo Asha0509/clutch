@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4x2 MilestoneWidgetProvider layout: saved this month, milestone progress bar,
+     next due date, and Scan CTA.
+     Reads home_widget keys: saved_this_month, milestone_label, milestone_progress, next_due. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_surface"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Saved this month"
+                android:textColor="@color/clutch_widget_ink_secondary"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/saved_this_month"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="₹1,240"
+                android:textColor="@color/clutch_widget_positive"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/widget_scan_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_scan_button"
+            android:gravity="center"
+            android:minHeight="36dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:text="Scan"
+            android:textColor="@color/clutch_widget_on_brand_orange"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/milestone_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:paddingTop="10dp"
+        android:text="₹37,500 to ₹1,000 voucher · 18 days"
+        android:textColor="@color/clutch_widget_ink"
+        android:textSize="13sp" />
+
+    <ProgressBar
+        android:id="@+id/milestone_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_marginTop="6dp"
+        android:max="100"
+        android:progress="75"
+        android:progressDrawable="@drawable/widget_progress_bar" />
+
+    <TextView
+        android:id="@+id/next_due"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:paddingTop="8dp"
+        android:text="Next due: Axis ACE · ₹12,480"
+        android:textColor="@color/clutch_widget_ink_secondary"
+        android:textSize="12sp" />
+</LinearLayout>

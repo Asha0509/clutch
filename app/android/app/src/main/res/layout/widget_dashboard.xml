@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4x4 DashboardWidgetProvider layout: saved this month + Scan, 5 category picks,
+     milestone progress bar, next due, and top alert.
+     Reads all home_widget keys in WidgetKeys. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_surface"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Saved this month"
+                android:textColor="@color/clutch_widget_ink_secondary"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/saved_this_month"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="₹1,240"
+                android:textColor="@color/clutch_widget_positive"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/widget_scan_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_scan_button"
+            android:gravity="center"
+            android:minHeight="36dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:text="Scan"
+            android:textColor="@color/clutch_widget_on_brand_orange"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="8dp"
+        android:background="@color/clutch_widget_hairline" />
+
+    <LinearLayout
+        android:id="@+id/pick_row_1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
+
+        <TextView
+            android:id="@+id/pick_1_category"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Grocery"
+            android:textColor="@color/clutch_widget_ink"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/pick_1_card"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Axis ACE · 5%"
+            android:textColor="@color/clutch_widget_ink_secondary"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/pick_row_2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
+
+        <TextView
+            android:id="@+id/pick_2_category"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Dining"
+            android:textColor="@color/clutch_widget_ink"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/pick_2_card"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="HDFC Millennia · 5%"
+            android:textColor="@color/clutch_widget_ink_secondary"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/pick_row_3"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
+
+        <TextView
+            android:id="@+id/pick_3_category"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Fuel"
+            android:textColor="@color/clutch_widget_ink"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/pick_3_card"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="SBI SimplyCLICK · 1%"
+            android:textColor="@color/clutch_widget_ink_secondary"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/pick_row_4"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
+
+        <TextView
+            android:id="@+id/pick_4_category"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Electronics"
+            android:textColor="@color/clutch_widget_ink"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/pick_4_card"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="HDFC Millennia · Offer"
+            android:textColor="@color/clutch_widget_ink_secondary"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/pick_row_5"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
+
+        <TextView
+            android:id="@+id/pick_5_category"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Travel"
+            android:textColor="@color/clutch_widget_ink"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/pick_5_card"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Axis ACE · 2%"
+            android:textColor="@color/clutch_widget_ink_secondary"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:background="@color/clutch_widget_hairline" />
+
+    <TextView
+        android:id="@+id/milestone_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="₹37,500 to ₹1,000 voucher · 18 days"
+        android:textColor="@color/clutch_widget_ink"
+        android:textSize="12sp" />
+
+    <ProgressBar
+        android:id="@+id/milestone_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_marginTop="6dp"
+        android:max="100"
+        android:progress="75"
+        android:progressDrawable="@drawable/widget_progress_bar" />
+
+    <TextView
+        android:id="@+id/next_due"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:paddingTop="8dp"
+        android:text="Next due: Axis ACE · ₹12,480"
+        android:textColor="@color/clutch_widget_ink_secondary"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:id="@+id/top_alert_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="6dp">
+
+        <ImageView
+            android:layout_width="4dp"
+            android:layout_height="4dp"
+            android:contentDescription="@null"
+            android:src="@drawable/widget_alert_dot" />
+
+        <TextView
+            android:id="@+id/top_alert"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="HDFC is cutting Millennia rewards"
+            android:textColor="@color/clutch_widget_ink"
+            android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>
