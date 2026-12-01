@@ -14,7 +14,7 @@ import 'confirm_sheet.dart';
 class PayScreen extends ConsumerStatefulWidget {
   const PayScreen({
     super.key,
-    this.initialAmountPaise = 2499900,
+    this.initialAmountPaise = 0,
     this.initialMerchant,
     this.initialChannel = PayChannel.cardTap,
     this.onOpenGallery,
@@ -30,15 +30,8 @@ class PayScreen extends ConsumerStatefulWidget {
 }
 
 class _PayScreenState extends ConsumerState<PayScreen> {
-  static const _defaultMerchant = Merchant(
-    name: 'Croma',
-    category: SpendCategory.electronics,
-    mcc: '5732',
-    confidence: 0.98,
-  );
-
   late int _amountPaise = widget.initialAmountPaise;
-  late Merchant _merchant = widget.initialMerchant ?? _defaultMerchant;
+  late Merchant? _merchant = widget.initialMerchant;
   late PayChannel _channel = widget.initialChannel;
 
   Recommendation? _recommendation;
@@ -49,20 +42,26 @@ class _PayScreenState extends ConsumerState<PayScreen> {
   @override
   void initState() {
     super.initState();
-    if (_amountPaise > 0 && !_merchant.isPerson) {
+    final merchant = _merchant;
+    if (_amountPaise > 0 && merchant != null && !merchant.isPerson) {
       Future.microtask(_loadRecommendation);
     }
   }
 
-  Purchase _currentPurchase() => Purchase(
-    amountPaise: _amountPaise,
-    merchant: _merchant,
-    channel: _channel,
-    at: ref.read(clockProvider)(),
-  );
+  Purchase? _currentPurchase() {
+    final merchant = _merchant;
+    if (merchant == null) return null;
+    return Purchase(
+      amountPaise: _amountPaise,
+      merchant: merchant,
+      channel: _channel,
+      at: ref.read(clockProvider)(),
+    );
+  }
 
   Future<void> _loadRecommendation() async {
-    if (_amountPaise <= 0 || _merchant.isPerson) {
+    final purchase = _currentPurchase();
+    if (purchase == null || _amountPaise <= 0 || purchase.merchant.isPerson) {
       setState(() {
         _recommendation = null;
         _loading = false;
@@ -77,7 +76,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
     });
     try {
       final repo = ref.read(clutchRepositoryProvider);
-      final rec = await repo.recommend(_currentPurchase());
+      final rec = await repo.recommend(purchase);
       if (!mounted || id != _requestId) return;
       setState(() {
         _recommendation = rec;
@@ -113,6 +112,9 @@ class _PayScreenState extends ConsumerState<PayScreen> {
     if (!mounted) return;
     setState(() {
       _merchant = merchant;
+      if (merchant.qrAmountPaise != null && merchant.qrAmountPaise! > 0) {
+        _amountPaise = merchant.qrAmountPaise!;
+      }
       _channel = PayChannel.upiQr;
     });
     _loadRecommendation();
@@ -128,14 +130,14 @@ class _PayScreenState extends ConsumerState<PayScreen> {
       now: ref.read(clockProvider)(),
       catalogueVersion: rec.catalogueVersion,
       sources: rec.sources,
-      merchantName: _merchant.name,
+      merchantName: _merchant?.name,
     );
   }
 
   Future<void> _openConfirm({PayOption? initialSelection}) async {
     final rec = _recommendation;
-    if (rec == null) return;
     final purchase = _currentPurchase();
+    if (rec == null || purchase == null) return;
     final repo = ref.read(clutchRepositoryProvider);
     await showConfirmSheet(
       context,
@@ -165,10 +167,12 @@ class _PayScreenState extends ConsumerState<PayScreen> {
     final type = context.type;
     final now = ref.watch(clockProvider)();
     final rec = _recommendation;
+    final merchant = _merchant;
     final canConfirm =
         !_loading &&
         _error == null &&
-        !_merchant.isPerson &&
+        merchant != null &&
+        !merchant.isPerson &&
         _amountPaise > 0 &&
         rec != null;
 
@@ -228,7 +232,9 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                 child: Row(
                   children: [
                     Icon(
-                      _merchant.isPerson
+                      merchant == null
+                          ? ClutchIcons.search
+                          : merchant.isPerson
                           ? ClutchIcons.person
                           : ClutchIcons.storefront,
                       size: Space.screen,
@@ -239,18 +245,23 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(_merchant.name, style: type.bodyStrong),
                           Text(
-                            _merchant.isPerson
+                            merchant?.name ?? 'Scan or search a store',
+                            style: type.bodyStrong,
+                          ),
+                          Text(
+                            merchant == null
+                                ? 'Choose where you are paying'
+                                : merchant.isPerson
                                 ? 'Personal UPI'
-                                : _categoryLabel(_merchant.category),
+                                : _categoryLabel(merchant.category),
                             style: type.caption,
                           ),
                         ],
                       ),
                     ),
                     Text(
-                      'Change',
+                      merchant == null ? 'Choose' : 'Change',
                       style: type.caption.copyWith(color: colors.ink),
                     ),
                     const SizedBox(width: Space.xs),
@@ -289,7 +300,32 @@ class _PayScreenState extends ConsumerState<PayScreen> {
           if (rec != null &&
               !_loading &&
               _error == null &&
-              !_merchant.isPerson &&
+              merchant != null &&
+              !merchant.isPerson &&
+              rec.note != null &&
+              rec.note!.isNotEmpty) ...[
+            const SizedBox(height: Space.item),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    ClutchIcons.info,
+                    size: Space.md,
+                    color: colors.inkSecondary,
+                  ),
+                  const SizedBox(width: Space.tight),
+                  Expanded(child: Text(rec.note!, style: type.caption)),
+                ],
+              ),
+            ),
+          ],
+          if (rec != null &&
+              !_loading &&
+              _error == null &&
+              merchant != null &&
+              !merchant.isPerson &&
               rec.others.isNotEmpty) ...[
             const SizedBox(height: Space.section),
             Padding(
@@ -320,6 +356,8 @@ class _PayScreenState extends ConsumerState<PayScreen> {
             child: Text(
               canConfirm
                   ? 'Paid with ${rec.best.label}'
+                  : merchant == null
+                  ? 'Choose a store to continue'
                   : 'Enter amount to continue',
             ),
           ),
@@ -331,8 +369,31 @@ class _PayScreenState extends ConsumerState<PayScreen> {
   Widget _buildRecommendationArea(DateTime now) {
     final colors = context.colors;
     final type = context.type;
+    final merchant = _merchant;
 
-    if (_merchant.isPerson) {
+    if (merchant == null) {
+      return Container(
+        padding: const EdgeInsets.all(Space.screen),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(Radii.surface),
+          border: Border.all(color: colors.hairline, width: Space.hairline),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Scan or search a store', style: type.bodyStrong),
+            const SizedBox(height: Space.xs),
+            Text(
+              'Pick a store and enter an amount to see which card saves the most.',
+              style: type.caption,
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (merchant.isPerson) {
       return Container(
         padding: const EdgeInsets.all(Space.screen),
         decoration: BoxDecoration(
@@ -346,7 +407,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
             Text('Pay from your bank account', style: type.title),
             const SizedBox(height: Space.tight),
             Text(
-              'Credit cards cannot pay personal UPI IDs. Use UPI from a bank account for ${_merchant.name}.',
+              'Credit cards cannot pay personal UPI IDs. Use UPI from a bank account for ${merchant.name}.',
               style: type.body.copyWith(color: colors.inkSecondary),
             ),
           ],
@@ -368,7 +429,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
             Text('Enter an amount', style: type.bodyStrong),
             const SizedBox(height: Space.xs),
             Text(
-              'Clutch checks your cards, caps, and current offers for ${_merchant.name}.',
+              'Clutch checks your cards, caps, and current offers for ${merchant.name}.',
               style: type.caption,
             ),
           ],
@@ -504,10 +565,10 @@ class _ChannelBar extends StatelessWidget {
 }
 
 class _MerchantPickerSheet extends StatefulWidget {
-  const _MerchantPickerSheet({required this.repository, required this.current});
+  const _MerchantPickerSheet({required this.repository, this.current});
 
   final ClutchRepository repository;
-  final Merchant current;
+  final Merchant? current;
 
   @override
   State<_MerchantPickerSheet> createState() => _MerchantPickerSheetState();
@@ -587,7 +648,7 @@ class _MerchantPickerSheetState extends State<_MerchantPickerSheet> {
                   merchant.category.name[0].toUpperCase() +
                       merchant.category.name.substring(1),
                 ),
-                trailing: merchant.name == widget.current.name
+                trailing: merchant.name == widget.current?.name
                     ? const Icon(ClutchIcons.check)
                     : null,
                 onTap: () => Navigator.of(context).pop(merchant),

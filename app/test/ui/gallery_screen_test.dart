@@ -48,7 +48,9 @@ void main() {
     expect(find.textContaining('Rules 2026.12.02-1'), findsOneWidget);
   });
 
-  testWidgets('GalleryScreen golden light 390x844', (tester) async {
+  testWidgets('GalleryScreen golden light 390x844', tags: ['golden'], (
+    tester,
+  ) async {
     await setViewport(tester, const Size(390, 844));
     await tester.pumpWidget(
       buildTestApp(
@@ -64,7 +66,9 @@ void main() {
     );
   });
 
-  testWidgets('GalleryScreen golden dark 390x844', (tester) async {
+  testWidgets('GalleryScreen golden dark 390x844', tags: ['golden'], (
+    tester,
+  ) async {
     await setViewport(tester, const Size(390, 844));
     await tester.pumpWidget(
       buildTestApp(
