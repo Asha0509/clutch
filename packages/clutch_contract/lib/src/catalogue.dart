@@ -46,6 +46,7 @@ class EarnMatch {
     this.mccs = const [],
     this.channels = const [],
     this.isDefault = false,
+    this.international,
   });
 
   /// Merchant ids from [Catalogue.merchants].
@@ -55,6 +56,10 @@ class EarnMatch {
   final List<PayChannel> channels;
   final bool isDefault;
 
+  /// true: only payments abroad / in foreign currency; false: only domestic;
+  /// null: either.
+  final bool? international;
+
   factory EarnMatch.fromJson(Map<String, dynamic> j) => EarnMatch(
     merchants: _strings(j['merchants']),
     categories: _strings(
@@ -63,6 +68,7 @@ class EarnMatch {
     mccs: _strings(j['mccs']),
     channels: _strings(j['channels']).map(_payChannel).toList(),
     isDefault: j['default'] as bool? ?? false,
+    international: j['international'] as bool?,
   );
 }
 

@@ -73,7 +73,8 @@
             "categories": { "type": "array", "items": { "$ref": "#/$defs/category" } },
             "mccs": { "type": "array", "items": { "$ref": "#/$defs/mcc" } },
             "channels": { "type": "array", "items": { "enum": ["upi", "in_store", "online", "net_banking"] } },
-            "default": { "type": "boolean" }
+            "default": { "type": "boolean" },
+            "international": { "type": "boolean", "description": "true: only international payments; false: only domestic. Absent: either." }
           }
         },
         "label": { "type": "string" },

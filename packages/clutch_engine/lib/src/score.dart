@@ -107,9 +107,12 @@ EarnRule? matchingRule(CatalogueCard c, Purchase p, String? merchantId) => c
 bool ruleMatches(EarnRule r, Purchase p, String? merchantId) {
   final m = r.match;
   if (!_channelMatches(m.channels, p.channel)) return false;
+  if (m.international != null && m.international != p.isInternational) {
+    return false;
+  }
   if (m.isDefault) return true;
   if (m.merchants.isEmpty && m.categories.isEmpty && m.mccs.isEmpty) {
-    return m.channels.isNotEmpty;
+    return m.channels.isNotEmpty || m.international != null;
   }
   return (merchantId != null && m.merchants.contains(merchantId)) ||
       m.categories.contains(p.merchant.category) ||
