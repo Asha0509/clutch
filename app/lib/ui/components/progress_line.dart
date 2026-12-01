@@ -70,18 +70,21 @@ class ProgressLine extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: Space.item,
-            runSpacing: Space.xxs,
-            children: [
-              Text(label, style: type.bodyStrong),
-              Text(
-                rightLabel,
-                style: type.caption.copyWith(color: colors.inkSecondary),
-              ),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: Space.item,
+              runSpacing: Space.xxs,
+              children: [
+                Text(label, style: type.bodyStrong),
+                Text(
+                  rightLabel,
+                  style: type.caption.copyWith(color: colors.inkSecondary),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: Space.tight),
           ClipRRect(

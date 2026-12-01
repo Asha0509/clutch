@@ -13,6 +13,11 @@ final clutchRepositoryProvider = Provider<ClutchRepository>(
 /// ("Checked 2h ago") against the fake data's clock.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
+/// Home dashboard summary stream.
+final dashboardProvider = StreamProvider<DashboardSummary>(
+  (ref) => ref.watch(clutchRepositoryProvider).watchDashboard(),
+);
+
 /// The user's cards, for labels such as "your default card".
 final cardsProvider = StreamProvider<List<UserCard>>(
   (ref) => ref.watch(clutchRepositoryProvider).watchCards(),

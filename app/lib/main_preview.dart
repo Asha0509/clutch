@@ -6,7 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'app/router.dart';
 import 'ui/components/gallery_screen.dart';
 import 'ui/providers.dart';
+import 'ui/screens/home/home_screen.dart';
 import 'ui/screens/pay/pay_screen.dart';
+import 'ui/screens/scan/scan_screen.dart';
+import 'ui/screens/stores/store_search_screen.dart';
 import 'ui/theme/clutch_theme.dart';
 
 /// Design-time entry point: FakeClutchRepository, no platform plugins,
@@ -52,7 +55,7 @@ class _ClutchPreviewAppState extends State<ClutchPreviewApp> {
   }
 
   late final GoRouter _router = GoRouter(
-    initialLocation: Routes.pay,
+    initialLocation: Routes.home,
     routes: [
       GoRoute(
         path: '/gallery',
@@ -64,11 +67,11 @@ class _ClutchPreviewAppState extends State<ClutchPreviewApp> {
       ),
       GoRoute(
         path: Routes.home,
-        builder: (context, state) => const _ComingSoonScreen(title: 'Home'),
+        builder: (context, state) => const HomeScreen(),
       ),
       GoRoute(
         path: Routes.scan,
-        builder: (context, state) => const _ComingSoonScreen(title: 'Scan'),
+        builder: (context, state) => const ScanScreen(useStubCamera: true),
       ),
       GoRoute(
         path: Routes.pay,
@@ -88,8 +91,7 @@ class _ClutchPreviewAppState extends State<ClutchPreviewApp> {
       ),
       GoRoute(
         path: Routes.stores,
-        builder: (context, state) =>
-            const _ComingSoonScreen(title: 'Store search'),
+        builder: (context, state) => const StoreSearchScreen(),
       ),
       GoRoute(
         path: Routes.offers,
