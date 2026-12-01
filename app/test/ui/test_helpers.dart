@@ -43,6 +43,7 @@ Widget buildTestApp({
   double textScale = 1.0,
 }) {
   return ProviderScope(
+    retry: (_, _) => null,
     overrides: [
       clutchRepositoryProvider.overrideWithValue(
         repository ?? FakeClutchRepository(now: fixedTestNow),
