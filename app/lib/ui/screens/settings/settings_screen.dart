@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +10,67 @@ import '../../theme/clutch_theme.dart';
 /// statement, and "Delete all data".
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
+
+  Future<void> _showPilotStats(BuildContext context, WidgetRef ref) async {
+    final stats = await ref.read(clutchRepositoryProvider).pilotStats();
+    if (!context.mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      builder: (context) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Space.screen,
+            Space.xs,
+            Space.screen,
+            Space.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text('Pilot stats', style: context.type.title),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    tooltip: 'Close',
+                    icon: const Icon(ClutchIcons.close),
+                  ),
+                ],
+              ),
+              Text(
+                'Counts only. No store names, card numbers, or rupee amounts.',
+                style: context.type.caption,
+              ),
+              const SizedBox(height: Space.md),
+              Text(stats.shareText, style: context.type.body),
+              const SizedBox(height: Space.lg),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () async {
+                    await Clipboard.setData(
+                      ClipboardData(text: stats.shareText),
+                    );
+                    if (!context.mounted) return;
+                    Navigator.of(context).maybePop();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Copied pilot stats.')),
+                    );
+                  },
+                  child: const Text('Copy stats to share'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   Future<void> _confirmDeleteAll(BuildContext context, WidgetRef ref) async {
     final ok = await showDialog<bool>(
@@ -63,6 +125,17 @@ class SettingsScreen extends ConsumerWidget {
               data: (info) =>
                   Text('${info.version} · ${checkedAgo(info.fetchedAt, now)}'),
             ),
+          ),
+          const Divider(),
+          ListTile(
+            title: const Text('Share my pilot stats'),
+            subtitle: const Text('Copy anonymous usage counts for feedback'),
+            trailing: Icon(
+              ClutchIcons.chevronRight,
+              size: Space.screen,
+              color: colors.inkSecondary,
+            ),
+            onTap: () => _showPilotStats(context, ref),
           ),
           const Divider(),
           const SizedBox(height: Space.section),

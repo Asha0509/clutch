@@ -124,6 +124,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('2026.12.02-1'), findsOneWidget);
+    await tester.tap(find.text('Share my pilot stats'));
+    await tester.pumpAndSettle();
+    expect(find.text('Copy stats to share'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Delete all data'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete everything'));
