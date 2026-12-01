@@ -45,6 +45,24 @@ abstract interface class ClutchRepository {
   Future<List<OfferSummary>> offers({String? query});
   Stream<InsightsSummary> watchInsights(Period period);
 
+  // Privacy
+  Future<bool> appLockEnabled();
+
+  /// Turning the lock on asks the user to unlock once first. Returns the
+  /// lock's state afterwards.
+  Future<bool> setAppLock(bool enabled);
+
+  /// Fingerprint, face or the phone's screen lock. True if the user got in.
+  Future<bool> unlock();
+
+  /// Everything the user entered, encrypted with [passphrase], as text to
+  /// copy and keep (no files: the UI has no file plugin).
+  Future<String> exportBackup(String passphrase);
+
+  /// Replaces this phone's data with a backup. Throws [FormatException] on a
+  /// wrong passphrase or a damaged backup, and then changes nothing.
+  Future<void> importBackup(String backup, String passphrase);
+
   // Settings and pilot
   /// Counts only, for "Share my pilot stats".
   Future<PilotStats> pilotStats();

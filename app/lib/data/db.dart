@@ -105,6 +105,15 @@ class SeenAlerts extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Small key/value preferences (e.g. app lock on/off).
+class Settings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
 @DriftDatabase(
   tables: [
     Cards,
@@ -114,11 +123,19 @@ class SeenAlerts extends Table {
     MerchantOverrides,
     CatalogueCache,
     SeenAlerts,
+    Settings,
   ],
 )
 class ClutchDb extends _$ClutchDb {
   ClutchDb([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'clutch'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.createTable(settings);
+    },
+  );
 }

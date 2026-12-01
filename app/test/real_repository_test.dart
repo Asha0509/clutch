@@ -220,6 +220,44 @@ void main() {
     expect(await r.takeWeeklyReminder(), isTrue);
   });
 
+  test('app lock turns on only after a successful unlock', () async {
+    var ok = false;
+    final r = RealClutchRepository(
+      db,
+      CatalogueStore(db, loadSeed: () async => _fixture),
+      clock: () => _now,
+      unlockDevice: (_) async => ok,
+    );
+    expect(await r.setAppLock(true), isFalse);
+    expect(await r.appLockEnabled(), isFalse);
+    ok = true;
+    expect(await r.setAppLock(true), isTrue);
+    expect(await r.appLockEnabled(), isTrue);
+    expect(await r.setAppLock(false), isFalse);
+  });
+
+  test(
+    'encrypted backup round-trips; wrong passphrase changes nothing',
+    () async {
+      await repo.confirmPayment(croma(20000), methodId: 'cb');
+      final backup = await repo.exportBackup('correct horse');
+      expect(backup, startsWith('clutch-backup-1:'));
+      expect(backup, isNot(contains('Croma'))); // encrypted
+
+      await expectLater(
+        repo.importBackup(backup, 'wrong'),
+        throwsA(isA<FormatException>()),
+      );
+      expect(await repo.watchCards().first, hasLength(2)); // untouched
+
+      await repo.deleteAllData();
+      await repo.importBackup(backup, 'correct horse');
+      expect(await repo.watchCards().first, hasLength(2));
+      final ins = await repo.watchInsights(Period.month).first;
+      expect(ins.spendPaise, rupees(20000));
+    },
+  );
+
   test('catalogue info comes from the seed until a fetch', () async {
     final info = await repo.catalogueInfo();
     expect(info.version, '2026.12.01-1');

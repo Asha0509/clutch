@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:clutch_engine/clutch_engine.dart';
@@ -6,7 +7,9 @@ import 'package:clutch_engine/clutch_engine.dart' as engine show recommend;
 import 'package:drift/drift.dart';
 
 import 'catalogue_store.dart';
+import 'backup.dart';
 import 'db.dart';
+import 'platform/app_lock.dart';
 import 'platform/upi_handoff.dart';
 
 /// The shipped repository: drift for state, the engine for every rupee.
@@ -16,7 +19,11 @@ class RealClutchRepository implements ClutchRepository {
     this.catalogue, {
     DateTime Function()? clock,
     this.loadCategoriser,
-  }) : _clock = clock ?? DateTime.now;
+    Future<bool> Function(String reason)? unlockDevice,
+  }) : _clock = clock ?? DateTime.now,
+       _unlockDevice = unlockDevice ?? deviceUnlock;
+
+  final Future<bool> Function(String reason) _unlockDevice;
 
   final ClutchDb db;
   final CatalogueStore catalogue;
@@ -642,6 +649,83 @@ class RealClutchRepository implements ClutchRepository {
           ? null
           : days.reduce((a, b) => a.isBefore(b) ? a : b),
     );
+  }
+
+  // --- privacy ---
+
+  static const _lockKey = 'app_lock';
+
+  @override
+  Future<bool> appLockEnabled() async =>
+      (await (db.select(
+        db.settings,
+      )..where((s) => s.key.equals(_lockKey))).getSingleOrNull())?.value ==
+      'on';
+
+  @override
+  Future<bool> setAppLock(bool enabled) async {
+    // Prove the phone's lock works before relying on it.
+    if (enabled && !await unlock()) return appLockEnabled();
+    await db
+        .into(db.settings)
+        .insertOnConflictUpdate(
+          SettingsCompanion.insert(
+            key: _lockKey,
+            value: enabled ? 'on' : 'off',
+          ),
+        );
+    return enabled;
+  }
+
+  @override
+  Future<bool> unlock() => _unlockDevice('Unlock Clutch');
+
+  /// The user's own data only: the catalogue is public and re-downloads.
+  @override
+  Future<String> exportBackup(String passphrase) async {
+    final json = jsonEncode({
+      'version': 1,
+      'cards': [for (final r in await db.select(db.cards).get()) r.toJson()],
+      'accounts': [
+        for (final r in await db.select(db.accounts).get()) r.toJson(),
+      ],
+      'payments': [
+        for (final r in await db.select(db.payments).get()) r.toJson(),
+      ],
+      'overrides': [
+        for (final r in await db.select(db.merchantOverrides).get()) r.toJson(),
+      ],
+    });
+    return encryptBackup(json, passphrase);
+  }
+
+  @override
+  Future<void> importBackup(String backup, String passphrase) async {
+    final j = jsonDecode(
+      await decryptBackup(backup, passphrase),
+    ) as Map<String, dynamic>;
+    List<Map<String, dynamic>> rows(String k) =>
+        ((j[k] as List?) ?? const []).cast<Map<String, dynamic>>();
+    final cards = rows('cards').map(Card.fromJson).toList();
+    final accounts = rows('accounts').map(Account.fromJson).toList();
+    final payments = rows('payments').map(Payment.fromJson).toList();
+    final overrides = rows('overrides').map(MerchantOverride.fromJson).toList();
+    await db.transaction(() async {
+      for (final t in <TableInfo<Table, dynamic>>[
+        db.cards,
+        db.accounts,
+        db.payments,
+        db.merchantOverrides,
+      ]) {
+        await db.delete(t).go();
+      }
+      await db.batch((b) {
+        b.insertAll(db.cards, cards);
+        b.insertAll(db.accounts, accounts);
+        b.insertAll(db.payments, payments);
+        b.insertAll(db.merchantOverrides, overrides);
+      });
+    });
   }
 
   /// Keeps the cached catalogue: it is public data, not the user's.

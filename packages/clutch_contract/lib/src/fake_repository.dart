@@ -431,6 +431,28 @@ class FakeClutchRepository implements ClutchRepository {
   @override
   Future<void> deleteAllData() async {}
 
+  bool _locked = false;
+
+  @override
+  Future<bool> appLockEnabled() async => _locked;
+
+  @override
+  Future<bool> setAppLock(bool enabled) async => _locked = enabled;
+
+  @override
+  Future<bool> unlock() async => true;
+
+  @override
+  Future<String> exportBackup(String passphrase) async =>
+      'clutch-backup-1:FAKEFAKEFAKE';
+
+  @override
+  Future<void> importBackup(String backup, String passphrase) async {
+    if (!backup.startsWith('clutch-backup-1:')) {
+      throw const FormatException('Not a Clutch backup');
+    }
+  }
+
   @override
   Future<({String version, DateTime fetchedAt})> catalogueInfo() async => (
     version: '2026.12.02-1',
