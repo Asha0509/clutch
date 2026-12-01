@@ -1,8 +1,10 @@
 import 'package:clutch_contract/clutch_contract.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router.dart';
 import '../../components/components.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
@@ -109,7 +111,12 @@ class _PayScreenState extends ConsumerState<PayScreen> {
     }
   }
 
-  Future<void> _simulateScan() async {
+  Future<void> _onScanTap() async {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.push(Routes.scan);
+      return;
+    }
     final repo = ref.read(clutchRepositoryProvider);
     final merchant = await repo.resolveScan('upi://pay?pa=croma@hdfc&pn=Croma');
     if (!mounted) return;
@@ -236,7 +243,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
           Padding(
             padding: const EdgeInsets.only(right: Space.md),
             child: TextButton.icon(
-              onPressed: _simulateScan,
+              onPressed: _onScanTap,
               style: TextButton.styleFrom(
                 backgroundColor: colors.brandOrange,
                 foregroundColor: colors.onBrandOrange,

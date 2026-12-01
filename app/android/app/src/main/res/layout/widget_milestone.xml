@@ -16,28 +16,18 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/saved_this_month"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Saved this month"
-                android:textColor="@color/clutch_widget_ink_secondary"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/saved_this_month"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="₹1,240"
-                android:textColor="@color/clutch_widget_positive"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingEnd="8dp"
+            android:text="Saved ₹1,240 this month"
+            android:textColor="@color/clutch_widget_positive"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/widget_scan_button"
