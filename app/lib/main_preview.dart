@@ -6,10 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import 'app/router.dart';
 import 'ui/components/gallery_screen.dart';
 import 'ui/providers.dart';
+import 'ui/screens/cards/card_detail_screen.dart';
+import 'ui/screens/cards/renewal_decision_screen.dart';
 import 'ui/screens/home/home_screen.dart';
 import 'ui/screens/pay/pay_screen.dart';
 import 'ui/screens/scan/scan_screen.dart';
 import 'ui/screens/stores/store_search_screen.dart';
+import 'ui/screens/wallet/wallet_screen.dart';
 import 'ui/theme/clutch_theme.dart';
 
 /// Design-time entry point: FakeClutchRepository, no platform plugins,
@@ -104,7 +107,7 @@ class _ClutchPreviewAppState extends State<ClutchPreviewApp> {
       ),
       GoRoute(
         path: Routes.wallet,
-        builder: (context, state) => const _ComingSoonScreen(title: 'Wallet'),
+        builder: (context, state) => const WalletScreen(),
       ),
       GoRoute(
         path: Routes.insights,
@@ -121,12 +124,12 @@ class _ClutchPreviewAppState extends State<ClutchPreviewApp> {
       GoRoute(
         path: '/cards/:id',
         builder: (context, state) =>
-            const _ComingSoonScreen(title: 'Card detail'),
+            CardDetailScreen(cardId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/cards/:id/renewal',
         builder: (context, state) =>
-            const _ComingSoonScreen(title: 'Renewal decision'),
+            RenewalDecisionScreen(cardId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/bank-change/:id',
