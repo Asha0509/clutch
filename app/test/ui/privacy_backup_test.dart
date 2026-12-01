@@ -1,0 +1,156 @@
+import 'package:clutch/ui/components/app_lock_gate.dart';
+import 'package:clutch/ui/screens/settings/settings_screen.dart';
+import 'package:clutch_contract/clutch_contract.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'test_helpers.dart';
+
+class _PrivacyRepo extends FakeClutchRepository {
+  _PrivacyRepo({this.lockOn = false, this.unlockSucceeds = true})
+    : super(now: fixedTestNow);
+
+  bool lockOn;
+  bool unlockSucceeds;
+  int unlockCalls = 0;
+  String? importedText;
+  String? importedPass;
+
+  @override
+  Future<bool> appLockEnabled() async => lockOn;
+
+  @override
+  Future<bool> setAppLock(bool enabled) async {
+    if (enabled && !unlockSucceeds) return false;
+    lockOn = enabled;
+    return lockOn;
+  }
+
+  @override
+  Future<bool> unlock() async {
+    unlockCalls++;
+    return unlockSucceeds;
+  }
+
+  @override
+  Future<String> exportBackup(String passphrase) async =>
+      'clutch-backup-1:encrypted-$passphrase';
+
+  @override
+  Future<void> importBackup(String backup, String passphrase) async {
+    if (passphrase != 'good-pass') {
+      throw const FormatException('bad passphrase');
+    }
+    importedText = backup;
+    importedPass = passphrase;
+  }
+}
+
+void main() {
+  setUpAll(loadBundledFonts);
+
+  testWidgets('AppLockGate blocks child when locked and unlocks on success', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    final repo = _PrivacyRepo(lockOn: true, unlockSucceeds: false);
+    await tester.pumpWidget(
+      buildTestApp(
+        repository: repo,
+        child: const AppLockGate(child: Scaffold(body: Text('Secret home'))),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Clutch is locked'), findsOneWidget);
+    expect(find.text('Secret home'), findsNothing);
+    expect(repo.unlockCalls, 1);
+
+    repo.unlockSucceeds = true;
+    await tester.tap(find.text('Unlock Clutch'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Secret home'), findsOneWidget);
+    expect(find.text('Clutch is locked'), findsNothing);
+  });
+
+  testWidgets('SettingsScreen toggles app lock via repository', (tester) async {
+    await setViewport(tester, const Size(390, 844));
+    final repo = _PrivacyRepo(lockOn: false, unlockSucceeds: true);
+    await tester.pumpWidget(
+      buildTestApp(repository: repo, child: const SettingsScreen()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('App lock'));
+    await tester.pumpAndSettle();
+    expect(repo.lockOn, isTrue);
+  });
+
+  testWidgets(
+    'SettingsScreen exports encrypted backup after passphrase match',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+      final repo = _PrivacyRepo();
+      await tester.pumpWidget(
+        buildTestApp(repository: repo, child: const SettingsScreen()),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Export encrypted backup'));
+      await tester.pumpAndSettle();
+
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.at(0), 'my-secret');
+      await tester.enterText(fields.at(1), 'different');
+      await tester.tap(find.text('Create backup'));
+      await tester.pumpAndSettle();
+      expect(find.text('Passphrases do not match.'), findsOneWidget);
+
+      await tester.enterText(fields.at(1), 'my-secret');
+      await tester.tap(find.text('Create backup'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining("Clutch can't recover either."),
+        findsOneWidget,
+      );
+      expect(find.text('clutch-backup-1:encrypted-my-secret'), findsOneWidget);
+      expect(find.text('Copy backup'), findsOneWidget);
+    },
+  );
+
+  testWidgets('SettingsScreen imports backup and handles FormatException', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    final repo = _PrivacyRepo();
+    await tester.pumpWidget(
+      buildTestApp(repository: repo, child: const SettingsScreen()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Import encrypted backup'));
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'clutch-backup-1:payload');
+    await tester.enterText(fields.at(1), 'wrong-pass');
+    await tester.tap(find.text('Import backup'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Replace and import'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Wrong passphrase or damaged backup'), findsOneWidget);
+    expect(repo.importedText, isNull);
+
+    await tester.enterText(fields.at(1), 'good-pass');
+    await tester.tap(find.text('Import backup'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Replace and import'));
+    await tester.pumpAndSettle();
+
+    expect(repo.importedText, 'clutch-backup-1:payload');
+    expect(repo.importedPass, 'good-pass');
+  });
+}
