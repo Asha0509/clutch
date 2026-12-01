@@ -82,7 +82,8 @@ int pointValue(CatalogueCard c) =>
 int ruleUnits(EarnRule r, int amountPaise) => r.isPoints
     ? (r.perPaise == null || r.perPaise == 0
           ? 0
-          : amountPaise ~/ r.perPaise! * r.points!)
+          // Whole points per payment; the epsilon keeps 0.29 × 100 at 29.
+          : (amountPaise ~/ r.perPaise! * r.points! + 1e-9).floor())
     : amountPaise * (r.rateBp ?? 0) ~/ 10000;
 
 int unitValue(EarnRule r, int units, int pointValuePaise) =>

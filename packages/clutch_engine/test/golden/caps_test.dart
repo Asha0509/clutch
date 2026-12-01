@@ -121,4 +121,28 @@ void main() {
     expect(t.rewards, rupees(100));
     expect(t.earned.baseValue, 0);
   });
+
+  test(
+    'fractional points: 0.7 per ₹100 on ₹1,000 = 7 points, on ₹4,143 = 28',
+    () {
+      final c = catalogue((j) {
+        final card = (j['cards'] as List)[1] as Map<String, dynamic>;
+        (card['earn'] as List).insert(0, {
+          'match': {
+            'categories': ['grocery'],
+          },
+          'label': '0.7 points per ₹100 on groceries',
+          'points': 0.7,
+          'per_inr': 100,
+        });
+      });
+      // ₹1,000 = 10 blocks × 0.7 = 7 pts × ₹0.25 = ₹1.75.
+      expect(termsFor(rupayPoints(), buy(1000, grocer), c: c).rewards, 175);
+      // ₹4,143 = 41 blocks × 0.7 = 28.7 → 28 pts × ₹0.25 = ₹7.
+      expect(
+        termsFor(rupayPoints(), buy(4143, grocer), c: c).rewards,
+        rupees(7),
+      );
+    },
+  );
 }

@@ -92,7 +92,9 @@ class EarnRule {
   final EarnMatch match;
   final String label;
   final int? rateBp;
-  final int? points;
+
+  /// Points per spend block; can be fractional (e.g. 0.7 per ₹100).
+  final double? points;
   final int? perPaise;
   final String? capId;
   final SourceRef? source;
@@ -111,7 +113,7 @@ class EarnRule {
     match: EarnMatch.fromJson(j['match'] as Map<String, dynamic>),
     label: j['label'] as String,
     rateBp: _bp(j['rate_pct']),
-    points: (j['points'] as num?)?.toInt(),
+    points: (j['points'] as num?)?.toDouble(),
     perPaise: _paise(j['per_inr']),
     capId: j['cap_id'] as String?,
     source: _source(j['source']),

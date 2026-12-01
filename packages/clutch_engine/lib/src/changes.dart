@@ -231,8 +231,8 @@ List<RuleDiff> ruleDiffs(CatalogueCard a, CatalogueCard b) {
       out.add(
         RuleDiff(
           label: ra.label,
-          before: '${ra.points} per ${money(ra.perPaise)}',
-          after: '${rb.points} per ${money(rb.perPaise)}',
+          before: '${_num(ra.points)} per ${money(ra.perPaise)}',
+          after: '${_num(rb.points)} per ${money(rb.perPaise)}',
         ),
       );
     }
@@ -315,7 +315,7 @@ CatalogueCard? applyChange(CatalogueCard r, CatalogueChange ch) {
             match: e.match,
             label: e.label,
             rateBp: key == 'rate_pct' ? bp : e.rateBp,
-            points: key == 'points' ? to.toInt() : e.points,
+            points: key == 'points' ? to.toDouble() : e.points,
             perPaise: e.perPaise,
             capId: e.capId,
             source: e.source,
@@ -387,3 +387,10 @@ String _fmt(String field, Object? v) {
   if (field.endsWith('_inr')) return formatRupees((v * 100).round());
   return v.toString();
 }
+
+/// 5.0 → '5', 0.7 → '0.7'.
+String _num(double? v) => v == null
+    ? '—'
+    : v == v.truncateToDouble()
+    ? v.toInt().toString()
+    : v.toString();
