@@ -1,7 +1,11 @@
+import 'package:clutch/app/app.dart';
 import 'package:clutch/ui/components/app_lock_gate.dart';
+import 'package:clutch/ui/providers.dart';
 import 'package:clutch/ui/screens/settings/settings_screen.dart';
 import 'package:clutch_contract/clutch_contract.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'test_helpers.dart';
@@ -48,6 +52,34 @@ class _PrivacyRepo extends FakeClutchRepository {
 
 void main() {
   setUpAll(loadBundledFonts);
+
+  testWidgets('ClutchApp wraps router with AppLockGate', (tester) async {
+    await setViewport(tester, const Size(390, 844));
+    final repo = _PrivacyRepo(lockOn: true, unlockSucceeds: false);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: Text('Root content')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          clutchRepositoryProvider.overrideWithValue(repo),
+          clockProvider.overrideWithValue(() => fixedTestNow),
+        ],
+        child: ClutchApp(router: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Clutch is locked'), findsOneWidget);
+    expect(find.text('Root content'), findsNothing);
+  });
 
   testWidgets('AppLockGate blocks child when locked and unlocks on success', (
     tester,
