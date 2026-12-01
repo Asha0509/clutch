@@ -149,9 +149,11 @@ Earned earn(
   final pv = pointValue(c);
   final units = _rounded(c, rule, ruleUnits(rule, p.amountPaise));
   final cap = c.cap(rule.capId);
-  final base = c.earn
-      .where((r) => r.match.isDefault && r != rule && r.capId == null)
-      .firstOrNull;
+  final base = (cap?.noRewardsOverCap ?? false)
+      ? null
+      : c.earn
+            .where((r) => r.match.isDefault && r != rule && r.capId == null)
+            .firstOrNull;
   int baseValueOn(int amount) => base == null
       ? 0
       : unitValue(base, _rounded(c, base, ruleUnits(base, amount)), pv);

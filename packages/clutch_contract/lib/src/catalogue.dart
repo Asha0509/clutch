@@ -129,6 +129,7 @@ class RewardCap {
     this.limitPoints,
     this.source,
     this.limitSpendPaise,
+    this.noRewardsOverCap = false,
   });
 
   final String id;
@@ -139,6 +140,9 @@ class RewardCap {
   /// A cap on eligible *spend* (e.g. points only on the first ₹35,000 of
   /// utility spend a cycle); spend above it earns the base rate.
   final int? limitSpendPaise;
+
+  /// Past the cap the bank pays nothing (ICICI), instead of the base rate.
+  final bool noRewardsOverCap;
   final SourceRef? source;
 
   factory RewardCap.fromJson(Map<String, dynamic> j) => RewardCap(
@@ -148,6 +152,7 @@ class RewardCap {
     limitPoints: (j['limit_points'] as num?)?.toInt(),
     source: _source(j['source']),
     limitSpendPaise: _paise(j['limit_spend_inr']),
+    noRewardsOverCap: j['over_cap'] == 'none',
   );
 }
 

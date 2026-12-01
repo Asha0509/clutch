@@ -101,6 +101,7 @@
         "limit_inr": { "$ref": "#/$defs/inr" },
         "limit_points": { "type": ["number", "null"], "minimum": 0 },
         "limit_spend_inr": { "$ref": "#/$defs/inr", "description": "Cap on eligible spend in the period (the rate applies only up to this much spend)." },
+        "over_cap": { "enum": ["base", "none"], "description": "What spend past the cap earns: the card's base rate (default) or nothing." },
         "source": { "$ref": "#/$defs/source" }
       }
     },

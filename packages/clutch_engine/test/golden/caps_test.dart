@@ -109,4 +109,16 @@ void main() {
       expect(cap.limitPaise, rupees(35000));
     });
   });
+
+  test('over_cap none: past the cap the bank pays nothing (ICICI)', () {
+    final none = catalogue((j) {
+      final card = (j['cards'] as List)[0] as Map<String, dynamic>;
+      ((card['caps'] as List)[0] as Map<String, dynamic>)['over_cap'] = 'none';
+    });
+    // ₹900 of the ₹1,000 cap used; ₹2,400 → ₹100 (room) and nothing on the rest.
+    final s = history([paid(18000, amazon, 'cb', DateTime(2026, 12, 11, 9))]);
+    final t = termsFor(cashback(), buy(2400, amazon), s: s, c: none);
+    expect(t.rewards, rupees(100));
+    expect(t.earned.baseValue, 0);
+  });
 }
