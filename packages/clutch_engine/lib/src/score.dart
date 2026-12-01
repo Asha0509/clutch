@@ -104,7 +104,8 @@ EarnRule? matchingRule(CatalogueCard c, Purchase p, String? merchantId) => c
     .where(
       (r) =>
           ruleMatches(r, p, merchantId) &&
-          p.amountPaise >= (r.minTxnPaise ?? 0),
+          p.amountPaise >= (r.minTxnPaise ?? 0) &&
+          (r.maxTxnPaise == null || p.amountPaise <= r.maxTxnPaise!),
     )
     .firstOrNull;
 
@@ -114,13 +115,21 @@ bool ruleMatches(EarnRule r, Purchase p, String? merchantId) {
   if (m.international != null && m.international != p.isInternational) {
     return false;
   }
+  if (m.daysOfWeek.isNotEmpty && !m.daysOfWeek.contains(p.at.weekday)) {
+    return false;
+  }
   if (m.isDefault) return true;
   if (m.merchants.isEmpty && m.categories.isEmpty && m.mccs.isEmpty) {
     return m.channels.isNotEmpty || m.international != null;
   }
-  return (merchantId != null && m.merchants.contains(merchantId)) ||
-      m.categories.contains(p.merchant.category) ||
-      (p.merchant.mcc != null && m.mccs.contains(p.merchant.mcc));
+  final hits = [
+    if (m.merchants.isNotEmpty)
+      merchantId != null && m.merchants.contains(merchantId),
+    if (m.categories.isNotEmpty) m.categories.contains(p.merchant.category),
+    if (m.mccs.isNotEmpty)
+      p.merchant.mcc != null && m.mccs.contains(p.merchant.mcc),
+  ];
+  return m.requireAll ? hits.every((h) => h) : hits.any((h) => h);
 }
 
 String? merchantIdOf(Catalogue c, Merchant m) =>

@@ -47,6 +47,8 @@ class EarnMatch {
     this.channels = const [],
     this.isDefault = false,
     this.international,
+    this.daysOfWeek = const [],
+    this.requireAll = false,
   });
 
   /// Merchant ids from [Catalogue.merchants].
@@ -60,6 +62,13 @@ class EarnMatch {
   /// null: either.
   final bool? international;
 
+  /// ISO weekdays (1 = Monday) the rule applies on, e.g. weekend dining. Empty = every day.
+  final List<int> daysOfWeek;
+
+  /// Every non-empty list (merchants, categories, mccs) must match, e.g. Uber
+  /// only on MCC 4121. Default: any one of them.
+  final bool requireAll;
+
   factory EarnMatch.fromJson(Map<String, dynamic> j) => EarnMatch(
     merchants: _strings(j['merchants']),
     categories: _strings(
@@ -69,6 +78,10 @@ class EarnMatch {
     channels: _strings(j['channels']).map(_payChannel).toList(),
     isDefault: j['default'] as bool? ?? false,
     international: j['international'] as bool?,
+    daysOfWeek: ((j['days_of_week'] as List?) ?? const [])
+        .map((d) => (d as num).toInt())
+        .toList(),
+    requireAll: j['require_all'] as bool? ?? false,
   );
 }
 
@@ -87,6 +100,7 @@ class EarnRule {
     this.source,
     this.minTxnPaise,
     this.ignoresExclusions = false,
+    this.maxTxnPaise,
   });
 
   final EarnMatch match;
@@ -107,6 +121,10 @@ class EarnRule {
   /// (e.g. 5% on bills paid through Google Pay).
   final bool ignoresExclusions;
 
+  /// This rule applies only up to this amount per payment (e.g. 1X on UPI up
+  /// to ₹2,000); above it the next matching rule applies.
+  final int? maxTxnPaise;
+
   bool get isPoints => points != null;
 
   factory EarnRule.fromJson(Map<String, dynamic> j) => EarnRule(
@@ -119,6 +137,7 @@ class EarnRule {
     source: _source(j['source']),
     minTxnPaise: _paise(j['min_txn_inr']),
     ignoresExclusions: j['ignores_exclusions'] as bool? ?? false,
+    maxTxnPaise: _paise(j['max_txn_inr']),
   );
 }
 

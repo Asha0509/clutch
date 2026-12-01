@@ -74,7 +74,9 @@
             "mccs": { "type": "array", "items": { "$ref": "#/$defs/mcc" } },
             "channels": { "type": "array", "items": { "enum": ["upi", "in_store", "online", "net_banking"] } },
             "default": { "type": "boolean" },
-            "international": { "type": "boolean", "description": "true: only international payments; false: only domestic. Absent: either." }
+            "international": { "type": "boolean", "description": "true: only international payments; false: only domestic. Absent: either." },
+            "days_of_week": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 7 }, "description": "ISO weekdays the rule applies on (6, 7 = weekend)." },
+            "require_all": { "type": "boolean", "description": "Every given list (merchants, categories, mccs) must match, not just one." }
           }
         },
         "label": { "type": "string" },
@@ -84,6 +86,7 @@
         "cap_id": { "type": ["string", "null"] },
         "min_txn_inr": { "$ref": "#/$defs/inr", "description": "This rule applies only from this amount; below it the next matching rule applies." },
         "ignores_exclusions": { "type": "boolean", "description": "The bank says this rule earns even on codes it otherwise excludes." },
+        "max_txn_inr": { "$ref": "#/$defs/inr", "description": "This rule applies only up to this amount per payment; above it the next matching rule applies." },
         "source": { "$ref": "#/$defs/source" }
       },
       "oneOf": [
