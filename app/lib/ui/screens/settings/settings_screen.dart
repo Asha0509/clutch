@@ -6,14 +6,88 @@ import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
 
-/// Profile & settings screen: data freshness, pilot stats summary, privacy
-/// statement, and "Delete all data".
-class SettingsScreen extends ConsumerWidget {
+/// Profile & settings screen: data freshness, pilot stats summary, app lock,
+/// encrypted backup export/import, privacy statement, and "Delete all data".
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
-  Future<void> _showPilotStats(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  bool _appLock = false;
+  bool _loadingLock = true;
+  bool _togglingLock = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(_loadAppLock);
+  }
+
+  Future<void> _loadAppLock() async {
+    try {
+      final enabled = await ref.read(clutchRepositoryProvider).appLockEnabled();
+      if (!mounted) return;
+      setState(() {
+        _appLock = enabled;
+        _loadingLock = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loadingLock = false);
+    }
+  }
+
+  Future<void> _toggleAppLock(bool next) async {
+    if (_togglingLock) return;
+    setState(() => _togglingLock = true);
+    try {
+      final result = await ref.read(clutchRepositoryProvider).setAppLock(next);
+      if (!mounted) return;
+      setState(() {
+        _appLock = result;
+        _togglingLock = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _togglingLock = false);
+    }
+  }
+
+  Future<void> _showExportBackup() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => _ExportBackupSheet(
+        onExport: (pass) =>
+            ref.read(clutchRepositoryProvider).exportBackup(pass),
+      ),
+    );
+  }
+
+  Future<void> _showImportBackup() async {
+    final imported = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => _ImportBackupSheet(
+        onImport: (text, pass) =>
+            ref.read(clutchRepositoryProvider).importBackup(text, pass),
+      ),
+    );
+    if (imported == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Backup restored on this device.')),
+      );
+    }
+  }
+
+  Future<void> _showPilotStats() async {
     final stats = await ref.read(clutchRepositoryProvider).pilotStats();
-    if (!context.mounted) return;
+    if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
@@ -52,11 +126,8 @@ class SettingsScreen extends ConsumerWidget {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: () async {
-                    await Clipboard.setData(
-                      ClipboardData(text: stats.shareText),
-                    );
-                    if (!context.mounted) return;
+                  onPressed: () {
+                    Clipboard.setData(ClipboardData(text: stats.shareText));
                     Navigator.of(context).maybePop();
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Copied pilot stats.')),
@@ -72,7 +143,7 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmDeleteAll(BuildContext context, WidgetRef ref) async {
+  Future<void> _confirmDeleteAll() async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -92,15 +163,15 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
-    if (ok != true || !context.mounted) return;
+    if (ok != true || !mounted) return;
     await ref.read(clutchRepositoryProvider).deleteAllData();
-    if (!context.mounted) return;
+    if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('All local data deleted.')));
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final infoAsync = ref.watch(catalogueInfoProvider);
     final now = ref.watch(clockProvider)();
     final colors = context.colors;
@@ -111,6 +182,48 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(top: Space.tight, bottom: Space.xl),
         children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+            child: Text('Privacy & security', style: type.section),
+          ),
+          const SizedBox(height: Space.tight),
+          const Divider(),
+          SwitchListTile(
+            title: const Text('App lock'),
+            subtitle: const Text(
+              'Require fingerprint, face, or screen lock when opening Clutch',
+            ),
+            value: _appLock,
+            onChanged: _loadingLock || _togglingLock ? null : _toggleAppLock,
+          ),
+          const Divider(),
+          ListTile(
+            title: const Text('Export encrypted backup'),
+            subtitle: const Text(
+              'Copy an encrypted text backup protected by your passphrase',
+            ),
+            trailing: Icon(
+              ClutchIcons.chevronRight,
+              size: Space.screen,
+              color: colors.inkSecondary,
+            ),
+            onTap: _showExportBackup,
+          ),
+          const Divider(),
+          ListTile(
+            title: const Text('Import encrypted backup'),
+            subtitle: const Text(
+              'Restore cards, accounts, and history from a saved backup',
+            ),
+            trailing: Icon(
+              ClutchIcons.chevronRight,
+              size: Space.screen,
+              color: colors.inkSecondary,
+            ),
+            onTap: _showImportBackup,
+          ),
+          const Divider(),
+          const SizedBox(height: Space.section),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.screen),
             child: Text('Card rules & offers', style: type.section),
@@ -135,23 +248,18 @@ class SettingsScreen extends ConsumerWidget {
               size: Space.screen,
               color: colors.inkSecondary,
             ),
-            onTap: () => _showPilotStats(context, ref),
+            onTap: _showPilotStats,
           ),
           const Divider(),
           const SizedBox(height: Space.section),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.screen),
-            child: Text('Privacy', style: type.section),
-          ),
-          const SizedBox(height: Space.tight),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.screen),
             child: Text(
               'Clutch never moves money, and never asks for full card numbers, CVV, PIN, or bank logins. Your data stays on this device.',
-              style: type.body.copyWith(color: colors.inkSecondary),
+              style: type.caption,
             ),
           ),
-          const SizedBox(height: Space.section),
+          const SizedBox(height: Space.lg),
           const Divider(),
           ListTile(
             title: Text(
@@ -161,10 +269,334 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: const Text(
               'Remove cards, bank accounts, and payment history',
             ),
-            onTap: () => _confirmDeleteAll(context, ref),
+            onTap: _confirmDeleteAll,
           ),
           const Divider(),
         ],
+      ),
+    );
+  }
+}
+
+class _ExportBackupSheet extends StatefulWidget {
+  const _ExportBackupSheet({required this.onExport});
+
+  final Future<String> Function(String passphrase) onExport;
+
+  @override
+  State<_ExportBackupSheet> createState() => _ExportBackupSheetState();
+}
+
+class _ExportBackupSheetState extends State<_ExportBackupSheet> {
+  final TextEditingController _pass1 = TextEditingController();
+  final TextEditingController _pass2 = TextEditingController();
+  bool _working = false;
+  String? _error;
+  String? _backupText;
+
+  Future<void> _export() async {
+    final p1 = _pass1.text;
+    final p2 = _pass2.text;
+    if (p1.isEmpty) {
+      setState(() => _error = 'Enter a passphrase to encrypt this backup.');
+      return;
+    }
+    if (p1 != p2) {
+      setState(() => _error = 'Passphrases do not match.');
+      return;
+    }
+    setState(() {
+      _working = true;
+      _error = null;
+    });
+    try {
+      final text = await widget.onExport(p1);
+      if (!mounted) return;
+      setState(() {
+        _working = false;
+        _backupText = text;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _working = false;
+        _error = 'Could not create backup. Try again.';
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _pass1.dispose();
+    _pass2.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final type = context.type;
+
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          Space.screen,
+          Space.xs,
+          Space.screen,
+          MediaQuery.of(context).viewInsets.bottom + Space.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text('Export encrypted backup', style: type.title),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  tooltip: 'Close',
+                  icon: const Icon(ClutchIcons.close),
+                ),
+              ],
+            ),
+            if (_backupText == null) ...[
+              Text(
+                'Choose a passphrase. You will need it to restore this backup.',
+                style: type.caption,
+              ),
+              const SizedBox(height: Space.md),
+              TextField(
+                controller: _pass1,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'Passphrase'),
+              ),
+              const SizedBox(height: Space.item),
+              TextField(
+                controller: _pass2,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Confirm passphrase',
+                ),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: Space.tight),
+                Text(
+                  _error!,
+                  style: type.caption.copyWith(color: colors.negative),
+                ),
+              ],
+              const SizedBox(height: Space.lg),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _working ? null : _export,
+                  child: _working
+                      ? SizedBox(
+                          width: Space.screen,
+                          height: Space.screen,
+                          child: CircularProgressIndicator(
+                            strokeWidth: Space.xxs,
+                            color: colors.onPrimary,
+                          ),
+                        )
+                      : const Text('Create backup'),
+                ),
+              ),
+            ] else ...[
+              Text(
+                "Keep this and your passphrase somewhere safe. Clutch can't recover either.",
+                style: type.caption.copyWith(color: colors.warning),
+              ),
+              const SizedBox(height: Space.md),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(Space.md),
+                decoration: BoxDecoration(
+                  color: colors.surfaceMuted,
+                  borderRadius: BorderRadius.circular(Radii.control),
+                  border: Border.all(
+                    color: colors.hairline,
+                    width: Space.hairline,
+                  ),
+                ),
+                child: SelectableText(
+                  _backupText!,
+                  maxLines: 5,
+                  style: type.caption.copyWith(color: colors.ink),
+                ),
+              ),
+              const SizedBox(height: Space.lg),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () {
+                    Clipboard.setData(ClipboardData(text: _backupText!));
+                    Navigator.of(context).maybePop();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Backup copied.')),
+                    );
+                  },
+                  child: const Text('Copy backup'),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ImportBackupSheet extends StatefulWidget {
+  const _ImportBackupSheet({required this.onImport});
+
+  final Future<void> Function(String text, String passphrase) onImport;
+
+  @override
+  State<_ImportBackupSheet> createState() => _ImportBackupSheetState();
+}
+
+class _ImportBackupSheetState extends State<_ImportBackupSheet> {
+  final TextEditingController _backup = TextEditingController();
+  final TextEditingController _pass = TextEditingController();
+  bool _working = false;
+  String? _error;
+
+  Future<void> _confirmAndImport() async {
+    final text = _backup.text.trim();
+    final pass = _pass.text;
+    if (text.isEmpty || pass.isEmpty) {
+      setState(() => _error = 'Paste your backup and enter your passphrase.');
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Replace data on this phone?'),
+        content: const Text(
+          'Importing a backup replaces your cards, bank accounts, and payment history on this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Replace and import'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() {
+      _working = true;
+      _error = null;
+    });
+    try {
+      await widget.onImport(text, pass);
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } on FormatException {
+      if (!mounted) return;
+      setState(() {
+        _working = false;
+        _error = 'Wrong passphrase or damaged backup';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _working = false;
+        _error = 'Could not restore backup. Try again.';
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _backup.dispose();
+    _pass.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final type = context.type;
+
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          Space.screen,
+          Space.xs,
+          Space.screen,
+          MediaQuery.of(context).viewInsets.bottom + Space.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text('Import encrypted backup', style: type.title),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  tooltip: 'Close',
+                  icon: const Icon(ClutchIcons.close),
+                ),
+              ],
+            ),
+            Text(
+              'Paste the clutch-backup-1 text you saved earlier.',
+              style: type.caption,
+            ),
+            const SizedBox(height: Space.md),
+            TextField(
+              controller: _backup,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                labelText: 'Backup text',
+                hintText: 'clutch-backup-1:…',
+              ),
+            ),
+            const SizedBox(height: Space.item),
+            TextField(
+              controller: _pass,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: 'Passphrase'),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: Space.tight),
+              Text(
+                _error!,
+                style: type.caption.copyWith(color: colors.negative),
+              ),
+            ],
+            const SizedBox(height: Space.lg),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: _working ? null : _confirmAndImport,
+                child: _working
+                    ? SizedBox(
+                        width: Space.screen,
+                        height: Space.screen,
+                        child: CircularProgressIndicator(
+                          strokeWidth: Space.xxs,
+                          color: colors.onPrimary,
+                        ),
+                      )
+                    : const Text('Import backup'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
