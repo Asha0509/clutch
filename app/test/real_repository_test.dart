@@ -186,6 +186,26 @@ void main() {
     },
   );
 
+  test(
+    'pilot stats count without amounts; delete everything clears them',
+    () async {
+      await repo.recommend(croma(20000));
+      await repo.recommend(croma(500));
+      await repo.confirmPayment(croma(20000), methodId: 'cb'); // followed
+      final st = await repo.pilotStats();
+      expect(st.checksLast7Days, 2);
+      expect(st.paymentsConfirmed, 1);
+      expect(st.suggestionsFollowed, 1);
+      expect(st.cards, 2);
+      expect(st.daysActive, 1);
+      expect(st.shareText, isNot(contains('Croma')));
+
+      await repo.deleteAllData();
+      expect(await repo.watchCards().first, isEmpty);
+      expect((await repo.pilotStats()).suggestionsShown, 0);
+    },
+  );
+
   test('catalogue info comes from the seed until a fetch', () async {
     final info = await repo.catalogueInfo();
     expect(info.version, '2026.12.01-1');
