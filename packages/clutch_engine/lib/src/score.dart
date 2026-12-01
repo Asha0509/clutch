@@ -298,6 +298,18 @@ int offerValue(Offer o, int amount) {
   return min(raw, min(o.maxPaise ?? raw, amount));
 }
 
+/// "HDFC Bank", "hdfc", "HDFC Bank Ltd." → "hdfc"; "SBI Card" → "sbi".
+String bankKey(String name) => name
+    .toLowerCase()
+    .replaceAll(RegExp(r'[^a-z0-9 ]'), ' ')
+    .split(RegExp(r'\s+'))
+    .where(
+      (w) =>
+          w.isNotEmpty &&
+          !const {'bank', 'card', 'cards', 'ltd', 'limited'}.contains(w),
+    )
+    .join(' ');
+
 bool _inStore(PayChannel ch) =>
     ch == PayChannel.upiQr || ch == PayChannel.cardTap;
 
@@ -314,7 +326,7 @@ bool offerApplies(
       ? OfferChannel.inStore
       : OfferChannel.online;
   if (!o.channels.contains(channel)) return false;
-  if (o.bank.toLowerCase() != m.bank.toLowerCase()) return false;
+  if (bankKey(o.bank) != bankKey(m.bank)) return false;
   final onUpi = p.channel == PayChannel.upiQr;
   final instrumentOk = switch (o.instrument) {
     OfferInstrument.credit =>
