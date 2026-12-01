@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transcribed from design/tokens.json (light). -->
+<resources>
+    <color name="clutch_widget_surface">#FFFFFF</color>
+    <color name="clutch_widget_hairline">#E4E1D8</color>
+    <color name="clutch_widget_ink">#0F1A33</color>
+    <color name="clutch_widget_ink_secondary">#4A5468</color>
+    <color name="clutch_widget_positive">#0B7A55</color>
+    <color name="clutch_widget_warning">#8A4F05</color>
+    <color name="clutch_widget_brand_orange">#F2A33A</color>
+    <color name="clutch_widget_on_brand_orange">#15213D</color>
+    <color name="clutch_widget_accent_default">#6B7385</color>
+</resources>

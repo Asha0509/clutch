@@ -28,6 +28,16 @@ final accountsProvider = StreamProvider<List<BankAccount>>(
   (ref) => ref.watch(clutchRepositoryProvider).watchAccounts(),
 );
 
+/// Active alerts stream.
+final alertsProvider = StreamProvider<List<ClutchAlert>>(
+  (ref) => ref.watch(clutchRepositoryProvider).watchAlerts(),
+);
+
+/// Insights summary stream by period.
+final insightsProvider = StreamProvider.family<InsightsSummary, Period>(
+  (ref, period) => ref.watch(clutchRepositoryProvider).watchInsights(period),
+);
+
 /// Catalogue version and fetch time, for "Checked …" captions.
 final catalogueInfoProvider =
     FutureProvider<({String version, DateTime fetchedAt})>(
