@@ -131,4 +131,27 @@ void main() {
       );
     });
   });
+
+  test('per-payment reward cap: 5% of ₹4,000 = ₹200, capped at ₹100', () {
+    final c = catalogue(
+      (j) =>
+          ((j['cards'] as List)[0]['earn'] as List)[0]['max_reward_inr'] = 100,
+    );
+    expect(termsFor(cashback(), buy(4000, amazon), c: c).rewards, rupees(100));
+  });
+
+  test('cycle minimum: nothing until the cycle reaches ₹10,000', () {
+    final c = catalogue(
+      (j) => (j['cards'] as List)[0]['min_cycle_spend_inr'] = 10000,
+    );
+    final t = termsFor(cashback(), buy(2400, amazon), c: c);
+    expect(t.rewards, 0);
+    expect(t.earned.zeroReason, ZeroReason.cycleMinimum);
+    // ₹8,000 earlier this cycle + ₹2,400 = ₹10,400: earns 5% = ₹120.
+    final s = history([paid(8000, grocer, 'cb', DateTime(2026, 12, 11, 9))]);
+    expect(
+      termsFor(cashback(), buy(2400, amazon), s: s, c: c).rewards,
+      rupees(120),
+    );
+  });
 }

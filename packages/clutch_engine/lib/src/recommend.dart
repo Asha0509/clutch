@@ -233,6 +233,8 @@ String? _zeroText(Terms t, Purchase p) => switch (t.earned.zeroReason) {
     'Under the ${formatRupees(t.method.rules!.minTxnPaise!)} minimum to earn',
   ZeroReason.capUsed =>
     '${pctOrLabel(t.earned.rule!)} cap used up this ${_periodWord(t.earned.capPeriod!)}',
+  ZeroReason.cycleMinimum =>
+    'Earns only after ${formatRupees(t.method.rules!.minCycleSpendPaise!)} spend this cycle',
   null => null,
 };
 

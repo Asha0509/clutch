@@ -101,6 +101,7 @@ class EarnRule {
     this.minTxnPaise,
     this.ignoresExclusions = false,
     this.maxTxnPaise,
+    this.maxRewardPaise,
   });
 
   final EarnMatch match;
@@ -125,6 +126,9 @@ class EarnRule {
   /// to ₹2,000); above it the next matching rule applies.
   final int? maxTxnPaise;
 
+  /// Most cashback one payment can earn under this rule (e.g. ₹100).
+  final int? maxRewardPaise;
+
   bool get isPoints => points != null;
 
   factory EarnRule.fromJson(Map<String, dynamic> j) => EarnRule(
@@ -138,6 +142,7 @@ class EarnRule {
     minTxnPaise: _paise(j['min_txn_inr']),
     ignoresExclusions: j['ignores_exclusions'] as bool? ?? false,
     maxTxnPaise: _paise(j['max_txn_inr']),
+    maxRewardPaise: _paise(j['max_reward_inr']),
   );
 }
 
@@ -332,6 +337,7 @@ class CatalogueCard {
     this.pointValuePaise = const {},
     this.forexMarkupBp,
     this.roundsRewardsDownToRupee = false,
+    this.minCycleSpendPaise,
   });
 
   final String id;
@@ -358,6 +364,9 @@ class CatalogueCard {
   /// The bank credits cashback in whole rupees per transaction, rounded down
   /// (e.g. SBI: ₹2,999 × 5% = ₹149).
   final bool roundsRewardsDownToRupee;
+
+  /// Rewards are paid only once the statement cycle's spend reaches this.
+  final int? minCycleSpendPaise;
   final SourceRef source;
 
   String get label => '$bank $name';
@@ -399,6 +408,7 @@ class CatalogueCard {
     },
     forexMarkupBp: _bp(j['forex_markup_pct']),
     roundsRewardsDownToRupee: j['reward_rounding'] == 'rupee_down',
+    minCycleSpendPaise: _paise(j['min_cycle_spend_inr']),
     source: SourceRef.fromJson(j['source'] as Map<String, dynamic>),
   );
 }

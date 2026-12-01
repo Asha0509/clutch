@@ -37,7 +37,7 @@ class Method {
 }
 
 /// Why a card earned nothing extra.
-enum ZeroReason { mccExcluded, underMinimum, capUsed }
+enum ZeroReason { mccExcluded, underMinimum, capUsed, cycleMinimum }
 
 /// Reward units earned: paise for cashback rules, points for points rules.
 class Earned {
@@ -157,7 +157,10 @@ Earned earn(
   }
   if (rule == null) return const Earned();
   final pv = pointValue(c);
-  final units = _rounded(c, rule, ruleUnits(rule, p.amountPaise));
+  var units = _rounded(c, rule, ruleUnits(rule, p.amountPaise));
+  if (rule.maxRewardPaise != null && !rule.isPoints) {
+    units = min(units, rule.maxRewardPaise!);
+  }
   final cap = c.cap(rule.capId);
   final base = (cap?.noRewardsOverCap ?? false)
       ? null
@@ -458,6 +461,15 @@ Terms score(
     capUsedUnits: cap == null ? 0 : capUsed(cap, card, rules, s, c, now),
   );
   t.pointPaise = pointValue(rules);
+
+  // Some cards pay nothing until the cycle's spend reaches a threshold.
+  final minCycle = rules.minCycleSpendPaise;
+  if (minCycle != null &&
+      spendIn(s, card.id, statementCycle(now, card.billingDay), now) +
+              p.amountPaise <
+          minCycle) {
+    t.earned = const Earned(zeroReason: ZeroReason.cycleMinimum);
+  }
 
   final mcc = p.merchant.mcc;
   final milestoneExcluded =
