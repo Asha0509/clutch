@@ -13,7 +13,9 @@ analyze:
 
 test:
 	@for p in $(PKGS); do (cd $$p && dart test) || exit 1; done
-	cd app && if [ -d test ]; then flutter test; fi
+	# Goldens are rendered on Windows (Antigravity); pixel diffs on Linux are font
+	# rasterisation, not regressions. Antigravity runs them; make check skips them.
+	cd app && if [ -d test ]; then flutter test --exclude-tags golden; fi
 	cd pipeline && uv run -q --with pytest python -I -m pytest -q test_extract.py
 
 # UI on Chrome with fake data (Antigravity's fast visual loop)
