@@ -21,7 +21,12 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap() async {
     loadCategoriser: loadCategoriser,
   );
   final notifier = AlertNotifier();
-  final router = buildRouter(initialLocation: await notifier.launchLink());
+  // A notification tap opens its screen; a first launch (no cards) opens onboarding.
+  final firstRun = (await repo.watchCards().first).isEmpty;
+  final router = buildRouter(
+    initialLocation:
+        await notifier.launchLink() ?? (firstRun ? Routes.onboarding : null),
+  );
 
   await notifier.init(onTap: router.go);
   unawaited(notifier.requestPermission());

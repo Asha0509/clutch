@@ -1,15 +1,25 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:clutch_engine/clutch_engine.dart';
 import 'package:go_router/go_router.dart';
 
+import '../ui/screens/alerts/alerts_screen.dart';
+import '../ui/screens/alerts/bank_change_screen.dart';
+import '../ui/screens/cards/card_detail_screen.dart';
+import '../ui/screens/cards/renewal_decision_screen.dart';
 import '../ui/screens/home/home_screen.dart';
+import '../ui/screens/insights/insights_screen.dart';
+import '../ui/screens/offers/offer_detail_screen.dart';
+import '../ui/screens/offers/offers_screen.dart';
+import '../ui/screens/onboarding/onboarding_screen.dart';
 import '../ui/screens/pay/pay_screen.dart';
 import '../ui/screens/scan/scan_screen.dart';
+import '../ui/screens/settings/settings_screen.dart';
 import '../ui/screens/stores/store_search_screen.dart';
+import '../ui/screens/wallet/wallet_screen.dart';
 
 /// Every location the app deep-links to (alerts, notifications, widget taps).
 abstract final class Routes {
   static const home = '/';
+  static const onboarding = '/onboarding';
   static const scan = '/scan';
   static const pay = '/pay';
   static const stores = '/stores';
@@ -19,14 +29,20 @@ abstract final class Routes {
   static const alerts = '/alerts';
   static const settings = '/settings';
   static String card(String id) => '/cards/$id';
+  static String renewal(String id) => '/cards/$id/renewal';
+  static String offer(String id) => '/offers/$id';
+  static String bankChange(String id) => '/bank-change/$id';
 }
 
-// TODO(ui): swap each _Pending for Antigravity's screen as it lands on ui/main
-// (wiring only: no layout here).
+/// The real app's routes: Antigravity's screens, real data via the repository.
 GoRouter buildRouter({String? initialLocation}) => GoRouter(
   initialLocation: initialLocation ?? Routes.home,
   routes: [
     GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen()),
+    GoRoute(
+      path: Routes.onboarding,
+      builder: (_, _) => const OnboardingScreen(),
+    ),
     GoRoute(path: Routes.scan, builder: (_, _) => const ScanScreen()),
     GoRoute(
       path: Routes.pay,
@@ -50,29 +66,34 @@ GoRouter buildRouter({String? initialLocation}) => GoRouter(
         onSelected: (m) => context.go(Routes.pay, extra: m),
       ),
     ),
-    _page(Routes.offers, 'Offers'),
-    _page('/offers/:id', 'Offer detail'),
-    _page(Routes.wallet, 'Wallet'),
-    _page(Routes.insights, 'Insights'),
-    _page(Routes.alerts, 'Alerts'),
-    _page(Routes.settings, 'Profile & settings'),
-    _page('/cards/:id', 'Card detail'),
-    _page('/cards/:id/renewal', 'Renewal decision'),
-    _page('/bank-change/:id', 'Bank change'),
+    GoRoute(path: Routes.offers, builder: (_, _) => const OffersScreen()),
+    GoRoute(
+      path: '/offers/:id',
+      builder: (_, state) => OfferDetailScreen(
+        offerId: state.pathParameters['id']!,
+        initialOffer: state.extra is OfferSummary
+            ? state.extra! as OfferSummary
+            : null,
+      ),
+    ),
+    GoRoute(path: Routes.wallet, builder: (_, _) => const WalletScreen()),
+    GoRoute(path: Routes.insights, builder: (_, _) => const InsightsScreen()),
+    GoRoute(path: Routes.alerts, builder: (_, _) => const AlertsScreen()),
+    GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
+    GoRoute(
+      path: '/cards/:id',
+      builder: (_, state) =>
+          CardDetailScreen(cardId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/cards/:id/renewal',
+      builder: (_, state) =>
+          RenewalDecisionScreen(cardId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/bank-change/:id',
+      builder: (_, state) =>
+          BankChangeScreen(changeId: state.pathParameters['id']!),
+    ),
   ],
 );
-
-GoRoute _page(String path, String name) => GoRoute(
-  path: path,
-  builder: (context, state) => _Pending(name, state.uri.toString()),
-);
-
-class _Pending extends StatelessWidget {
-  const _Pending(this.name, this.location);
-  final String name;
-  final String location;
-
-  @override
-  Widget build(BuildContext context) =>
-      Scaffold(body: Center(child: Text('$name\n$location')));
-}
