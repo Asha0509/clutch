@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:clutch_engine/clutch_engine.dart';
 import 'package:clutch_engine/clutch_engine.dart' as engine show recommend;
@@ -20,6 +21,7 @@ class RealClutchRepository implements ClutchRepository {
   final ClutchDb db;
   final CatalogueStore catalogue;
   final DateTime Function() _clock;
+  static final _rng = Random.secure();
 
   /// Loads the merchant categoriser once, on the first scan. Null = none.
   final Future<MerchantCategoriser?> Function()? loadCategoriser;
@@ -197,7 +199,9 @@ class RealClutchRepository implements ClutchRepository {
         : 0;
 
     final m = purchase.merchant;
-    final id = '${now.microsecondsSinceEpoch}';
+    // Time + random suffix: unique even for two confirms in the same instant.
+    final id =
+        '${now.microsecondsSinceEpoch}-${_rng.nextInt(1 << 32).toRadixString(16)}';
     await db
         .into(db.payments)
         .insert(
@@ -458,6 +462,20 @@ class RealClutchRepository implements ClutchRepository {
       (ch) => ch.id == id,
       orElse: () => throw StateError('No bank change $id'),
     );
+  }
+
+  /// True once a week, on Sunday: time to ask "Any other card spends this
+  /// week?" so caps and milestones don't drift when people pay without Clutch.
+  Future<bool> takeWeeklyReminder() async {
+    final now = _clock();
+    if (now.weekday != DateTime.sunday) return false;
+    final id = 'weekly-${dateOnly(now).toIso8601String().substring(0, 10)}';
+    final seen = await (db.select(
+      db.seenAlerts,
+    )..where((a) => a.id.equals(id))).getSingleOrNull();
+    if (seen != null) return false;
+    await db.into(db.seenAlerts).insert(SeenAlertsCompanion.insert(id: id));
+    return true;
   }
 
   /// Alerts not yet sent as notifications; marks them as sent.

@@ -206,6 +206,20 @@ void main() {
     },
   );
 
+  test('weekly reminder: only on Sunday, once', () async {
+    expect(await repo.takeWeeklyReminder(), isFalse); // 11 Dec 2026 is a Friday
+    var sunday = DateTime(2026, 12, 13, 0, 5);
+    final r = RealClutchRepository(
+      db,
+      CatalogueStore(db, loadSeed: () async => _fixture),
+      clock: () => sunday,
+    );
+    expect(await r.takeWeeklyReminder(), isTrue);
+    expect(await r.takeWeeklyReminder(), isFalse);
+    sunday = DateTime(2026, 12, 20, 0, 5);
+    expect(await r.takeWeeklyReminder(), isTrue);
+  });
+
   test('catalogue info comes from the seed until a fetch', () async {
     final info = await repo.catalogueInfo();
     expect(info.version, '2026.12.01-1');

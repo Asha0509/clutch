@@ -48,6 +48,14 @@ class AlertNotifier {
         : null;
   }
 
+  Future<void> showWeeklyReminder() => _plugin.show(
+    id: 7,
+    title: 'Any other card spends this week?',
+    body: 'Add them so your caps and milestones stay right.',
+    notificationDetails: _details,
+    payload: '/pay',
+  );
+
   Future<void> show(ClutchAlert a) => _plugin.show(
     id: a.id.hashCode & 0x7fffffff,
     title: a.title,

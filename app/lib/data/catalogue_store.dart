@@ -16,8 +16,14 @@ const seedAsset = 'lib/data/seed/catalogue.json';
 
 /// The catalogue in use: cached in the DB, else the bundled seed.
 class CatalogueStore {
-  CatalogueStore(this.db, {Future<String> Function()? loadSeed})
-    : _loadSeed = loadSeed ?? (() => rootBundle.loadString(seedAsset));
+  CatalogueStore(
+    this.db, {
+    Future<String> Function()? loadSeed,
+    this.url = catalogueUrl,
+  }) : _loadSeed = loadSeed ?? (() => rootBundle.loadString(seedAsset));
+
+  /// Where to fetch from (tests point it at a local server).
+  final String url;
 
   final ClutchDb db;
   final Future<String> Function() _loadSeed;
@@ -76,7 +82,7 @@ class CatalogueStore {
     }
     final http = HttpClient();
     try {
-      final req = await http.getUrl(Uri.parse(catalogueUrl));
+      final req = await http.getUrl(Uri.parse(url));
       if (row?.etag != null) req.headers.set('If-None-Match', row!.etag!);
       final res = await req.close().timeout(const Duration(seconds: 20));
       if (res.statusCode == 304) {

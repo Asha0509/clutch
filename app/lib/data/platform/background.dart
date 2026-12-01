@@ -46,6 +46,7 @@ Future<void> runBackgroundTask(
   for (final a in await repo.takeUnnotifiedAlerts()) {
     await notifier.show(a);
   }
+  if (await repo.takeWeeklyReminder()) await notifier.showWeeklyReminder();
   await writeWidget(await repo.widgetSnapshot(), now);
 }
 
