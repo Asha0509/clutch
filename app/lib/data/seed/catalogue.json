@@ -1,6 +1,6 @@
 {
- "version": "2026.12.01-5",
- "generated_at": "2026-12-01T08:43:40Z",
+ "version": "2026.12.01-7",
+ "generated_at": "2026-12-01T09:26:36Z",
  "mcc_categories": {
   "3000": "travel",
   "4011": "travel",
@@ -184,6 +184,15 @@
    "category": "grocery"
   },
   {
+   "id": "blinkit",
+   "names": [
+    "Blinkit"
+   ],
+   "upi_handles": [],
+   "mcc": null,
+   "category": "grocery"
+  },
+  {
    "id": "bookmyshow",
    "names": [
     "BookMyShow"
@@ -229,6 +238,15 @@
    "upi_handles": [],
    "mcc": null,
    "category": "dining"
+  },
+  {
+   "id": "easemytrip",
+   "names": [
+    "EaseMyTrip"
+   ],
+   "upi_handles": [],
+   "mcc": null,
+   "category": "travel"
   },
   {
    "id": "fitpass",
@@ -282,6 +300,15 @@
    "names": [
     "IHCL",
     "Taj Hotels"
+   ],
+   "upi_handles": [],
+   "mcc": null,
+   "category": "travel"
+  },
+  {
+   "id": "makemytrip",
+   "names": [
+    "MakeMyTrip"
    ],
    "upi_handles": [],
    "mcc": null,
@@ -342,6 +369,15 @@
    "upi_handles": [],
    "mcc": null,
    "category": "dining"
+  },
+  {
+   "id": "reliance-digital",
+   "names": [
+    "Reliance Digital"
+   ],
+   "upi_handles": [],
+   "mcc": null,
+   "category": "electronics"
   },
   {
    "id": "sony-liv",
@@ -446,6 +482,15 @@
    "upi_handles": [],
    "mcc": null,
    "category": "travel"
+  },
+  {
+   "id": "zepto",
+   "names": [
+    "Zepto"
+   ],
+   "upi_handles": [],
+   "mcc": null,
+   "category": "grocery"
   },
   {
    "id": "zomato",
@@ -1728,6 +1773,17 @@
    "earn": [
     {
      "match": {
+      "international": true
+     },
+     "label": "No rewards on international spends",
+     "rate_pct": 0,
+     "source": {
+      "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/tc-for-amazon-pay-credit-card.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
+    {
+     "match": {
       "merchants": [
        "amazon"
       ]
@@ -1953,6 +2009,18 @@
     }
    },
    "earn": [
+    {
+     "match": {
+      "international": true
+     },
+     "label": "10 points per ₹200 on international spends",
+     "points": 10,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/FIRST-Millennia-Credit-Card-Communication-May-26.pdf",
+      "verified_at": "2026-12-01"
+     }
+    },
     {
      "match": {
       "mccs": [
@@ -3164,6 +3232,764 @@
    ]
   }
  ],
- "offers": [],
+ "offers": [
+  {
+   "id": "axis-blinkit-amex-sat",
+   "bank": "Axis Bank",
+   "title": "Up to ₹150 off on Blinkit (Axis Amex-network credit cards, Saturdays)",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": [],
+    "networks": [
+     "amex"
+    ]
+   },
+   "merchant": "blinkit",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_flat",
+    "max_inr": 150
+   },
+   "min_txn_inr": 1500,
+   "limit": {
+    "per": "user",
+    "count": 1,
+    "period": "month"
+   },
+   "valid": {
+    "from": "2026-07-01",
+    "to": "2027-03-31",
+    "days_of_week": [
+     6
+    ]
+   },
+   "promo_code": "AMEXWEEKEND",
+   "source": {
+    "url": "https://www.axis.bank.in/docs/default-source/default-document-library/terms-and-conditions-for-blinkit-offer-on-axis-bank-cards-mar-27.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "axis-cleartrip-flights-dec26",
+   "bank": "Axis Bank",
+   "title": "Up to ₹700 off on Cleartrip domestic flights",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": []
+   },
+   "merchant": "cleartrip",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_flat",
+    "max_inr": 700
+   },
+   "valid": {
+    "from": "2026-12-01",
+    "to": "2026-12-31"
+   },
+   "promo_code": "CTADNAIR",
+   "source": {
+    "url": "https://www.axis.bank.in/docs/default-source/default-document-library/terms-and-conditions-for-cleartrip-offer-on-axis-bank-cards.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "axis-cleartrip-hotels-dec26",
+   "bank": "Axis Bank",
+   "title": "At least 12% off on Cleartrip hotel bookings",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": []
+   },
+   "merchant": "cleartrip",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 12
+   },
+   "valid": {
+    "from": "2026-12-01",
+    "to": "2026-12-31"
+   },
+   "promo_code": "CTADNHOTEL",
+   "source": {
+    "url": "https://www.axis.bank.in/docs/default-source/default-document-library/terms-and-conditions-for-cleartrip-offer-on-axis-bank-cards.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "axis-makemytrip-intl-flights-wed",
+   "bank": "Axis Bank",
+   "title": "8% instant discount on MakeMyTrip international flights, up to ₹7,500 (Wednesdays)",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": []
+   },
+   "merchant": "makemytrip",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 8,
+    "max_inr": 7500
+   },
+   "min_txn_inr": 15000,
+   "limit": {
+    "per": "card",
+    "count": 1,
+    "period": "month"
+   },
+   "valid": {
+    "from": "2026-10-07",
+    "to": "2026-12-30",
+    "days_of_week": [
+     3
+    ]
+   },
+   "promo_code": "MMTAXIS",
+   "source": {
+    "url": "https://www.axis.bank.in/docs/default-source/default-document-library/terms-and-conditions-for-makemytrip-wednesday-delights-offer-on-axis-bank-cards.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "axis-makemytrip-intl-hotels-wed",
+   "bank": "Axis Bank",
+   "title": "15% instant discount on MakeMyTrip international hotels (select), up to ₹20,000 (Wednesdays)",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": []
+   },
+   "merchant": "makemytrip",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 15,
+    "max_inr": 20000
+   },
+   "min_txn_inr": 15000,
+   "limit": {
+    "per": "card",
+    "count": 1,
+    "period": "month"
+   },
+   "valid": {
+    "from": "2026-10-07",
+    "to": "2026-12-30",
+    "days_of_week": [
+     3
+    ]
+   },
+   "promo_code": "MMTAXISINT",
+   "source": {
+    "url": "https://www.axis.bank.in/docs/default-source/default-document-library/terms-and-conditions-for-makemytrip-wednesday-delights-offer-on-axis-bank-cards.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "axis-swiggy-amex-sat",
+   "bank": "Axis Bank",
+   "title": "Up to ₹150 off on Swiggy (Axis Amex-network credit cards, Saturdays)",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": [],
+    "networks": [
+     "amex"
+    ]
+   },
+   "merchant": "swiggy",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_flat",
+    "max_inr": 150
+   },
+   "min_txn_inr": 600,
+   "limit": {
+    "per": "user",
+    "count": 1,
+    "period": "month"
+   },
+   "valid": {
+    "from": "2026-07-01",
+    "to": "2027-03-31",
+    "days_of_week": [
+     6
+    ]
+   },
+   "promo_code": "AMEX150",
+   "source": {
+    "url": "https://www.axis.bank.in/docs/default-source/default-document-library/terms-and-conditions-for-swiggy-offer-on-axis-bank-cards-mar-27.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "axis-tata-cliq-emi-dec26",
+   "bank": "Axis Bank",
+   "title": "12% instant discount at Tata CLiQ stores on credit card EMI, up to ₹1,500",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": []
+   },
+   "merchant": "tata-cliq",
+   "channels": [
+    "in_store"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 12,
+    "max_inr": 1500
+   },
+   "min_txn_inr": 10000,
+   "emi_only": true,
+   "limit": {
+    "per": "card",
+    "count": 1,
+    "period": "month"
+   },
+   "valid": {
+    "from": "2026-11-01",
+    "to": "2026-12-31"
+   },
+   "source": {
+    "url": "https://www.axis.bank.in/docs/default-source/default-document-library/terms-and-conditions-for-tata-cliq-campaign-on-axis-bank-credit-card-on-emi.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "axis-yatra-flights-dec26",
+   "bank": "Axis Bank",
+   "title": "Up to ₹1,800 off on Yatra domestic flights",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": []
+   },
+   "merchant": "yatra",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_flat",
+    "max_inr": 1800
+   },
+   "limit": {
+    "per": "user",
+    "count": 1,
+    "period": "month"
+   },
+   "valid": {
+    "from": "2026-12-01",
+    "to": "2026-12-31"
+   },
+   "promo_code": "YATRADN",
+   "source": {
+    "url": "https://www.axis.bank.in/docs/default-source/default-document-library/terms-and-conditions-for-yatra-gold-offer-on-axis-bank-cards.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "axis-yatra-hotels-dec26",
+   "bank": "Axis Bank",
+   "title": "Up to ₹5,000 off on Yatra domestic hotels",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": []
+   },
+   "merchant": "yatra",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_flat",
+    "max_inr": 5000
+   },
+   "limit": {
+    "per": "user",
+    "count": 1,
+    "period": "month"
+   },
+   "valid": {
+    "from": "2026-12-01",
+    "to": "2026-12-31"
+   },
+   "promo_code": "YATRADNHOTEL",
+   "source": {
+    "url": "https://www.axis.bank.in/docs/default-source/default-document-library/terms-and-conditions-for-yatra-gold-offer-on-axis-bank-cards.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "axis-zomato-amex-sat",
+   "bank": "Axis Bank",
+   "title": "Up to ₹150 off on Zomato (Axis Amex-network credit cards, Saturdays)",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": [],
+    "networks": [
+     "amex"
+    ]
+   },
+   "merchant": "zomato",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_flat",
+    "max_inr": 150
+   },
+   "min_txn_inr": 600,
+   "limit": {
+    "per": "user",
+    "count": 1,
+    "period": "month"
+   },
+   "valid": {
+    "from": "2026-07-01",
+    "to": "2027-03-31",
+    "days_of_week": [
+     6
+    ]
+   },
+   "promo_code": "AMEXNETWORK",
+   "source": {
+    "url": "https://www.axis.bank.in/docs/default-source/default-document-library/terms-and-conditions-for-zomato-offer-on-axis-bank-cards-mar-27.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "icici-blinkit-emi-dec26",
+   "bank": "ICICI Bank",
+   "title": "5% off on Blinkit app on Credit Card EMI, up to ₹1,000",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": []
+   },
+   "merchant": "blinkit",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 5,
+    "max_inr": 1000
+   },
+   "min_txn_inr": 4999,
+   "emi_only": true,
+   "limit": {
+    "per": "card",
+    "count": 1,
+    "period": "month"
+   },
+   "valid": {
+    "from": "2026-10-01",
+    "to": "2026-12-31"
+   },
+   "source": {
+    "url": "https://www.icici.bank.in/campaigns/bonanza/assets/images/Terms_and_Conditions.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "icici-easemytrip-dom-emi-dec26",
+   "bank": "ICICI Bank",
+   "title": "12% off domestic flights & hotels at EaseMyTrip on Credit Card EMI, up to ₹1,500",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": []
+   },
+   "merchant": "easemytrip",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 12,
+    "max_inr": 1500
+   },
+   "min_txn_inr": 5000,
+   "emi_only": true,
+   "limit": {
+    "per": "card",
+    "count": 1,
+    "period": "month"
+   },
+   "valid": {
+    "from": "2026-10-01",
+    "to": "2026-12-31"
+   },
+   "promo_code": "ICICIEMI",
+   "source": {
+    "url": "https://www.icici.bank.in/campaigns/bonanza/assets/images/Terms_and_Conditions.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "icici-makemytrip-dom-flights-emi",
+   "bank": "ICICI Bank",
+   "title": "Up to 12% off domestic flights at MakeMyTrip on Credit Card EMI, up to ₹2,000",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": [],
+    "excluded_card_ids": [
+     "icici-amazonpay"
+    ]
+   },
+   "merchant": "makemytrip",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 12,
+    "max_inr": 2000
+   },
+   "min_txn_inr": 4000,
+   "emi_only": true,
+   "limit": {
+    "per": "card",
+    "count": 1,
+    "period": "offer"
+   },
+   "valid": {
+    "from": "2026-10-01",
+    "to": "2026-12-31"
+   },
+   "promo_code": "ICICIEMI",
+   "source": {
+    "url": "https://www.icici.bank.in/campaigns/bonanza/assets/images/Terms_and_Conditions.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "icici-makemytrip-dom-flights-mon",
+   "bank": "ICICI Bank",
+   "title": "Up to 10% off domestic flights at MakeMyTrip on Mondays, up to ₹1,800",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": [],
+    "excluded_card_ids": [
+     "icici-amazonpay"
+    ]
+   },
+   "merchant": "makemytrip",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 10,
+    "max_inr": 1800
+   },
+   "min_txn_inr": 5000,
+   "limit": {
+    "per": "card",
+    "count": 1,
+    "period": "month"
+   },
+   "valid": {
+    "from": "2026-10-01",
+    "to": "2026-12-31",
+    "days_of_week": [
+     1
+    ]
+   },
+   "promo_code": "FLYMON",
+   "source": {
+    "url": "https://www.icici.bank.in/campaigns/bonanza/assets/images/Terms_and_Conditions.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "icici-makemytrip-dom-hotels-mon",
+   "bank": "ICICI Bank",
+   "title": "Up to 15% off domestic hotels at MakeMyTrip on Mondays, up to ₹5,000",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": [],
+    "excluded_card_ids": [
+     "icici-amazonpay"
+    ]
+   },
+   "merchant": "makemytrip",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 15,
+    "max_inr": 5000
+   },
+   "min_txn_inr": 4000,
+   "limit": {
+    "per": "card",
+    "count": 1,
+    "period": "month"
+   },
+   "valid": {
+    "from": "2026-10-01",
+    "to": "2026-12-31",
+    "days_of_week": [
+     1
+    ]
+   },
+   "promo_code": "ICICILUXURY",
+   "source": {
+    "url": "https://www.icici.bank.in/campaigns/bonanza/assets/images/Terms_and_Conditions.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "icici-makemytrip-intl-flights-mon",
+   "bank": "ICICI Bank",
+   "title": "Up to 10% off international flights at MakeMyTrip on Mondays, up to ₹7,500",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": [],
+    "excluded_card_ids": [
+     "icici-amazonpay"
+    ]
+   },
+   "merchant": "makemytrip",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 10,
+    "max_inr": 7500
+   },
+   "min_txn_inr": 15000,
+   "limit": {
+    "per": "card",
+    "count": 1,
+    "period": "month"
+   },
+   "valid": {
+    "from": "2026-10-01",
+    "to": "2026-12-31",
+    "days_of_week": [
+     1
+    ]
+   },
+   "promo_code": "MMTICICIINT",
+   "source": {
+    "url": "https://www.icici.bank.in/campaigns/bonanza/assets/images/Terms_and_Conditions.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "icici-reliance-digital-emi-dec26",
+   "bank": "ICICI Bank",
+   "title": "5% instant discount at Reliance Digital stores on Credit Card EMI, up to ₹12,500",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": []
+   },
+   "merchant": "reliance-digital",
+   "channels": [
+    "in_store"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 5,
+    "max_inr": 12500
+   },
+   "min_txn_inr": 10000,
+   "emi_only": true,
+   "limit": {
+    "per": "card",
+    "count": 1,
+    "period": "month"
+   },
+   "valid": {
+    "from": "2026-10-01",
+    "to": "2026-12-31"
+   },
+   "source": {
+    "url": "https://www.icici.bank.in/campaigns/bonanza/assets/images/Terms_and_Conditions.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "icici-yatra-dom-flights-emi-dec26",
+   "bank": "ICICI Bank",
+   "title": "12% off domestic flights at Yatra on Credit Card EMI, up to ₹2,000",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": [],
+    "excluded_card_ids": [
+     "icici-amazonpay"
+    ]
+   },
+   "merchant": "yatra",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 12,
+    "max_inr": 2000
+   },
+   "min_txn_inr": 5000,
+   "emi_only": true,
+   "limit": {
+    "per": "card",
+    "count": 1,
+    "period": "month"
+   },
+   "valid": {
+    "from": "2026-10-01",
+    "to": "2026-12-31"
+   },
+   "promo_code": "YTICICIEMI",
+   "source": {
+    "url": "https://www.icici.bank.in/campaigns/bonanza/assets/images/Terms_and_Conditions.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "icici-zepto-emi-dec26",
+   "bank": "ICICI Bank",
+   "title": "5% off on Zepto app on Credit Card EMI, up to ₹4,000",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": []
+   },
+   "merchant": "zepto",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 5,
+    "max_inr": 4000
+   },
+   "min_txn_inr": 3000,
+   "emi_only": true,
+   "limit": {
+    "per": "user",
+    "count": 1,
+    "period": "month"
+   },
+   "valid": {
+    "from": "2026-10-03",
+    "to": "2026-12-31"
+   },
+   "source": {
+    "url": "https://www.icici.bank.in/campaigns/bonanza/assets/images/Terms_and_Conditions.pdf",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "sbi-amazon-dec26",
+   "bank": "SBI Card",
+   "title": "10% instant discount on Amazon EMI, up to ₹1,000 (min ₹5,000)",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": [],
+    "excluded_card_ids": [
+     "sbi-cashback"
+    ]
+   },
+   "merchant": "amazon",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 10,
+    "max_inr": 1000
+   },
+   "min_txn_inr": 5000,
+   "emi_only": true,
+   "valid": {
+    "from": "2026-11-15",
+    "to": "2026-12-31"
+   },
+   "promo_code": null,
+   "source": {
+    "url": "https://www.sbicard.com/en/personal/offer/amazon-nov26.page",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "sbi-flipkart-dec26",
+   "bank": "SBI Card",
+   "title": "10% instant discount on Flipkart EMI, up to ₹1,000 (min ₹4,990)",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": [],
+    "excluded_card_ids": [
+     "sbi-cashback"
+    ]
+   },
+   "merchant": "flipkart",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 10,
+    "max_inr": 1000
+   },
+   "min_txn_inr": 4990,
+   "emi_only": true,
+   "valid": {
+    "from": "2026-11-15",
+    "to": "2026-12-31"
+   },
+   "promo_code": null,
+   "source": {
+    "url": "https://www.sbicard.com/en/personal/offer/flipkart-nov26.page",
+    "verified_at": "2026-12-01"
+   }
+  },
+  {
+   "id": "sbi-yatra-dec26",
+   "bank": "SBI Card",
+   "title": "Flat ₹1,000 off Yatra domestic flights on EMI (1 pax, min ₹5,000)",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": [],
+    "excluded_card_ids": [
+     "sbi-cashback"
+    ]
+   },
+   "merchant": "yatra",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_flat",
+    "value_inr": 1000
+   },
+   "min_txn_inr": 5000,
+   "emi_only": true,
+   "limit": {
+    "per": "card",
+    "count": 1,
+    "period": "offer"
+   },
+   "valid": {
+    "from": "2026-12-01",
+    "to": "2026-12-31"
+   },
+   "promo_code": "YRSBICEMI",
+   "source": {
+    "url": "https://www.sbicard.com/en/personal/offer/yatra-1dec26.page",
+    "verified_at": "2026-12-01"
+   }
+  }
+ ],
  "changes": []
 }
