@@ -1,6 +1,6 @@
 {
- "version": "2026.11.30-4",
- "generated_at": "2026-11-30T22:20:56Z",
+ "version": "2026.12.01-5",
+ "generated_at": "2026-12-01T08:43:40Z",
  "mcc_categories": {
   "3000": "travel",
   "4011": "travel",
@@ -987,7 +987,8 @@
      "source": {
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/millennia-credit-card/pdf/millennia-tnc-20th-jul26.pdf",
       "verified_at": "2026-11-30"
-     }
+     },
+     "max_inr": 3000
     },
     {
      "mccs": [
@@ -1001,7 +1002,8 @@
      "source": {
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/millennia-credit-card/pdf/millennia-tnc-20th-jul26.pdf",
       "verified_at": "2026-11-30"
-     }
+     },
+     "max_inr": 3000
     },
     {
      "mccs": [
@@ -1013,7 +1015,8 @@
      "source": {
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/millennia-credit-card/pdf/millennia-tnc-20th-jul26.pdf",
       "verified_at": "2026-11-30"
-     }
+     },
+     "max_inr": 3000
     }
    ],
    "fuel_waiver": {
@@ -1080,7 +1083,8 @@
      "source": {
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/swiggy-hdfc-bank-credit-card/pdf/terms-and-conditions-swiggy-hdfc-bank-credit-card-18092026.pdf",
       "verified_at": "2026-11-30"
-     }
+     },
+     "min_txn_inr": 249
     },
     {
      "match": {
@@ -1174,7 +1178,8 @@
      "source": {
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/combined-mitc-02-sept-2026-swiggy.pdf",
       "verified_at": "2026-11-30"
-     }
+     },
+     "max_inr": 4999
     },
     {
      "mccs": [
@@ -1188,31 +1193,38 @@
      "source": {
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/combined-mitc-02-sept-2026-swiggy.pdf",
       "verified_at": "2026-11-30"
-     }
+     },
+     "max_inr": 4999
     },
     {
      "mccs": [
       "4900"
      ],
      "pct": 1,
-     "min_txn_inr": 50000,
      "label": "1% fee on utility bills above ₹50,000 a month",
      "source": {
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/combined-mitc-02-sept-2026-swiggy.pdf",
       "verified_at": "2026-11-30"
-     }
+     },
+     "max_inr": 4999,
+     "period_threshold_inr": 50000,
+     "threshold_period": "calendar_month",
+     "basis": "all"
     },
     {
      "mccs": [
       "6540"
      ],
      "pct": 1,
-     "min_txn_inr": 10000,
      "label": "1% fee on wallet loads above ₹10,000 a month",
      "source": {
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/combined-mitc-02-sept-2026-swiggy.pdf",
       "verified_at": "2026-11-30"
-     }
+     },
+     "max_inr": 4999,
+     "period_threshold_inr": 10000,
+     "threshold_period": "calendar_month",
+     "basis": "all"
     }
    ],
    "fuel_waiver": null,
@@ -1596,7 +1608,8 @@
      "source": {
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
       "verified_at": "2026-11-30"
-     }
+     },
+     "max_inr": 4999
     },
     {
      "mccs": [
@@ -1610,43 +1623,53 @@
      "source": {
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
       "verified_at": "2026-11-30"
-     }
+     },
+     "max_inr": 4999
     },
     {
      "mccs": [
       "4900"
      ],
      "pct": 1,
-     "min_txn_inr": 50000,
      "label": "1% fee once utility spends pass ₹50,000 in a month (max ₹4,999)",
      "source": {
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
       "verified_at": "2026-11-30"
-     }
+     },
+     "max_inr": 4999,
+     "period_threshold_inr": 50000,
+     "threshold_period": "calendar_month",
+     "basis": "all"
     },
     {
      "mccs": [
       "6540"
      ],
      "pct": 1,
-     "min_txn_inr": 10000,
      "label": "1% fee once wallet loads pass ₹10,000 in a month (max ₹4,999)",
      "source": {
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
       "verified_at": "2026-11-30"
-     }
+     },
+     "max_inr": 4999,
+     "period_threshold_inr": 10000,
+     "threshold_period": "calendar_month",
+     "basis": "all"
     },
     {
      "mccs": [
       "5816"
      ],
      "pct": 1,
-     "min_txn_inr": 10000,
      "label": "1% fee once online gaming passes ₹10,000 in a month (max ₹4,999)",
      "source": {
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
       "verified_at": "2026-11-30"
-     }
+     },
+     "max_inr": 4999,
+     "period_threshold_inr": 10000,
+     "threshold_period": "calendar_month",
+     "basis": "all"
     }
    ],
    "fuel_waiver": {
@@ -1918,7 +1941,9 @@
    "id": "idfc-first-millennia",
    "bank": "IDFC FIRST Bank",
    "name": "FIRST Millennia",
-   "networks": [],
+   "networks": [
+    "visa"
+   ],
    "fee": {
     "annual_inr": 0,
     "joining_inr": 0,
@@ -2921,6 +2946,17 @@
       "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
       "verified_at": "2026-11-30"
      }
+    },
+    {
+     "mccs": [
+      "6513"
+     ],
+     "flat_inr": 199,
+     "label": "₹199 fee on each rent payment",
+     "source": {
+      "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
+      "verified_at": "2026-12-01"
+     }
     }
    ],
    "fuel_waiver": {
@@ -2953,7 +2989,7 @@
     "joining_inr": 499,
     "waiver_spend_inr": 100000,
     "source": {
-     "url": "https://www.sbicard.com/en/personal/credit-cards/simplyclick-sbi-card.page",
+     "url": "https://www.sbicard.com/json/templatedata/product/card/data/en/personal/simplyclick-sbi-card.json",
      "verified_at": "2026-11-30"
     }
    },
@@ -2981,7 +3017,7 @@
      "points": 10,
      "per_inr": 100,
      "source": {
-      "url": "https://www.sbicard.com/en/personal/credit-cards/simplyclick-sbi-card.page",
+      "url": "https://www.sbicard.com/json/templatedata/product/card/data/en/personal/simplyclick-sbi-card.json",
       "verified_at": "2026-11-30"
      }
     },
@@ -3008,7 +3044,7 @@
      "points": 1,
      "per_inr": 100,
      "source": {
-      "url": "https://www.sbicard.com/en/personal/credit-cards/simplyclick-sbi-card.page",
+      "url": "https://www.sbicard.com/json/templatedata/product/card/data/en/personal/simplyclick-sbi-card.json",
       "verified_at": "2026-11-30"
      }
     }
@@ -3065,6 +3101,17 @@
       "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
       "verified_at": "2026-11-30"
      }
+    },
+    {
+     "mccs": [
+      "6513"
+     ],
+     "flat_inr": 199,
+     "label": "₹199 fee on each rent payment",
+     "source": {
+      "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
+      "verified_at": "2026-12-01"
+     }
     }
    ],
    "fuel_waiver": {
@@ -3073,7 +3120,7 @@
     "max_txn_inr": 3000,
     "max_per_cycle_inr": 100,
     "source": {
-     "url": "https://www.sbicard.com/en/personal/credit-cards/simplyclick-sbi-card.page",
+     "url": "https://www.sbicard.com/json/templatedata/product/card/data/en/personal/simplyclick-sbi-card.json",
      "verified_at": "2026-11-30"
     }
    },
@@ -3106,7 +3153,7 @@
    },
    "forex_markup_pct": 3.5,
    "source": {
-    "url": "https://www.sbicard.com/en/personal/credit-cards/simplyclick-sbi-card.page",
+    "url": "https://www.sbicard.com/json/templatedata/product/card/data/en/personal/simplyclick-sbi-card.json",
     "verified_at": "2026-11-30"
    },
    "sources": [
