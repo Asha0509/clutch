@@ -320,22 +320,69 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
           const SizedBox(height: Space.tight),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.screen),
-            child: Wrap(
-              spacing: Space.tight,
-              runSpacing: Space.tight,
-              children: [
-                for (final n in networkChoices)
-                  ChoiceChip(
-                    label: Text(_networkLabel(n)),
-                    selected: _network == n,
-                    onSelected: (_) => setState(() {
-                      _network = n;
-                      if (_network != CardNetwork.rupay) {
-                        _upiLinked = false;
-                      }
-                    }),
-                  ),
-              ],
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Radii.control),
+                border: Border.all(
+                  color: colors.hairline,
+                  width: Space.hairline,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: IntrinsicHeight(
+                child: Row(
+                  children: [
+                    for (var i = 0; i < networkChoices.length; i++) ...[
+                      if (i > 0)
+                        VerticalDivider(
+                          width: Space.hairline,
+                          thickness: Space.hairline,
+                          color: colors.hairline,
+                        ),
+                      Expanded(
+                        child: Material(
+                          color: _network == networkChoices[i]
+                              ? colors.surfaceMuted
+                              : Colors.transparent,
+                          child: InkWell(
+                            onTap: () => setState(() {
+                              _network = networkChoices[i];
+                              if (_network != CardNetwork.rupay) {
+                                _upiLinked = false;
+                              }
+                            }),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                minHeight: Space.touch,
+                              ),
+                              child: Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: Space.xs,
+                                  ),
+                                  child: Text(
+                                    _networkLabel(networkChoices[i]),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: type.caption.copyWith(
+                                      color: _network == networkChoices[i]
+                                          ? colors.ink
+                                          : colors.inkSecondary,
+                                      fontWeight: _network == networkChoices[i]
+                                          ? FontWeight.w500
+                                          : FontWeight.w400,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
         ],
