@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:home_widget/home_widget.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/catalogue_store.dart';
@@ -8,6 +9,7 @@ import '../data/categoriser_loader.dart';
 import '../data/db.dart';
 import '../data/platform/background.dart';
 import '../data/platform/notifications.dart';
+import '../data/platform/widget_data.dart';
 import '../data/real_repository.dart';
 import '../ui/providers.dart';
 import 'router.dart';
@@ -23,10 +25,19 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap() async {
   final notifier = AlertNotifier();
   // A notification tap opens its screen; a first launch (no cards) opens onboarding.
   final firstRun = (await repo.watchCards().first).isEmpty;
+  final fromWidget = widgetRoute(
+    await HomeWidget.initiallyLaunchedFromHomeWidget(),
+  );
   final router = buildRouter(
     initialLocation:
-        await notifier.launchLink() ?? (firstRun ? Routes.onboarding : null),
+        await notifier.launchLink() ??
+        (firstRun ? Routes.onboarding : fromWidget),
   );
+  // A widget tap while the app is running.
+  HomeWidget.widgetClicked.listen((uri) {
+    final route = widgetRoute(uri);
+    if (route != null) router.go(route);
+  });
 
   await notifier.init(onTap: router.go);
   unawaited(notifier.requestPermission());

@@ -61,3 +61,11 @@ Future<void> writeWidget(WidgetSnapshot s, DateTime now) async {
     }
   }
 }
+
+/// Where a widget tap should land: clutch://scan, clutch://pay, clutch://home.
+String? widgetRoute(Uri? uri) => switch (uri?.host) {
+  'scan' => '/scan',
+  'pay' => '/pay',
+  'home' => '/',
+  _ => null,
+};
