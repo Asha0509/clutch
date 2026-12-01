@@ -406,6 +406,7 @@ class Offer {
     required this.validTo,
     required this.source,
     this.cardIds = const [],
+    this.excludedCardIds = const [],
     this.networks = const [],
     this.rateBp,
     this.flatPaise,
@@ -426,6 +427,9 @@ class Offer {
 
   /// Empty = every card of [bank] with [instrument].
   final List<String> cardIds;
+
+  /// Cards of [bank] the offer leaves out ("all SBI cards except Cashback").
+  final List<String> excludedCardIds;
   final List<CardNetwork> networks;
 
   /// Merchant id from [Catalogue.merchants].
@@ -461,6 +465,7 @@ class Offer {
       title: j['title'] as String,
       instrument: _enum(OfferInstrument.values, eligible['instrument']),
       cardIds: _strings(eligible['card_ids']),
+      excludedCardIds: _strings(eligible['excluded_card_ids']),
       networks: _strings(
         eligible['networks'],
       ).map(CardNetwork.values.byName).toList(),

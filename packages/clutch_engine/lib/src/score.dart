@@ -333,6 +333,7 @@ bool offerApplies(
       m.kind == MethodKind.creditCard &&
           !onUpi &&
           (o.cardIds.isEmpty || o.cardIds.contains(m.card!.catalogueCardId)) &&
+          !o.excludedCardIds.contains(m.card!.catalogueCardId) &&
           (o.networks.isEmpty || o.networks.contains(m.card!.network)),
     OfferInstrument.debit => m.kind == MethodKind.debitCard && !onUpi,
     OfferInstrument.netBanking => m.kind == MethodKind.netBanking,

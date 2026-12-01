@@ -106,4 +106,15 @@ void main() {
     );
     expect(t.offerValue, rupees(120));
   });
+
+  test('an offer can leave out one card of the bank', () {
+    final c = catalogue((j) {
+      final o = (j['offers'] as List)[0] as Map<String, dynamic>;
+      o['eligible'] = {
+        'instrument': 'credit',
+        'excluded_card_ids': ['testbank-cashback'],
+      };
+    });
+    expect(termsFor(cashback(), buy(20000, croma), c: c).offerValue, 0);
+  });
 }

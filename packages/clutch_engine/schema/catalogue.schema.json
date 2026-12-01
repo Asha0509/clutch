@@ -205,6 +205,7 @@
           "properties": {
             "instrument": { "enum": ["credit", "debit", "net_banking", "upi", "any"] },
             "card_ids": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+            "excluded_card_ids": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "Cards of this bank the offer leaves out." },
             "networks": { "type": "array", "items": { "$ref": "#/$defs/network" } }
           }
         },
