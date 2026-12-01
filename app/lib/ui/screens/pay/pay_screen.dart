@@ -1,4 +1,5 @@
 import 'package:clutch_contract/clutch_contract.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,6 +34,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
   late int _amountPaise = widget.initialAmountPaise;
   late Merchant? _merchant = widget.initialMerchant;
   late PayChannel _channel = widget.initialChannel;
+  bool _isInternational = false;
 
   Recommendation? _recommendation;
   bool _loading = false;
@@ -56,6 +58,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
       merchant: merchant,
       channel: _channel,
       at: ref.read(clockProvider)(),
+      isInternational: _isInternational,
     );
   }
 
@@ -147,6 +150,51 @@ class _PayScreenState extends ConsumerState<PayScreen> {
       onConfirm: (option) =>
           repo.confirmPayment(purchase, methodId: option.methodId),
     );
+  }
+
+  Future<void> _openUpiApp() async {
+    final merchant = _merchant;
+    if (merchant == null || _amountPaise <= 0) return;
+    final repo = ref.read(clutchRepositoryProvider);
+    final opened = await repo.openPayApp(merchant, _amountPaise);
+    if (!mounted || opened) return;
+    final upiId = merchant.upiId;
+    if (upiId != null && upiId.isNotEmpty) {
+      Clipboard.setData(ClipboardData(text: upiId));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No UPI app opened. Copied $upiId')),
+      );
+    }
+  }
+
+  Future<void> _confirmCategory() async {
+    final merchant = _merchant;
+    if (merchant == null) return;
+    final picked = await showModalBottomSheet<SpendCategory>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => _CategoryPickerSheet(
+        current: merchant.category,
+        labelOf: _categoryLabel,
+      ),
+    );
+    if (picked == null || !mounted) return;
+    final repo = ref.read(clutchRepositoryProvider);
+    await repo.setMerchantCategory(merchant, picked);
+    if (!mounted) return;
+    setState(() {
+      _merchant = Merchant(
+        name: merchant.name,
+        category: picked,
+        upiId: merchant.upiId,
+        mcc: merchant.mcc,
+        confidence: 1.0,
+        isPerson: merchant.isPerson,
+        qrAmountPaise: merchant.qrAmountPaise,
+      );
+    });
+    _loadRecommendation();
   }
 
   String _channelLabel(PayChannel channel) => switch (channel) {
@@ -276,6 +324,46 @@ class _PayScreenState extends ConsumerState<PayScreen> {
             ),
           ),
           const Divider(),
+          if (merchant != null &&
+              !merchant.isPerson &&
+              merchant.confidence < 0.7) ...[
+            InkWell(
+              onTap: _confirmCategory,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: Space.touch),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Space.screen,
+                    vertical: Space.item,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: Space.xs,
+                        height: Space.xs,
+                        decoration: BoxDecoration(
+                          color: colors.warning,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: Space.item),
+                      Expanded(
+                        child: Text(
+                          'Confirm category · ${_categoryLabel(merchant.category)}',
+                          style: type.caption.copyWith(color: colors.ink),
+                        ),
+                      ),
+                      Text(
+                        'Change',
+                        style: type.section.copyWith(color: colors.ink),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const Divider(),
+          ],
           Padding(
             padding: const EdgeInsets.fromLTRB(
               Space.screen,
@@ -287,7 +375,10 @@ class _PayScreenState extends ConsumerState<PayScreen> {
               selected: _channel,
               labelOf: _channelLabel,
               onChanged: (channel) {
-                setState(() => _channel = channel);
+                setState(() {
+                  _channel = channel;
+                  if (_channel == PayChannel.upiQr) _isInternational = false;
+                });
                 _loadRecommendation();
               },
             ),
@@ -339,6 +430,27 @@ class _PayScreenState extends ConsumerState<PayScreen> {
               const Divider(),
             ],
           ],
+          if (merchant != null &&
+              !merchant.isPerson &&
+              _channel != PayChannel.upiQr) ...[
+            const SizedBox(height: Space.md),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+              child: CheckboxListTile(
+                dense: true,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(
+                  'Foreign currency / international merchant',
+                  style: type.caption.copyWith(color: colors.inkSecondary),
+                ),
+                value: _isInternational,
+                onChanged: (v) {
+                  setState(() => _isInternational = v ?? false);
+                  _loadRecommendation();
+                },
+              ),
+            ),
+          ],
         ],
       ),
       bottomNavigationBar: SafeArea(
@@ -351,15 +463,28 @@ class _PayScreenState extends ConsumerState<PayScreen> {
             ),
           ),
           padding: const EdgeInsets.all(Space.md),
-          child: FilledButton(
-            onPressed: canConfirm ? () => _openConfirm() : null,
-            child: Text(
-              canConfirm
-                  ? 'Paid with ${rec.best.label}'
-                  : merchant == null
-                  ? 'Choose a store to continue'
-                  : 'Enter amount to continue',
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (merchant?.upiId != null && _amountPaise > 0) ...[
+                OutlinedButton(
+                  onPressed: _openUpiApp,
+                  child: const Text('Pay in UPI app'),
+                ),
+                const SizedBox(height: Space.tight),
+              ],
+              FilledButton(
+                onPressed: canConfirm ? () => _openConfirm() : null,
+                child: Text(
+                  canConfirm
+                      ? 'Paid with ${rec.best.label}'
+                      : merchant == null
+                      ? 'Choose a store to continue'
+                      : 'Enter amount to continue',
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -666,6 +791,67 @@ class _MerchantPickerSheetState extends State<_MerchantPickerSheet> {
                   upiId: 'ravi.k@okaxis',
                   isPerson: true,
                 ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryPickerSheet extends StatelessWidget {
+  const _CategoryPickerSheet({required this.current, required this.labelOf});
+
+  final SpendCategory current;
+  final String Function(SpendCategory) labelOf;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.type;
+    return SafeArea(
+      top: false,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Space.screen,
+                Space.xs,
+                Space.tight,
+                Space.xs,
+              ),
+              child: Row(
+                children: [
+                  Expanded(child: Text('Choose category', style: type.title)),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    tooltip: 'Close',
+                    icon: const Icon(ClutchIcons.close),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(),
+            Expanded(
+              child: ListView.separated(
+                itemCount: SpendCategory.values.length,
+                separatorBuilder: (_, _) => const Divider(),
+                itemBuilder: (context, index) {
+                  final cat = SpendCategory.values[index];
+                  return ListTile(
+                    title: Text(labelOf(cat)),
+                    trailing: cat == current
+                        ? const Icon(ClutchIcons.check)
+                        : null,
+                    onTap: () => Navigator.of(context).pop(cat),
+                  );
+                },
               ),
             ),
           ],

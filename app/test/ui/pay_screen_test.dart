@@ -25,8 +25,13 @@ class _FailingRepo extends FakeClutchRepository {
 class _NoteRepo extends FakeClutchRepository {
   _NoteRepo() : super(now: fixedTestNow);
 
+  Purchase? lastPurchase;
+  SpendCategory? savedCategory;
+  bool openPayAppCalled = false;
+
   @override
   Future<Recommendation> recommend(Purchase purchase) async {
+    lastPurchase = purchase;
     final base = await super.recommend(purchase);
     return Recommendation(
       best: base.best,
@@ -36,6 +41,20 @@ class _NoteRepo extends FakeClutchRepository {
       sources: base.sources,
       note: 'Rewards likely: the bank may see a different merchant code.',
     );
+  }
+
+  @override
+  Future<void> setMerchantCategory(
+    Merchant merchant,
+    SpendCategory category,
+  ) async {
+    savedCategory = category;
+  }
+
+  @override
+  Future<bool> openPayApp(Merchant merchant, int amountPaise) async {
+    openPayAppCalled = true;
+    return false;
   }
 }
 
@@ -101,6 +120,91 @@ void main() {
       find.text('Rewards likely: the bank may see a different merchant code.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('PayScreen confirms low-confidence category and saves it', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    final repo = _NoteRepo();
+    await tester.pumpWidget(
+      buildTestApp(
+        repository: repo,
+        child: PayScreen(
+          initialAmountPaise: rupees(1200),
+          initialMerchant: const Merchant(
+            name: 'Local Cafe',
+            category: SpendCategory.other,
+            confidence: 0.4,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Confirm category · Other'), findsOneWidget);
+    await tester.tap(find.text('Confirm category · Other'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dining'));
+    await tester.pumpAndSettle();
+
+    expect(repo.savedCategory, SpendCategory.dining);
+  });
+
+  testWidgets('PayScreen UPI handoff copies UPI ID if no app opens', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    final repo = _NoteRepo();
+    await tester.pumpWidget(
+      buildTestApp(
+        repository: repo,
+        child: PayScreen(
+          initialAmountPaise: rupees(1200),
+          initialChannel: PayChannel.upiQr,
+          initialMerchant: const Merchant(
+            name: 'Croma',
+            category: SpendCategory.electronics,
+            upiId: 'croma.retail@hdfcbank',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Pay in UPI app'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(repo.openPayAppCalled, isTrue);
+    expect(find.textContaining('Copied croma.retail@hdfcbank'), findsOneWidget);
+  });
+
+  testWidgets('PayScreen passes isInternational toggle to recommend', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    final repo = _NoteRepo();
+    await tester.pumpWidget(
+      buildTestApp(
+        repository: repo,
+        child: PayScreen(
+          initialMerchant: _croma,
+          initialAmountPaise: rupees(24999),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Foreign currency / international merchant'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Foreign currency / international merchant'));
+    await tester.pumpAndSettle();
+
+    expect(repo.lastPurchase?.isInternational, isTrue);
   });
 
   testWidgets('PayScreen empty amount state disables CTA', (tester) async {
