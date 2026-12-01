@@ -1,9 +1,0 @@
-[
-  {"id": "myntra", "names": ["Myntra"], "category": "fashion"},
-  {"id": "flipkart", "names": ["Flipkart"], "category": "electronics"},
-  {"id": "cleartrip", "names": ["Cleartrip"], "category": "travel"},
-  {"id": "swiggy", "names": ["Swiggy"], "category": "dining"},
-  {"id": "uber", "names": ["Uber"], "category": "travel"},
-  {"id": "pvr", "names": ["PVR", "PVR INOX"], "category": "entertainment"},
-  {"id": "fitpass", "names": ["FITPASS", "Stoga by FITPASS"], "category": "other"}
-]

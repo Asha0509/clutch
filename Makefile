@@ -1,4 +1,4 @@
-.PHONY: check format analyze test preview run sync-ui sync-main catalogue extract
+.PHONY: check format analyze test preview run sync-ui sync-main catalogue extract schema
 
 PKGS := packages/clutch_contract packages/clutch_engine
 
@@ -15,7 +15,6 @@ test:
 	@for p in $(PKGS); do (cd $$p && dart test) || exit 1; done
 	cd app && if [ -d test ]; then flutter test; fi
 	cd pipeline && uv run -q --with pytest python -I -m pytest -q test_extract.py
-	cd pipeline/clutch-data && uv run -q --group dev pytest -q
 
 # UI on Chrome with fake data (Antigravity's fast visual loop)
 preview:
@@ -36,9 +35,15 @@ sync-main:
 	git fetch origin
 	git merge origin/main -m "merge: main into ui/main"
 
-# Build catalogue.json from pipeline/catalogue and copy it into the app's seed
+# The catalogue lives in the public clutch-data repo (checked out next to this one).
+# Pull it, build it, and ship it as the app's seed catalogue.
 catalogue:
-	python3 pipeline/build_catalogue.py --seed
+	cd ../clutch-data && git pull -q && uv run -q python tools/build_catalogue.py
+	cp ../clutch-data/catalogue.json app/lib/data/seed/catalogue.json
+
+# The engine owns the schema; clutch-data keeps a copy for its validators.
+schema:
+	cp packages/clutch_engine/schema/catalogue.schema.json ../clutch-data/schema/
 
 # Local LLM extraction of changed bank pages into a clutch-data PR (Ollama on the Windows host)
 extract:
