@@ -45,6 +45,13 @@ abstract interface class ClutchRepository {
   Future<List<OfferSummary>> offers({String? query});
   Stream<InsightsSummary> watchInsights(Period period);
 
+  // Settings and pilot
+  /// Counts only, for "Share my pilot stats".
+  Future<PilotStats> pilotStats();
+
+  /// "Delete everything": cards, accounts, payments and preferences.
+  Future<void> deleteAllData();
+
   // Data freshness, shown in Settings and on every suggestion
   Future<({String version, DateTime fetchedAt})> catalogueInfo();
 }

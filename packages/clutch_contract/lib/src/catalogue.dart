@@ -46,6 +46,7 @@ class EarnMatch {
     this.mccs = const [],
     this.channels = const [],
     this.isDefault = false,
+    this.international,
   });
 
   /// Merchant ids from [Catalogue.merchants].
@@ -55,6 +56,10 @@ class EarnMatch {
   final List<PayChannel> channels;
   final bool isDefault;
 
+  /// true: only payments abroad / in foreign currency; false: only domestic;
+  /// null: either.
+  final bool? international;
+
   factory EarnMatch.fromJson(Map<String, dynamic> j) => EarnMatch(
     merchants: _strings(j['merchants']),
     categories: _strings(
@@ -63,6 +68,7 @@ class EarnMatch {
     mccs: _strings(j['mccs']),
     channels: _strings(j['channels']).map(_payChannel).toList(),
     isDefault: j['default'] as bool? ?? false,
+    international: j['international'] as bool?,
   );
 }
 
@@ -400,6 +406,7 @@ class Offer {
     required this.validTo,
     required this.source,
     this.cardIds = const [],
+    this.excludedCardIds = const [],
     this.networks = const [],
     this.rateBp,
     this.flatPaise,
@@ -420,6 +427,9 @@ class Offer {
 
   /// Empty = every card of [bank] with [instrument].
   final List<String> cardIds;
+
+  /// Cards of [bank] the offer leaves out ("all SBI cards except Cashback").
+  final List<String> excludedCardIds;
   final List<CardNetwork> networks;
 
   /// Merchant id from [Catalogue.merchants].
@@ -455,6 +465,7 @@ class Offer {
       title: j['title'] as String,
       instrument: _enum(OfferInstrument.values, eligible['instrument']),
       cardIds: _strings(eligible['card_ids']),
+      excludedCardIds: _strings(eligible['excluded_card_ids']),
       networks: _strings(
         eligible['networks'],
       ).map(CardNetwork.values.byName).toList(),

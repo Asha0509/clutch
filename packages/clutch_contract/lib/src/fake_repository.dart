@@ -418,6 +418,20 @@ class FakeClutchRepository implements ClutchRepository {
   );
 
   @override
+  Future<PilotStats> pilotStats() async => PilotStats(
+    checksLast7Days: 9,
+    suggestionsShown: 41,
+    paymentsConfirmed: 23,
+    suggestionsFollowed: 19,
+    cards: _cards.length,
+    daysActive: 17,
+    firstUsedOn: _now.subtract(const Duration(days: 24)),
+  );
+
+  @override
+  Future<void> deleteAllData() async {}
+
+  @override
   Future<({String version, DateTime fetchedAt})> catalogueInfo() async => (
     version: '2026.12.02-1',
     fetchedAt: _now.subtract(const Duration(hours: 2)),

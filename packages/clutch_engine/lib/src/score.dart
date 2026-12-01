@@ -107,9 +107,12 @@ EarnRule? matchingRule(CatalogueCard c, Purchase p, String? merchantId) => c
 bool ruleMatches(EarnRule r, Purchase p, String? merchantId) {
   final m = r.match;
   if (!_channelMatches(m.channels, p.channel)) return false;
+  if (m.international != null && m.international != p.isInternational) {
+    return false;
+  }
   if (m.isDefault) return true;
   if (m.merchants.isEmpty && m.categories.isEmpty && m.mccs.isEmpty) {
-    return m.channels.isNotEmpty;
+    return m.channels.isNotEmpty || m.international != null;
   }
   return (merchantId != null && m.merchants.contains(merchantId)) ||
       m.categories.contains(p.merchant.category) ||
@@ -295,6 +298,18 @@ int offerValue(Offer o, int amount) {
   return min(raw, min(o.maxPaise ?? raw, amount));
 }
 
+/// "HDFC Bank", "hdfc", "HDFC Bank Ltd." → "hdfc"; "SBI Card" → "sbi".
+String bankKey(String name) => name
+    .toLowerCase()
+    .replaceAll(RegExp(r'[^a-z0-9 ]'), ' ')
+    .split(RegExp(r'\s+'))
+    .where(
+      (w) =>
+          w.isNotEmpty &&
+          !const {'bank', 'card', 'cards', 'ltd', 'limited'}.contains(w),
+    )
+    .join(' ');
+
 bool _inStore(PayChannel ch) =>
     ch == PayChannel.upiQr || ch == PayChannel.cardTap;
 
@@ -311,13 +326,14 @@ bool offerApplies(
       ? OfferChannel.inStore
       : OfferChannel.online;
   if (!o.channels.contains(channel)) return false;
-  if (o.bank.toLowerCase() != m.bank.toLowerCase()) return false;
+  if (bankKey(o.bank) != bankKey(m.bank)) return false;
   final onUpi = p.channel == PayChannel.upiQr;
   final instrumentOk = switch (o.instrument) {
     OfferInstrument.credit =>
       m.kind == MethodKind.creditCard &&
           !onUpi &&
           (o.cardIds.isEmpty || o.cardIds.contains(m.card!.catalogueCardId)) &&
+          !o.excludedCardIds.contains(m.card!.catalogueCardId) &&
           (o.networks.isEmpty || o.networks.contains(m.card!.network)),
     OfferInstrument.debit => m.kind == MethodKind.debitCard && !onUpi,
     OfferInstrument.netBanking => m.kind == MethodKind.netBanking,

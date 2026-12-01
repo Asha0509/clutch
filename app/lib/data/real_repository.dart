@@ -609,6 +609,45 @@ class RealClutchRepository implements ClutchRepository {
   }
 
   @override
+  Future<PilotStats> pilotStats() async {
+    final now = _clock();
+    final shown = await db.select(db.suggestions).get();
+    final paid = await db.select(db.payments).get();
+    final cards = await db.select(db.cards).get();
+    final weekAgo = now.subtract(const Duration(days: 7));
+    final days = {for (final s in shown) dateOnly(s.at)};
+    return PilotStats(
+      checksLast7Days: shown.where((s) => !s.at.isBefore(weekAgo)).length,
+      suggestionsShown: shown.length,
+      paymentsConfirmed: paid.length,
+      // Followed = paid with a method worth as much as the best one.
+      suggestionsFollowed: paid
+          .where((p) => p.usedValuePaise >= p.bestValuePaise)
+          .length,
+      cards: cards.length,
+      daysActive: days.length,
+      firstUsedOn: days.isEmpty
+          ? null
+          : days.reduce((a, b) => a.isBefore(b) ? a : b),
+    );
+  }
+
+  /// Keeps the cached catalogue: it is public data, not the user's.
+  @override
+  Future<void> deleteAllData() => db.transaction(() async {
+    for (final t in <TableInfo<Table, dynamic>>[
+      db.cards,
+      db.accounts,
+      db.payments,
+      db.suggestions,
+      db.merchantOverrides,
+      db.seenAlerts,
+    ]) {
+      await db.delete(t).go();
+    }
+  });
+
+  @override
   Future<({String version, DateTime fetchedAt})> catalogueInfo() =>
       catalogue.info();
 

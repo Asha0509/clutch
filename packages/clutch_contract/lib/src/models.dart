@@ -461,3 +461,45 @@ class WidgetSnapshot {
   final String? topAlertTitle;
   final DateTime updatedAt;
 }
+
+/// Counts for the pilot ("Share my pilot stats"). No merchants, no amounts.
+class PilotStats {
+  const PilotStats({
+    required this.checksLast7Days,
+    required this.suggestionsShown,
+    required this.paymentsConfirmed,
+    required this.suggestionsFollowed,
+    required this.cards,
+    required this.daysActive,
+    this.firstUsedOn,
+  });
+
+  /// Suggestions shown in the last 7 days (pass mark: 3+ a week).
+  final int checksLast7Days;
+  final int suggestionsShown;
+  final int paymentsConfirmed;
+
+  /// Confirmed payments made with the suggested method.
+  final int suggestionsFollowed;
+  final int cards;
+
+  /// Distinct days with at least one suggestion.
+  final int daysActive;
+  final DateTime? firstUsedOn;
+
+  double get followRate =>
+      paymentsConfirmed == 0 ? 0 : suggestionsFollowed / paymentsConfirmed;
+
+  /// The text the user shares (WhatsApp / Google Form).
+  String get shareText => [
+    'Clutch pilot stats',
+    'Checks in the last 7 days: $checksLast7Days',
+    'Suggestions shown: $suggestionsShown',
+    'Payments confirmed: $paymentsConfirmed',
+    'Followed the suggestion: $suggestionsFollowed',
+    'Cards added: $cards',
+    'Days active: $daysActive',
+    if (firstUsedOn != null)
+      'First used: ${firstUsedOn!.toIso8601String().substring(0, 10)}',
+  ].join('\n');
+}
