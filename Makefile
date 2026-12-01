@@ -13,7 +13,9 @@ analyze:
 
 test:
 	@for p in $(PKGS); do (cd $$p && dart test) || exit 1; done
-	cd app && if [ -d test ]; then flutter test; fi
+	# Goldens are rendered on Windows (Antigravity); pixel diffs on Linux are font
+	# rasterisation, not regressions. Antigravity runs them; make check skips them.
+	cd app && if [ -d test ]; then flutter test --exclude-tags golden; fi
 	cd pipeline && uv run -q --with pytest python -I -m pytest -q test_extract.py
 
 # UI on Chrome with fake data (Antigravity's fast visual loop)
@@ -36,9 +38,9 @@ sync-main:
 	git merge origin/main -m "merge: main into ui/main"
 
 # The catalogue lives in the public clutch-data repo (checked out next to this one).
-# Pull it, build it, and ship it as the app's seed catalogue.
+# Ship the version its publish workflow built as the app's seed catalogue.
 catalogue:
-	cd ../clutch-data && git pull -q && uv run -q python tools/build_catalogue.py
+	cd ../clutch-data && git pull -q --ff-only
 	cp ../clutch-data/catalogue.json app/lib/data/seed/catalogue.json
 
 # The engine owns the schema; clutch-data keeps a copy for its validators.

@@ -146,6 +146,17 @@ void main() {
     expect(detail.diffs.single.after, '3%');
   });
 
+  test('a dismissed alert stops showing', () async {
+    final before = await repo.watchAlerts().first;
+    await repo.dismissAlert(before.first.id);
+    final after = await repo.watchAlerts().first;
+    expect(after.map((a) => a.id), isNot(contains(before.first.id)));
+  });
+
+  test('pay handoff needs a UPI ID', () async {
+    expect(await repo.openPayApp(_croma, rupees(100)), isFalse);
+  });
+
   test('new alerts are notified once', () async {
     final first = await repo.takeUnnotifiedAlerts();
     expect(first, isNotEmpty);

@@ -256,6 +256,10 @@ class FakeClutchRepository implements ClutchRepository {
   ) async {}
 
   @override
+  Future<bool> openPayApp(Merchant merchant, int amountPaise) async =>
+      merchant.upiId != null;
+
+  @override
   Stream<List<UserCard>> watchCards() =>
       Stream.value(List.unmodifiable(_cards));
 
@@ -329,6 +333,9 @@ class FakeClutchRepository implements ClutchRepository {
 
   @override
   Stream<List<ClutchAlert>> watchAlerts() => Stream.value(_alerts);
+
+  @override
+  Future<void> dismissAlert(String alertId) async {}
 
   @override
   Future<BankChange> bankChange(String id) async => BankChange(

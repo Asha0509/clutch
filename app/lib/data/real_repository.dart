@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 
 import 'catalogue_store.dart';
 import 'db.dart';
+import 'platform/upi_handoff.dart';
 
 /// The shipped repository: drift for state, the engine for every rupee.
 class RealClutchRepository implements ClutchRepository {
@@ -251,6 +252,13 @@ class RealClutchRepository implements ClutchRepository {
             ),
           );
 
+  /// Tries with the amount first; some UPI apps reject an unsigned merchant
+  /// intent that carries one, so retry with the payee only.
+  @override
+  Future<bool> openPayApp(Merchant merchant, int amountPaise) async =>
+      await openUpiApp(merchant, amountPaise) ||
+      await openUpiApp(merchant, amountPaise, withAmount: false);
+
   // --- Cards and accounts ---
 
   @override
@@ -470,7 +478,7 @@ class RealClutchRepository implements ClutchRepository {
     return fresh;
   }
 
-  /// Marks an alert as handled so it stops showing.
+  @override
   Future<void> dismissAlert(String id) => db
       .into(db.seenAlerts)
       .insertOnConflictUpdate(

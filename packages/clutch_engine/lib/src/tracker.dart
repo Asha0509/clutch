@@ -37,15 +37,11 @@ Earned earnedBy(
   Wallet w,
   Catalogue c,
 ) {
-  final rule = rules.earn
-      .where(
-        (r) => ruleMatches(
-          r,
-          pay.purchase,
-          merchantIdOf(c, pay.purchase.merchant),
-        ),
-      )
-      .firstOrNull;
+  final rule = matchingRule(
+    rules,
+    pay.purchase,
+    merchantIdOf(c, pay.purchase.merchant),
+  );
   final cap = rules.cap(rule?.capId);
   return earn(
     rules,

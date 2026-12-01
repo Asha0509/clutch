@@ -24,6 +24,10 @@ enum CapPeriod { statementCycle, calendarMonth, quarter, year, perTransaction }
 
 enum MilestonePeriod { statementCycle, calendarMonth, quarter, year, feeYear }
 
+enum SurchargePeriod { statementCycle, calendarMonth }
+
+enum SurchargeBasis { all, excess }
+
 enum OfferInstrument { credit, debit, netBanking, upi, any }
 
 enum OfferBenefitType { instantPct, instantFlat, cashbackPct, cashbackFlat }
@@ -75,6 +79,8 @@ class EarnRule {
     this.perPaise,
     this.capId,
     this.source,
+    this.minTxnPaise,
+    this.ignoresExclusions = false,
   });
 
   final EarnMatch match;
@@ -84,6 +90,14 @@ class EarnRule {
   final int? perPaise;
   final String? capId;
   final SourceRef? source;
+
+  /// This rule only applies from this amount (e.g. 10% on Swiggy from ₹249);
+  /// below it, the next matching rule applies.
+  final int? minTxnPaise;
+
+  /// The bank says this rule earns even on codes it otherwise excludes
+  /// (e.g. 5% on bills paid through Google Pay).
+  final bool ignoresExclusions;
 
   bool get isPoints => points != null;
 
@@ -95,6 +109,8 @@ class EarnRule {
     perPaise: _paise(j['per_inr']),
     capId: j['cap_id'] as String?,
     source: _source(j['source']),
+    minTxnPaise: _paise(j['min_txn_inr']),
+    ignoresExclusions: j['ignores_exclusions'] as bool? ?? false,
   );
 }
 
@@ -182,9 +198,16 @@ class Surcharge {
     required this.label,
     this.minTxnPaise,
     this.source,
+    this.flatPaise,
+    this.maxPaise,
+    this.periodThresholdPaise,
+    this.thresholdPeriod = SurchargePeriod.statementCycle,
+    this.basis = SurchargeBasis.all,
   });
 
   final List<String> mccs;
+
+  /// 0 when the fee is flat ([flatPaise]).
   final int rateBp;
   final String label;
 
@@ -192,12 +215,34 @@ class Surcharge {
   final int? minTxnPaise;
   final SourceRef? source;
 
+  /// A flat fee per payment instead of a percentage (e.g. ₹199 on rent).
+  final int? flatPaise;
+
+  /// Most the fee can be (e.g. capped at ₹3,000).
+  final int? maxPaise;
+
+  /// Applies once spend on these codes in [thresholdPeriod] passes this.
+  final int? periodThresholdPaise;
+  final SurchargePeriod thresholdPeriod;
+
+  /// Once past the threshold, the fee is on all of it or only the excess.
+  final SurchargeBasis basis;
+
   factory Surcharge.fromJson(Map<String, dynamic> j) => Surcharge(
     mccs: _strings(j['mccs']),
-    rateBp: _bp(j['pct'])!,
+    rateBp: _bp(j['pct']) ?? 0,
     label: j['label'] as String,
     minTxnPaise: _paise(j['min_txn_inr']),
     source: _source(j['source']),
+    flatPaise: _paise(j['flat_inr']),
+    maxPaise: _paise(j['max_inr']),
+    periodThresholdPaise: _paise(j['period_threshold_inr']),
+    thresholdPeriod: j['threshold_period'] == null
+        ? SurchargePeriod.statementCycle
+        : _enum(SurchargePeriod.values, j['threshold_period']),
+    basis: j['basis'] == null
+        ? SurchargeBasis.all
+        : _enum(SurchargeBasis.values, j['basis']),
   );
 }
 

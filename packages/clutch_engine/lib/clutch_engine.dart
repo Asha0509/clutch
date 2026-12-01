@@ -18,6 +18,8 @@ export 'src/score.dart'
         score,
         earn,
         spendIn,
+        matchingRule,
+        surchargeFee,
         pointValue,
         merchantIdOf,
         pctLabel;
