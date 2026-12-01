@@ -1,0 +1,157 @@
+import 'package:clutch/ui/screens/pay/confirm_sheet.dart';
+import 'package:clutch/ui/screens/pay/pay_screen.dart';
+import 'package:clutch_contract/clutch_contract.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'test_helpers.dart';
+
+class _FailingRepo extends FakeClutchRepository {
+  _FailingRepo() : super(now: fixedTestNow);
+
+  @override
+  Future<Recommendation> recommend(Purchase purchase) async {
+    throw Exception('offline');
+  }
+}
+
+void main() {
+  setUpAll(loadBundledFonts);
+
+  testWidgets(
+    'PayScreen renders loaded recommendation and opens WorkingSheet',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+      await tester.pumpWidget(buildTestApp(child: const PayScreen()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pay'), findsOneWidget);
+      expect(find.text('Use HDFC Millennia · 4321'), findsOneWidget);
+      expect(find.text('Other options'), findsOneWidget);
+      expect(find.text('SBI SimplyCLICK · 8810'), findsOneWidget);
+      expect(find.text('Axis ACE · 2207'), findsOneWidget);
+      expect(find.text('Paid with HDFC Millennia'), findsOneWidget);
+
+      await tester.tap(find.text('How we worked this out'));
+      await tester.pumpAndSettle();
+      expect(find.text('Total value'), findsOneWidget);
+    },
+  );
+
+  testWidgets('PayScreen empty amount state disables CTA', (tester) async {
+    await setViewport(tester, const Size(390, 844));
+    await tester.pumpWidget(
+      buildTestApp(child: const PayScreen(initialAmountPaise: 0)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enter an amount'), findsOneWidget);
+    expect(find.text('Enter amount to continue'), findsOneWidget);
+  });
+
+  testWidgets('PayScreen personal UPI state explains credit card block', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    await tester.pumpWidget(
+      buildTestApp(
+        child: const PayScreen(
+          initialMerchant: Merchant(
+            name: 'Ravi Kumar',
+            category: SpendCategory.other,
+            upiId: 'ravi.k@okaxis',
+            isPerson: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pay from your bank account'), findsOneWidget);
+    expect(find.textContaining('personal UPI IDs'), findsOneWidget);
+  });
+
+  testWidgets('PayScreen error state offers retry', (tester) async {
+    await setViewport(tester, const Size(390, 844));
+    await tester.pumpWidget(
+      buildTestApp(repository: _FailingRepo(), child: const PayScreen()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Could not check cards'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+  });
+
+  testWidgets('PayScreen works at 360dp with font scale 1.3 without overflow', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(360, 800));
+    await tester.pumpWidget(
+      buildTestApp(textScale: 1.3, child: const PayScreen()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Use HDFC Millennia · 4321'), findsOneWidget);
+  });
+
+  testWidgets('ConfirmSheet confirms payment and shows recorded state', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    await tester.pumpWidget(buildTestApp(child: const PayScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Paid with HDFC Millennia'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Confirm payment'), findsOneWidget);
+    expect(find.byType(ConfirmSheet), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ConfirmSheet),
+        matching: find.text('Paid with HDFC Millennia'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Payment recorded'), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
+  });
+
+  for (final size in const [Size(390, 844), Size(360, 800)]) {
+    for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
+      final label = '${size.width.toInt()}x${size.height.toInt()}_${mode.name}';
+
+      testWidgets('PayScreen golden $label', (tester) async {
+        await setViewport(tester, size);
+        await tester.pumpWidget(
+          buildTestApp(themeMode: mode, child: const PayScreen()),
+        );
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/pay_$label.png'),
+        );
+      });
+
+      testWidgets('ConfirmSheet golden $label', (tester) async {
+        await setViewport(tester, size);
+        await tester.pumpWidget(
+          buildTestApp(themeMode: mode, child: const PayScreen()),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Paid with HDFC Millennia'));
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/confirm_$label.png'),
+        );
+      });
+    }
+  }
+}
