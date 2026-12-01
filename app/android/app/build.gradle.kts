@@ -16,7 +16,7 @@ if (hasReleaseKeystore) {
 
 android {
     namespace = "in.clutchapp.clutch"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
