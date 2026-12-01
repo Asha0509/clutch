@@ -145,4 +145,16 @@ void main() {
       );
     },
   );
+
+  test('a rule can value its points differently (two currencies)', () {
+    // RuPay Points default: 2 pts per ₹150 at the card's ₹0.25 → ₹1,500 = 20 pts = ₹5.
+    // With this rule's own ₹0.10: 20 × ₹0.10 = ₹2.
+    final c = catalogue((j) {
+      final card = (j['cards'] as List)[1] as Map<String, dynamic>;
+      ((card['earn'] as List).last as Map<String, dynamic>)['point_value_inr'] =
+          0.10;
+    });
+    expect(termsFor(rupayPoints(), buy(1500, grocer)).rewards, rupees(5));
+    expect(termsFor(rupayPoints(), buy(1500, grocer), c: c).rewards, rupees(2));
+  });
 }

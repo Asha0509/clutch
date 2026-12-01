@@ -87,7 +87,7 @@ int ruleUnits(EarnRule r, int amountPaise) => r.isPoints
     : amountPaise * (r.rateBp ?? 0) ~/ 10000;
 
 int unitValue(EarnRule r, int units, int pointValuePaise) =>
-    r.isPoints ? units * pointValuePaise : units;
+    r.isPoints ? units * (r.pointValuePaise ?? pointValuePaise) : units;
 
 /// Cashback in whole rupees, rounded down, for banks that credit it that way.
 int _rounded(CatalogueCard c, EarnRule r, int units) =>

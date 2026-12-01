@@ -102,6 +102,7 @@ class EarnRule {
     this.ignoresExclusions = false,
     this.maxTxnPaise,
     this.maxRewardPaise,
+    this.pointValuePaise,
   });
 
   final EarnMatch match;
@@ -129,6 +130,10 @@ class EarnRule {
   /// Most cashback one payment can earn under this rule (e.g. ₹100).
   final int? maxRewardPaise;
 
+  /// ₹ per point for this rule's points when they differ from the card's
+  /// (a card earning two currencies, e.g. Kiwis and YES Bank points).
+  final int? pointValuePaise;
+
   bool get isPoints => points != null;
 
   factory EarnRule.fromJson(Map<String, dynamic> j) => EarnRule(
@@ -143,6 +148,7 @@ class EarnRule {
     ignoresExclusions: j['ignores_exclusions'] as bool? ?? false,
     maxTxnPaise: _paise(j['max_txn_inr']),
     maxRewardPaise: _paise(j['max_reward_inr']),
+    pointValuePaise: _paise(j['point_value_inr']),
   );
 }
 

@@ -88,6 +88,7 @@
         "ignores_exclusions": { "type": "boolean", "description": "The bank says this rule earns even on codes it otherwise excludes." },
         "max_txn_inr": { "$ref": "#/$defs/inr", "description": "This rule applies only up to this amount per payment; above it the next matching rule applies." },
         "max_reward_inr": { "$ref": "#/$defs/inr", "description": "Most cashback one payment can earn under this rule." },
+        "point_value_inr": { "type": "number", "minimum": 0, "description": "₹ per point for this rule when it differs from the card's point_value_inr." },
         "source": { "$ref": "#/$defs/source" }
       },
       "oneOf": [
