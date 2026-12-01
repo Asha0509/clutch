@@ -6,11 +6,18 @@ import 'package:material_ui/material_ui.dart';
 import 'app/router.dart';
 import 'ui/components/gallery_screen.dart';
 import 'ui/providers.dart';
+import 'ui/screens/alerts/alerts_screen.dart';
+import 'ui/screens/alerts/bank_change_screen.dart';
 import 'ui/screens/cards/card_detail_screen.dart';
 import 'ui/screens/cards/renewal_decision_screen.dart';
 import 'ui/screens/home/home_screen.dart';
+import 'ui/screens/insights/insights_screen.dart';
+import 'ui/screens/offers/offer_detail_screen.dart';
+import 'ui/screens/offers/offers_screen.dart';
+import 'ui/screens/onboarding/onboarding_screen.dart';
 import 'ui/screens/pay/pay_screen.dart';
 import 'ui/screens/scan/scan_screen.dart';
+import 'ui/screens/settings/settings_screen.dart';
 import 'ui/screens/stores/store_search_screen.dart';
 import 'ui/screens/wallet/wallet_screen.dart';
 import 'ui/theme/clutch_theme.dart';
@@ -98,12 +105,16 @@ class _ClutchPreviewAppState extends State<ClutchPreviewApp> {
       ),
       GoRoute(
         path: Routes.offers,
-        builder: (context, state) => const _ComingSoonScreen(title: 'Offers'),
+        builder: (context, state) => const OffersScreen(),
       ),
       GoRoute(
         path: '/offers/:id',
-        builder: (context, state) =>
-            const _ComingSoonScreen(title: 'Offer detail'),
+        builder: (context, state) => OfferDetailScreen(
+          offerId: state.pathParameters['id']!,
+          initialOffer: state.extra is OfferSummary
+              ? state.extra! as OfferSummary
+              : null,
+        ),
       ),
       GoRoute(
         path: Routes.wallet,
@@ -111,15 +122,19 @@ class _ClutchPreviewAppState extends State<ClutchPreviewApp> {
       ),
       GoRoute(
         path: Routes.insights,
-        builder: (context, state) => const _ComingSoonScreen(title: 'Insights'),
+        builder: (context, state) => const InsightsScreen(),
       ),
       GoRoute(
         path: Routes.alerts,
-        builder: (context, state) => const _ComingSoonScreen(title: 'Alerts'),
+        builder: (context, state) => const AlertsScreen(),
       ),
       GoRoute(
         path: Routes.settings,
-        builder: (context, state) => const _ComingSoonScreen(title: 'Settings'),
+        builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
         path: '/cards/:id',
@@ -134,7 +149,7 @@ class _ClutchPreviewAppState extends State<ClutchPreviewApp> {
       GoRoute(
         path: '/bank-change/:id',
         builder: (context, state) =>
-            const _ComingSoonScreen(title: 'Bank change'),
+            BankChangeScreen(changeId: state.pathParameters['id']!),
       ),
     ],
   );
@@ -154,26 +169,6 @@ class _ClutchPreviewAppState extends State<ClutchPreviewApp> {
       darkTheme: ClutchTheme.dark,
       themeMode: _themeMode,
       routerConfig: _router,
-    );
-  }
-}
-
-class _ComingSoonScreen extends StatelessWidget {
-  const _ComingSoonScreen({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Padding(
-        padding: const EdgeInsets.all(Space.screen),
-        child: Text(
-          '$title is next in the build order.',
-          style: context.type.body,
-        ),
-      ),
     );
   }
 }

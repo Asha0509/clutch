@@ -1,0 +1,190 @@
+import 'package:clutch/ui/screens/alerts/alerts_screen.dart';
+import 'package:clutch/ui/screens/alerts/bank_change_screen.dart';
+import 'package:clutch/ui/screens/insights/insights_screen.dart';
+import 'package:clutch/ui/screens/offers/offer_detail_screen.dart';
+import 'package:clutch/ui/screens/offers/offers_screen.dart';
+import 'package:clutch/ui/screens/onboarding/onboarding_screen.dart';
+import 'package:clutch/ui/screens/settings/settings_screen.dart';
+import 'package:clutch_contract/clutch_contract.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'test_helpers.dart';
+
+class _TrackingRepo extends FakeClutchRepository {
+  _TrackingRepo() : super(now: fixedTestNow);
+
+  String? dismissedAlertId;
+  bool deletedAll = false;
+
+  @override
+  Future<void> dismissAlert(String alertId) async {
+    dismissedAlertId = alertId;
+  }
+
+  @override
+  Future<void> deleteAllData() async {
+    deletedAll = true;
+  }
+}
+
+void main() {
+  setUpAll(loadBundledFonts);
+
+  testWidgets('OffersScreen lists offers and navigates to detail', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    String? navigated;
+    await tester.pumpWidget(
+      buildTestApp(child: OffersScreen(onNavigate: (l) => navigated = l)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Croma'), findsOneWidget);
+    expect(find.text('Swiggy'), findsOneWidget);
+
+    await tester.tap(find.text('Croma'));
+    expect(navigated, '/offers/o1');
+  });
+
+  testWidgets('OfferDetailScreen shows terms and source', (tester) async {
+    await setViewport(tester, const Size(390, 844));
+    await tester.pumpWidget(
+      buildTestApp(child: const OfferDetailScreen(offerId: 'o1')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Minimum spend'), findsOneWidget);
+    expect(find.text('₹15,000'), findsOneWidget);
+    expect(find.text('HDFC Millennia'), findsOneWidget);
+  });
+
+  testWidgets('InsightsScreen switches period and renders breakdowns', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    await tester.pumpWidget(
+      buildTestApp(child: InsightsScreen(onNavigate: (_) {})),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saved over default card'), findsOneWidget);
+    expect(find.text('₹1,240'), findsOneWidget);
+    expect(find.text('By category'), findsOneWidget);
+
+    await tester.tap(find.text('Quarter'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved over default card'), findsOneWidget);
+  });
+
+  testWidgets('AlertsScreen dismisses alert via repository', (tester) async {
+    await setViewport(tester, const Size(390, 844));
+    final repo = _TrackingRepo();
+    await tester.pumpWidget(
+      buildTestApp(
+        repository: repo,
+        child: AlertsScreen(onNavigate: (_) {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('HDFC is cutting Millennia rewards'), findsOneWidget);
+    await tester.tap(find.text('Dismiss').first);
+    await tester.pumpAndSettle();
+
+    expect(repo.dismissedAlertId, 'a1');
+  });
+
+  testWidgets('BankChangeScreen shows rupee impact, diffs, and actions', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    await tester.pumpWidget(
+      buildTestApp(
+        child: const BankChangeScreen(changeId: 'hdfc-millennia-2027-01'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('−₹640 a year'), findsOneWidget);
+    expect(find.text('What changed'), findsOneWidget);
+    expect(find.text('What you can do'), findsOneWidget);
+    expect(find.text('+₹560 /yr'), findsOneWidget);
+  });
+
+  testWidgets('SettingsScreen shows catalogue version and deletes data', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    final repo = _TrackingRepo();
+    await tester.pumpWidget(
+      buildTestApp(repository: repo, child: const SettingsScreen()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('2026.12.02-1'), findsOneWidget);
+    await tester.tap(find.text('Delete all data'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete everything'));
+    await tester.pumpAndSettle();
+
+    expect(repo.deletedAll, isTrue);
+  });
+
+  testWidgets('OnboardingScreen renders steps and finishes', (tester) async {
+    await setViewport(tester, const Size(390, 844));
+    var finished = false;
+    await tester.pumpWidget(
+      buildTestApp(child: OnboardingScreen(onFinish: () => finished = true)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('1. Add your credit cards'), findsOneWidget);
+    expect(find.text('2. Add a bank account'), findsOneWidget);
+    await tester.tap(find.text('Continue to Home'));
+    expect(finished, isTrue);
+  });
+
+  for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets(
+      'InsightsScreen golden 390x844_${mode.name}',
+      tags: ['golden'],
+      (tester) async {
+        await setViewport(tester, const Size(390, 844));
+        await tester.pumpWidget(
+          buildTestApp(
+            themeMode: mode,
+            child: InsightsScreen(onNavigate: (_) {}),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/insights_390x844_${mode.name}.png'),
+        );
+      },
+    );
+
+    testWidgets(
+      'BankChangeScreen golden 390x844_${mode.name}',
+      tags: ['golden'],
+      (tester) async {
+        await setViewport(tester, const Size(390, 844));
+        await tester.pumpWidget(
+          buildTestApp(
+            themeMode: mode,
+            child: const BankChangeScreen(changeId: 'hdfc-millennia-2027-01'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/bank_change_390x844_${mode.name}.png'),
+        );
+      },
+    );
+  }
+}
