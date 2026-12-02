@@ -1,3 +1,5 @@
+import 'ledger.dart';
+
 // Plain immutable models. Money = int paise. Dates = DateTime (local).
 // Additive changes only: new fields must have defaults.
 
@@ -84,6 +86,9 @@ class BankAccount {
     this.hasDebitCard = true,
     this.upiEnabled = true,
     this.isDefault = false,
+    this.accountLast4,
+    this.debitLast4,
+    this.debitNetwork,
   });
 
   final String id;
@@ -94,6 +99,11 @@ class BankAccount {
   final bool hasDebitCard;
   final bool upiEnabled;
   final bool isDefault;
+
+  /// Last 4 digits only, to match bank SMS ("A/c XX1234"). Never the full number.
+  final String? accountLast4;
+  final String? debitLast4;
+  final CardNetwork? debitNetwork;
 }
 
 /// A card as listed in the catalogue, for the Add card search.
@@ -300,6 +310,7 @@ class ClutchAlert {
     required this.deepLink,
     required this.createdAt,
     this.impactPaisePerYear,
+    this.topic,
   });
 
   final String id;
@@ -312,6 +323,9 @@ class ClutchAlert {
   final String deepLink;
   final DateTime createdAt;
   final int? impactPaisePerYear;
+
+  /// Finer type than [kind] (e.g. statementReady, autopayTomorrow). Null = same as kind.
+  final AlertTopic? topic;
 }
 
 class DashboardSummary {
@@ -398,6 +412,7 @@ class OfferSummary {
     required this.checkedAt,
     this.minSpendPaise,
     this.maxDiscountPaise,
+    this.yourSpendPaise = 0,
   });
 
   final String id;
@@ -410,6 +425,9 @@ class OfferSummary {
   final int? maxDiscountPaise;
   final Uri sourceUrl;
   final DateTime checkedAt;
+
+  /// What the user spent at this merchant in the last 90 days (for ranking).
+  final int yourSpendPaise;
 }
 
 class InsightsSummary {

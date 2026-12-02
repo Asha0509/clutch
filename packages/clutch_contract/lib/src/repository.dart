@@ -1,3 +1,4 @@
+import 'ledger.dart';
 import 'models.dart';
 
 /// Everything the UI may ask for. The UI talks to nothing else.
@@ -73,6 +74,62 @@ abstract interface class ClutchRepository {
 
   /// "Delete everything": cards, accounts, payments and preferences.
   Future<void> deleteAllData();
+
+  // Transactions (SPEC §5)
+  Stream<List<Transaction>> watchTransactions(TransactionQuery query);
+  Future<void> addTransaction(Transaction t);
+
+  /// Edits category, note, excluded, method. A category edit also teaches
+  /// the categoriser for that merchant.
+  Future<void> updateTransaction(Transaction t);
+
+  /// Replaces [transactionId] with parts whose amounts add up to it.
+  Future<void> splitTransaction(String transactionId, List<int> partsPaise);
+  Future<void> deleteTransaction(String transactionId);
+
+  // Spends, subscriptions, autopays
+  Stream<SpendsSummary> watchSpends(DateTime from, DateTime to);
+  Stream<List<Subscription>> watchSubscriptions();
+  Stream<List<Autopay>> watchAutopays();
+
+  // Card detail and benefits
+  Stream<CardDetail> watchCardDetail(String cardId);
+  Future<void> logBenefitUse(String benefitId);
+
+  // Insights: policy changes, offers ranked by your spend, advice
+  Stream<InsightsFeed> watchInsightsFeed();
+
+  // Data sources (SMS, statements)
+  Stream<DataSourceStatus> watchDataSources();
+
+  /// Asks for SMS permission. [SmsAccess.restricted] means the user must
+  /// first allow restricted settings in App info (sideloaded APK).
+  Future<SmsAccess> requestSmsAccess();
+
+  /// Opens App info so the user can allow restricted settings.
+  Future<void> openRestrictedSettings();
+  Stream<ImportProgress> importSmsHistory({int days = 180});
+
+  /// Unparsed bank SMS with digits masked, for the user to share.
+  Future<String> unparsedSmsReport();
+
+  /// Opens the system file picker for a statement PDF. Returns the number of
+  /// transactions added; throws [FormatException] on a wrong password.
+  Future<int> pickAndImportStatement({String? cardId, String? password});
+
+  // Payment confirmation ("Did you pay?")
+  Stream<List<PendingPayment>> watchPendingPayments();
+  Future<void> resolvePendingPayment(
+    String id, {
+    required bool paid,
+    String? methodId,
+  });
+
+  // App PIN (in addition to biometrics) and updates
+  Future<bool> hasPin();
+  Future<void> setPin(String? pin);
+  Future<bool> unlockWithPin(String pin);
+  Future<UpdateInfo?> checkForUpdate();
 
   // Data freshness, shown in Settings and on every suggestion
   Future<({String version, DateTime fetchedAt})> catalogueInfo();

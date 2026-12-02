@@ -1394,6 +1394,92 @@ class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _directionMeta = const VerificationMeta(
+    'direction',
+  );
+  @override
+  late final GeneratedColumn<String> direction = GeneratedColumn<String>(
+    'direction',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('spend'),
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('clutch'),
+  );
+  static const VerificationMeta _rawMerchantMeta = const VerificationMeta(
+    'rawMerchant',
+  );
+  @override
+  late final GeneratedColumn<String> rawMerchant = GeneratedColumn<String>(
+    'raw_merchant',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _last4Meta = const VerificationMeta('last4');
+  @override
+  late final GeneratedColumn<String> last4 = GeneratedColumn<String>(
+    'last4',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _refNoMeta = const VerificationMeta('refNo');
+  @override
+  late final GeneratedColumn<String> refNo = GeneratedColumn<String>(
+    'ref_no',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _excludedMeta = const VerificationMeta(
+    'excluded',
+  );
+  @override
+  late final GeneratedColumn<bool> excluded = GeneratedColumn<bool>(
+    'excluded',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("excluded" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _splitOfMeta = const VerificationMeta(
+    'splitOf',
+  );
+  @override
+  late final GeneratedColumn<String> splitOf = GeneratedColumn<String>(
+    'split_of',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1414,6 +1500,14 @@ class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
     defaultValuePaise,
     rewardsPaise,
     extraDays,
+    direction,
+    source,
+    rawMerchant,
+    last4,
+    refNo,
+    excluded,
+    splitOf,
+    note,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1572,6 +1666,57 @@ class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
         extraDays.isAcceptableOrUnknown(data['extra_days']!, _extraDaysMeta),
       );
     }
+    if (data.containsKey('direction')) {
+      context.handle(
+        _directionMeta,
+        direction.isAcceptableOrUnknown(data['direction']!, _directionMeta),
+      );
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
+    if (data.containsKey('raw_merchant')) {
+      context.handle(
+        _rawMerchantMeta,
+        rawMerchant.isAcceptableOrUnknown(
+          data['raw_merchant']!,
+          _rawMerchantMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last4')) {
+      context.handle(
+        _last4Meta,
+        last4.isAcceptableOrUnknown(data['last4']!, _last4Meta),
+      );
+    }
+    if (data.containsKey('ref_no')) {
+      context.handle(
+        _refNoMeta,
+        refNo.isAcceptableOrUnknown(data['ref_no']!, _refNoMeta),
+      );
+    }
+    if (data.containsKey('excluded')) {
+      context.handle(
+        _excludedMeta,
+        excluded.isAcceptableOrUnknown(data['excluded']!, _excludedMeta),
+      );
+    }
+    if (data.containsKey('split_of')) {
+      context.handle(
+        _splitOfMeta,
+        splitOf.isAcceptableOrUnknown(data['split_of']!, _splitOfMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
     return context;
   }
 
@@ -1653,6 +1798,38 @@ class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
         DriftSqlType.int,
         data['${effectivePrefix}extra_days'],
       )!,
+      direction: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}direction'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      rawMerchant: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}raw_merchant'],
+      ),
+      last4: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last4'],
+      ),
+      refNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ref_no'],
+      ),
+      excluded: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}excluded'],
+      )!,
+      splitOf: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}split_of'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
     );
   }
 
@@ -1683,6 +1860,14 @@ class Payment extends DataClass implements Insertable<Payment> {
   final int defaultValuePaise;
   final int rewardsPaise;
   final int extraDays;
+  final String direction;
+  final String source;
+  final String? rawMerchant;
+  final String? last4;
+  final String? refNo;
+  final bool excluded;
+  final String? splitOf;
+  final String? note;
   const Payment({
     required this.id,
     required this.at,
@@ -1702,6 +1887,14 @@ class Payment extends DataClass implements Insertable<Payment> {
     required this.defaultValuePaise,
     required this.rewardsPaise,
     required this.extraDays,
+    required this.direction,
+    required this.source,
+    this.rawMerchant,
+    this.last4,
+    this.refNo,
+    required this.excluded,
+    this.splitOf,
+    this.note,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1730,6 +1923,24 @@ class Payment extends DataClass implements Insertable<Payment> {
     map['default_value_paise'] = Variable<int>(defaultValuePaise);
     map['rewards_paise'] = Variable<int>(rewardsPaise);
     map['extra_days'] = Variable<int>(extraDays);
+    map['direction'] = Variable<String>(direction);
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || rawMerchant != null) {
+      map['raw_merchant'] = Variable<String>(rawMerchant);
+    }
+    if (!nullToAbsent || last4 != null) {
+      map['last4'] = Variable<String>(last4);
+    }
+    if (!nullToAbsent || refNo != null) {
+      map['ref_no'] = Variable<String>(refNo);
+    }
+    map['excluded'] = Variable<bool>(excluded);
+    if (!nullToAbsent || splitOf != null) {
+      map['split_of'] = Variable<String>(splitOf);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
     return map;
   }
 
@@ -1757,6 +1968,22 @@ class Payment extends DataClass implements Insertable<Payment> {
       defaultValuePaise: Value(defaultValuePaise),
       rewardsPaise: Value(rewardsPaise),
       extraDays: Value(extraDays),
+      direction: Value(direction),
+      source: Value(source),
+      rawMerchant: rawMerchant == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rawMerchant),
+      last4: last4 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(last4),
+      refNo: refNo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(refNo),
+      excluded: Value(excluded),
+      splitOf: splitOf == null && nullToAbsent
+          ? const Value.absent()
+          : Value(splitOf),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
     );
   }
 
@@ -1784,6 +2011,14 @@ class Payment extends DataClass implements Insertable<Payment> {
       defaultValuePaise: serializer.fromJson<int>(json['defaultValuePaise']),
       rewardsPaise: serializer.fromJson<int>(json['rewardsPaise']),
       extraDays: serializer.fromJson<int>(json['extraDays']),
+      direction: serializer.fromJson<String>(json['direction']),
+      source: serializer.fromJson<String>(json['source']),
+      rawMerchant: serializer.fromJson<String?>(json['rawMerchant']),
+      last4: serializer.fromJson<String?>(json['last4']),
+      refNo: serializer.fromJson<String?>(json['refNo']),
+      excluded: serializer.fromJson<bool>(json['excluded']),
+      splitOf: serializer.fromJson<String?>(json['splitOf']),
+      note: serializer.fromJson<String?>(json['note']),
     );
   }
   @override
@@ -1808,6 +2043,14 @@ class Payment extends DataClass implements Insertable<Payment> {
       'defaultValuePaise': serializer.toJson<int>(defaultValuePaise),
       'rewardsPaise': serializer.toJson<int>(rewardsPaise),
       'extraDays': serializer.toJson<int>(extraDays),
+      'direction': serializer.toJson<String>(direction),
+      'source': serializer.toJson<String>(source),
+      'rawMerchant': serializer.toJson<String?>(rawMerchant),
+      'last4': serializer.toJson<String?>(last4),
+      'refNo': serializer.toJson<String?>(refNo),
+      'excluded': serializer.toJson<bool>(excluded),
+      'splitOf': serializer.toJson<String?>(splitOf),
+      'note': serializer.toJson<String?>(note),
     };
   }
 
@@ -1830,6 +2073,14 @@ class Payment extends DataClass implements Insertable<Payment> {
     int? defaultValuePaise,
     int? rewardsPaise,
     int? extraDays,
+    String? direction,
+    String? source,
+    Value<String?> rawMerchant = const Value.absent(),
+    Value<String?> last4 = const Value.absent(),
+    Value<String?> refNo = const Value.absent(),
+    bool? excluded,
+    Value<String?> splitOf = const Value.absent(),
+    Value<String?> note = const Value.absent(),
   }) => Payment(
     id: id ?? this.id,
     at: at ?? this.at,
@@ -1849,6 +2100,14 @@ class Payment extends DataClass implements Insertable<Payment> {
     defaultValuePaise: defaultValuePaise ?? this.defaultValuePaise,
     rewardsPaise: rewardsPaise ?? this.rewardsPaise,
     extraDays: extraDays ?? this.extraDays,
+    direction: direction ?? this.direction,
+    source: source ?? this.source,
+    rawMerchant: rawMerchant.present ? rawMerchant.value : this.rawMerchant,
+    last4: last4.present ? last4.value : this.last4,
+    refNo: refNo.present ? refNo.value : this.refNo,
+    excluded: excluded ?? this.excluded,
+    splitOf: splitOf.present ? splitOf.value : this.splitOf,
+    note: note.present ? note.value : this.note,
   );
   Payment copyWithCompanion(PaymentsCompanion data) {
     return Payment(
@@ -1886,6 +2145,16 @@ class Payment extends DataClass implements Insertable<Payment> {
           ? data.rewardsPaise.value
           : this.rewardsPaise,
       extraDays: data.extraDays.present ? data.extraDays.value : this.extraDays,
+      direction: data.direction.present ? data.direction.value : this.direction,
+      source: data.source.present ? data.source.value : this.source,
+      rawMerchant: data.rawMerchant.present
+          ? data.rawMerchant.value
+          : this.rawMerchant,
+      last4: data.last4.present ? data.last4.value : this.last4,
+      refNo: data.refNo.present ? data.refNo.value : this.refNo,
+      excluded: data.excluded.present ? data.excluded.value : this.excluded,
+      splitOf: data.splitOf.present ? data.splitOf.value : this.splitOf,
+      note: data.note.present ? data.note.value : this.note,
     );
   }
 
@@ -1909,13 +2178,21 @@ class Payment extends DataClass implements Insertable<Payment> {
           ..write('bestValuePaise: $bestValuePaise, ')
           ..write('defaultValuePaise: $defaultValuePaise, ')
           ..write('rewardsPaise: $rewardsPaise, ')
-          ..write('extraDays: $extraDays')
+          ..write('extraDays: $extraDays, ')
+          ..write('direction: $direction, ')
+          ..write('source: $source, ')
+          ..write('rawMerchant: $rawMerchant, ')
+          ..write('last4: $last4, ')
+          ..write('refNo: $refNo, ')
+          ..write('excluded: $excluded, ')
+          ..write('splitOf: $splitOf, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     at,
     amountPaise,
@@ -1934,7 +2211,15 @@ class Payment extends DataClass implements Insertable<Payment> {
     defaultValuePaise,
     rewardsPaise,
     extraDays,
-  );
+    direction,
+    source,
+    rawMerchant,
+    last4,
+    refNo,
+    excluded,
+    splitOf,
+    note,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1956,7 +2241,15 @@ class Payment extends DataClass implements Insertable<Payment> {
           other.bestValuePaise == this.bestValuePaise &&
           other.defaultValuePaise == this.defaultValuePaise &&
           other.rewardsPaise == this.rewardsPaise &&
-          other.extraDays == this.extraDays);
+          other.extraDays == this.extraDays &&
+          other.direction == this.direction &&
+          other.source == this.source &&
+          other.rawMerchant == this.rawMerchant &&
+          other.last4 == this.last4 &&
+          other.refNo == this.refNo &&
+          other.excluded == this.excluded &&
+          other.splitOf == this.splitOf &&
+          other.note == this.note);
 }
 
 class PaymentsCompanion extends UpdateCompanion<Payment> {
@@ -1978,6 +2271,14 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
   final Value<int> defaultValuePaise;
   final Value<int> rewardsPaise;
   final Value<int> extraDays;
+  final Value<String> direction;
+  final Value<String> source;
+  final Value<String?> rawMerchant;
+  final Value<String?> last4;
+  final Value<String?> refNo;
+  final Value<bool> excluded;
+  final Value<String?> splitOf;
+  final Value<String?> note;
   final Value<int> rowid;
   const PaymentsCompanion({
     this.id = const Value.absent(),
@@ -1998,6 +2299,14 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     this.defaultValuePaise = const Value.absent(),
     this.rewardsPaise = const Value.absent(),
     this.extraDays = const Value.absent(),
+    this.direction = const Value.absent(),
+    this.source = const Value.absent(),
+    this.rawMerchant = const Value.absent(),
+    this.last4 = const Value.absent(),
+    this.refNo = const Value.absent(),
+    this.excluded = const Value.absent(),
+    this.splitOf = const Value.absent(),
+    this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PaymentsCompanion.insert({
@@ -2019,6 +2328,14 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     required int defaultValuePaise,
     required int rewardsPaise,
     this.extraDays = const Value.absent(),
+    this.direction = const Value.absent(),
+    this.source = const Value.absent(),
+    this.rawMerchant = const Value.absent(),
+    this.last4 = const Value.absent(),
+    this.refNo = const Value.absent(),
+    this.excluded = const Value.absent(),
+    this.splitOf = const Value.absent(),
+    this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        at = Value(at),
@@ -2050,6 +2367,14 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     Expression<int>? defaultValuePaise,
     Expression<int>? rewardsPaise,
     Expression<int>? extraDays,
+    Expression<String>? direction,
+    Expression<String>? source,
+    Expression<String>? rawMerchant,
+    Expression<String>? last4,
+    Expression<String>? refNo,
+    Expression<bool>? excluded,
+    Expression<String>? splitOf,
+    Expression<String>? note,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2071,6 +2396,14 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
       if (defaultValuePaise != null) 'default_value_paise': defaultValuePaise,
       if (rewardsPaise != null) 'rewards_paise': rewardsPaise,
       if (extraDays != null) 'extra_days': extraDays,
+      if (direction != null) 'direction': direction,
+      if (source != null) 'source': source,
+      if (rawMerchant != null) 'raw_merchant': rawMerchant,
+      if (last4 != null) 'last4': last4,
+      if (refNo != null) 'ref_no': refNo,
+      if (excluded != null) 'excluded': excluded,
+      if (splitOf != null) 'split_of': splitOf,
+      if (note != null) 'note': note,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2094,6 +2427,14 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     Value<int>? defaultValuePaise,
     Value<int>? rewardsPaise,
     Value<int>? extraDays,
+    Value<String>? direction,
+    Value<String>? source,
+    Value<String?>? rawMerchant,
+    Value<String?>? last4,
+    Value<String?>? refNo,
+    Value<bool>? excluded,
+    Value<String?>? splitOf,
+    Value<String?>? note,
     Value<int>? rowid,
   }) {
     return PaymentsCompanion(
@@ -2115,6 +2456,14 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
       defaultValuePaise: defaultValuePaise ?? this.defaultValuePaise,
       rewardsPaise: rewardsPaise ?? this.rewardsPaise,
       extraDays: extraDays ?? this.extraDays,
+      direction: direction ?? this.direction,
+      source: source ?? this.source,
+      rawMerchant: rawMerchant ?? this.rawMerchant,
+      last4: last4 ?? this.last4,
+      refNo: refNo ?? this.refNo,
+      excluded: excluded ?? this.excluded,
+      splitOf: splitOf ?? this.splitOf,
+      note: note ?? this.note,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2176,6 +2525,30 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     if (extraDays.present) {
       map['extra_days'] = Variable<int>(extraDays.value);
     }
+    if (direction.present) {
+      map['direction'] = Variable<String>(direction.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (rawMerchant.present) {
+      map['raw_merchant'] = Variable<String>(rawMerchant.value);
+    }
+    if (last4.present) {
+      map['last4'] = Variable<String>(last4.value);
+    }
+    if (refNo.present) {
+      map['ref_no'] = Variable<String>(refNo.value);
+    }
+    if (excluded.present) {
+      map['excluded'] = Variable<bool>(excluded.value);
+    }
+    if (splitOf.present) {
+      map['split_of'] = Variable<String>(splitOf.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2203,6 +2576,14 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
           ..write('defaultValuePaise: $defaultValuePaise, ')
           ..write('rewardsPaise: $rewardsPaise, ')
           ..write('extraDays: $extraDays, ')
+          ..write('direction: $direction, ')
+          ..write('source: $source, ')
+          ..write('rawMerchant: $rawMerchant, ')
+          ..write('last4: $last4, ')
+          ..write('refNo: $refNo, ')
+          ..write('excluded: $excluded, ')
+          ..write('splitOf: $splitOf, ')
+          ..write('note: $note, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3663,6 +4044,497 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
   }
 }
 
+class $StatementsTable extends Statements
+    with TableInfo<$StatementsTable, StatementRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StatementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _cardIdMeta = const VerificationMeta('cardId');
+  @override
+  late final GeneratedColumn<String> cardId = GeneratedColumn<String>(
+    'card_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statementDateMeta = const VerificationMeta(
+    'statementDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> statementDate =
+      GeneratedColumn<DateTime>(
+        'statement_date',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _dueDateMeta = const VerificationMeta(
+    'dueDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dueDate = GeneratedColumn<DateTime>(
+    'due_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalDuePaiseMeta = const VerificationMeta(
+    'totalDuePaise',
+  );
+  @override
+  late final GeneratedColumn<int> totalDuePaise = GeneratedColumn<int>(
+    'total_due_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _minDuePaiseMeta = const VerificationMeta(
+    'minDuePaise',
+  );
+  @override
+  late final GeneratedColumn<int> minDuePaise = GeneratedColumn<int>(
+    'min_due_paise',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pointsBalanceMeta = const VerificationMeta(
+    'pointsBalance',
+  );
+  @override
+  late final GeneratedColumn<int> pointsBalance = GeneratedColumn<int>(
+    'points_balance',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _paidOnMeta = const VerificationMeta('paidOn');
+  @override
+  late final GeneratedColumn<DateTime> paidOn = GeneratedColumn<DateTime>(
+    'paid_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    cardId,
+    statementDate,
+    dueDate,
+    totalDuePaise,
+    minDuePaise,
+    pointsBalance,
+    paidOn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'statements';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StatementRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('card_id')) {
+      context.handle(
+        _cardIdMeta,
+        cardId.isAcceptableOrUnknown(data['card_id']!, _cardIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cardIdMeta);
+    }
+    if (data.containsKey('statement_date')) {
+      context.handle(
+        _statementDateMeta,
+        statementDate.isAcceptableOrUnknown(
+          data['statement_date']!,
+          _statementDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_statementDateMeta);
+    }
+    if (data.containsKey('due_date')) {
+      context.handle(
+        _dueDateMeta,
+        dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dueDateMeta);
+    }
+    if (data.containsKey('total_due_paise')) {
+      context.handle(
+        _totalDuePaiseMeta,
+        totalDuePaise.isAcceptableOrUnknown(
+          data['total_due_paise']!,
+          _totalDuePaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_totalDuePaiseMeta);
+    }
+    if (data.containsKey('min_due_paise')) {
+      context.handle(
+        _minDuePaiseMeta,
+        minDuePaise.isAcceptableOrUnknown(
+          data['min_due_paise']!,
+          _minDuePaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('points_balance')) {
+      context.handle(
+        _pointsBalanceMeta,
+        pointsBalance.isAcceptableOrUnknown(
+          data['points_balance']!,
+          _pointsBalanceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('paid_on')) {
+      context.handle(
+        _paidOnMeta,
+        paidOn.isAcceptableOrUnknown(data['paid_on']!, _paidOnMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {cardId, statementDate};
+  @override
+  StatementRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StatementRow(
+      cardId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_id'],
+      )!,
+      statementDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}statement_date'],
+      )!,
+      dueDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}due_date'],
+      )!,
+      totalDuePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_due_paise'],
+      )!,
+      minDuePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}min_due_paise'],
+      ),
+      pointsBalance: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}points_balance'],
+      ),
+      paidOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}paid_on'],
+      ),
+    );
+  }
+
+  @override
+  $StatementsTable createAlias(String alias) {
+    return $StatementsTable(attachedDatabase, alias);
+  }
+}
+
+class StatementRow extends DataClass implements Insertable<StatementRow> {
+  final String cardId;
+  final DateTime statementDate;
+  final DateTime dueDate;
+  final int totalDuePaise;
+  final int? minDuePaise;
+  final int? pointsBalance;
+  final DateTime? paidOn;
+  const StatementRow({
+    required this.cardId,
+    required this.statementDate,
+    required this.dueDate,
+    required this.totalDuePaise,
+    this.minDuePaise,
+    this.pointsBalance,
+    this.paidOn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['card_id'] = Variable<String>(cardId);
+    map['statement_date'] = Variable<DateTime>(statementDate);
+    map['due_date'] = Variable<DateTime>(dueDate);
+    map['total_due_paise'] = Variable<int>(totalDuePaise);
+    if (!nullToAbsent || minDuePaise != null) {
+      map['min_due_paise'] = Variable<int>(minDuePaise);
+    }
+    if (!nullToAbsent || pointsBalance != null) {
+      map['points_balance'] = Variable<int>(pointsBalance);
+    }
+    if (!nullToAbsent || paidOn != null) {
+      map['paid_on'] = Variable<DateTime>(paidOn);
+    }
+    return map;
+  }
+
+  StatementsCompanion toCompanion(bool nullToAbsent) {
+    return StatementsCompanion(
+      cardId: Value(cardId),
+      statementDate: Value(statementDate),
+      dueDate: Value(dueDate),
+      totalDuePaise: Value(totalDuePaise),
+      minDuePaise: minDuePaise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minDuePaise),
+      pointsBalance: pointsBalance == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pointsBalance),
+      paidOn: paidOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paidOn),
+    );
+  }
+
+  factory StatementRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StatementRow(
+      cardId: serializer.fromJson<String>(json['cardId']),
+      statementDate: serializer.fromJson<DateTime>(json['statementDate']),
+      dueDate: serializer.fromJson<DateTime>(json['dueDate']),
+      totalDuePaise: serializer.fromJson<int>(json['totalDuePaise']),
+      minDuePaise: serializer.fromJson<int?>(json['minDuePaise']),
+      pointsBalance: serializer.fromJson<int?>(json['pointsBalance']),
+      paidOn: serializer.fromJson<DateTime?>(json['paidOn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'cardId': serializer.toJson<String>(cardId),
+      'statementDate': serializer.toJson<DateTime>(statementDate),
+      'dueDate': serializer.toJson<DateTime>(dueDate),
+      'totalDuePaise': serializer.toJson<int>(totalDuePaise),
+      'minDuePaise': serializer.toJson<int?>(minDuePaise),
+      'pointsBalance': serializer.toJson<int?>(pointsBalance),
+      'paidOn': serializer.toJson<DateTime?>(paidOn),
+    };
+  }
+
+  StatementRow copyWith({
+    String? cardId,
+    DateTime? statementDate,
+    DateTime? dueDate,
+    int? totalDuePaise,
+    Value<int?> minDuePaise = const Value.absent(),
+    Value<int?> pointsBalance = const Value.absent(),
+    Value<DateTime?> paidOn = const Value.absent(),
+  }) => StatementRow(
+    cardId: cardId ?? this.cardId,
+    statementDate: statementDate ?? this.statementDate,
+    dueDate: dueDate ?? this.dueDate,
+    totalDuePaise: totalDuePaise ?? this.totalDuePaise,
+    minDuePaise: minDuePaise.present ? minDuePaise.value : this.minDuePaise,
+    pointsBalance: pointsBalance.present
+        ? pointsBalance.value
+        : this.pointsBalance,
+    paidOn: paidOn.present ? paidOn.value : this.paidOn,
+  );
+  StatementRow copyWithCompanion(StatementsCompanion data) {
+    return StatementRow(
+      cardId: data.cardId.present ? data.cardId.value : this.cardId,
+      statementDate: data.statementDate.present
+          ? data.statementDate.value
+          : this.statementDate,
+      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      totalDuePaise: data.totalDuePaise.present
+          ? data.totalDuePaise.value
+          : this.totalDuePaise,
+      minDuePaise: data.minDuePaise.present
+          ? data.minDuePaise.value
+          : this.minDuePaise,
+      pointsBalance: data.pointsBalance.present
+          ? data.pointsBalance.value
+          : this.pointsBalance,
+      paidOn: data.paidOn.present ? data.paidOn.value : this.paidOn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StatementRow(')
+          ..write('cardId: $cardId, ')
+          ..write('statementDate: $statementDate, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('totalDuePaise: $totalDuePaise, ')
+          ..write('minDuePaise: $minDuePaise, ')
+          ..write('pointsBalance: $pointsBalance, ')
+          ..write('paidOn: $paidOn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    cardId,
+    statementDate,
+    dueDate,
+    totalDuePaise,
+    minDuePaise,
+    pointsBalance,
+    paidOn,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StatementRow &&
+          other.cardId == this.cardId &&
+          other.statementDate == this.statementDate &&
+          other.dueDate == this.dueDate &&
+          other.totalDuePaise == this.totalDuePaise &&
+          other.minDuePaise == this.minDuePaise &&
+          other.pointsBalance == this.pointsBalance &&
+          other.paidOn == this.paidOn);
+}
+
+class StatementsCompanion extends UpdateCompanion<StatementRow> {
+  final Value<String> cardId;
+  final Value<DateTime> statementDate;
+  final Value<DateTime> dueDate;
+  final Value<int> totalDuePaise;
+  final Value<int?> minDuePaise;
+  final Value<int?> pointsBalance;
+  final Value<DateTime?> paidOn;
+  final Value<int> rowid;
+  const StatementsCompanion({
+    this.cardId = const Value.absent(),
+    this.statementDate = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.totalDuePaise = const Value.absent(),
+    this.minDuePaise = const Value.absent(),
+    this.pointsBalance = const Value.absent(),
+    this.paidOn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StatementsCompanion.insert({
+    required String cardId,
+    required DateTime statementDate,
+    required DateTime dueDate,
+    required int totalDuePaise,
+    this.minDuePaise = const Value.absent(),
+    this.pointsBalance = const Value.absent(),
+    this.paidOn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : cardId = Value(cardId),
+       statementDate = Value(statementDate),
+       dueDate = Value(dueDate),
+       totalDuePaise = Value(totalDuePaise);
+  static Insertable<StatementRow> custom({
+    Expression<String>? cardId,
+    Expression<DateTime>? statementDate,
+    Expression<DateTime>? dueDate,
+    Expression<int>? totalDuePaise,
+    Expression<int>? minDuePaise,
+    Expression<int>? pointsBalance,
+    Expression<DateTime>? paidOn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (cardId != null) 'card_id': cardId,
+      if (statementDate != null) 'statement_date': statementDate,
+      if (dueDate != null) 'due_date': dueDate,
+      if (totalDuePaise != null) 'total_due_paise': totalDuePaise,
+      if (minDuePaise != null) 'min_due_paise': minDuePaise,
+      if (pointsBalance != null) 'points_balance': pointsBalance,
+      if (paidOn != null) 'paid_on': paidOn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StatementsCompanion copyWith({
+    Value<String>? cardId,
+    Value<DateTime>? statementDate,
+    Value<DateTime>? dueDate,
+    Value<int>? totalDuePaise,
+    Value<int?>? minDuePaise,
+    Value<int?>? pointsBalance,
+    Value<DateTime?>? paidOn,
+    Value<int>? rowid,
+  }) {
+    return StatementsCompanion(
+      cardId: cardId ?? this.cardId,
+      statementDate: statementDate ?? this.statementDate,
+      dueDate: dueDate ?? this.dueDate,
+      totalDuePaise: totalDuePaise ?? this.totalDuePaise,
+      minDuePaise: minDuePaise ?? this.minDuePaise,
+      pointsBalance: pointsBalance ?? this.pointsBalance,
+      paidOn: paidOn ?? this.paidOn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (cardId.present) {
+      map['card_id'] = Variable<String>(cardId.value);
+    }
+    if (statementDate.present) {
+      map['statement_date'] = Variable<DateTime>(statementDate.value);
+    }
+    if (dueDate.present) {
+      map['due_date'] = Variable<DateTime>(dueDate.value);
+    }
+    if (totalDuePaise.present) {
+      map['total_due_paise'] = Variable<int>(totalDuePaise.value);
+    }
+    if (minDuePaise.present) {
+      map['min_due_paise'] = Variable<int>(minDuePaise.value);
+    }
+    if (pointsBalance.present) {
+      map['points_balance'] = Variable<int>(pointsBalance.value);
+    }
+    if (paidOn.present) {
+      map['paid_on'] = Variable<DateTime>(paidOn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StatementsCompanion(')
+          ..write('cardId: $cardId, ')
+          ..write('statementDate: $statementDate, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('totalDuePaise: $totalDuePaise, ')
+          ..write('minDuePaise: $minDuePaise, ')
+          ..write('pointsBalance: $pointsBalance, ')
+          ..write('paidOn: $paidOn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ClutchDb extends GeneratedDatabase {
   _$ClutchDb(QueryExecutor e) : super(e);
   $ClutchDbManager get managers => $ClutchDbManager(this);
@@ -3675,6 +4547,7 @@ abstract class _$ClutchDb extends GeneratedDatabase {
   late final $CatalogueCacheTable catalogueCache = $CatalogueCacheTable(this);
   late final $SeenAlertsTable seenAlerts = $SeenAlertsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
+  late final $StatementsTable statements = $StatementsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3688,6 +4561,7 @@ abstract class _$ClutchDb extends GeneratedDatabase {
     catalogueCache,
     seenAlerts,
     settings,
+    statements,
   ];
 }
 
@@ -4290,6 +5164,14 @@ typedef $$PaymentsTableCreateCompanionBuilder = PaymentsCompanion Function({
   required int defaultValuePaise,
   required int rewardsPaise,
   Value<int> extraDays,
+  Value<String> direction,
+  Value<String> source,
+  Value<String?> rawMerchant,
+  Value<String?> last4,
+  Value<String?> refNo,
+  Value<bool> excluded,
+  Value<String?> splitOf,
+  Value<String?> note,
   Value<int> rowid,
 });
 typedef $$PaymentsTableUpdateCompanionBuilder = PaymentsCompanion Function({
@@ -4311,6 +5193,14 @@ typedef $$PaymentsTableUpdateCompanionBuilder = PaymentsCompanion Function({
   Value<int> defaultValuePaise,
   Value<int> rewardsPaise,
   Value<int> extraDays,
+  Value<String> direction,
+  Value<String> source,
+  Value<String?> rawMerchant,
+  Value<String?> last4,
+  Value<String?> refNo,
+  Value<bool> excluded,
+  Value<String?> splitOf,
+  Value<String?> note,
   Value<int> rowid,
 });
 
@@ -4410,6 +5300,46 @@ class $$PaymentsTableFilterComposer
 
   ColumnFilters<int> get extraDays => $composableBuilder(
     column: $table.extraDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get direction => $composableBuilder(
+    column: $table.direction,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rawMerchant => $composableBuilder(
+    column: $table.rawMerchant,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get last4 => $composableBuilder(
+    column: $table.last4,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get refNo => $composableBuilder(
+    column: $table.refNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get excluded => $composableBuilder(
+    column: $table.excluded,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get splitOf => $composableBuilder(
+    column: $table.splitOf,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4512,6 +5442,46 @@ class $$PaymentsTableOrderingComposer
     column: $table.extraDays,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get direction => $composableBuilder(
+    column: $table.direction,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rawMerchant => $composableBuilder(
+    column: $table.rawMerchant,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get last4 => $composableBuilder(
+    column: $table.last4,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get refNo => $composableBuilder(
+    column: $table.refNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get excluded => $composableBuilder(
+    column: $table.excluded,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get splitOf => $composableBuilder(
+    column: $table.splitOf,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PaymentsTableAnnotationComposer
@@ -4592,6 +5562,32 @@ class $$PaymentsTableAnnotationComposer
 
   GeneratedColumn<int> get extraDays =>
       $composableBuilder(column: $table.extraDays, builder: (column) => column);
+
+  GeneratedColumn<String> get direction =>
+      $composableBuilder(column: $table.direction, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get rawMerchant => $composableBuilder(
+    column: $table.rawMerchant,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get last4 =>
+      $composableBuilder(column: $table.last4, builder: (column) => column);
+
+  GeneratedColumn<String> get refNo =>
+      $composableBuilder(column: $table.refNo, builder: (column) => column);
+
+  GeneratedColumn<bool> get excluded =>
+      $composableBuilder(column: $table.excluded, builder: (column) => column);
+
+  GeneratedColumn<String> get splitOf =>
+      $composableBuilder(column: $table.splitOf, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
 }
 
 class $$PaymentsTableTableManager
@@ -4640,6 +5636,14 @@ class $$PaymentsTableTableManager
                 Value<int> defaultValuePaise = const Value.absent(),
                 Value<int> rewardsPaise = const Value.absent(),
                 Value<int> extraDays = const Value.absent(),
+                Value<String> direction = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> rawMerchant = const Value.absent(),
+                Value<String?> last4 = const Value.absent(),
+                Value<String?> refNo = const Value.absent(),
+                Value<bool> excluded = const Value.absent(),
+                Value<String?> splitOf = const Value.absent(),
+                Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PaymentsCompanion(
                 id: id,
@@ -4660,6 +5664,14 @@ class $$PaymentsTableTableManager
                 defaultValuePaise: defaultValuePaise,
                 rewardsPaise: rewardsPaise,
                 extraDays: extraDays,
+                direction: direction,
+                source: source,
+                rawMerchant: rawMerchant,
+                last4: last4,
+                refNo: refNo,
+                excluded: excluded,
+                splitOf: splitOf,
+                note: note,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4682,6 +5694,14 @@ class $$PaymentsTableTableManager
                 required int defaultValuePaise,
                 required int rewardsPaise,
                 Value<int> extraDays = const Value.absent(),
+                Value<String> direction = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> rawMerchant = const Value.absent(),
+                Value<String?> last4 = const Value.absent(),
+                Value<String?> refNo = const Value.absent(),
+                Value<bool> excluded = const Value.absent(),
+                Value<String?> splitOf = const Value.absent(),
+                Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PaymentsCompanion.insert(
                 id: id,
@@ -4702,6 +5722,14 @@ class $$PaymentsTableTableManager
                 defaultValuePaise: defaultValuePaise,
                 rewardsPaise: rewardsPaise,
                 extraDays: extraDays,
+                direction: direction,
+                source: source,
+                rawMerchant: rawMerchant,
+                last4: last4,
+                refNo: refNo,
+                excluded: excluded,
+                splitOf: splitOf,
+                note: note,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -5624,6 +6652,259 @@ typedef $$SettingsTableProcessedTableManager =
       Setting,
       PrefetchHooks Function()
     >;
+typedef $$StatementsTableCreateCompanionBuilder = StatementsCompanion Function({
+  required String cardId,
+  required DateTime statementDate,
+  required DateTime dueDate,
+  required int totalDuePaise,
+  Value<int?> minDuePaise,
+  Value<int?> pointsBalance,
+  Value<DateTime?> paidOn,
+  Value<int> rowid,
+});
+typedef $$StatementsTableUpdateCompanionBuilder = StatementsCompanion Function({
+  Value<String> cardId,
+  Value<DateTime> statementDate,
+  Value<DateTime> dueDate,
+  Value<int> totalDuePaise,
+  Value<int?> minDuePaise,
+  Value<int?> pointsBalance,
+  Value<DateTime?> paidOn,
+  Value<int> rowid,
+});
+
+class $$StatementsTableFilterComposer
+    extends Composer<_$ClutchDb, $StatementsTable> {
+  $$StatementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get cardId => $composableBuilder(
+    column: $table.cardId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get statementDate => $composableBuilder(
+    column: $table.statementDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dueDate => $composableBuilder(
+    column: $table.dueDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalDuePaise => $composableBuilder(
+    column: $table.totalDuePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minDuePaise => $composableBuilder(
+    column: $table.minDuePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pointsBalance => $composableBuilder(
+    column: $table.pointsBalance,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get paidOn => $composableBuilder(
+    column: $table.paidOn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StatementsTableOrderingComposer
+    extends Composer<_$ClutchDb, $StatementsTable> {
+  $$StatementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get cardId => $composableBuilder(
+    column: $table.cardId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get statementDate => $composableBuilder(
+    column: $table.statementDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dueDate => $composableBuilder(
+    column: $table.dueDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalDuePaise => $composableBuilder(
+    column: $table.totalDuePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minDuePaise => $composableBuilder(
+    column: $table.minDuePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pointsBalance => $composableBuilder(
+    column: $table.pointsBalance,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get paidOn => $composableBuilder(
+    column: $table.paidOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StatementsTableAnnotationComposer
+    extends Composer<_$ClutchDb, $StatementsTable> {
+  $$StatementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get cardId =>
+      $composableBuilder(column: $table.cardId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get statementDate => $composableBuilder(
+    column: $table.statementDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => column);
+
+  GeneratedColumn<int> get totalDuePaise => $composableBuilder(
+    column: $table.totalDuePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get minDuePaise => $composableBuilder(
+    column: $table.minDuePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pointsBalance => $composableBuilder(
+    column: $table.pointsBalance,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get paidOn =>
+      $composableBuilder(column: $table.paidOn, builder: (column) => column);
+}
+
+class $$StatementsTableTableManager
+    extends
+        RootTableManager<
+          _$ClutchDb,
+          $StatementsTable,
+          StatementRow,
+          $$StatementsTableFilterComposer,
+          $$StatementsTableOrderingComposer,
+          $$StatementsTableAnnotationComposer,
+          $$StatementsTableCreateCompanionBuilder,
+          $$StatementsTableUpdateCompanionBuilder,
+          (
+            StatementRow,
+            BaseReferences<_$ClutchDb, $StatementsTable, StatementRow>,
+          ),
+          StatementRow,
+          PrefetchHooks Function()
+        > {
+  $$StatementsTableTableManager(_$ClutchDb db, $StatementsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StatementsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StatementsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StatementsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> cardId = const Value.absent(),
+                Value<DateTime> statementDate = const Value.absent(),
+                Value<DateTime> dueDate = const Value.absent(),
+                Value<int> totalDuePaise = const Value.absent(),
+                Value<int?> minDuePaise = const Value.absent(),
+                Value<int?> pointsBalance = const Value.absent(),
+                Value<DateTime?> paidOn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StatementsCompanion(
+                cardId: cardId,
+                statementDate: statementDate,
+                dueDate: dueDate,
+                totalDuePaise: totalDuePaise,
+                minDuePaise: minDuePaise,
+                pointsBalance: pointsBalance,
+                paidOn: paidOn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String cardId,
+                required DateTime statementDate,
+                required DateTime dueDate,
+                required int totalDuePaise,
+                Value<int?> minDuePaise = const Value.absent(),
+                Value<int?> pointsBalance = const Value.absent(),
+                Value<DateTime?> paidOn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StatementsCompanion.insert(
+                cardId: cardId,
+                statementDate: statementDate,
+                dueDate: dueDate,
+                totalDuePaise: totalDuePaise,
+                minDuePaise: minDuePaise,
+                pointsBalance: pointsBalance,
+                paidOn: paidOn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StatementsTable, StatementRow>(table),
+                  BaseReferences<_$ClutchDb, $StatementsTable, StatementRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StatementsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ClutchDb,
+      $StatementsTable,
+      StatementRow,
+      $$StatementsTableFilterComposer,
+      $$StatementsTableOrderingComposer,
+      $$StatementsTableAnnotationComposer,
+      $$StatementsTableCreateCompanionBuilder,
+      $$StatementsTableUpdateCompanionBuilder,
+      (
+        StatementRow,
+        BaseReferences<_$ClutchDb, $StatementsTable, StatementRow>,
+      ),
+      StatementRow,
+      PrefetchHooks Function()
+    >;
 
 class $ClutchDbManager {
   final _$ClutchDb _db;
@@ -5644,4 +6925,6 @@ class $ClutchDbManager {
       $$SeenAlertsTableTableManager(_db, _db.seenAlerts);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
+  $$StatementsTableTableManager get statements =>
+      $$StatementsTableTableManager(_db, _db.statements);
 }

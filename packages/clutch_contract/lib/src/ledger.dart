@@ -1,0 +1,434 @@
+// Contract v1 (docs/SPEC.md): transactions, statements, subscriptions,
+// autopays, benefits, card detail, spends, insights and data sources.
+// Additive only: new types and fields, never new values on existing enums.
+
+import 'models.dart';
+
+enum TxnDirection { spend, refund, reversal, credit }
+
+enum TxnSource { sms, statement, manual, clutch }
+
+/// One money movement on a card or bank account.
+class Transaction {
+  const Transaction({
+    required this.id,
+    required this.at,
+    required this.amountPaise,
+    required this.merchant,
+    required this.category,
+    required this.methodId,
+    this.direction = TxnDirection.spend,
+    this.source = TxnSource.manual,
+    this.rawMerchant,
+    this.mcc,
+    this.last4,
+    this.refNo,
+    this.excluded = false,
+    this.splitOfId,
+    this.note,
+    this.rewardsPaise = 0,
+    this.savedPaise = 0,
+  });
+
+  final String id;
+  final DateTime at;
+
+  /// Always positive; [direction] says which way it went.
+  final int amountPaise;
+
+  /// Normalised store name ("Amazon"), from [rawMerchant] ("AMAZON PAY INDIA PVT").
+  final String merchant;
+  final SpendCategory category;
+
+  /// A [UserCard.id] or an account method id ('<accountId>:upi' / ':debit' / ':netbanking').
+  final String methodId;
+  final TxnDirection direction;
+  final TxnSource source;
+  final String? rawMerchant;
+  final String? mcc;
+  final String? last4;
+  final String? refNo;
+
+  /// Marked personal or not a spend: left out of totals, caps and milestones.
+  final bool excluded;
+
+  /// Set on the parts of a split transaction.
+  final String? splitOfId;
+  final String? note;
+
+  /// Estimated rewards under the card's rules on that date.
+  final int rewardsPaise;
+
+  /// Saved versus the default card (Clutch-initiated payments).
+  final int savedPaise;
+
+  /// Positive for spends, negative for refunds, reversals and credits.
+  int get signedPaise =>
+      direction == TxnDirection.spend ? amountPaise : -amountPaise;
+}
+
+/// Filters for the Transactions screen. Empty or null = no filter.
+class TransactionQuery {
+  const TransactionQuery({
+    this.methodIds = const [],
+    this.categories = const [],
+    this.from,
+    this.to,
+    this.minPaise,
+    this.maxPaise,
+    this.text,
+    this.includeExcluded = true,
+  });
+
+  final List<String> methodIds;
+  final List<SpendCategory> categories;
+  final DateTime? from;
+  final DateTime? to;
+  final int? minPaise;
+  final int? maxPaise;
+
+  /// Matches merchant, raw merchant or note.
+  final String? text;
+  final bool includeExcluded;
+}
+
+/// A card statement, from SMS or a PDF.
+class Statement {
+  const Statement({
+    required this.cardId,
+    required this.statementDate,
+    required this.dueDate,
+    required this.totalDuePaise,
+    this.minDuePaise,
+    this.pointsBalance,
+    this.paidOn,
+  });
+
+  final String cardId;
+  final DateTime statementDate;
+  final DateTime dueDate;
+  final int totalDuePaise;
+  final int? minDuePaise;
+  final int? pointsBalance;
+  final DateTime? paidOn;
+}
+
+enum Cadence { weekly, monthly, quarterly, yearly }
+
+/// A recurring charge detected from transactions.
+class Subscription {
+  const Subscription({
+    required this.id,
+    required this.merchant,
+    required this.amountPaise,
+    required this.cadence,
+    required this.nextChargeOn,
+    required this.methodId,
+    this.lastChargedOn,
+    this.category = SpendCategory.entertainment,
+    this.cancelTip,
+  });
+
+  final String id;
+  final String merchant;
+  final int amountPaise;
+  final Cadence cadence;
+  final DateTime nextChargeOn;
+  final String methodId;
+  final DateTime? lastChargedOn;
+  final SpendCategory category;
+  final String? cancelTip;
+
+  int get yearlyCostPaise => switch (cadence) {
+    Cadence.weekly => amountPaise * 52,
+    Cadence.monthly => amountPaise * 12,
+    Cadence.quarterly => amountPaise * 4,
+    Cadence.yearly => amountPaise,
+  };
+}
+
+enum AutopayStatus { active, paused, cancelled }
+
+/// An e-mandate / standing instruction, from mandate SMS.
+class Autopay {
+  const Autopay({
+    required this.id,
+    required this.payee,
+    required this.methodId,
+    this.maxAmountPaise,
+    this.cadence,
+    this.nextDebitOn,
+    this.registeredOn,
+    this.status = AutopayStatus.active,
+  });
+
+  final String id;
+  final String payee;
+  final String methodId;
+  final int? maxAmountPaise;
+  final Cadence? cadence;
+  final DateTime? nextDebitOn;
+  final DateTime? registeredOn;
+  final AutopayStatus status;
+}
+
+enum BenefitKind { lounge, insurance, fuelWaiver, movies, dining, golf, other }
+
+/// A benefit a card gives, with what's left of it.
+class Benefit {
+  const Benefit({
+    required this.id,
+    required this.cardId,
+    required this.kind,
+    required this.title,
+    this.detail,
+    this.entitlementCount,
+    this.used = 0,
+    this.valuePaise,
+    this.resetsOn,
+    this.claimSoon = false,
+    this.affinity = 0,
+  });
+
+  final String id;
+  final String cardId;
+  final BenefitKind kind;
+  final String title;
+  final String? detail;
+
+  /// Uses per period (e.g. 2 lounge visits a quarter). Null = not counted.
+  final int? entitlementCount;
+  final int used;
+  final int? valuePaise;
+  final DateTime? resetsOn;
+
+  /// Worth claiming soon (uses left that reset soon, or a reward close to unlocking).
+  final bool claimSoon;
+
+  /// 0–1: how much the user's spending suggests they'd use it.
+  final double affinity;
+
+  int? get remaining => entitlementCount == null
+      ? null
+      : (entitlementCount! - used).clamp(0, 1 << 20);
+}
+
+/// Everything on the Card detail screen.
+class CardDetail {
+  const CardDetail({
+    required this.card,
+    required this.spentThisCyclePaise,
+    required this.cycleStart,
+    required this.cycleEnd,
+    required this.nextDueDate,
+    this.duePaise,
+    this.statements = const [],
+    this.milestones = const [],
+    this.caps = const [],
+    this.estimatedPoints,
+    this.statementPoints,
+    this.pointsValuePaise,
+    this.benefits = const [],
+    this.feeDueOn,
+    this.annualFeePaise,
+    this.changes = const [],
+  });
+
+  final UserCard card;
+
+  /// Amount due on [nextDueDate]: last statement total, else what Clutch tracked.
+  final int? duePaise;
+  final DateTime nextDueDate;
+  final DateTime cycleStart;
+  final DateTime cycleEnd;
+  final int spentThisCyclePaise;
+  final List<Statement> statements;
+
+  /// Milestones and the fee-waiver target (see [MilestoneStatus]).
+  final List<MilestoneStatus> milestones;
+  final List<CapStatus> caps;
+  final int? estimatedPoints;
+  final int? statementPoints;
+  final int? pointsValuePaise;
+  final List<Benefit> benefits;
+  final DateTime? feeDueOn;
+  final int? annualFeePaise;
+  final List<BankChange> changes;
+
+  List<Benefit> get claimSoon => [
+    for (final b in benefits)
+      if (b.claimSoon) b,
+  ];
+
+  List<Benefit> get useMost =>
+      [...benefits]..sort((a, b) => b.affinity.compareTo(a.affinity));
+}
+
+class MerchantTotal {
+  const MerchantTotal({
+    required this.merchant,
+    required this.totalPaise,
+    required this.count,
+  });
+
+  final String merchant;
+  final int totalPaise;
+  final int count;
+}
+
+class MonthTotal {
+  const MonthTotal({required this.month, required this.totalPaise});
+
+  /// First day of the month.
+  final DateTime month;
+  final int totalPaise;
+}
+
+/// The Spends dashboard for a date range.
+class SpendsSummary {
+  const SpendsSummary({
+    required this.from,
+    required this.to,
+    required this.totalPaise,
+    this.byCategory = const {},
+    this.byMethod = const {},
+    this.byMonth = const [],
+    this.highest = const [],
+    this.lowest = const [],
+    this.topMerchants = const [],
+    this.subscriptionsYearlyPaise = 0,
+    this.autopayCount = 0,
+    this.cashWithdrawalsPaise = 0,
+    this.refundsPaise = 0,
+  });
+
+  final DateTime from;
+  final DateTime to;
+
+  /// Spends minus refunds, excluding excluded transactions.
+  final int totalPaise;
+  final Map<SpendCategory, int> byCategory;
+
+  /// Method label (credit and debit cards, accounts) → spend.
+  final Map<String, int> byMethod;
+  final List<MonthTotal> byMonth;
+  final List<Transaction> highest;
+  final List<Transaction> lowest;
+  final List<MerchantTotal> topMerchants;
+  final int subscriptionsYearlyPaise;
+  final int autopayCount;
+  final int cashWithdrawalsPaise;
+  final int refundsPaise;
+}
+
+enum AdviceKind { moveSpend, keep, downgrade, close, betterCard }
+
+/// A recommendation on the Insights screen. Clearly labelled as advice.
+class CardAdvice {
+  const CardAdvice({
+    required this.kind,
+    required this.title,
+    required this.detail,
+    this.cardId,
+    this.savesPaisePerYear,
+  });
+
+  final AdviceKind kind;
+  final String title;
+  final String detail;
+  final String? cardId;
+  final int? savesPaisePerYear;
+}
+
+/// The Insights screen.
+class InsightsFeed {
+  const InsightsFeed({
+    this.changes = const [],
+    this.offers = const [],
+    this.advice = const [],
+    this.atRiskPaise = 0,
+  });
+
+  final List<BankChange> changes;
+
+  /// Offers on the user's cards, highest [OfferSummary.yourSpendPaise] first.
+  final List<OfferSummary> offers;
+  final List<CardAdvice> advice;
+  final int atRiskPaise;
+}
+
+enum SmsAccess { notAsked, granted, denied, restricted }
+
+/// Where Clutch's data comes from, for onboarding and Settings.
+class DataSourceStatus {
+  const DataSourceStatus({
+    this.sms = SmsAccess.notAsked,
+    this.lastSmsImportAt,
+    this.importedCount = 0,
+    this.unparsedCount = 0,
+    this.statementImports = 0,
+    this.catalogueVersion,
+  });
+
+  final SmsAccess sms;
+  final DateTime? lastSmsImportAt;
+  final int importedCount;
+  final int unparsedCount;
+  final int statementImports;
+  final String? catalogueVersion;
+}
+
+/// Progress of an SMS history import ("found 214 transactions on 4 cards").
+class ImportProgress {
+  const ImportProgress({
+    required this.scanned,
+    required this.total,
+    required this.transactions,
+    required this.cards,
+    this.done = false,
+  });
+
+  final int scanned;
+  final int total;
+  final int transactions;
+  final int cards;
+  final bool done;
+}
+
+/// A Clutch-initiated payment not yet matched to a bank SMS.
+class PendingPayment {
+  const PendingPayment({
+    required this.id,
+    required this.purchase,
+    required this.suggestedMethodId,
+    required this.startedAt,
+  });
+
+  final String id;
+  final Purchase purchase;
+  final String suggestedMethodId;
+  final DateTime startedAt;
+}
+
+/// A newer APK on the release feed.
+class UpdateInfo {
+  const UpdateInfo({required this.version, required this.url, this.notes});
+
+  final String version;
+  final Uri url;
+  final String? notes;
+}
+
+/// Finer alert types than [AlertKind] (kept for compatibility).
+enum AlertTopic {
+  dueDate,
+  statementReady,
+  renewalFee,
+  milestoneClose,
+  pointsExpiring,
+  capNearlyUsed,
+  bankChange,
+  autopayTomorrow,
+  subscriptionPriceChange,
+  paymentUnconfirmed,
+}

@@ -9,11 +9,12 @@ import 'package:drift/drift.dart';
 import 'catalogue_store.dart';
 import 'backup.dart';
 import 'db.dart';
+import 'real_ledger.dart';
 import 'platform/app_lock.dart';
 import 'platform/upi_handoff.dart';
 
 /// The shipped repository: drift for state, the engine for every rupee.
-class RealClutchRepository implements ClutchRepository {
+class RealClutchRepository with RealLedger implements ClutchRepository {
   RealClutchRepository(
     this.db,
     this.catalogue, {
@@ -29,9 +30,14 @@ class RealClutchRepository implements ClutchRepository {
   @override
   final bool isDemo;
 
+  @override
   final ClutchDb db;
+  @override
   final CatalogueStore catalogue;
   final DateTime Function() _clock;
+
+  @override
+  DateTime clockNow() => _clock();
   static final _rng = Random.secure();
 
   /// Loads the merchant categoriser once, on the first scan. Null = none.
@@ -49,6 +55,7 @@ class RealClutchRepository implements ClutchRepository {
 
   // --- state assembly ---
 
+  @override
   Future<Wallet> wallet() async {
     final cards = await db.select(db.cards).get();
     final accounts = await db.select(db.accounts).get();
@@ -393,7 +400,7 @@ class RealClutchRepository implements ClutchRepository {
       await catalogue.current(),
       now,
     );
-    final changes = {for (final ch in await _changes(now)) ch.id: ch};
+    final changes = {for (final ch in await changesAt(now)) ch.id: ch};
     return [
       for (final a in alerts)
         if (!dismissed.contains(a.id))
@@ -439,7 +446,8 @@ class RealClutchRepository implements ClutchRepository {
 
   /// Announced changes (priced against the current rules) plus rule changes
   /// between the previous and current catalogue.
-  Future<List<BankChange>> _changes(DateTime now) async {
+  @override
+  Future<List<BankChange>> changesAt(DateTime now) async {
     final c = await catalogue.current();
     final prev = await catalogue.previous();
     final w = await wallet();
@@ -468,7 +476,7 @@ class RealClutchRepository implements ClutchRepository {
 
   @override
   Future<BankChange> bankChange(String id) async {
-    final all = await _changes(_clock());
+    final all = await changesAt(_clock());
     return all.firstWhere(
       (ch) => ch.id == id,
       orElse: () => throw StateError('No bank change $id'),
@@ -600,13 +608,14 @@ class RealClutchRepository implements ClutchRepository {
       ),
       byCategory: byCategory,
       byCard: byCard,
-      atRiskPaise: await _atRisk(now),
+      atRiskPaise: await atRiskAt(now),
       extraDaysToPay: rows.fold(0, (a, p) => a + p.extraDays),
     );
   });
 
   /// Card checkup: fees not on track to be waived + milestone value off pace.
-  Future<int> _atRisk(DateTime now) async {
+  @override
+  Future<int> atRiskAt(DateTime now) async {
     final w = await wallet();
     final s = await tracker();
     final c = await catalogue.current();
@@ -820,9 +829,15 @@ class RealClutchRepository implements ClutchRepository {
   }
 
   Future<Merchant> _withOverride(Merchant m) async {
-    final o = await (db.select(
+    // The payee's UPI ID first, then its name (a category taught from a
+    // transaction is keyed by merchant name).
+    final keys = {_payeeKey(m), m.name.toLowerCase().trim()};
+    final rows = await (db.select(
       db.merchantOverrides,
-    )..where((x) => x.payeeKey.equals(_payeeKey(m)))).getSingleOrNull();
+    )..where((x) => x.payeeKey.isIn(keys))).get();
+    final o =
+        rows.where((r) => r.payeeKey == _payeeKey(m)).firstOrNull ??
+        rows.firstOrNull;
     if (o == null) return m;
     return Merchant(
       name: m.name,
