@@ -1,6 +1,6 @@
 {
- "version": "2026.12.01-11",
- "generated_at": "2026-12-01T15:50:50Z",
+ "version": "2026.12.02-1",
+ "generated_at": "2026-12-02T09:23:10Z",
  "mcc_categories": {
   "3000": "travel",
   "4011": "travel",
@@ -612,7 +612,7 @@
   {
    "id": "amex-mrcc",
    "bank": "American Express",
-   "name": "Membership Rewards Credit Card",
+   "name": "Membership Rewards",
    "networks": [
     "amex"
    ],
@@ -682,7 +682,7 @@
   {
    "id": "amex-platinum-travel",
    "bank": "American Express",
-   "name": "Platinum Travel Credit Card",
+   "name": "Platinum Travel",
    "networks": [
     "amex"
    ],
@@ -1238,7 +1238,7 @@
   {
    "id": "axis-flipkart",
    "bank": "Axis Bank",
-   "name": "Flipkart Axis Bank Credit Card",
+   "name": "Flipkart",
    "networks": [
     "mastercard"
    ],
@@ -2628,7 +2628,7 @@
   {
    "id": "hdfc-swiggy",
    "bank": "HDFC Bank",
-   "name": "Swiggy HDFC Bank Credit Card",
+   "name": "Swiggy",
    "networks": [
     "mastercard"
    ],
@@ -3284,7 +3284,7 @@
   {
    "id": "hsbc-live-plus",
    "bank": "HSBC",
-   "name": "Live+ Credit Card",
+   "name": "Live+",
    "networks": [
     "visa"
    ],
@@ -3533,7 +3533,7 @@
   {
    "id": "icici-amazonpay",
    "bank": "ICICI Bank",
-   "name": "Amazon Pay ICICI Bank Credit Card",
+   "name": "Amazon Pay",
    "networks": [
     "visa"
    ],
@@ -3771,7 +3771,7 @@
   {
    "id": "icici-coral",
    "bank": "ICICI Bank",
-   "name": "Coral Credit Card",
+   "name": "Coral",
    "networks": [
     "rupay",
     "amex"
@@ -6148,7 +6148,7 @@
   {
    "id": "indusind-platinum-rupay",
    "bank": "IndusInd Bank",
-   "name": "Platinum RuPay Credit Card",
+   "name": "Platinum RuPay",
    "networks": [
     "rupay"
    ],
@@ -6257,7 +6257,7 @@
   {
    "id": "kotak-811",
    "bank": "Kotak Mahindra Bank",
-   "name": "811 #DreamDifferent Credit Card",
+   "name": "811 #DreamDifferent",
    "networks": [
     "rupay"
    ],
@@ -6404,7 +6404,7 @@
   {
    "id": "kotak-league-platinum",
    "bank": "Kotak Mahindra Bank",
-   "name": "League Platinum Credit Card",
+   "name": "League Platinum",
    "networks": [],
    "fee": {
     "annual_inr": 499,
@@ -6652,7 +6652,7 @@
   {
    "id": "sbi-bpcl-octane",
    "bank": "SBI Card",
-   "name": "BPCL SBI Card OCTANE",
+   "name": "BPCL Octane",
    "networks": [
     "visa",
     "rupay"
@@ -6924,7 +6924,7 @@
   {
    "id": "sbi-cashback",
    "bank": "SBI Card",
-   "name": "CASHBACK SBI Card",
+   "name": "Cashback",
    "networks": [
     "visa"
    ],
@@ -7092,7 +7092,7 @@
   {
    "id": "sbi-elite",
    "bank": "SBI Card",
-   "name": "SBI Card ELITE",
+   "name": "ELITE",
    "networks": [
     "visa",
     "mastercard",
@@ -7332,7 +7332,7 @@
   {
    "id": "sbi-simplyclick",
    "bank": "SBI Card",
-   "name": "SimplyCLICK SBI Card",
+   "name": "SimplyCLICK",
    "networks": [
     "visa",
     "mastercard"
@@ -7519,7 +7519,7 @@
   {
    "id": "yes-kiwi",
    "bank": "YES Bank",
-   "name": "Kiwi YES Bank Klick RuPay Credit Card",
+   "name": "Kiwi (Klick RuPay)",
    "networks": [
     "rupay"
    ],
