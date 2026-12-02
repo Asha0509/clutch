@@ -1,12 +1,13 @@
 import 'dart:async';
 
+import 'fake_ledger.dart';
 import 'models.dart';
 import 'money.dart';
 import 'repository.dart';
 
 /// Illustrative data for designing the UI. NOT real bank terms.
 /// Every value here is made up to look realistic.
-class FakeClutchRepository implements ClutchRepository {
+class FakeClutchRepository with FakeLedger implements ClutchRepository {
   FakeClutchRepository({DateTime? now})
     : _now = now ?? DateTime(2026, 12, 2, 19, 40);
 
@@ -14,6 +15,17 @@ class FakeClutchRepository implements ClutchRepository {
 
   @override
   bool get isDemo => true;
+
+  @override
+  DateTime get fakeNow => _now;
+  @override
+  List<UserCard> get fakeCards => _cards;
+  @override
+  MilestoneStatus get fakeMilestone => _milestone;
+  @override
+  List<BankChange> get fakeChanges => [_bankChange('hdfc-millennia-2027-01')];
+  @override
+  List<OfferSummary> get fakeOffers => _offers;
 
   final List<UserCard> _cards = [
     const UserCard(
@@ -341,7 +353,9 @@ class FakeClutchRepository implements ClutchRepository {
   Future<void> dismissAlert(String alertId) async {}
 
   @override
-  Future<BankChange> bankChange(String id) async => BankChange(
+  Future<BankChange> bankChange(String id) async => _bankChange(id);
+
+  BankChange _bankChange(String id) => BankChange(
     id: id,
     cardLabel: 'HDFC Millennia',
     headline: "Millennia's cashback on Amazon and Flipkart drops from 5% to 3%",
@@ -370,6 +384,13 @@ class FakeClutchRepository implements ClutchRepository {
 
   @override
   Future<List<OfferSummary>> offers({String? query}) async => [
+    for (final o in _offers)
+      if (query == null ||
+          o.merchant.toLowerCase().contains(query.toLowerCase()))
+        o,
+  ];
+
+  late final List<OfferSummary> _offers = [
     OfferSummary(
       id: 'o1',
       merchant: 'Croma',

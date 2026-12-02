@@ -1,0 +1,528 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math' as math;
+
+import 'package:clutch_engine/clutch_engine.dart';
+import 'package:cryptography/cryptography.dart';
+import 'package:drift/drift.dart';
+
+import 'catalogue_store.dart';
+import 'db.dart';
+
+/// Contract v1 (SPEC) on the real database: transactions, spends,
+/// subscriptions, card detail, insights, data sources and the app PIN.
+///
+/// SMS and statement import report "not connected" until their native side
+/// lands (SPEC §10 week 2 and 4); everything else works on real data now.
+mixin RealLedger {
+  ClutchDb get db;
+  CatalogueStore get catalogue;
+  DateTime clockNow();
+  Future<Wallet> wallet();
+  Future<List<OfferSummary>> offers({String? query});
+  Future<List<MilestoneStatus>> milestones(String cardId);
+  Future<List<CapStatus>> caps(String cardId);
+  Future<void> setMerchantCategory(Merchant merchant, SpendCategory category);
+  Future<List<BankChange>> changesAt(DateTime now);
+  Future<int> atRiskAt(DateTime now);
+
+  /// Re-runs [compute] whenever any table changes.
+  Stream<T> _live<T>(Future<T> Function() compute) async* {
+    yield await compute();
+    await for (final _ in db.tableUpdates()) {
+      yield await compute();
+    }
+  }
+
+  Future<List<Transaction>> _all() async {
+    final rows = await (db.select(
+      db.payments,
+    )..orderBy([(p) => OrderingTerm.desc(p.at)])).get();
+    return rows.map(_txn).toList();
+  }
+
+  static Transaction _txn(Payment p) => Transaction(
+    id: p.id,
+    at: p.at,
+    amountPaise: p.amountPaise,
+    merchant: p.merchantName,
+    category: SpendCategory.values.byName(p.category),
+    methodId: p.methodId,
+    direction: TxnDirection.values.byName(p.direction),
+    source: TxnSource.values.byName(p.source),
+    rawMerchant: p.rawMerchant,
+    mcc: p.mcc,
+    last4: p.last4,
+    refNo: p.refNo,
+    excluded: p.excluded,
+    splitOfId: p.splitOf,
+    note: p.note,
+    rewardsPaise: p.rewardsPaise,
+    savedPaise: math.max(0, p.usedValuePaise - p.defaultValuePaise),
+  );
+
+  static bool _matches(Transaction t, TransactionQuery q) {
+    if (!q.includeExcluded && t.excluded) return false;
+    if (q.methodIds.isNotEmpty && !q.methodIds.contains(t.methodId)) {
+      return false;
+    }
+    if (q.categories.isNotEmpty && !q.categories.contains(t.category)) {
+      return false;
+    }
+    if (q.from != null && t.at.isBefore(q.from!)) return false;
+    if (q.to != null && !t.at.isBefore(q.to!)) return false;
+    if (q.minPaise != null && t.amountPaise < q.minPaise!) return false;
+    if (q.maxPaise != null && t.amountPaise > q.maxPaise!) return false;
+    final text = q.text?.trim().toLowerCase();
+    if (text != null && text.isNotEmpty) {
+      final hay = '${t.merchant} ${t.rawMerchant ?? ''} ${t.note ?? ''}'
+          .toLowerCase();
+      if (!hay.contains(text)) return false;
+    }
+    return true;
+  }
+
+  // --- transactions ---
+
+  Stream<List<Transaction>> watchTransactions(TransactionQuery query) => _live(
+    () async => [
+      for (final t in await _all())
+        if (_matches(t, query)) t,
+    ],
+  );
+
+  /// Rewards the method would earn on [t] under the rules in force then.
+  Future<int> _rewardsFor(Transaction t) async {
+    if (t.direction != TxnDirection.spend) return 0;
+    final w = await wallet();
+    final card = w.card(t.methodId);
+    if (card == null) return 0;
+    final c = await catalogue.current();
+    final p = Purchase(
+      amountPaise: t.amountPaise,
+      merchant: Merchant(name: t.merchant, category: t.category, mcc: t.mcc),
+      channel: PayChannel.cardTap,
+      at: t.at,
+    );
+    return score(
+      Method.card(card, c.card(card.catalogueCardId)),
+      p,
+      w,
+      const TrackerState(),
+      c,
+      t.at,
+    ).rewards;
+  }
+
+  PaymentsCompanion _row(Transaction t, int rewards) =>
+      PaymentsCompanion.insert(
+        id: t.id,
+        at: t.at,
+        amountPaise: t.amountPaise,
+        merchantName: t.merchant,
+        mcc: Value(t.mcc),
+        category: t.category.name,
+        channel: PayChannel.cardTap.name,
+        methodId: t.methodId,
+        usedValuePaise: 0,
+        bestValuePaise: 0,
+        defaultValuePaise: 0,
+        rewardsPaise: rewards,
+        direction: Value(t.direction.name),
+        source: Value(t.source.name),
+        rawMerchant: Value(t.rawMerchant),
+        last4: Value(t.last4),
+        refNo: Value(t.refNo),
+        excluded: Value(t.excluded),
+        splitOf: Value(t.splitOfId),
+        note: Value(t.note),
+      );
+
+  Future<void> addTransaction(Transaction t) async {
+    await db.into(db.payments).insert(_row(t, await _rewardsFor(t)));
+  }
+
+  Future<void> updateTransaction(Transaction t) async {
+    final old = await (db.select(
+      db.payments,
+    )..where((p) => p.id.equals(t.id))).getSingleOrNull();
+    if (old == null) return;
+    await (db.update(db.payments)..where((p) => p.id.equals(t.id))).write(
+      PaymentsCompanion(
+        category: Value(t.category.name),
+        methodId: Value(t.methodId),
+        note: Value(t.note),
+        excluded: Value(t.excluded),
+        merchantName: Value(t.merchant),
+      ),
+    );
+    if (old.category != t.category.name) {
+      // Teach the categoriser: remember this merchant's category.
+      await setMerchantCategory(
+        Merchant(name: t.merchant, category: t.category),
+        t.category,
+      );
+    }
+  }
+
+  Future<void> splitTransaction(
+    String transactionId,
+    List<int> partsPaise,
+  ) async {
+    final old = await (db.select(
+      db.payments,
+    )..where((p) => p.id.equals(transactionId))).getSingleOrNull();
+    if (old == null) return;
+    if (partsPaise.length < 2 ||
+        partsPaise.any((p) => p <= 0) ||
+        partsPaise.fold(0, (a, p) => a + p) != old.amountPaise) {
+      throw ArgumentError('Parts must be positive and add up to the total');
+    }
+    final t = _txn(old);
+    await db.transaction(() async {
+      await (db.delete(
+        db.payments,
+      )..where((p) => p.id.equals(transactionId))).go();
+      for (var i = 0; i < partsPaise.length; i++) {
+        final part = Transaction(
+          id: '$transactionId-$i',
+          at: t.at,
+          amountPaise: partsPaise[i],
+          merchant: t.merchant,
+          category: t.category,
+          methodId: t.methodId,
+          direction: t.direction,
+          source: t.source,
+          rawMerchant: t.rawMerchant,
+          mcc: t.mcc,
+          last4: t.last4,
+          refNo: t.refNo,
+          splitOfId: transactionId,
+          note: t.note,
+        );
+        await db
+            .into(db.payments)
+            .insert(
+              _row(part, old.rewardsPaise * partsPaise[i] ~/ old.amountPaise),
+            );
+      }
+    });
+  }
+
+  Future<void> deleteTransaction(String transactionId) =>
+      (db.delete(db.payments)..where((p) => p.id.equals(transactionId))).go();
+
+  // --- spends, subscriptions, autopays ---
+
+  Future<Map<String, String>> _labels() async {
+    final w = await wallet();
+    return {
+      for (final c in w.cards) c.id: c.label,
+      for (final a in w.accounts) ...{
+        accountMethodId(a, MethodKind.upiFromAccount): '${a.label} · UPI',
+        accountMethodId(a, MethodKind.debitCard): '${a.label} · debit card',
+        accountMethodId(a, MethodKind.netBanking): '${a.label} · net banking',
+      },
+    };
+  }
+
+  Stream<SpendsSummary> watchSpends(DateTime from, DateTime to) => _live(
+    () async {
+      final all = await _all();
+      final labels = await _labels();
+      final inRange = [
+        for (final t in all)
+          if (!t.excluded && !t.at.isBefore(from) && t.at.isBefore(to)) t,
+      ];
+      final spends = [
+        for (final t in inRange)
+          if (t.direction == TxnDirection.spend) t,
+      ];
+      final byCategory = <SpendCategory, int>{};
+      final byMethod = <String, int>{};
+      final byMerchant = <String, (int, int)>{};
+      final byMonth = <DateTime, int>{};
+      for (final t in spends) {
+        byCategory[t.category] = (byCategory[t.category] ?? 0) + t.amountPaise;
+        final label = labels[t.methodId] ?? 'Removed card';
+        byMethod[label] = (byMethod[label] ?? 0) + t.amountPaise;
+        final m = byMerchant[t.merchant] ?? (0, 0);
+        byMerchant[t.merchant] = (m.$1 + t.amountPaise, m.$2 + 1);
+        final month = DateTime(t.at.year, t.at.month);
+        byMonth[month] = (byMonth[month] ?? 0) + t.amountPaise;
+      }
+      final sorted = [...spends]
+        ..sort((a, b) => b.amountPaise.compareTo(a.amountPaise));
+      final refunds = inRange
+          .where((t) => t.direction != TxnDirection.spend)
+          .fold(0, (a, t) => a + t.amountPaise);
+      final subs = detectSubscriptions(all, clockNow());
+      return SpendsSummary(
+        from: from,
+        to: to,
+        totalPaise: spends.fold(0, (a, t) => a + t.amountPaise) - refunds,
+        byCategory: byCategory,
+        byMethod: byMethod,
+        byMonth: [
+          for (final e
+              in byMonth.entries.toList()
+                ..sort((a, b) => a.key.compareTo(b.key)))
+            MonthTotal(month: e.key, totalPaise: e.value),
+        ],
+        highest: sorted.take(5).toList(),
+        lowest: sorted.reversed.take(5).toList(),
+        topMerchants: [
+          for (final e
+              in byMerchant.entries.toList()
+                ..sort((a, b) => b.value.$1.compareTo(a.value.$1)))
+            MerchantTotal(
+              merchant: e.key,
+              totalPaise: e.value.$1,
+              count: e.value.$2,
+            ),
+        ].take(5).toList(),
+        subscriptionsYearlyPaise: subs.fold(0, (a, s) => a + s.yearlyCostPaise),
+        cashWithdrawalsPaise: spends
+            .where((t) => t.mcc == '6010' || t.mcc == '6011')
+            .fold(0, (a, t) => a + t.amountPaise),
+        refundsPaise: refunds,
+      );
+    },
+  );
+
+  Stream<List<Subscription>> watchSubscriptions() =>
+      _live(() async => detectSubscriptions(await _all(), clockNow()));
+
+  /// Autopays come from mandate SMS (SPEC week 2).
+  Stream<List<Autopay>> watchAutopays() => Stream.value(const []);
+
+  // --- card detail ---
+
+  Stream<CardDetail> watchCardDetail(String cardId) => _live(() async {
+    final now = clockNow();
+    final w = await wallet();
+    final card = w.card(cardId);
+    if (card == null) throw StateError('No card $cardId');
+    final c = await catalogue.current();
+    final rules = c.card(card.catalogueCardId);
+    final all = await _all();
+    final cycle = statementCycle(now, card.billingDay);
+    int spentIn(DateRange r) => all
+        .where(
+          (t) =>
+              t.methodId == cardId &&
+              !t.excluded &&
+              r.contains(t.at) &&
+              t.at.isBefore(now.add(const Duration(microseconds: 1))),
+        )
+        .fold(0, (a, t) => a + t.signedPaise);
+
+    final statementRows =
+        await (db.select(db.statements)
+              ..where((s) => s.cardId.equals(cardId))
+              ..orderBy([(s) => OrderingTerm.desc(s.statementDate)]))
+            .get();
+    final statements = [
+      for (final s in statementRows)
+        Statement(
+          cardId: s.cardId,
+          statementDate: s.statementDate,
+          dueDate: s.dueDate,
+          totalDuePaise: s.totalDuePaise,
+          minDuePaise: s.minDuePaise,
+          pointsBalance: s.pointsBalance,
+          paidOn: s.paidOn,
+        ),
+    ];
+
+    // Next due: the last closed cycle's due date if still ahead, else this cycle's.
+    final closed = statementCycle(
+      cycle.start.subtract(const Duration(days: 1)),
+      card.billingDay,
+    );
+    final lastDue = dueDateFor(closed.lastDay, card);
+    final dueAhead = !lastDue.isBefore(dateOnly(now));
+    final unpaid = statements.where((s) => s.paidOn == null).firstOrNull;
+    final points = card.pointsBalance ?? statements.firstOrNull?.pointsBalance;
+    return CardDetail(
+      card: card,
+      nextDueDate: dueAhead ? lastDue : dueDateFor(now, card),
+      duePaise:
+          unpaid?.totalDuePaise ??
+          (dueAhead ? spentIn(closed) : spentIn(cycle)),
+      cycleStart: cycle.start,
+      cycleEnd: cycle.lastDay,
+      spentThisCyclePaise: spentIn(cycle),
+      statements: statements,
+      milestones: await milestones(cardId),
+      caps: await caps(cardId),
+      estimatedPoints: card.pointsBalance,
+      statementPoints: statements.firstOrNull?.pointsBalance,
+      pointsValuePaise: points == null || rules == null
+          ? null
+          : points * pointValue(rules),
+      feeDueOn: feeYear(now, card.anniversaryMonth).end,
+      annualFeePaise: rules?.fee.annualPaise,
+      changes: [
+        for (final ch in await changesAt(now))
+          if (ch.cardLabel == card.label) ch,
+      ],
+    );
+  });
+
+  /// Benefits arrive with catalogue benefits (SPEC §7).
+  Future<void> logBenefitUse(String benefitId) async {}
+
+  // --- insights ---
+
+  Stream<InsightsFeed> watchInsightsFeed() => _live(() async {
+    final now = clockNow();
+    final since = now.subtract(const Duration(days: 90));
+    final all = await _all();
+    int spentAt(String merchant) => all
+        .where(
+          (t) =>
+              !t.excluded &&
+              t.direction == TxnDirection.spend &&
+              !t.at.isBefore(since) &&
+              t.merchant.toLowerCase() == merchant.toLowerCase(),
+        )
+        .fold(0, (a, t) => a + t.amountPaise);
+    final ranked = [
+      for (final o in await offers())
+        OfferSummary(
+          id: o.id,
+          merchant: o.merchant,
+          bank: o.bank,
+          headline: o.headline,
+          validTo: o.validTo,
+          eligibleCardLabels: o.eligibleCardLabels,
+          minSpendPaise: o.minSpendPaise,
+          maxDiscountPaise: o.maxDiscountPaise,
+          sourceUrl: o.sourceUrl,
+          checkedAt: o.checkedAt,
+          yourSpendPaise: spentAt(o.merchant),
+        ),
+    ]..sort((a, b) => b.yourSpendPaise.compareTo(a.yourSpendPaise));
+    final changes = await changesAt(now);
+    return InsightsFeed(
+      changes: changes,
+      offers: ranked,
+      advice: [
+        for (final ch in changes)
+          for (final a in ch.actions)
+            if (a.recommended && (a.savesPaisePerYear ?? 0) > 0)
+              CardAdvice(
+                kind: AdviceKind.moveSpend,
+                title: a.title,
+                detail: ch.headline,
+                savesPaisePerYear: a.savesPaisePerYear,
+              ),
+      ],
+      atRiskPaise: await atRiskAt(now),
+    );
+  });
+
+  // --- data sources (SMS and statements land in SPEC weeks 2 and 4) ---
+
+  Stream<DataSourceStatus> watchDataSources() => _live(() async {
+    final all = await _all();
+    final info = await catalogue.info();
+    final statements = await db.select(db.statements).get();
+    return DataSourceStatus(
+      importedCount: all.where((t) => t.source == TxnSource.sms).length,
+      statementImports: statements.length,
+      catalogueVersion: info.version,
+    );
+  });
+
+  Future<SmsAccess> requestSmsAccess() async => SmsAccess.notAsked;
+
+  Future<void> openRestrictedSettings() async {}
+
+  Stream<ImportProgress> importSmsHistory({int days = 180}) => Stream.value(
+    const ImportProgress(
+      scanned: 0,
+      total: 0,
+      transactions: 0,
+      cards: 0,
+      done: true,
+    ),
+  );
+
+  Future<String> unparsedSmsReport() async => '';
+
+  Future<int> pickAndImportStatement({
+    String? cardId,
+    String? password,
+  }) async => 0;
+
+  // --- payment confirmation (SPEC week 3) ---
+
+  Stream<List<PendingPayment>> watchPendingPayments() => Stream.value(const []);
+
+  Future<void> resolvePendingPayment(
+    String id, {
+    required bool paid,
+    String? methodId,
+  }) async {}
+
+  // --- app PIN: salted PBKDF2-SHA256, stored in settings ---
+
+  static const _pinKey = 'pin';
+  static final _kdf = Pbkdf2(
+    macAlgorithm: Hmac.sha256(),
+    iterations: 60000,
+    bits: 256,
+  );
+
+  Future<String?> _pinRecord() async => (await (db.select(
+    db.settings,
+  )..where((s) => s.key.equals(_pinKey))).getSingleOrNull())?.value;
+
+  Future<bool> hasPin() async => await _pinRecord() != null;
+
+  Future<void> setPin(String? pin) async {
+    if (pin == null) {
+      await (db.delete(db.settings)..where((s) => s.key.equals(_pinKey))).go();
+      return;
+    }
+    if (!RegExp(r'^\d{4,6}$').hasMatch(pin)) {
+      throw ArgumentError('PIN must be 4–6 digits');
+    }
+    final rng = math.Random.secure();
+    final salt = List<int>.generate(16, (_) => rng.nextInt(256));
+    final hash = await (await _kdf.deriveKeyFromPassword(
+      password: pin,
+      nonce: salt,
+    )).extractBytes();
+    await db
+        .into(db.settings)
+        .insertOnConflictUpdate(
+          SettingsCompanion.insert(
+            key: _pinKey,
+            value: '${base64.encode(salt)}:${base64.encode(hash)}',
+          ),
+        );
+  }
+
+  Future<bool> unlockWithPin(String pin) async {
+    final rec = await _pinRecord();
+    if (rec == null) return false;
+    final parts = rec.split(':');
+    final hash = await (await _kdf.deriveKeyFromPassword(
+      password: pin,
+      nonce: base64.decode(parts[0]),
+    )).extractBytes();
+    final want = base64.decode(parts[1]);
+    // Constant-time compare.
+    var diff = hash.length ^ want.length;
+    for (var i = 0; i < hash.length && i < want.length; i++) {
+      diff |= hash[i] ^ want[i];
+    }
+    return diff == 0;
+  }
+
+  /// The release feed arrives with signed APKs (SPEC §9).
+  Future<UpdateInfo?> checkForUpdate() async => null;
+}

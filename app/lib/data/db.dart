@@ -60,8 +60,33 @@ class Payments extends Table {
   IntColumn get rewardsPaise => integer()();
   IntColumn get extraDays => integer().withDefault(const Constant(0))();
 
+  // v3 (SPEC transactions): every money movement, not only Clutch payments.
+  TextColumn get direction => text().withDefault(const Constant('spend'))();
+  TextColumn get source => text().withDefault(const Constant('clutch'))();
+  TextColumn get rawMerchant => text().nullable()();
+  TextColumn get last4 => text().nullable()();
+  TextColumn get refNo => text().nullable()();
+  BoolColumn get excluded => boolean().withDefault(const Constant(false))();
+  TextColumn get splitOf => text().nullable()();
+  TextColumn get note => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
+}
+
+/// Card statements (from SMS or PDF).
+@DataClassName('StatementRow')
+class Statements extends Table {
+  TextColumn get cardId => text()();
+  DateTimeColumn get statementDate => dateTime()();
+  DateTimeColumn get dueDate => dateTime()();
+  IntColumn get totalDuePaise => integer()();
+  IntColumn get minDuePaise => integer().nullable()();
+  IntColumn get pointsBalance => integer().nullable()();
+  DateTimeColumn get paidOn => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {cardId, statementDate};
 }
 
 /// Every suggestion shown, for pilot stats (checks a week, follow rate).
@@ -124,18 +149,34 @@ class Settings extends Table {
     CatalogueCache,
     SeenAlerts,
     Settings,
+    Statements,
   ],
 )
 class ClutchDb extends _$ClutchDb {
   ClutchDb([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'clutch'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.createTable(settings);
+      if (from < 3) {
+        for (final c in [
+          payments.direction,
+          payments.source,
+          payments.rawMerchant,
+          payments.last4,
+          payments.refNo,
+          payments.excluded,
+          payments.splitOf,
+          payments.note,
+        ]) {
+          await m.addColumn(payments, c);
+        }
+        await m.createTable(statements);
+      }
     },
   );
 }
