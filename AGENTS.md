@@ -6,6 +6,8 @@ renewal fees, milestones, expiring points, and bank rule changes priced in rupee
 
 Two agents build it in parallel. Both read this file.
 
+**Product scope: `docs/SPEC.md` is the source of truth** (it replaces the MVP scope in `docs/PLAN.md`). Both agents build what it describes, in its §10 order; PLAN.md still holds the scoring formula and data-pipeline detail.
+
 | Agent | Works in | Branch | Owns |
 |---|---|---|---|
 | **Antigravity** (UI) | `../clutch-ui` (git worktree) | `ui/main` | `app/lib/ui/**`, `app/assets/**`, `app/lib/main_preview.dart`, `app/android/app/src/main/res/layout/**` + widget layouts, `design/**` |
