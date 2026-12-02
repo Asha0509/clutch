@@ -90,6 +90,12 @@ mixin FakeLedger {
     return out;
   }
 
+  List<Transaction> recentFakeTransactions(int n) => _txns.take(n).toList();
+
+  int _totalBetween(DateTime from, DateTime to) => _txns
+      .where((t) => !t.excluded && !t.at.isBefore(from) && t.at.isBefore(to))
+      .fold(0, (a, t) => a + t.signedPaise);
+
   String? _last4(String methodId) =>
       fakeCards.where((c) => c.id == methodId).firstOrNull?.last4;
 
@@ -192,6 +198,10 @@ mixin FakeLedger {
             .where((t) => t.mcc == '6011')
             .fold(0, (a, t) => a + t.amountPaise),
         refundsPaise: refunds,
+        previousPeriodSpendPaise: _totalBetween(
+          from.subtract(to.difference(from)),
+          from,
+        ),
       ),
     );
   }

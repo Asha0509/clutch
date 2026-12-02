@@ -300,6 +300,7 @@ class SpendsSummary {
     this.autopayCount = 0,
     this.cashWithdrawalsPaise = 0,
     this.refundsPaise = 0,
+    this.previousPeriodSpendPaise,
   });
 
   final DateTime from;
@@ -319,6 +320,9 @@ class SpendsSummary {
   final int autopayCount;
   final int cashWithdrawalsPaise;
   final int refundsPaise;
+
+  /// Total for the same-length period just before [from], for "vs last month".
+  final int? previousPeriodSpendPaise;
 }
 
 enum AdviceKind { moveSpend, keep, downgrade, close, betterCard }

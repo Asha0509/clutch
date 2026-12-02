@@ -153,6 +153,7 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
       nextMilestone: _milestone,
       todaysBest: _picks,
       topAlerts: _alerts.take(2).toList(),
+      recentTransactions: recentFakeTransactions(5),
     ),
   );
 

@@ -336,6 +336,7 @@ class DashboardSummary {
     required this.todaysBest,
     required this.topAlerts,
     this.nextMilestone,
+    this.recentTransactions = const [],
   });
 
   final int savedThisMonthPaise;
@@ -344,6 +345,9 @@ class DashboardSummary {
   final MilestoneStatus? nextMilestone;
   final List<CategoryPick> todaysBest;
   final List<ClutchAlert> topAlerts;
+
+  /// Latest payments for the Home "recent payments" list (newest first).
+  final List<Transaction> recentTransactions;
 }
 
 class RuleDiff {
