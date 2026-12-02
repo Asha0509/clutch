@@ -1,4 +1,5 @@
 import 'package:clutch_contract/clutch_contract.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../components/clutch_nav_bar.dart';
 import '../../components/components.dart';
+import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
 
@@ -40,7 +42,30 @@ class HomeScreen extends ConsumerWidget {
     final colors = context.colors;
     final repo = ref.watch(clutchRepositoryProvider);
     final dashboardAsync = ref.watch(dashboardProvider);
+    final recentTxns =
+        ref.watch(recentTransactionsProvider).value ?? const <Transaction>[];
+    final pendingPayments =
+        ref.watch(pendingPaymentsProvider).value ?? const <PendingPayment>[];
+    final cards = ref.watch(cardsProvider).value ?? const <UserCard>[];
+    final updateInfo = ref.watch(updateInfoProvider).value;
     final now = ref.watch(clockProvider)();
+
+    Future<void> openPendingSheet(PendingPayment pending) async {
+      await showModalBottomSheet<void>(
+        context: context,
+        useSafeArea: true,
+        builder: (sheetCtx) => _DidYouPaySheet(
+          pending: pending,
+          cards: cards,
+          onResolve: ({required bool paid, String? methodId}) =>
+              repo.resolvePendingPayment(
+                pending.id,
+                paid: paid,
+                methodId: methodId,
+              ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -72,8 +97,12 @@ class HomeScreen extends ConsumerWidget {
             _HomeError(onRetry: () => ref.invalidate(dashboardProvider)),
         data: (summary) => _HomeBody(
           summary: summary,
+          recentTransactions: recentTxns,
+          pendingPayments: pendingPayments,
+          updateInfo: updateInfo,
           now: now,
           isDemo: repo.isDemo,
+          onResolvePending: openPendingSheet,
           onGo: (loc) => _go(context, loc),
           onPush: (loc) => _push(context, loc),
         ),
@@ -91,15 +120,23 @@ class HomeScreen extends ConsumerWidget {
 class _HomeBody extends StatelessWidget {
   const _HomeBody({
     required this.summary,
+    required this.recentTransactions,
+    required this.pendingPayments,
+    required this.updateInfo,
     required this.now,
     required this.isDemo,
+    required this.onResolvePending,
     required this.onGo,
     required this.onPush,
   });
 
   final DashboardSummary summary;
+  final List<Transaction> recentTransactions;
+  final List<PendingPayment> pendingPayments;
+  final UpdateInfo? updateInfo;
   final DateTime now;
   final bool isDemo;
+  final ValueChanged<PendingPayment> onResolvePending;
   final ValueChanged<String> onGo;
   final ValueChanged<String> onPush;
 
@@ -148,7 +185,7 @@ class _HomeBody extends StatelessWidget {
                     const SizedBox(width: Space.tight),
                     Expanded(
                       child: Text(
-                        'Demo mode · sample cards and numbers, nothing is saved.',
+                        'Demo · sample data, nothing is saved',
                         style: type.caption.copyWith(color: colors.ink),
                       ),
                     ),
@@ -157,6 +194,92 @@ class _HomeBody extends StatelessWidget {
               ),
             ),
           ),
+        ],
+        if (updateInfo != null) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Space.screen,
+              0,
+              Space.screen,
+              Space.item,
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(Radii.control),
+                border: Border.all(
+                  color: colors.hairline,
+                  width: Space.hairline,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.item,
+                  vertical: Space.tight,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Update available · v${updateInfo!.version}',
+                            style: type.bodyStrong,
+                          ),
+                          if (updateInfo!.notes != null)
+                            Text(updateInfo!.notes!, style: type.caption),
+                        ],
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        Clipboard.setData(
+                          ClipboardData(text: updateInfo!.url.toString()),
+                        );
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Copied update link to clipboard.'),
+                          ),
+                        );
+                      },
+                      child: const Text('Copy link'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+        if (pendingPayments.isNotEmpty) ...[
+          for (final pending in pendingPayments.take(1))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Space.screen,
+                0,
+                Space.screen,
+                Space.item,
+              ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(Radii.control),
+                  border: Border.all(
+                    color: colors.warning,
+                    width: Space.hairline,
+                  ),
+                ),
+                child: ListTile(
+                  title: Text(
+                    'Did you pay ${formatRupees(pending.purchase.amountPaise)} at ${pending.purchase.merchant.name}?',
+                    style: type.bodyStrong,
+                  ),
+                  subtitle: const Text('Tap to confirm card or dismiss'),
+                  trailing: const Icon(ClutchIcons.chevronRight),
+                  onTap: () => onResolvePending(pending),
+                ),
+              ),
+            ),
         ],
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.screen),
@@ -400,19 +523,164 @@ class _HomeBody extends StatelessWidget {
             ],
           ),
         ),
-        // TODO(issue #6): Render summary.recentTransactions once added to
-        // DashboardSummary in clutch_contract.
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Space.screen,
-            vertical: Space.tight,
-          ),
-          child: Text(
-            'Confirmed payments and bank SMS spends will appear here.',
-            style: type.caption,
-          ),
-        ),
+        if (recentTransactions.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.screen,
+              vertical: Space.tight,
+            ),
+            child: Text(
+              'Confirmed payments and bank SMS spends will appear here.',
+              style: type.caption,
+            ),
+          )
+        else ...[
+          const Divider(),
+          for (final tx in recentTransactions.take(5)) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Space.screen,
+                vertical: Space.item,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tx.merchant, style: type.bodyStrong),
+                        const SizedBox(height: Space.xxs),
+                        Text(
+                          '${_categoryLabel(tx.category)} · ${shortDate(tx.at)}',
+                          style: type.caption,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Money(
+                    tx.direction == TxnDirection.spend
+                        ? tx.amountPaise
+                        : -tx.amountPaise,
+                    role: MoneyRole.bodyStrong,
+                    tone: tx.direction == TxnDirection.spend
+                        ? MoneyTone.neutral
+                        : MoneyTone.positive,
+                  ),
+                ],
+              ),
+            ),
+            const Divider(),
+          ],
+        ],
       ],
+    );
+  }
+}
+
+class _DidYouPaySheet extends StatefulWidget {
+  const _DidYouPaySheet({
+    required this.pending,
+    required this.cards,
+    required this.onResolve,
+  });
+
+  final PendingPayment pending;
+  final List<UserCard> cards;
+  final Future<void> Function({required bool paid, String? methodId}) onResolve;
+
+  @override
+  State<_DidYouPaySheet> createState() => _DidYouPaySheetState();
+}
+
+class _DidYouPaySheetState extends State<_DidYouPaySheet> {
+  bool _pickingDifferent = false;
+  bool _busy = false;
+
+  Future<void> _submit({required bool paid, String? methodId}) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    await widget.onResolve(paid: paid, methodId: methodId);
+    if (!mounted) return;
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.type;
+    final p = widget.pending;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Space.screen,
+          Space.xs,
+          Space.screen,
+          Space.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text('Did you pay?', style: type.title)),
+                IconButton(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  tooltip: 'Close',
+                  icon: const Icon(ClutchIcons.close),
+                ),
+              ],
+            ),
+            Text(
+              '${p.purchase.merchant.name} · ${formatRupees(p.purchase.amountPaise)}',
+              style: type.bodyStrong,
+            ),
+            const SizedBox(height: Space.md),
+            if (!_pickingDifferent) ...[
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _busy
+                      ? null
+                      : () =>
+                            _submit(paid: true, methodId: p.suggestedMethodId),
+                  child: const Text('Yes, with suggested card'),
+                ),
+              ),
+              const SizedBox(height: Space.tight),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() => _pickingDifferent = true),
+                  child: const Text('Yes, used a different card'),
+                ),
+              ),
+              const SizedBox(height: Space.tight),
+              SizedBox(
+                width: double.infinity,
+                child: TextButton(
+                  onPressed: _busy ? null : () => _submit(paid: false),
+                  child: const Text("No, I didn't pay"),
+                ),
+              ),
+            ] else ...[
+              Text('Which card did you use?', style: type.section),
+              const SizedBox(height: Space.tight),
+              for (final card in widget.cards)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(card.label),
+                  subtitle: Text('Ends in ${card.last4}'),
+                  onTap: _busy
+                      ? null
+                      : () => _submit(paid: true, methodId: card.id),
+                ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

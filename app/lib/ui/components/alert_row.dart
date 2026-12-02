@@ -24,8 +24,22 @@ class AlertRow extends StatelessWidget {
     required this.caption,
     required this.actionLabel,
     required this.severity,
+    this.topicLabel,
     this.onAction,
   });
+
+  static String _topicLabel(AlertTopic topic) => switch (topic) {
+    AlertTopic.dueDate => 'Bill due',
+    AlertTopic.statementReady => 'Statement ready',
+    AlertTopic.renewalFee => 'Renewal fee',
+    AlertTopic.milestoneClose => 'Milestone close',
+    AlertTopic.pointsExpiring => 'Points expiring',
+    AlertTopic.capNearlyUsed => 'Cap nearly used',
+    AlertTopic.bankChange => 'Policy change',
+    AlertTopic.autopayTomorrow => 'Autopay tomorrow',
+    AlertTopic.subscriptionPriceChange => 'Subscription change',
+    AlertTopic.paymentUnconfirmed => 'Confirm payment',
+  };
 
   factory AlertRow.fromAlert(
     ClutchAlert alert, {
@@ -45,6 +59,7 @@ class AlertRow extends StatelessWidget {
       caption: alert.body,
       actionLabel: alert.actionLabel,
       severity: severity,
+      topicLabel: alert.topic == null ? null : _topicLabel(alert.topic!),
       onAction: onAction,
     );
   }
@@ -53,6 +68,7 @@ class AlertRow extends StatelessWidget {
   final String caption;
   final String actionLabel;
   final AlertSeverity severity;
+  final String? topicLabel;
   final VoidCallback? onAction;
 
   @override
@@ -90,6 +106,13 @@ class AlertRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (topicLabel != null) ...[
+                  Text(
+                    topicLabel!,
+                    style: type.micro.copyWith(color: colors.inkSecondary),
+                  ),
+                  const SizedBox(height: Space.xxs),
+                ],
                 Text(
                   title,
                   style: type.bodyStrong,

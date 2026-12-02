@@ -1,3 +1,4 @@
+import 'package:clutch_contract/clutch_contract.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -81,6 +82,176 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (imported == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Backup restored on this device.')),
+      );
+    }
+  }
+
+  Future<void> _showUnparsedReport() async {
+    final report = await ref.read(clutchRepositoryProvider).unparsedSmsReport();
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      builder: (context) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Space.screen,
+            Space.xs,
+            Space.screen,
+            Space.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Unparsed SMS report',
+                      style: context.type.title,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    tooltip: 'Close',
+                    icon: const Icon(ClutchIcons.close),
+                  ),
+                ],
+              ),
+              Text(
+                'Digits are masked before sharing so we can add bank templates safely.',
+                style: context.type.caption,
+              ),
+              const SizedBox(height: Space.md),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 200),
+                child: SingleChildScrollView(
+                  child: SelectableText(
+                    report.isEmpty ? 'No unparsed bank SMS found.' : report,
+                    style: context.type.caption,
+                  ),
+                ),
+              ),
+              const SizedBox(height: Space.lg),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: report.isEmpty
+                      ? null
+                      : () {
+                          Clipboard.setData(ClipboardData(text: report));
+                          Navigator.of(context).maybePop();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Copied unparsed SMS report.'),
+                            ),
+                          );
+                        },
+                  child: const Text('Copy report'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showImportStatement() async {
+    final cards = ref.read(cardsProvider).value ?? const <UserCard>[];
+    final passwordController = TextEditingController();
+    String? selectedCardId = cards.isNotEmpty ? cards.first.id : null;
+    String? error;
+    final count = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheetState) => SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              Space.screen,
+              Space.xs,
+              Space.screen,
+              MediaQuery.of(context).viewInsets.bottom + Space.lg,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Import statement PDF',
+                        style: context.type.title,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      tooltip: 'Close',
+                      icon: const Icon(ClutchIcons.close),
+                    ),
+                  ],
+                ),
+                if (cards.isNotEmpty) ...[
+                  const SizedBox(height: Space.item),
+                  DropdownButtonFormField<String>(
+                    initialValue: selectedCardId,
+                    decoration: const InputDecoration(labelText: 'Card'),
+                    items: [
+                      for (final c in cards)
+                        DropdownMenuItem(value: c.id, child: Text(c.label)),
+                    ],
+                    onChanged: (v) => setSheetState(() => selectedCardId = v),
+                  ),
+                ],
+                const SizedBox(height: Space.item),
+                TextField(
+                  controller: passwordController,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: 'PDF password (if protected)',
+                    errorText: error,
+                  ),
+                ),
+                const SizedBox(height: Space.md),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () async {
+                      try {
+                        final added = await ref
+                            .read(clutchRepositoryProvider)
+                            .pickAndImportStatement(
+                              cardId: selectedCardId,
+                              password: passwordController.text.trim().isEmpty
+                                  ? null
+                                  : passwordController.text.trim(),
+                            );
+                        if (context.mounted) Navigator.of(context).pop(added);
+                      } on FormatException {
+                        setSheetState(
+                          () => error = 'Wrong PDF password. Try again.',
+                        );
+                      }
+                    },
+                    child: const Text('Choose statement PDF'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    passwordController.dispose();
+    if (count != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Imported $count transactions from statement.')),
       );
     }
   }
@@ -173,9 +344,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final infoAsync = ref.watch(catalogueInfoProvider);
+    final sources =
+        ref.watch(dataSourcesProvider).value ?? const DataSourceStatus();
     final now = ref.watch(clockProvider)();
     final colors = context.colors;
     final type = context.type;
+    final smsLabel = switch (sources.sms) {
+      SmsAccess.granted =>
+        'Connected · ${sources.importedCount} imported'
+            '${sources.lastSmsImportAt != null ? ' · ${checkedAgo(sources.lastSmsImportAt!, now)}' : ''}',
+      SmsAccess.restricted => 'Restricted · allow in App info first',
+      SmsAccess.denied => 'Denied · manual mode active',
+      SmsAccess.notAsked => 'Not connected yet · tap to enable',
+    };
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
@@ -230,27 +411,51 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const SizedBox(height: Space.tight),
           const Divider(),
-          // TODO(issue #6): Wire smsImportStatus(), startSmsImport(),
-          // importStatementPdf(), and exportUnparsedSmsReport().
-          const ListTile(
-            title: Text('Bank SMS import'),
-            subtitle: Text(
-              'Reads financial sender IDs on-device; raw SMS text is never stored',
+          ListTile(
+            title: const Text('Bank SMS import'),
+            subtitle: Text(smsLabel),
+            trailing: Icon(
+              ClutchIcons.chevronRight,
+              size: Space.screen,
+              color: colors.inkSecondary,
             ),
+            onTap: () async {
+              final repo = ref.read(clutchRepositoryProvider);
+              final access = await repo.requestSmsAccess();
+              if (access == SmsAccess.restricted) {
+                await repo.openRestrictedSettings();
+              } else if (access == SmsAccess.granted) {
+                await repo.importSmsHistory().drain<void>();
+              }
+            },
           ),
           const Divider(),
-          const ListTile(
-            title: Text('Statement PDF import'),
+          ListTile(
+            title: const Text('Statement PDF import'),
             subtitle: Text(
-              'Share a bank statement PDF to Clutch to reconcile totals and points',
+              sources.statementImports == 0
+                  ? 'Import a bank statement PDF to reconcile totals and points'
+                  : '${sources.statementImports} statements imported · tap to import another',
             ),
+            trailing: Icon(
+              ClutchIcons.chevronRight,
+              size: Space.screen,
+              color: colors.inkSecondary,
+            ),
+            onTap: _showImportStatement,
           ),
           const Divider(),
-          const ListTile(
-            title: Text('Unparsed SMS report'),
+          ListTile(
+            title: const Text('Unparsed SMS report'),
             subtitle: Text(
-              'Share redacted unknown bank SMS formats so we can add templates',
+              '${sources.unparsedCount} unparsed bank SMS · tap to review and copy',
             ),
+            trailing: Icon(
+              ClutchIcons.chevronRight,
+              size: Space.screen,
+              color: colors.inkSecondary,
+            ),
+            onTap: _showUnparsedReport,
           ),
           const Divider(),
           const SizedBox(height: Space.section),

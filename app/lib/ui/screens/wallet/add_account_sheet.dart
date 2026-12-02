@@ -43,15 +43,36 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
   final TextEditingController _label = TextEditingController(
     text: 'HDFC Savings',
   );
+  final TextEditingController _accountLast4 = TextEditingController();
+  final TextEditingController _debitLast4 = TextEditingController();
+  CardNetwork _debitNetwork = CardNetwork.visa;
   bool _upiEnabled = true;
   bool _hasDebitCard = true;
   bool _saving = false;
   String? _error;
 
+  String? _cleanLast4(String raw) {
+    final digits = raw.replaceAll(RegExp(r'\D'), '');
+    if (digits.isEmpty) return null;
+    return digits.length <= 4 ? digits : digits.substring(digits.length - 4);
+  }
+
   Future<void> _submit() async {
     final text = _label.text.trim();
     if (text.isEmpty) {
       setState(() => _error = 'Enter a short label, such as "HDFC Savings".');
+      return;
+    }
+    final acctLast4 = _cleanLast4(_accountLast4.text);
+    final debLast4 = _hasDebitCard ? _cleanLast4(_debitLast4.text) : null;
+    if (acctLast4 != null && acctLast4.length != 4) {
+      setState(() => _error = 'Account last 4 must be 4 digits or left blank.');
+      return;
+    }
+    if (debLast4 != null && debLast4.length != 4) {
+      setState(
+        () => _error = 'Debit card last 4 must be 4 digits or left blank.',
+      );
       return;
     }
     setState(() {
@@ -64,6 +85,9 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
       label: text,
       hasDebitCard: _hasDebitCard,
       upiEnabled: _upiEnabled,
+      accountLast4: acctLast4,
+      debitLast4: debLast4,
+      debitNetwork: _hasDebitCard ? _debitNetwork : null,
     );
     try {
       await widget.onSave(account);
@@ -81,6 +105,8 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
   @override
   void dispose() {
     _label.dispose();
+    _accountLast4.dispose();
+    _debitLast4.dispose();
     super.dispose();
   }
 
@@ -143,6 +169,17 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
               ),
             ),
             const SizedBox(height: Space.item),
+            TextField(
+              controller: _accountLast4,
+              keyboardType: TextInputType.number,
+              maxLength: 4,
+              decoration: const InputDecoration(
+                labelText: 'Account last 4 digits (optional)',
+                hintText: '1234 · matches bank SMS only',
+                counterText: '',
+              ),
+            ),
+            const SizedBox(height: Space.item),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('UPI enabled'),
@@ -155,6 +192,39 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
               value: _hasDebitCard,
               onChanged: (v) => setState(() => _hasDebitCard = v),
             ),
+            if (_hasDebitCard) ...[
+              const SizedBox(height: Space.tight),
+              TextField(
+                controller: _debitLast4,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                decoration: const InputDecoration(
+                  labelText: 'Debit card last 4 digits (optional)',
+                  hintText: '5678',
+                  counterText: '',
+                ),
+              ),
+              const SizedBox(height: Space.tight),
+              Wrap(
+                spacing: Space.tight,
+                children: [
+                  for (final n in const [
+                    CardNetwork.visa,
+                    CardNetwork.mastercard,
+                    CardNetwork.rupay,
+                  ])
+                    ChoiceChip(
+                      label: Text(
+                        n == CardNetwork.rupay
+                            ? 'RuPay'
+                            : n.name[0].toUpperCase() + n.name.substring(1),
+                      ),
+                      selected: _debitNetwork == n,
+                      onSelected: (_) => setState(() => _debitNetwork = n),
+                    ),
+                ],
+              ),
+            ],
             if (_error != null) ...[
               const SizedBox(height: Space.tight),
               Text(

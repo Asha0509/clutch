@@ -43,6 +43,55 @@ final offersProvider = FutureProvider<List<OfferSummary>>(
   (ref) => ref.watch(clutchRepositoryProvider).offers(),
 );
 
+/// Insights feed (policy changes, offers ranked by your spend, advice, at-risk).
+final insightsFeedProvider = StreamProvider<InsightsFeed>(
+  (ref) => ref.watch(clutchRepositoryProvider).watchInsightsFeed(),
+);
+
+/// Per-card full detail (cycle, statements, points, milestones, caps, benefits).
+final cardDetailProvider = StreamProvider.family<CardDetail, String>(
+  (ref, cardId) => ref.watch(clutchRepositoryProvider).watchCardDetail(cardId),
+);
+
+/// Spends dashboard summary for a date range.
+final spendsProvider =
+    StreamProvider.family<SpendsSummary, ({DateTime from, DateTime to})>(
+      (ref, range) =>
+          ref.watch(clutchRepositoryProvider).watchSpends(range.from, range.to),
+    );
+
+/// Recurring subscriptions detected from transactions.
+final subscriptionsProvider = StreamProvider<List<Subscription>>(
+  (ref) => ref.watch(clutchRepositoryProvider).watchSubscriptions(),
+);
+
+/// E-mandates / autopays detected from bank SMS.
+final autopaysProvider = StreamProvider<List<Autopay>>(
+  (ref) => ref.watch(clutchRepositoryProvider).watchAutopays(),
+);
+
+/// Recent transactions (unfiltered) for Home and quick views.
+final recentTransactionsProvider = StreamProvider<List<Transaction>>(
+  (ref) => ref
+      .watch(clutchRepositoryProvider)
+      .watchTransactions(const TransactionQuery()),
+);
+
+/// Data source status (SMS permission, import counts, statements).
+final dataSourcesProvider = StreamProvider<DataSourceStatus>(
+  (ref) => ref.watch(clutchRepositoryProvider).watchDataSources(),
+);
+
+/// Unmatched Clutch-initiated payments ("Did you pay?").
+final pendingPaymentsProvider = StreamProvider<List<PendingPayment>>(
+  (ref) => ref.watch(clutchRepositoryProvider).watchPendingPayments(),
+);
+
+/// Available APK update from the release feed, if any.
+final updateInfoProvider = FutureProvider<UpdateInfo?>(
+  (ref) => ref.watch(clutchRepositoryProvider).checkForUpdate(),
+);
+
 /// Catalogue version and fetch time, for "Checked …" captions.
 final catalogueInfoProvider =
     FutureProvider<({String version, DateTime fetchedAt})>(

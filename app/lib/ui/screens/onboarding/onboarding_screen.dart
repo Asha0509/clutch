@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clutch_contract/clutch_contract.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,9 +12,10 @@ import '../wallet/add_account_sheet.dart';
 import '../wallet/add_card_screen.dart';
 
 /// SPEC §5 Onboarding:
-/// Value in 3 points -> privacy promise -> PIN/biometric -> add cards &
-/// accounts -> connect bank SMS (with Android 13+/15+ restricted-settings
-/// walkthrough and manual-mode fallback) -> default card -> Home.
+/// Value in 3 points -> privacy promise -> PIN & biometric -> add cards &
+/// accounts -> Connect data via [ClutchRepository.requestSmsAccess] (with
+/// restricted-settings walkthrough + [ClutchRepository.openRestrictedSettings])
+/// and live [ClutchRepository.importSmsHistory] -> default card -> Home.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key, this.onFinish});
 
@@ -23,21 +26,37 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
+  final TextEditingController _pinController = TextEditingController();
   bool _lockEnabled = false;
+  bool _hasPin = false;
   bool _lockBusy = false;
-  bool _showRestrictedHelp = false;
+  SmsAccess _smsAccess = SmsAccess.notAsked;
   bool _manualMode = false;
+  ImportProgress? _progress;
+  StreamSubscription<ImportProgress>? _importSub;
 
   @override
   void initState() {
     super.initState();
-    _loadLock();
+    _loadSecurity();
   }
 
-  Future<void> _loadLock() async {
-    final enabled = await ref.read(clutchRepositoryProvider).appLockEnabled();
+  @override
+  void dispose() {
+    _importSub?.cancel();
+    _pinController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadSecurity() async {
+    final repo = ref.read(clutchRepositoryProvider);
+    final enabled = await repo.appLockEnabled();
+    final hasPin = await repo.hasPin();
     if (!mounted) return;
-    setState(() => _lockEnabled = enabled);
+    setState(() {
+      _lockEnabled = enabled;
+      _hasPin = hasPin;
+    });
   }
 
   Future<void> _toggleLock(bool value) async {
@@ -50,6 +69,40 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     } finally {
       if (mounted) setState(() => _lockBusy = false);
     }
+  }
+
+  Future<void> _savePin() async {
+    final pin = _pinController.text.trim();
+    if (pin.length < 4) return;
+    await ref.read(clutchRepositoryProvider).setPin(pin);
+    if (!mounted) return;
+    _pinController.clear();
+    setState(() => _hasPin = true);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Clutch PIN saved.')));
+  }
+
+  Future<void> _requestSms() async {
+    final repo = ref.read(clutchRepositoryProvider);
+    final access = await repo.requestSmsAccess();
+    if (!mounted) return;
+    setState(() {
+      _smsAccess = access;
+      _manualMode = false;
+    });
+    if (access == SmsAccess.granted) {
+      _startImport();
+    }
+  }
+
+  void _startImport() {
+    _importSub?.cancel();
+    _importSub = ref.read(clutchRepositoryProvider).importSmsHistory().listen((
+      p,
+    ) {
+      if (!mounted) return;
+      setState(() => _progress = p);
+    });
   }
 
   Future<void> _setDefaultCard(List<UserCard> cards, String selectedId) async {
@@ -131,11 +184,35 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           const Divider(),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('1. Lock Clutch with PIN or biometric'),
+            title: const Text('1. Lock Clutch with biometric or screen lock'),
             subtitle: const Text('Recommended · uses your phone screen lock'),
             value: _lockEnabled,
             onChanged: _lockBusy ? null : _toggleLock,
           ),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _pinController,
+                  obscureText: true,
+                  keyboardType: TextInputType.number,
+                  maxLength: 6,
+                  decoration: InputDecoration(
+                    labelText: _hasPin
+                        ? 'Change app PIN (PIN active)'
+                        : 'Set 4–6 digit app PIN (optional)',
+                    counterText: '',
+                  ),
+                ),
+              ),
+              const SizedBox(width: Space.tight),
+              OutlinedButton(
+                onPressed: _savePin,
+                child: const Text('Save PIN'),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.item),
           const Divider(),
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -173,30 +250,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             style: type.caption,
           ),
           const SizedBox(height: Space.tight),
-          // TODO(issue #6): Wire startSmsImport() and show progress +
-          // "Found X transactions on Y cards" once added to ClutchRepository.
           Wrap(
             spacing: Space.tight,
             runSpacing: Space.tight,
             children: [
               OutlinedButton(
-                onPressed: () => setState(() {
-                  _showRestrictedHelp = !_showRestrictedHelp;
-                  _manualMode = false;
-                }),
-                child: Text(
-                  _showRestrictedHelp
-                      ? 'Hide Android setup steps'
-                      : 'How to allow SMS on Android 13+',
-                ),
+                onPressed: _requestSms,
+                child: const Text('Allow bank SMS'),
               ),
               TextButton(
                 onPressed: () => setState(() => _manualMode = true),
-                child: const Text('Use manual mode instead'),
+                child: const Text('Skip (manual mode)'),
               ),
             ],
           ),
-          if (_showRestrictedHelp) ...[
+          if (_smsAccess == SmsAccess.restricted) ...[
             const SizedBox(height: Space.tight),
             DecoratedBox(
               decoration: BoxDecoration(
@@ -213,23 +281,45 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Android 13–15 sideloaded APK permission step',
+                      'Allow restricted settings (Android 13–15)',
                       style: type.bodyStrong,
                     ),
                     const SizedBox(height: Space.xs),
                     Text(
-                      '1. Open Settings → Apps → Clutch (App info)\n'
+                      '1. Tap "Open App info" below\n'
                       '2. Tap ⋮ (top right) → Allow restricted settings\n'
                       '3. Confirm with your phone PIN or fingerprint\n'
-                      '4. Return to Clutch → Settings → Data sources to enable bank SMS.',
+                      '4. Return here and tap "Allow bank SMS" again.',
                       style: type.caption.copyWith(color: colors.ink),
+                    ),
+                    const SizedBox(height: Space.tight),
+                    OutlinedButton(
+                      onPressed: () => ref
+                          .read(clutchRepositoryProvider)
+                          .openRestrictedSettings(),
+                      child: const Text('Open App info'),
                     ),
                   ],
                 ),
               ),
             ),
           ],
-          if (_manualMode) ...[
+          if (_progress != null) ...[
+            const SizedBox(height: Space.item),
+            LinearProgressIndicator(
+              value: _progress!.total == 0
+                  ? null
+                  : (_progress!.scanned / _progress!.total).clamp(0, 1),
+            ),
+            const SizedBox(height: Space.xs),
+            Text(
+              _progress!.done
+                  ? 'Found ${_progress!.transactions} transactions on ${_progress!.cards} cards.'
+                  : 'Scanning ${_progress!.scanned}/${_progress!.total} SMS · found ${_progress!.transactions} transactions…',
+              style: type.caption.copyWith(color: colors.positive),
+            ),
+          ],
+          if (_smsAccess == SmsAccess.denied || _manualMode) ...[
             const SizedBox(height: Space.xs),
             Text(
               'Manual mode active — you can log payments and import statement PDFs anytime.',
