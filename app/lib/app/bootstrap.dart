@@ -12,10 +12,23 @@ import '../data/platform/notifications.dart';
 import '../data/platform/widget_data.dart';
 import '../data/real_repository.dart';
 import '../ui/providers.dart';
+import 'demo.dart';
 import 'router.dart';
 
 /// Opens the database, picks the real repository, starts background work.
-Future<({List<Override> overrides, GoRouter router})> bootstrap() async {
+///
+/// [demo]: the same real app on an in-memory sample wallet (see demo.dart):
+/// no background jobs, no permission prompts, nothing saved.
+Future<({List<Override> overrides, GoRouter router})> bootstrap({
+  bool demo = false,
+}) async {
+  if (demo) {
+    final repo = await demoRepository();
+    return (
+      router: buildRouter(),
+      overrides: <Override>[clutchRepositoryProvider.overrideWithValue(repo)],
+    );
+  }
   final db = ClutchDb();
   final repo = RealClutchRepository(
     db,

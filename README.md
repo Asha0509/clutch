@@ -57,3 +57,12 @@ mobile_scanner, home_widget, workmanager, flutter_local_notifications, url_launc
 | `design/DESIGN.md` + `tokens.json` | Antigravity | The trust-first design system and banned AI-looking patterns |
 | `packages/clutch_contract` | both | Models + `ClutchRepository` + fake data. The only bridge between UI and engine |
 | `PROMPTS.md` | you | Kickoff and loop prompts |
+
+
+## Three ways to run it
+
+| Command | What it is |
+|---|---|
+| `make run` | **The real app.** Your cards and payments, stored on the phone. Fetches the catalogue from [clutch-data](https://github.com/Asha0509/clutch-data). |
+| `make demo` / `make demo-apk` | **Interactive demo.** The same real app (engine, catalogue, every screen) on a sample wallet with two months of payments, held in memory. Everything responds; nothing is saved. |
+| `make preview` | UI preview on Chrome with fixed fake data, for design work. |

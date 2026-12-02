@@ -20,10 +20,14 @@ class RealClutchRepository implements ClutchRepository {
     DateTime Function()? clock,
     this.loadCategoriser,
     Future<bool> Function(String reason)? unlockDevice,
+    this.isDemo = false,
   }) : _clock = clock ?? DateTime.now,
        _unlockDevice = unlockDevice ?? deviceUnlock;
 
   final Future<bool> Function(String reason) _unlockDevice;
+
+  @override
+  final bool isDemo;
 
   final ClutchDb db;
   final CatalogueStore catalogue;

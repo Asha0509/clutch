@@ -5,6 +5,10 @@ import 'models.dart';
 /// FakeClutchRepository (this package) powers the UI during design.
 /// RealClutchRepository (app/lib/data, Claude Code) powers the shipped app.
 abstract interface class ClutchRepository {
+  /// Sample data, nothing saved (the demo build and UI previews). The UI shows
+  /// a "Demo" banner and may offer sample payees only when this is true.
+  bool get isDemo;
+
   // Home and widget
   Stream<DashboardSummary> watchDashboard();
   Future<WidgetSnapshot> widgetSnapshot();

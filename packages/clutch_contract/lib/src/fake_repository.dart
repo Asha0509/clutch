@@ -12,6 +12,9 @@ class FakeClutchRepository implements ClutchRepository {
 
   final DateTime _now;
 
+  @override
+  bool get isDemo => true;
+
   final List<UserCard> _cards = [
     const UserCard(
       id: 'c1',
