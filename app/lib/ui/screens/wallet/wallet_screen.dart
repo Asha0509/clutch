@@ -45,7 +45,7 @@ class WalletScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Wallet'),
+        title: const Text('Cards'),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: Space.tight),
@@ -119,7 +119,12 @@ class WalletScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: Space.screen),
             child: Row(
               children: [
-                Expanded(child: Text('Bank accounts', style: type.section)),
+                Expanded(
+                  child: Text(
+                    'Debit cards & bank accounts',
+                    style: type.section,
+                  ),
+                ),
                 TextButton(
                   onPressed: () => _openAddAccount(context, ref),
                   child: const Text('Add account'),
@@ -174,18 +179,10 @@ class WalletScreen extends ConsumerWidget {
         ],
       ),
       bottomNavigationBar: ClutchNavBar(
-        currentIndex: 2,
+        currentIndex: 3,
         onSelect: onNavigate == null
             ? null
-            : (index) {
-                const routes = [
-                  Routes.home,
-                  Routes.offers,
-                  Routes.wallet,
-                  Routes.insights,
-                ];
-                onNavigate!(routes[index]);
-              },
+            : (index) => onNavigate!(ClutchNavBar.routes[index]),
       ),
     );
   }

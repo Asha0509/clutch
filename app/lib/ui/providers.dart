@@ -38,6 +38,11 @@ final insightsProvider = StreamProvider.family<InsightsSummary, Period>(
   (ref, period) => ref.watch(clutchRepositoryProvider).watchInsights(period),
 );
 
+/// Active bank tie-ups and merchant offers for the user's cards.
+final offersProvider = FutureProvider<List<OfferSummary>>(
+  (ref) => ref.watch(clutchRepositoryProvider).offers(),
+);
+
 /// Catalogue version and fetch time, for "Checked …" captions.
 final catalogueInfoProvider =
     FutureProvider<({String version, DateTime fetchedAt})>(

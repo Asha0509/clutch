@@ -38,6 +38,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
+    final repo = ref.watch(clutchRepositoryProvider);
     final dashboardAsync = ref.watch(dashboardProvider);
     final now = ref.watch(clockProvider)();
 
@@ -46,22 +47,21 @@ class HomeScreen extends ConsumerWidget {
         title: const Text('Clutch'),
         actions: [
           IconButton(
-            onPressed: () => _push(context, Routes.settings),
-            tooltip: 'Settings',
-            icon: const Icon(ClutchIcons.settings),
+            onPressed: () => _push(context, Routes.alerts),
+            tooltip: 'Alerts',
+            icon: const Icon(ClutchIcons.notifications),
           ),
           Padding(
             padding: const EdgeInsets.only(right: Space.md),
-            child: TextButton.icon(
-              onPressed: () => _push(context, Routes.scan),
-              style: TextButton.styleFrom(
-                backgroundColor: colors.brandOrange,
-                foregroundColor: colors.onBrandOrange,
-                minimumSize: const Size(Space.touch, Space.touch),
-                padding: const EdgeInsets.symmetric(horizontal: Space.item),
+            child: IconButton(
+              onPressed: () => _push(context, Routes.settings),
+              tooltip: 'Profile and settings',
+              icon: CircleAvatar(
+                radius: Space.md,
+                backgroundColor: colors.surfaceMuted,
+                foregroundColor: colors.ink,
+                child: const Icon(ClutchIcons.person, size: Space.screen),
               ),
-              icon: const Icon(ClutchIcons.qrCodeScanner, size: Space.screen),
-              label: const Text('Scan'),
             ),
           ),
         ],
@@ -73,6 +73,7 @@ class HomeScreen extends ConsumerWidget {
         data: (summary) => _HomeBody(
           summary: summary,
           now: now,
+          isDemo: repo.isDemo,
           onGo: (loc) => _go(context, loc),
           onPush: (loc) => _push(context, loc),
         ),
@@ -81,15 +82,7 @@ class HomeScreen extends ConsumerWidget {
         currentIndex: 0,
         onSelect: onNavigate == null
             ? null
-            : (index) {
-                const routes = [
-                  Routes.home,
-                  Routes.offers,
-                  Routes.wallet,
-                  Routes.insights,
-                ];
-                onNavigate!(routes[index]);
-              },
+            : (index) => onNavigate!(ClutchNavBar.routes[index]),
       ),
     );
   }
@@ -99,12 +92,14 @@ class _HomeBody extends StatelessWidget {
   const _HomeBody({
     required this.summary,
     required this.now,
+    required this.isDemo,
     required this.onGo,
     required this.onPush,
   });
 
   final DashboardSummary summary;
   final DateTime now;
+  final bool isDemo;
   final ValueChanged<String> onGo;
   final ValueChanged<String> onPush;
 
@@ -121,6 +116,48 @@ class _HomeBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(top: Space.tight, bottom: Space.xl),
       children: [
+        if (isDemo) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Space.screen,
+              0,
+              Space.screen,
+              Space.item,
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.surfaceMuted,
+                borderRadius: BorderRadius.circular(Radii.control),
+                border: Border.all(
+                  color: colors.hairline,
+                  width: Space.hairline,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.item,
+                  vertical: Space.tight,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      ClutchIcons.info,
+                      size: Space.md,
+                      color: colors.inkSecondary,
+                    ),
+                    const SizedBox(width: Space.tight),
+                    Expanded(
+                      child: Text(
+                        'Demo mode · sample cards and numbers, nothing is saved.',
+                        style: type.caption.copyWith(color: colors.ink),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.screen),
           child: DecoratedBox(
@@ -209,7 +246,7 @@ class _HomeBody extends StatelessWidget {
                           const SizedBox(width: Space.tight),
                           Expanded(
                             child: Text(
-                              'Check a store before you pay',
+                              'Shopping online? Check a store',
                               style: type.section,
                             ),
                           ),
@@ -235,7 +272,7 @@ class _HomeBody extends StatelessWidget {
               Expanded(child: Text("Today's best card", style: type.section)),
               TextButton(
                 onPressed: () => onGo(Routes.wallet),
-                child: const Text('Wallet'),
+                child: const Text('Cards'),
               ),
             ],
           ),
@@ -349,6 +386,32 @@ class _HomeBody extends StatelessWidget {
             const Divider(),
           ],
         ],
+        const SizedBox(height: Space.section),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+          child: Row(
+            children: [
+              Expanded(child: Text('Recent payments', style: type.section)),
+              TextButton(
+                // TODO(issue #6): Replace '/transactions' with Routes.transactions.
+                onPressed: () => onPush('/transactions'),
+                child: const Text('All spends'),
+              ),
+            ],
+          ),
+        ),
+        // TODO(issue #6): Render summary.recentTransactions once added to
+        // DashboardSummary in clutch_contract.
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.screen,
+            vertical: Space.tight,
+          ),
+          child: Text(
+            'Confirmed payments and bank SMS spends will appear here.',
+            style: type.caption,
+          ),
+        ),
       ],
     );
   }

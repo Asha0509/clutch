@@ -226,6 +226,36 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: Space.section),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+            child: Text('Data sources', style: type.section),
+          ),
+          const SizedBox(height: Space.tight),
+          const Divider(),
+          // TODO(issue #6): Wire smsImportStatus(), startSmsImport(),
+          // importStatementPdf(), and exportUnparsedSmsReport().
+          const ListTile(
+            title: Text('Bank SMS import'),
+            subtitle: Text(
+              'Reads financial sender IDs on-device; raw SMS text is never stored',
+            ),
+          ),
+          const Divider(),
+          const ListTile(
+            title: Text('Statement PDF import'),
+            subtitle: Text(
+              'Share a bank statement PDF to Clutch to reconcile totals and points',
+            ),
+          ),
+          const Divider(),
+          const ListTile(
+            title: Text('Unparsed SMS report'),
+            subtitle: Text(
+              'Share redacted unknown bank SMS formats so we can add templates',
+            ),
+          ),
+          const Divider(),
+          const SizedBox(height: Space.section),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.screen),
             child: Text('Card rules & offers', style: type.section),
           ),
           const SizedBox(height: Space.tight),

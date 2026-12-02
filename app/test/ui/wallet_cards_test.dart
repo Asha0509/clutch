@@ -134,7 +134,7 @@ void main() {
 
     expect(find.text('Credit cards'), findsOneWidget);
     expect(find.text('HDFC Millennia · 4321'), findsOneWidget);
-    expect(find.text('Bank accounts'), findsOneWidget);
+    expect(find.text('Debit cards & bank accounts'), findsOneWidget);
 
     await tester.tap(find.text('HDFC Millennia · 4321'));
     expect(navigated, '/cards/c1');
@@ -158,11 +158,11 @@ void main() {
     expect(find.text('Milestones'), findsOneWidget);
     expect(find.text('Reward caps'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Renewal decision'),
+      find.text('Annual fee & renewal decision'),
       250,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('Renewal decision'));
+    await tester.tap(find.text('Annual fee & renewal decision'));
     expect(navigated, '/cards/c1/renewal');
   });
 

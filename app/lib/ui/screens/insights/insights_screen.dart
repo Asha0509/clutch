@@ -1,10 +1,12 @@
 import 'package:clutch_contract/clutch_contract.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../components/clutch_nav_bar.dart';
 import '../../components/components.dart';
+import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
 
@@ -36,8 +38,21 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   @override
   Widget build(BuildContext context) {
     final summaryAsync = ref.watch(insightsProvider(_period));
+    final alerts = ref.watch(alertsProvider).value ?? const <ClutchAlert>[];
+    final policyChanges = alerts
+        .where((a) => a.kind == AlertKind.bankChange)
+        .toList();
+    final offers = ref.watch(offersProvider).value ?? const <OfferSummary>[];
     final colors = context.colors;
     final type = context.type;
+
+    void push(String location, {Object? extra}) {
+      if (widget.onNavigate != null) {
+        widget.onNavigate!(location);
+        return;
+      }
+      context.push(location, extra: extra);
+    }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Insights')),
@@ -212,6 +227,98 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                         ),
                       ),
                     ),
+                    if (policyChanges.isNotEmpty) ...[
+                      const SizedBox(height: Space.section),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Space.screen,
+                        ),
+                        child: Text('Policy changes', style: type.section),
+                      ),
+                      const SizedBox(height: Space.tight),
+                      const Divider(),
+                      for (final alert in policyChanges) ...[
+                        AlertRow.fromAlert(
+                          alert,
+                          onAction: () => push(alert.deepLink),
+                        ),
+                        const Divider(),
+                      ],
+                    ],
+                    const SizedBox(height: Space.section),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Space.screen,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Bank tie-ups & discounts',
+                              style: type.section,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => push(Routes.offers),
+                            child: const Text('All offers'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (offers.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Space.screen,
+                        ),
+                        child: Text(
+                          'Active merchant discounts for your cards will appear here.',
+                          style: type.caption,
+                        ),
+                      )
+                    else ...[
+                      const Divider(),
+                      for (final offer in offers.take(4)) ...[
+                        ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: Space.screen,
+                          ),
+                          title: Text(offer.merchant, style: type.bodyStrong),
+                          subtitle: Text(
+                            '${offer.headline} · ends ${shortDate(offer.validTo)}',
+                            style: type.caption,
+                          ),
+                          trailing: Icon(
+                            ClutchIcons.chevronRight,
+                            size: Space.screen,
+                            color: colors.inkSecondary,
+                          ),
+                          onTap: () =>
+                              push(Routes.offer(offer.id), extra: offer),
+                        ),
+                        const Divider(),
+                      ],
+                    ],
+                    const SizedBox(height: Space.section),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Space.screen,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Recommendations', style: type.section),
+                          const SizedBox(height: Space.xs),
+                          // TODO(issue #6): Populate move-spend, keep/downgrade,
+                          // and better-card suggestions from recommendations().
+                          Text(
+                            'Spend-move suggestions, keep/downgrade checks and '
+                            'better-fit card ideas for your spending pattern '
+                            'will appear here.',
+                            style: type.caption,
+                          ),
+                        ],
+                      ),
+                    ),
                     if (summary.byCategory.isNotEmpty) ...[
                       const SizedBox(height: Space.section),
                       Padding(
@@ -279,18 +386,10 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         ],
       ),
       bottomNavigationBar: ClutchNavBar(
-        currentIndex: 3,
+        currentIndex: 4,
         onSelect: widget.onNavigate == null
             ? null
-            : (index) {
-                const routes = [
-                  Routes.home,
-                  Routes.offers,
-                  Routes.wallet,
-                  Routes.insights,
-                ];
-                widget.onNavigate!(routes[index]);
-              },
+            : (index) => widget.onNavigate!(ClutchNavBar.routes[index]),
       ),
     );
   }

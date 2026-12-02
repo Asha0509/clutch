@@ -195,6 +195,17 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
                               ),
                             ],
                           ),
+                          if (card.pointsBalance != null) ...[
+                            const SizedBox(height: Space.md),
+                            const Divider(),
+                            const SizedBox(height: Space.tight),
+                            _MetaPair(
+                              label: 'Reward points (last statement)',
+                              value: '${card.pointsBalance} pts',
+                            ),
+                          ],
+                          // TODO(issue #6): Show spent this cycle, due amount,
+                          // and rupee value of points from cardCycle(cardId).
                         ],
                       ),
                     ),
@@ -302,9 +313,37 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
                   ),
                 ],
                 const SizedBox(height: Space.section),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Benefits & perks', style: type.section),
+                      const SizedBox(height: Space.xs),
+                      // TODO(issue #6): Populate benefits you hold, claim soon,
+                      // and you'd use most from cardBenefits(cardId).
+                      Text(
+                        'Lounge visits, dining, fuel waiver, claim-soon perks '
+                        'and benefits ranked by your spending will appear here.',
+                        style: type.caption,
+                      ),
+                      const SizedBox(height: Space.md),
+                      Text('Statements & rule changes', style: type.section),
+                      const SizedBox(height: Space.xs),
+                      // TODO(issue #6): Populate statement history and card
+                      // rule changes from cardStatements() & cardRuleChanges().
+                      Text(
+                        'Import a statement PDF or enable bank SMS to track '
+                        'billing cycles, due amounts and bank rule changes.',
+                        style: type.caption,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: Space.section),
                 const Divider(),
                 ListTile(
-                  title: const Text('Renewal decision'),
+                  title: const Text('Annual fee & renewal decision'),
                   subtitle: const Text(
                     'Check whether this card is worth keeping this year',
                   ),
