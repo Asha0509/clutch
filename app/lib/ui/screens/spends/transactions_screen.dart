@@ -6,6 +6,7 @@ import '../../components/components.dart';
 import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
+import '../wallet/detected_methods_sheet.dart';
 
 /// SPEC §5 Transactions screen:
 /// Search & filter by card, category, date and amount ([TransactionQuery]),
@@ -96,6 +97,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final type = context.type;
     final repo = ref.watch(clutchRepositoryProvider);
     final cards = ref.watch(cardsProvider).value ?? const <UserCard>[];
+    final detected =
+        ref.watch(detectedMethodsProvider).value ?? const <DetectedMethod>[];
     final cardNames = {for (final c in cards) c.id: c.label};
 
     return Scaffold(
@@ -223,7 +226,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   separatorBuilder: (_, _) => const Divider(),
                   itemBuilder: (context, index) {
                     final tx = items[index];
-                    final methodLabel = cardNames[tx.methodId] ?? tx.methodId;
+                    final methodLabel =
+                        tx.methodLabel ?? cardNames[tx.methodId] ?? tx.methodId;
+                    final notAdded = methodLabel.endsWith('(not added)');
                     final meta = [
                       _categoryLabel(tx.category),
                       methodLabel,
@@ -253,6 +258,30 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                   ),
                                   const SizedBox(height: Space.xxs),
                                   Text(meta, style: type.caption),
+                                  if (notAdded) ...[
+                                    const SizedBox(height: Space.xs),
+                                    ActionChip(
+                                      label: const Text('Add card'),
+                                      onPressed: () {
+                                        final match = detected
+                                            .where(
+                                              (d) =>
+                                                  tx.last4 != null &&
+                                                  d.last4 == tx.last4,
+                                            )
+                                            .firstOrNull;
+                                        if (match != null) {
+                                          openAddForDetectedMethod(
+                                            context,
+                                            repo,
+                                            match,
+                                          );
+                                        } else {
+                                          showDetectedMethodsSheet(context);
+                                        }
+                                      },
+                                    ),
+                                  ],
                                   if (tx.note != null &&
                                       tx.note!.isNotEmpty) ...[
                                     const SizedBox(height: Space.xxs),

@@ -11,6 +11,7 @@ import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
 import 'add_account_sheet.dart';
 import 'add_card_screen.dart';
+import 'detected_methods_sheet.dart';
 
 /// Wallet screen: lists the user's credit cards (with default marker and RuPay
 /// UPI status) and bank accounts, plus Add card / Add account actions.
@@ -42,6 +43,8 @@ class WalletScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cardsAsync = ref.watch(cardsProvider);
     final accountsAsync = ref.watch(accountsProvider);
+    final detected =
+        ref.watch(detectedMethodsProvider).value ?? const <DetectedMethod>[];
     final colors = context.colors;
     final type = context.type;
 
@@ -61,6 +64,42 @@ class WalletScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(top: Space.tight, bottom: Space.xl),
         children: [
+          if (detected.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Space.screen,
+                0,
+                Space.screen,
+                Space.md,
+              ),
+              child: Material(
+                color: colors.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(Radii.control),
+                  side: BorderSide(
+                    color: colors.hairline,
+                    width: Space.hairline,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  title: Text(
+                    'Found ${detected.length} more in your SMS',
+                    style: type.bodyStrong,
+                  ),
+                  subtitle: const Text(
+                    'Tap to add or dismiss cards and accounts seen in SMS',
+                  ),
+                  trailing: Icon(
+                    ClutchIcons.chevronRight,
+                    size: Space.screen,
+                    color: colors.inkSecondary,
+                  ),
+                  onTap: () => showDetectedMethodsSheet(context),
+                ),
+              ),
+            ),
+          ],
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.screen),
             child: Text('Credit cards', style: type.section),
@@ -157,20 +196,9 @@ class WalletScreen extends ConsumerWidget {
                 children: [
                   const Divider(),
                   for (final account in accounts) ...[
-                    ListTile(
-                      leading: Container(
-                        width: Space.accentBar,
-                        height: Space.lg,
-                        decoration: BoxDecoration(
-                          color: BankAccents.of(account.bank),
-                          borderRadius: BorderRadius.circular(Radii.full),
-                        ),
-                      ),
-                      title: Text(account.label),
-                      subtitle: Text(_accountCapabilities(account)),
-                      trailing: account.isDefault
-                          ? Text('Default', style: type.micro)
-                          : null,
+                    _AccountRow(
+                      account: account,
+                      fallbackCapabilities: _accountCapabilities(account),
                     ),
                     const Divider(),
                   ],
@@ -277,6 +305,67 @@ class _CardRow extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _AccountRow extends ConsumerWidget {
+  const _AccountRow({
+    required this.account,
+    required this.fallbackCapabilities,
+  });
+
+  final BankAccount account;
+  final String fallbackCapabilities;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final type = context.type;
+    final debitId = account.debitCatalogueId;
+    if (debitId == null) {
+      return ListTile(
+        leading: Container(
+          width: Space.accentBar,
+          height: Space.lg,
+          decoration: BoxDecoration(
+            color: BankAccents.of(account.bank),
+            borderRadius: BorderRadius.circular(Radii.full),
+          ),
+        ),
+        title: Text(account.label),
+        subtitle: Text(fallbackCapabilities),
+        trailing: account.isDefault ? Text('Default', style: type.micro) : null,
+      );
+    }
+
+    final repo = ref.watch(clutchRepositoryProvider);
+    return FutureBuilder<List<CatalogueCardSummary>>(
+      future: repo.debitCardsFor(account.bank),
+      builder: (context, snapshot) {
+        final match = snapshot.data?.where((c) => c.id == debitId).firstOrNull;
+        final debitTitle = match != null
+            ? '${match.bank} ${match.name}${account.debitLast4 != null ? ' ••${account.debitLast4}' : ''}'
+            : account.label;
+        return ListTile(
+          leading: Container(
+            width: Space.accentBar,
+            height: Space.lg,
+            decoration: BoxDecoration(
+              color: BankAccents.of(account.bank),
+              borderRadius: BorderRadius.circular(Radii.full),
+            ),
+          ),
+          title: Text(debitTitle),
+          subtitle: Text(
+            match != null
+                ? '${account.label} · $fallbackCapabilities'
+                : fallbackCapabilities,
+          ),
+          trailing: account.isDefault
+              ? Text('Default', style: type.micro)
+              : null,
+        );
+      },
     );
   }
 }

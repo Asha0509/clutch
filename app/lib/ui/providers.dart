@@ -92,6 +92,29 @@ final updateInfoProvider = FutureProvider<UpdateInfo?>(
   (ref) => ref.watch(clutchRepositoryProvider).checkForUpdate(),
 );
 
+/// SMS-confirmed payments while the app is running ("Paid with X · +₹Y saved").
+final confirmationsProvider = StreamProvider<PaymentConfirmation>(
+  (ref) => ref.watch(clutchRepositoryProvider).watchConfirmations(),
+);
+
+/// Cards and accounts seen in bank SMS that aren't in the wallet yet.
+final detectedMethodsProvider = StreamProvider<List<DetectedMethod>>(
+  (ref) => ref.watch(clutchRepositoryProvider).watchDetectedMethods(),
+);
+
+/// "Money left on the table" report for a date range.
+final missedSavingsProvider =
+    StreamProvider.family<MissedSavingsReport, ({DateTime from, DateTime to})>(
+      (ref, range) => ref
+          .watch(clutchRepositoryProvider)
+          .watchMissedSavings(range.from, range.to),
+    );
+
+/// Opt-in Accessibility checkout helper status.
+final checkoutHelperProvider = StreamProvider<CheckoutHelperStatus>(
+  (ref) => ref.watch(clutchRepositoryProvider).watchCheckoutHelper(),
+);
+
 /// Catalogue version and fetch time, for "Checked …" captions.
 final catalogueInfoProvider =
     FutureProvider<({String version, DateTime fetchedAt})>(

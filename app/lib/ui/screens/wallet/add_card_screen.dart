@@ -10,9 +10,18 @@ import '../../theme/clutch_theme.dart';
 /// multiple or when the catalogue card has none), toggle RuPay UPI linkage
 /// (RuPay only), and save via [ClutchRepository.saveCard].
 class AddCardScreen extends ConsumerStatefulWidget {
-  const AddCardScreen({super.key, this.onSaved});
+  const AddCardScreen({
+    super.key,
+    this.onSaved,
+    this.initialBank,
+    this.initialLast4,
+    this.catalogueOptions = const [],
+  });
 
   final ValueChanged<UserCard>? onSaved;
+  final String? initialBank;
+  final String? initialLast4;
+  final List<CatalogueCardSummary> catalogueOptions;
 
   @override
   ConsumerState<AddCardScreen> createState() => _AddCardScreenState();
@@ -24,6 +33,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
 
   List<CatalogueCardSummary> _catalogue = const [];
   bool _loading = true;
+  bool _showAllCatalogue = false;
   CatalogueCardSummary? _selected;
 
   CardNetwork _network = CardNetwork.visa;
@@ -39,7 +49,13 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() => _runSearch(''));
+    if (widget.initialLast4 != null) {
+      _last4.text = widget.initialLast4!;
+    }
+    if (widget.initialBank != null && widget.catalogueOptions.isEmpty) {
+      _search.text = widget.initialBank!;
+    }
+    Future.microtask(() => _runSearch(_search.text));
   }
 
   Future<void> _runSearch(String query) async {
@@ -189,6 +205,64 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
   }
 
   Widget _buildSearchBody(ClutchColors colors, ClutchType type) {
+    if (widget.catalogueOptions.isNotEmpty && !_showAllCatalogue) {
+      return ListView(
+        padding: const EdgeInsets.only(top: Space.tight, bottom: Space.xl),
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+            child: Text(
+              'Which ${widget.initialBank ?? 'bank'} card is this?',
+              style: type.title,
+            ),
+          ),
+          if (widget.initialLast4 != null) ...[
+            const SizedBox(height: Space.xxs),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+              child: Text(
+                'Card ending ••${widget.initialLast4}',
+                style: type.caption,
+              ),
+            ),
+          ],
+          const SizedBox(height: Space.md),
+          const Divider(),
+          for (final item in widget.catalogueOptions) ...[
+            ListTile(
+              leading: Container(
+                width: Space.accentBar,
+                height: Space.lg,
+                decoration: BoxDecoration(
+                  color: BankAccents.of(item.bank),
+                  borderRadius: BorderRadius.circular(Radii.full),
+                ),
+              ),
+              title: Text('${item.bank} ${item.name}'),
+              trailing: Icon(
+                ClutchIcons.chevronRight,
+                size: Space.screen,
+                color: colors.inkSecondary,
+              ),
+              onTap: () => _pickCatalogueCard(item),
+            ),
+            const Divider(),
+          ],
+          ListTile(
+            title: const Text('Not listed'),
+            subtitle: const Text('Search the full card catalogue'),
+            trailing: Icon(
+              ClutchIcons.chevronRight,
+              size: Space.screen,
+              color: colors.inkSecondary,
+            ),
+            onTap: () => setState(() => _showAllCatalogue = true),
+          ),
+          const Divider(),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

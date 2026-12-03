@@ -49,6 +49,9 @@ Widget buildTestApp({
         repository ?? FakeClutchRepository(now: fixedTestNow),
       ),
       clockProvider.overrideWithValue(() => fixedTestNow),
+      // FakeLedger.watchConfirmations schedules a 3s Future.delayed timer;
+      // keep widget tests deterministic unless testing confirmations directly.
+      confirmationsProvider.overrideWith((_) => const Stream.empty()),
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,

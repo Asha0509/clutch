@@ -1,5 +1,4 @@
 import 'package:clutch_contract/clutch_contract.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,53 +9,58 @@ import '../../components/components.dart';
 import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
+import '../insights/missed_savings_screen.dart';
 
 /// Home screen: quiet daily overview of savings, today's best card by category,
-/// next milestone progress, and alerts needing attention.
-///
-/// Focal point: the single raised white "Saved this month" summary surface.
-class HomeScreen extends ConsumerWidget {
+/// next milestone progress, alerts needing attention, pending payment prompt,
+/// update banner, and recent payments.
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key, this.onNavigate});
 
   /// Optional override for navigation in widget tests without a GoRouter.
   final ValueChanged<String>? onNavigate;
 
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  final Set<String> _autoPromptedIds = {};
+  bool _pendingSheetOpen = false;
+
   void _go(BuildContext context, String location) {
-    if (onNavigate != null) {
-      onNavigate!(location);
+    if (widget.onNavigate != null) {
+      widget.onNavigate!(location);
       return;
     }
     context.go(location);
   }
 
   void _push(BuildContext context, String location) {
-    if (onNavigate != null) {
-      onNavigate!(location);
+    if (widget.onNavigate != null) {
+      widget.onNavigate!(location);
       return;
     }
     context.push(location);
   }
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.colors;
-    final repo = ref.watch(clutchRepositoryProvider);
-    final dashboardAsync = ref.watch(dashboardProvider);
-    final recentTxns =
-        ref.watch(recentTransactionsProvider).value ?? const <Transaction>[];
-    final pendingPayments =
-        ref.watch(pendingPaymentsProvider).value ?? const <PendingPayment>[];
-    final cards = ref.watch(cardsProvider).value ?? const <UserCard>[];
-    final updateInfo = ref.watch(updateInfoProvider).value;
-    final now = ref.watch(clockProvider)();
-
-    Future<void> openPendingSheet(PendingPayment pending) async {
+  Future<void> _openPendingSheet(
+    PendingPayment pending,
+    List<UserCard> cards,
+    List<BankAccount> accounts,
+  ) async {
+    if (_pendingSheetOpen || !mounted) return;
+    _pendingSheetOpen = true;
+    final repo = ref.read(clutchRepositoryProvider);
+    try {
       await showModalBottomSheet<void>(
         context: context,
+        isScrollControlled: true,
         useSafeArea: true,
         builder: (sheetCtx) => _DidYouPaySheet(
           pending: pending,
           cards: cards,
+          accounts: accounts,
           onResolve: ({required bool paid, String? methodId}) =>
               repo.resolvePendingPayment(
                 pending.id,
@@ -65,6 +69,96 @@ class HomeScreen extends ConsumerWidget {
               ),
         ),
       );
+    } finally {
+      _pendingSheetOpen = false;
+    }
+  }
+
+  Future<void> _openUpdateNotes(UpdateInfo info) async {
+    final repo = ref.read(clutchRepositoryProvider);
+    await showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      builder: (context) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Space.screen,
+            Space.xs,
+            Space.screen,
+            Space.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Clutch ${info.version}',
+                      style: context.type.title,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    tooltip: 'Close',
+                    icon: const Icon(ClutchIcons.close),
+                  ),
+                ],
+              ),
+              if (info.notes != null && info.notes!.isNotEmpty) ...[
+                const SizedBox(height: Space.tight),
+                Text(info.notes!, style: context.type.body),
+              ],
+              const SizedBox(height: Space.lg),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () {
+                    Navigator.of(context).maybePop();
+                    repo.openUpdate(info);
+                  },
+                  child: const Text('Update'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final repo = ref.watch(clutchRepositoryProvider);
+    final dashboardAsync = ref.watch(dashboardProvider);
+    final recentTxns =
+        ref.watch(recentTransactionsProvider).value ?? const <Transaction>[];
+    final pendingPayments =
+        ref.watch(pendingPaymentsProvider).value ?? const <PendingPayment>[];
+    final cards = ref.watch(cardsProvider).value ?? const <UserCard>[];
+    final accounts = ref.watch(accountsProvider).value ?? const <BankAccount>[];
+    final updateInfo = ref.watch(updateInfoProvider).value;
+    final now = ref.watch(clockProvider)();
+    final missedReport = ref
+        .watch(
+          missedSavingsProvider(
+            missedSavingsRange(MissedSavingsPeriod.lastMonth, now),
+          ),
+        )
+        .value;
+
+    // Auto-open the Did-you-pay sheet once per pending payment when on Home.
+    if (pendingPayments.isNotEmpty && !_pendingSheetOpen) {
+      final first = pendingPayments.first;
+      if (_autoPromptedIds.add(first.id)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _openPendingSheet(first, cards, accounts);
+        });
+      }
     }
 
     return Scaffold(
@@ -100,18 +194,30 @@ class HomeScreen extends ConsumerWidget {
           recentTransactions: recentTxns,
           pendingPayments: pendingPayments,
           updateInfo: updateInfo,
+          missedReport: missedReport,
           now: now,
           isDemo: repo.isDemo,
-          onResolvePending: openPendingSheet,
+          onOpenUpdate: () {
+            if (updateInfo != null) repo.openUpdate(updateInfo);
+          },
+          onTapUpdateNotes: () {
+            if (updateInfo != null) _openUpdateNotes(updateInfo);
+          },
+          onOpenMissedSavings: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const MissedSavingsScreen(),
+            ),
+          ),
+          onResolvePending: (p) => _openPendingSheet(p, cards, accounts),
           onGo: (loc) => _go(context, loc),
           onPush: (loc) => _push(context, loc),
         ),
       ),
       bottomNavigationBar: ClutchNavBar(
         currentIndex: 0,
-        onSelect: onNavigate == null
+        onSelect: widget.onNavigate == null
             ? null
-            : (index) => onNavigate!(ClutchNavBar.routes[index]),
+            : (index) => widget.onNavigate!(ClutchNavBar.routes[index]),
       ),
     );
   }
@@ -123,8 +229,12 @@ class _HomeBody extends StatelessWidget {
     required this.recentTransactions,
     required this.pendingPayments,
     required this.updateInfo,
+    required this.missedReport,
     required this.now,
     required this.isDemo,
+    required this.onOpenUpdate,
+    required this.onTapUpdateNotes,
+    required this.onOpenMissedSavings,
     required this.onResolvePending,
     required this.onGo,
     required this.onPush,
@@ -134,8 +244,12 @@ class _HomeBody extends StatelessWidget {
   final List<Transaction> recentTransactions;
   final List<PendingPayment> pendingPayments;
   final UpdateInfo? updateInfo;
+  final MissedSavingsReport? missedReport;
   final DateTime now;
   final bool isDemo;
+  final VoidCallback onOpenUpdate;
+  final VoidCallback onTapUpdateNotes;
+  final VoidCallback onOpenMissedSavings;
   final ValueChanged<PendingPayment> onResolvePending;
   final ValueChanged<String> onGo;
   final ValueChanged<String> onPush;
@@ -203,49 +317,34 @@ class _HomeBody extends StatelessWidget {
               Space.screen,
               Space.item,
             ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.surface,
+            child: Material(
+              color: colors.surface,
+              shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(Radii.control),
-                border: Border.all(
-                  color: colors.hairline,
-                  width: Space.hairline,
-                ),
+                side: BorderSide(color: colors.hairline, width: Space.hairline),
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Space.item,
-                  vertical: Space.tight,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Update available · v${updateInfo!.version}',
-                            style: type.bodyStrong,
-                          ),
-                          if (updateInfo!.notes != null)
-                            Text(updateInfo!.notes!, style: type.caption),
-                        ],
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTapUpdateNotes,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Space.item,
+                    vertical: Space.tight,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Clutch ${updateInfo!.version} is available',
+                          style: type.bodyStrong,
+                        ),
                       ),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        Clipboard.setData(
-                          ClipboardData(text: updateInfo!.url.toString()),
-                        );
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Copied update link to clipboard.'),
-                          ),
-                        );
-                      },
-                      child: const Text('Copy link'),
-                    ),
-                  ],
+                      TextButton(
+                        onPressed: onOpenUpdate,
+                        child: const Text('Update'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -260,18 +359,19 @@ class _HomeBody extends StatelessWidget {
                 Space.screen,
                 Space.item,
               ),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.surface,
+              child: Material(
+                color: colors.surface,
+                shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(Radii.control),
-                  border: Border.all(
+                  side: BorderSide(
                     color: colors.warning,
                     width: Space.hairline,
                   ),
                 ),
+                clipBehavior: Clip.antiAlias,
                 child: ListTile(
                   title: Text(
-                    'Did you pay ${formatRupees(pending.purchase.amountPaise)} at ${pending.purchase.merchant.name}?',
+                    'Did you pay ${pending.purchase.merchant.name} ${formatRupees(pending.purchase.amountPaise)}?',
                     style: type.bodyStrong,
                   ),
                   subtitle: const Text('Tap to confirm card or dismiss'),
@@ -387,6 +487,37 @@ class _HomeBody extends StatelessWidget {
             ),
           ),
         ),
+        if (missedReport != null &&
+            missedReport!.missedPaise >= rupees(100)) ...[
+          const SizedBox(height: Space.item),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+            child: Material(
+              color: colors.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Radii.control),
+                side: BorderSide(color: colors.hairline, width: Space.hairline),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                title: Text(
+                  'Last month you left ${formatRupees(missedReport!.missedPaise)} on the table',
+                  style: type.bodyStrong,
+                ),
+                subtitle: Text(
+                  '${missedReport!.transactionsChecked} payments checked · Tap to see where',
+                  style: type.caption,
+                ),
+                trailing: Icon(
+                  ClutchIcons.chevronRight,
+                  size: Space.screen,
+                  color: colors.inkSecondary,
+                ),
+                onTap: onOpenMissedSavings,
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: Space.section),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.screen),
@@ -581,11 +712,13 @@ class _DidYouPaySheet extends StatefulWidget {
   const _DidYouPaySheet({
     required this.pending,
     required this.cards,
+    required this.accounts,
     required this.onResolve,
   });
 
   final PendingPayment pending;
   final List<UserCard> cards;
+  final List<BankAccount> accounts;
   final Future<void> Function({required bool paid, String? methodId}) onResolve;
 
   @override
@@ -610,7 +743,7 @@ class _DidYouPaySheetState extends State<_DidYouPaySheet> {
     final p = widget.pending;
     return SafeArea(
       top: false,
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           Space.screen,
           Space.xs,
@@ -623,7 +756,12 @@ class _DidYouPaySheetState extends State<_DidYouPaySheet> {
           children: [
             Row(
               children: [
-                Expanded(child: Text('Did you pay?', style: type.title)),
+                Expanded(
+                  child: Text(
+                    'Did you pay ${p.purchase.merchant.name} ${formatRupees(p.purchase.amountPaise)}?',
+                    style: type.title,
+                  ),
+                ),
                 IconButton(
                   onPressed: () => Navigator.of(context).maybePop(),
                   tooltip: 'Close',
@@ -631,20 +769,13 @@ class _DidYouPaySheetState extends State<_DidYouPaySheet> {
                 ),
               ],
             ),
-            Text(
-              '${p.purchase.merchant.name} · ${formatRupees(p.purchase.amountPaise)}',
-              style: type.bodyStrong,
-            ),
             const SizedBox(height: Space.md),
             if (!_pickingDifferent) ...[
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: _busy
-                      ? null
-                      : () =>
-                            _submit(paid: true, methodId: p.suggestedMethodId),
-                  child: const Text('Yes, with suggested card'),
+                  onPressed: _busy ? null : () => _submit(paid: true),
+                  child: const Text('Yes'),
                 ),
               ),
               const SizedBox(height: Space.tight),
@@ -654,7 +785,7 @@ class _DidYouPaySheetState extends State<_DidYouPaySheet> {
                   onPressed: _busy
                       ? null
                       : () => setState(() => _pickingDifferent = true),
-                  child: const Text('Yes, used a different card'),
+                  child: const Text('Yes, with another card'),
                 ),
               ),
               const SizedBox(height: Space.tight),
@@ -662,11 +793,11 @@ class _DidYouPaySheetState extends State<_DidYouPaySheet> {
                 width: double.infinity,
                 child: TextButton(
                   onPressed: _busy ? null : () => _submit(paid: false),
-                  child: const Text("No, I didn't pay"),
+                  child: const Text('No'),
                 ),
               ),
             ] else ...[
-              Text('Which card did you use?', style: type.section),
+              Text('Which card or account did you use?', style: type.section),
               const SizedBox(height: Space.tight),
               for (final card in widget.cards)
                 ListTile(
@@ -677,6 +808,29 @@ class _DidYouPaySheetState extends State<_DidYouPaySheet> {
                       ? null
                       : () => _submit(paid: true, methodId: card.id),
                 ),
+              for (final acct in widget.accounts) ...[
+                if (acct.upiEnabled)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text('${acct.label} (UPI)'),
+                    onTap: _busy
+                        ? null
+                        : () => _submit(paid: true, methodId: '${acct.id}:upi'),
+                  ),
+                if (acct.hasDebitCard)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      acct.debitLast4 != null
+                          ? '${acct.label} Debit · ${acct.debitLast4}'
+                          : '${acct.label} Debit card',
+                    ),
+                    onTap: _busy
+                        ? null
+                        : () =>
+                              _submit(paid: true, methodId: '${acct.id}:debit'),
+                  ),
+              ],
             ],
           ],
         ),

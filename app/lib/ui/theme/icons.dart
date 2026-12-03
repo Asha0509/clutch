@@ -30,6 +30,7 @@ abstract final class ClutchIcons {
   static const expandMore = IconData(0xe5cf, fontFamily: _family);
   static const home = IconData(0xe9b2, fontFamily: _family);
   static const info = IconData(0xe88e, fontFamily: _family);
+  static const lock = IconData(0xe897, fontFamily: _family);
   static const notifications = IconData(0xe7f5, fontFamily: _family);
   static const openInNew = IconData(0xe89e, fontFamily: _family);
   static const person = IconData(0xf0d3, fontFamily: _family);
