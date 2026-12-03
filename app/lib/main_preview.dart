@@ -32,7 +32,7 @@ void main() {
     ProviderScope(
       overrides: [
         clutchRepositoryProvider.overrideWithValue(
-          FakeClutchRepository(now: fixedNow),
+          FakeClutchRepository(now: fixedNow, withPendingPayment: true),
         ),
         clockProvider.overrideWithValue(() => fixedNow),
       ],
@@ -81,14 +81,17 @@ class _ClutchPreviewAppState extends State<ClutchPreviewApp> {
         path: Routes.home,
         builder: (context, state) => const HomeScreen(),
       ),
-      // TODO(issue #6): Replace literals with Routes.spends / Routes.transactions.
       GoRoute(
-        path: '/spends',
+        path: Routes.spends,
         builder: (context, state) => const SpendsScreen(),
       ),
       GoRoute(
-        path: '/transactions',
+        path: Routes.transactions,
         builder: (context, state) => const TransactionsScreen(),
+      ),
+      GoRoute(
+        path: Routes.cards,
+        builder: (context, state) => const WalletScreen(),
       ),
       GoRoute(
         path: Routes.scan,

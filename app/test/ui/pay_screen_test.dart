@@ -92,8 +92,8 @@ void main() {
       expect(find.text('Use HDFC Millennia · 4321'), findsOneWidget);
       expect(find.text('Other options'), findsOneWidget);
       expect(find.text('SBI SimplyCLICK · 8810'), findsOneWidget);
-      expect(find.text('Axis ACE · 2207'), findsOneWidget);
-      expect(find.text('Paid with HDFC Millennia'), findsOneWidget);
+      expect(find.text("I'll tap my card (HDFC Millennia)"), findsOneWidget);
+      expect(find.text('Already paid? Record it now'), findsOneWidget);
 
       await tester.tap(find.text('How we worked this out'));
       await tester.pumpAndSettle();
@@ -293,7 +293,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Paid with HDFC Millennia'));
+    await tester.tap(find.text('Already paid? Record it now'));
     await tester.pumpAndSettle();
 
     expect(find.text('Confirm payment'), findsOneWidget);

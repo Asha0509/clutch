@@ -1,6 +1,7 @@
 import 'package:clutch/ui/screens/alerts/alerts_screen.dart';
 import 'package:clutch/ui/screens/alerts/bank_change_screen.dart';
 import 'package:clutch/ui/screens/insights/insights_screen.dart';
+import 'package:clutch/ui/screens/insights/missed_savings_screen.dart';
 import 'package:clutch/ui/screens/offers/offer_detail_screen.dart';
 import 'package:clutch/ui/screens/offers/offers_screen.dart';
 import 'package:clutch/ui/screens/onboarding/onboarding_screen.dart';
@@ -105,6 +106,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Transactions'), findsOneWidget);
     expect(find.text('All cards'), findsOneWidget);
+
+    await tester.pumpWidget(buildTestApp(child: const MissedSavingsScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text('Money left on the table'), findsOneWidget);
+    expect(find.text("Estimated with today's caps and offers"), findsOneWidget);
   });
 
   testWidgets('AlertsScreen dismisses alert via repository', (tester) async {

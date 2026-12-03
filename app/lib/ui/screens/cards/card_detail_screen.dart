@@ -475,11 +475,13 @@ class _BenefitRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final type = context.type;
+    final locked =
+        benefit.detail != null && benefit.detail!.startsWith('Unlocks after');
     final meta = <String>[
-      if (benefit.remaining != null && benefit.entitlementCount != null)
-        '${benefit.remaining} of ${benefit.entitlementCount} left',
-      if (benefit.resetsOn != null) 'Resets ${shortDate(benefit.resetsOn!)}',
+      if (benefit.remaining != null) '${benefit.remaining} left',
+      if (benefit.resetsOn != null) 'resets ${shortDate(benefit.resetsOn!)}',
       if (benefit.valuePaise != null)
         'Worth ${formatRupees(benefit.valuePaise!)}',
     ].join(' · ');
@@ -502,13 +504,28 @@ class _BenefitRow extends StatelessWidget {
                 ],
                 if (benefit.detail != null) ...[
                   const SizedBox(height: Space.xxs),
-                  Text(benefit.detail!, style: type.micro),
+                  if (locked)
+                    Row(
+                      children: [
+                        Icon(
+                          ClutchIcons.lock,
+                          size: Space.md,
+                          color: colors.inkSecondary,
+                        ),
+                        const SizedBox(width: Space.xs),
+                        Expanded(
+                          child: Text(benefit.detail!, style: type.caption),
+                        ),
+                      ],
+                    )
+                  else
+                    Text(benefit.detail!, style: type.micro),
                 ],
               ],
             ),
           ),
           if (benefit.entitlementCount != null && (benefit.remaining ?? 0) > 0)
-            TextButton(onPressed: onLogUse, child: const Text('Log use')),
+            TextButton(onPressed: onLogUse, child: const Text('Used it')),
         ],
       ),
     );

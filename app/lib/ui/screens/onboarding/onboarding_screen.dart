@@ -10,6 +10,7 @@ import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
 import '../wallet/add_account_sheet.dart';
 import '../wallet/add_card_screen.dart';
+import '../wallet/detected_methods_sheet.dart';
 
 /// SPEC §5 Onboarding:
 /// Value in 3 points -> privacy promise -> PIN & biometric -> add cards &
@@ -32,6 +33,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   bool _lockBusy = false;
   SmsAccess _smsAccess = SmsAccess.notAsked;
   bool _manualMode = false;
+  bool _skippedDetected = false;
   ImportProgress? _progress;
   StreamSubscription<ImportProgress>? _importSub;
 
@@ -134,6 +136,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     final cards = ref.watch(cardsProvider).value ?? const [];
     final accounts = ref.watch(accountsProvider).value ?? const [];
+    final detected =
+        ref.watch(detectedMethodsProvider).value ?? const <DetectedMethod>[];
     final colors = context.colors;
     final type = context.type;
 
@@ -318,6 +322,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   : 'Scanning ${_progress!.scanned}/${_progress!.total} SMS · found ${_progress!.transactions} transactions…',
               style: type.caption.copyWith(color: colors.positive),
             ),
+            if (_progress!.done &&
+                detected.isNotEmpty &&
+                !_skippedDetected) ...[
+              const SizedBox(height: Space.md),
+              const Divider(),
+              const SizedBox(height: Space.item),
+              Text('We found these in your SMS', style: type.section),
+              const SizedBox(height: Space.xs),
+              DetectedMethodsList(
+                methods: detected,
+                onSkip: () => setState(() => _skippedDetected = true),
+              ),
+            ],
           ],
           if (_smsAccess == SmsAccess.denied || _manualMode) ...[
             const SizedBox(height: Space.xs),

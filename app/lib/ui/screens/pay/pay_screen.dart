@@ -40,6 +40,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
 
   Recommendation? _recommendation;
   bool _loading = false;
+  bool _paymentStarted = false;
   String? _error;
   int _requestId = 0;
 
@@ -106,7 +107,10 @@ class _PayScreenState extends ConsumerState<PayScreen> {
           _MerchantPickerSheet(repository: repo, current: _merchant),
     );
     if (selected != null && mounted) {
-      setState(() => _merchant = selected);
+      setState(() {
+        _merchant = selected;
+        _paymentStarted = false;
+      });
       _loadRecommendation();
     }
   }
@@ -145,6 +149,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
   }
 
   Future<void> _openConfirm({PayOption? initialSelection}) async {
+    if (_paymentStarted) return;
     final rec = _recommendation;
     final purchase = _currentPurchase();
     if (rec == null || purchase == null) return;
@@ -161,10 +166,20 @@ class _PayScreenState extends ConsumerState<PayScreen> {
 
   Future<void> _openUpiApp() async {
     final merchant = _merchant;
+    final purchase = _currentPurchase();
+    final rec = _recommendation;
     if (merchant == null || _amountPaise <= 0) return;
     final repo = ref.read(clutchRepositoryProvider);
+    if (purchase != null && rec != null && !_paymentStarted) {
+      await repo.startPayment(purchase, suggestedMethodId: rec.best.methodId);
+      if (mounted) setState(() => _paymentStarted = true);
+    }
     final opened = await repo.openPayApp(merchant, _amountPaise);
-    if (!mounted || opened) return;
+    if (!mounted) return;
+    if (opened) {
+      GoRouter.maybeOf(context)?.go(Routes.home);
+      return;
+    }
     final upiId = merchant.upiId;
     if (upiId != null && upiId.isNotEmpty) {
       Clipboard.setData(ClipboardData(text: upiId));
@@ -172,6 +187,24 @@ class _PayScreenState extends ConsumerState<PayScreen> {
         SnackBar(content: Text('No UPI app opened. Copied $upiId')),
       );
     }
+  }
+
+  Future<void> _startCardTapPayment() async {
+    final purchase = _currentPurchase();
+    final rec = _recommendation;
+    if (purchase == null || rec == null) return;
+    final repo = ref.read(clutchRepositoryProvider);
+    if (!_paymentStarted) {
+      await repo.startPayment(purchase, suggestedMethodId: rec.best.methodId);
+      if (mounted) setState(() => _paymentStarted = true);
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text("We'll confirm when your bank's SMS arrives"),
+      ),
+    );
+    GoRouter.maybeOf(context)?.go(Routes.home);
   }
 
   Future<void> _confirmCategory() async {
@@ -269,7 +302,10 @@ class _PayScreenState extends ConsumerState<PayScreen> {
             child: AmountField(
               initialPaise: _amountPaise,
               onChangedPaise: (paise) {
-                setState(() => _amountPaise = paise);
+                setState(() {
+                  _amountPaise = paise;
+                  _paymentStarted = false;
+                });
                 _loadRecommendation();
               },
             ),
@@ -475,22 +511,35 @@ class _PayScreenState extends ConsumerState<PayScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (merchant?.upiId != null && _amountPaise > 0) ...[
-                OutlinedButton(
+                FilledButton(
                   onPressed: _openUpiApp,
                   child: const Text('Pay in UPI app'),
                 ),
                 const SizedBox(height: Space.tight),
-              ],
-              FilledButton(
-                onPressed: canConfirm ? () => _openConfirm() : null,
-                child: Text(
-                  canConfirm
-                      ? 'Paid with ${rec.best.label}'
-                      : merchant == null
-                      ? 'Choose a store to continue'
-                      : 'Enter amount to continue',
+                if (canConfirm)
+                  OutlinedButton(
+                    onPressed: _startCardTapPayment,
+                    child: const Text("I'll tap my card"),
+                  ),
+              ] else ...[
+                FilledButton(
+                  onPressed: canConfirm ? _startCardTapPayment : null,
+                  child: Text(
+                    canConfirm
+                        ? "I'll tap my card (${rec.best.label})"
+                        : merchant == null
+                        ? 'Choose a store to continue'
+                        : 'Enter amount to continue',
+                  ),
                 ),
-              ),
+              ],
+              if (canConfirm && !_paymentStarted) ...[
+                const SizedBox(height: Space.xxs),
+                TextButton(
+                  onPressed: () => _openConfirm(),
+                  child: const Text('Already paid? Record it now'),
+                ),
+              ],
             ],
           ),
         ),

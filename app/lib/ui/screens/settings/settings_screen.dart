@@ -1,6 +1,7 @@
 import 'package:clutch_contract/clutch_contract.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../format.dart';
@@ -20,11 +21,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _appLock = false;
   bool _loadingLock = true;
   bool _togglingLock = false;
+  bool _handledSharedStatement = false;
+  bool _showHelperRestrictedHelp = false;
 
   @override
   void initState() {
     super.initState();
     Future.microtask(_loadAppLock);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_handledSharedStatement) return;
+    final statementParam = GoRouter.maybeOf(context) == null
+        ? null
+        : GoRouterState.of(context).uri.queryParameters['statement'];
+    if (statementParam == 'shared') {
+      _handledSharedStatement = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _showImportStatement();
+      });
+    }
   }
 
   Future<void> _loadAppLock() async {
@@ -346,6 +365,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final infoAsync = ref.watch(catalogueInfoProvider);
     final sources =
         ref.watch(dataSourcesProvider).value ?? const DataSourceStatus();
+    final helper =
+        ref.watch(checkoutHelperProvider).value ?? const CheckoutHelperStatus();
     final now = ref.watch(clockProvider)();
     final colors = context.colors;
     final type = context.type;
@@ -458,6 +479,84 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onTap: _showUnparsedReport,
           ),
           const Divider(),
+          if (helper.available) ...[
+            const SizedBox(height: Space.section),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+              child: Text('Checkout helper', style: type.section),
+            ),
+            const SizedBox(height: Space.xs),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+              child: Text(
+                'Shows your best card on the payment page of these apps. '
+                'Reads only the amount and store on that page; nothing is stored.',
+                style: type.caption,
+              ),
+            ),
+            if (!helper.serviceOn) ...[
+              const SizedBox(height: Space.tight),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '1. Tap "Turn on in Android settings"\n'
+                      '2. Open Installed apps → Clutch → On',
+                      style: type.caption.copyWith(color: colors.ink),
+                    ),
+                    const SizedBox(height: Space.tight),
+                    Wrap(
+                      spacing: Space.tight,
+                      runSpacing: Space.tight,
+                      children: [
+                        OutlinedButton(
+                          onPressed: () => ref
+                              .read(clutchRepositoryProvider)
+                              .openAccessibilitySettings(),
+                          child: const Text('Turn on in Android settings'),
+                        ),
+                        TextButton(
+                          onPressed: () => setState(
+                            () => _showHelperRestrictedHelp =
+                                !_showHelperRestrictedHelp,
+                          ),
+                          child: const Text('Blocked on Android 13+?'),
+                        ),
+                      ],
+                    ),
+                    if (_showHelperRestrictedHelp) ...[
+                      const SizedBox(height: Space.tight),
+                      Text(
+                        'On Android 13–15 sideloaded APKs: open App info → ⋮ → Allow restricted settings, then return to Accessibility.',
+                        style: type.caption,
+                      ),
+                      const SizedBox(height: Space.xs),
+                      TextButton(
+                        onPressed: () => ref
+                            .read(clutchRepositoryProvider)
+                            .openRestrictedSettings(),
+                        child: const Text('Open App info'),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: Space.tight),
+            const Divider(),
+            for (final app in helper.apps) ...[
+              SwitchListTile(
+                title: Text(app.label),
+                value: app.enabled,
+                onChanged: (v) => ref
+                    .read(clutchRepositoryProvider)
+                    .setCheckoutApp(app.packageName, v),
+              ),
+              const Divider(),
+            ],
+          ],
           const SizedBox(height: Space.section),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.screen),

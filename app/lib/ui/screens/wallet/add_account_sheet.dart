@@ -1,33 +1,53 @@
 import 'package:clutch_contract/clutch_contract.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
 
 /// Opens [AddAccountSheet] as a Material 3 modal bottom sheet.
 Future<BankAccount?> showAddAccountSheet(
   BuildContext context, {
   required Future<void> Function(BankAccount account) onSave,
+  String? initialBank,
+  String? initialAccountLast4,
+  String? initialDebitLast4,
 }) {
   return showModalBottomSheet<BankAccount>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (context) => AddAccountSheet(onSave: onSave),
+    builder: (context) => AddAccountSheet(
+      onSave: onSave,
+      initialBank: initialBank,
+      initialAccountLast4: initialAccountLast4,
+      initialDebitLast4: initialDebitLast4,
+    ),
   );
 }
 
 /// Adds a [BankAccount] (UPI from account, debit card, net banking).
-/// Never asks for an account number.
-class AddAccountSheet extends StatefulWidget {
-  const AddAccountSheet({super.key, required this.onSave});
+/// Never asks for an account number; optionally records last 4 digits and
+/// picks the bank's debit card variant from [ClutchRepository.debitCardsFor].
+class AddAccountSheet extends ConsumerStatefulWidget {
+  const AddAccountSheet({
+    super.key,
+    required this.onSave,
+    this.initialBank,
+    this.initialAccountLast4,
+    this.initialDebitLast4,
+  });
 
   final Future<void> Function(BankAccount account) onSave;
+  final String? initialBank;
+  final String? initialAccountLast4;
+  final String? initialDebitLast4;
 
   @override
-  State<AddAccountSheet> createState() => _AddAccountSheetState();
+  ConsumerState<AddAccountSheet> createState() => _AddAccountSheetState();
 }
 
-class _AddAccountSheetState extends State<AddAccountSheet> {
+class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
   static const _banks = [
     'HDFC',
     'SBI',
@@ -39,17 +59,55 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
     'Other',
   ];
 
-  String _bank = 'HDFC';
-  final TextEditingController _label = TextEditingController(
-    text: 'HDFC Savings',
-  );
-  final TextEditingController _accountLast4 = TextEditingController();
-  final TextEditingController _debitLast4 = TextEditingController();
+  late String _bank;
+  late final TextEditingController _label;
+  late final TextEditingController _accountLast4;
+  late final TextEditingController _debitLast4;
   CardNetwork _debitNetwork = CardNetwork.visa;
+  List<CatalogueCardSummary> _debitOptions = const [];
+  String? _debitCatalogueId;
   bool _upiEnabled = true;
   bool _hasDebitCard = true;
   bool _saving = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _bank = _matchBank(widget.initialBank) ?? 'HDFC';
+    _label = TextEditingController(text: '$_bank Savings');
+    _accountLast4 = TextEditingController(
+      text: widget.initialAccountLast4 ?? '',
+    );
+    _debitLast4 = TextEditingController(text: widget.initialDebitLast4 ?? '');
+    Future.microtask(() => _loadDebitOptions(_bank));
+  }
+
+  String? _matchBank(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    final lower = raw.toLowerCase();
+    for (final b in _banks) {
+      if (lower.contains(b.toLowerCase())) return b;
+    }
+    return 'Other';
+  }
+
+  Future<void> _loadDebitOptions(String bank) async {
+    try {
+      final repo = ref.read(clutchRepositoryProvider);
+      final items = await repo.debitCardsFor(bank);
+      if (!mounted || bank != _bank) return;
+      setState(() {
+        _debitOptions = items;
+        if (!items.any((c) => c.id == _debitCatalogueId)) {
+          _debitCatalogueId = null;
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _debitOptions = const []);
+    }
+  }
 
   String? _cleanLast4(String raw) {
     final digits = raw.replaceAll(RegExp(r'\D'), '');
@@ -88,6 +146,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
       accountLast4: acctLast4,
       debitLast4: debLast4,
       debitNetwork: _hasDebitCard ? _debitNetwork : null,
+      debitCatalogueId: _hasDebitCard ? _debitCatalogueId : null,
     );
     try {
       await widget.onSave(account);
@@ -157,7 +216,9 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                 setState(() {
                   _bank = v;
                   _label.text = '$v Savings';
+                  _debitCatalogueId = null;
                 });
+                _loadDebitOptions(v);
               },
             ),
             const SizedBox(height: Space.item),
@@ -193,6 +254,30 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
               onChanged: (v) => setState(() => _hasDebitCard = v),
             ),
             if (_hasDebitCard) ...[
+              if (_debitOptions.isNotEmpty) ...[
+                const SizedBox(height: Space.tight),
+                Text('Which debit card?', style: type.section),
+                const SizedBox(height: Space.xs),
+                Wrap(
+                  spacing: Space.tight,
+                  runSpacing: Space.tight,
+                  children: [
+                    for (final card in _debitOptions)
+                      ChoiceChip(
+                        label: Text(card.name),
+                        selected: _debitCatalogueId == card.id,
+                        onSelected: (_) =>
+                            setState(() => _debitCatalogueId = card.id),
+                      ),
+                    ChoiceChip(
+                      label: const Text('Not listed'),
+                      selected: _debitCatalogueId == null,
+                      onSelected: (_) =>
+                          setState(() => _debitCatalogueId = null),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: Space.tight),
               TextField(
                 controller: _debitLast4,

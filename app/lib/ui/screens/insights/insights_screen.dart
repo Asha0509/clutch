@@ -9,6 +9,7 @@ import '../../components/components.dart';
 import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
+import 'missed_savings_screen.dart';
 
 /// SPEC §5 Insights screen powered by [ClutchRepository.watchInsightsFeed]:
 /// policy changes, bank tie-ups & offers ranked by your 90-day spend,
@@ -35,6 +36,14 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   Widget build(BuildContext context) {
     final summaryAsync = ref.watch(insightsProvider(_period));
     final feed = ref.watch(insightsFeedProvider).value ?? const InsightsFeed();
+    final now = ref.watch(clockProvider)();
+    final missedReport = ref
+        .watch(
+          missedSavingsProvider(
+            missedSavingsRange(MissedSavingsPeriod.lastMonth, now),
+          ),
+        )
+        .value;
     final colors = context.colors;
     final type = context.type;
 
@@ -128,6 +137,51 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                 return ListView(
                   padding: const EdgeInsets.only(bottom: Space.xl),
                   children: [
+                    if (missedReport != null) ...[
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          Space.screen,
+                          0,
+                          Space.screen,
+                          Space.md,
+                        ),
+                        child: Material(
+                          color: colors.surface,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(Radii.surface),
+                            side: BorderSide(
+                              color: colors.hairline,
+                              width: Space.hairline,
+                            ),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.all(Space.md),
+                            title: Text(
+                              'Last month you left ${formatRupees(missedReport.missedPaise)} on the table',
+                              style: type.bodyStrong,
+                            ),
+                            subtitle: Padding(
+                              padding: const EdgeInsets.only(top: Space.xxs),
+                              child: Text(
+                                'You earned ${formatRupees(missedReport.earnedPaise)} · best possible ${formatRupees(missedReport.bestPaise)} · ${missedReport.transactionsChecked} payments checked',
+                                style: type.caption,
+                              ),
+                            ),
+                            trailing: Icon(
+                              ClutchIcons.chevronRight,
+                              size: Space.screen,
+                              color: colors.inkSecondary,
+                            ),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const MissedSavingsScreen(),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: Space.screen,

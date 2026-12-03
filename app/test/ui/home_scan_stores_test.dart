@@ -131,6 +131,33 @@ void main() {
     expect(picked?.name, 'Local Bakery');
   });
 
+  testWidgets(
+    'HomeScreen with pending payment opens Did-you-pay sheet and resolves',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+      final repo = FakeClutchRepository(
+        now: fixedTestNow,
+        withPendingPayment: true,
+      );
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: repo,
+          child: HomeScreen(onNavigate: (_) {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Sheet opens automatically on Home with the pending payment title.
+      expect(find.text('Did you pay Swiggy ₹560?'), findsWidgets);
+      expect(find.text('Yes, with another card'), findsOneWidget);
+
+      await tester.tap(find.text('Yes'));
+      await tester.pumpAndSettle();
+      // Sheet resolved and dismissed cleanly without ListTile/Material error.
+      expect(find.text('Yes, with another card'), findsNothing);
+    },
+  );
+
   for (final size in const [Size(390, 844), Size(360, 800)]) {
     for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
       final label = '${size.width.toInt()}x${size.height.toInt()}_${mode.name}';

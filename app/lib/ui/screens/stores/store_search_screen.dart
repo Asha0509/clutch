@@ -24,11 +24,28 @@ class _StoreSearchScreenState extends ConsumerState<StoreSearchScreen> {
   bool _loading = true;
   String? _error;
   int _requestId = 0;
+  bool _didInitParams = false;
+  int? _initialAmountPaise;
+  bool _autoSelectExact = false;
 
   @override
-  void initState() {
-    super.initState();
-    Future.microtask(() => _search(''));
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_didInitParams) return;
+    _didInitParams = true;
+    final params = GoRouter.maybeOf(context) == null
+        ? null
+        : GoRouterState.of(context).uri.queryParameters;
+    final q = params?['q']?.trim() ?? '';
+    final amtRupees = int.tryParse(params?['amount']?.trim() ?? '');
+    if (amtRupees != null && amtRupees > 0) {
+      _initialAmountPaise = rupees(amtRupees);
+    }
+    if (q.isNotEmpty) {
+      _controller.text = q;
+      _autoSelectExact = true;
+    }
+    Future.microtask(() => _search(q));
   }
 
   Future<void> _search(String query) async {
@@ -45,6 +62,12 @@ class _StoreSearchScreenState extends ConsumerState<StoreSearchScreen> {
         _results = items;
         _loading = false;
       });
+      if (_autoSelectExact) {
+        _autoSelectExact = false;
+        if (items.length == 1) {
+          _pick(items.first);
+        }
+      }
     } catch (_) {
       if (!mounted || id != _requestId) return;
       setState(() {
@@ -55,11 +78,23 @@ class _StoreSearchScreenState extends ConsumerState<StoreSearchScreen> {
   }
 
   void _pick(Merchant merchant) {
+    final resolved =
+        _initialAmountPaise != null && merchant.qrAmountPaise == null
+        ? Merchant(
+            name: merchant.name,
+            category: merchant.category,
+            upiId: merchant.upiId,
+            mcc: merchant.mcc,
+            confidence: merchant.confidence,
+            isPerson: merchant.isPerson,
+            qrAmountPaise: _initialAmountPaise,
+          )
+        : merchant;
     if (widget.onSelected != null) {
-      widget.onSelected!(merchant);
+      widget.onSelected!(resolved);
       return;
     }
-    context.go(Routes.pay, extra: merchant);
+    context.go(Routes.pay, extra: resolved);
   }
 
   String _categoryLabel(SpendCategory category) {
