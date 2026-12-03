@@ -48,13 +48,16 @@ class AlertNotifier {
         : null;
   }
 
-  Future<void> showWeeklyReminder() => _plugin.show(
-    id: 7,
-    title: 'Any other card spends this week?',
-    body: 'Add them so your caps and milestones stay right.',
-    notificationDetails: _details,
-    payload: '/pay',
-  );
+  /// A note that isn't an alert (weekly summary, backup reminder). One
+  /// [id] per kind, so a newer one replaces the last.
+  Future<void> showNote(int id, ({String title, String body, String link}) n) =>
+      _plugin.show(
+        id: id,
+        title: n.title,
+        body: n.body,
+        notificationDetails: _details,
+        payload: n.link,
+      );
 
   Future<void> show(ClutchAlert a) => _plugin.show(
     id: a.id.hashCode & 0x7fffffff,

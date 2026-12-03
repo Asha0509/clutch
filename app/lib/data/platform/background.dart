@@ -6,6 +6,7 @@ import '../categoriser_loader.dart';
 import '../db.dart';
 import '../real_ledger.dart';
 import '../real_repository.dart';
+import 'error_log.dart';
 import 'notifications.dart';
 import 'widget_data.dart';
 
@@ -27,7 +28,8 @@ void callbackDispatcher() {
       );
       await runBackgroundTask(task, repo, AlertNotifier());
       return true;
-    } on Object {
+    } on Object catch (e, s) {
+      await ErrorLog.add(e, s);
       return false;
     } finally {
       await db.close();
@@ -59,7 +61,16 @@ Future<void> runBackgroundTask(
   for (final a in await repo.takeUnnotifiedAlerts()) {
     await notifier.show(a);
   }
-  if (await repo.takeWeeklyReminder()) await notifier.showWeeklyReminder();
+  final note = await repo.takeWeeklyNote();
+  if (note != null) await notifier.showNote(7, note);
+  if (await repo.takeBackupReminder()) {
+    await notifier.showNote(8, (
+      title: 'Back up your Clutch data',
+      body:
+          'It lives only on this phone. Save an encrypted backup in Settings.',
+      link: '/settings',
+    ));
+  }
   await writeWidget(await repo.widgetSnapshot(), now);
   await repo.writeCheckoutHints();
 }
