@@ -90,14 +90,23 @@ void main() {
 
       expect(find.text('Pay'), findsOneWidget);
       expect(find.text('Use HDFC Millennia · 4321'), findsOneWidget);
-      expect(find.text('Other options'), findsOneWidget);
-      expect(find.text('SBI SimplyCLICK · 8810'), findsOneWidget);
+      expect(find.text('Open Croma'), findsOneWidget);
       expect(find.text("I'll tap my card (HDFC Millennia)"), findsOneWidget);
       expect(find.text('Already paid? Record it now'), findsOneWidget);
 
       await tester.tap(find.text('How we worked this out'));
       await tester.pumpAndSettle();
       expect(find.text('Total value'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('SBI SimplyCLICK · 8810'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Other options'), findsOneWidget);
+      expect(find.text('SBI SimplyCLICK · 8810'), findsOneWidget);
     },
   );
 
@@ -201,6 +210,10 @@ void main() {
       250,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(
+      find.text('Foreign currency / international merchant'),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Foreign currency / international merchant'));
     await tester.pumpAndSettle();
 
