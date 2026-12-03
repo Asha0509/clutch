@@ -210,16 +210,26 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       await catalogue.current(),
       now,
     );
-    await db
-        .into(db.suggestions)
-        .insert(
-          SuggestionsCompanion.insert(
-            at: now,
-            bestMethodId: r.best.methodId,
-            bestValuePaise: r.best.valuePaise,
-            defaultValuePaise: r.best.valuePaise - r.best.savedVsDefaultPaise,
-          ),
-        );
+    // The pay screen asks again on every digit; one check at the counter is
+    // one row. Within 60 s of the last, replace it with the latest answer.
+    final last =
+        await (db.select(db.suggestions)
+              ..orderBy([(x) => OrderingTerm.desc(x.at)])
+              ..limit(1))
+            .getSingleOrNull();
+    final row = SuggestionsCompanion.insert(
+      at: now,
+      bestMethodId: r.best.methodId,
+      bestValuePaise: r.best.valuePaise,
+      defaultValuePaise: r.best.valuePaise - r.best.savedVsDefaultPaise,
+    );
+    if (last != null && now.difference(last.at) < const Duration(seconds: 60)) {
+      await (db.update(
+        db.suggestions,
+      )..where((x) => x.id.equals(last.id))).write(row);
+    } else {
+      await db.into(db.suggestions).insert(row);
+    }
     return r;
   }
 

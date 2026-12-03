@@ -165,6 +165,11 @@ abstract interface class ClutchRepository {
   Future<bool> hasPin();
   Future<void> setPin(String? pin);
   Future<bool> unlockWithPin(String pin);
+
+  /// After 5 wrong PINs: how long until the next try is allowed (30 s,
+  /// doubling, up to 1 h). Null when a PIN can be tried now. While locked out,
+  /// [unlockWithPin] returns false without checking.
+  Future<Duration?> pinRetryIn();
   Future<UpdateInfo?> checkForUpdate();
 
   /// Opens the release page to download [update].

@@ -649,6 +649,7 @@ mixin FakeLedger {
   Future<bool> hasPin() async => _pin != null;
   Future<void> setPin(String? pin) async => _pin = pin;
   Future<bool> unlockWithPin(String pin) async => pin == _pin;
+  Future<Duration?> pinRetryIn() async => null;
 
   Future<UpdateInfo?> checkForUpdate() async => null;
 }

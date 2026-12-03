@@ -196,7 +196,7 @@ void main() {
       await repo.recommend(croma(500));
       await repo.confirmPayment(croma(20000), methodId: 'cb'); // followed
       final st = await repo.pilotStats();
-      expect(st.checksLast7Days, 2);
+      expect(st.checksLast7Days, 1); // same minute: one check
       expect(st.paymentsConfirmed, 1);
       expect(st.suggestionsFollowed, 1);
       expect(st.cards, 2);
@@ -291,6 +291,65 @@ void main() {
       ErrorLog.redact('paid 12500 to shop@okaxis card 4111'),
       'paid ### to <id> card ###',
     );
+  });
+
+  test('wrong PINs: 5 free, then a growing wait, reset on success', () async {
+    var now = _now;
+    final r = RealClutchRepository(
+      db,
+      CatalogueStore(db, loadSeed: () async => _fixture),
+      clock: () => now,
+    );
+    await r.setPin('2468');
+    for (var i = 0; i < 5; i++) {
+      expect(await r.unlockWithPin('0000'), isFalse);
+    }
+    expect(await r.pinRetryIn(), const Duration(seconds: 30));
+    expect(await r.unlockWithPin('2468'), isFalse); // locked: not even checked
+    now = now.add(const Duration(seconds: 31));
+    expect(await r.pinRetryIn(), isNull);
+    expect(await r.unlockWithPin('1111'), isFalse); // 6th wrong
+    expect(await r.pinRetryIn(), const Duration(seconds: 60));
+    now = now.add(const Duration(seconds: 61));
+    expect(await r.unlockWithPin('2468'), isTrue);
+    expect(await r.pinRetryIn(), isNull);
+    expect(await r.unlockWithPin('0000'), isFalse); // count starts over
+    expect(await r.pinRetryIn(), isNull);
+  });
+
+  test('typing an amount is one check, not one per digit', () async {
+    var now = _now;
+    final r = RealClutchRepository(
+      db,
+      CatalogueStore(db, loadSeed: () async => _fixture),
+      clock: () => now,
+    );
+    for (final a in [1, 12, 120, 1200]) {
+      await r.recommend(croma(a));
+      now = now.add(const Duration(milliseconds: 400));
+    }
+    expect((await r.pilotStats()).suggestionsShown, 1);
+    now = now.add(const Duration(minutes: 5));
+    await r.recommend(croma(300));
+    expect((await r.pilotStats()).suggestionsShown, 2);
+  });
+
+  test('card detail says when Clutch has no rules for the card', () async {
+    expect((await repo.watchCardDetail('cb').first).rulesKnown, isTrue);
+    await repo.saveCard(
+      UserCard(
+        id: 'other',
+        catalogueCardId: '${RealClutchRepository.unlistedCardPrefix}rbl bank',
+        bank: 'RBL Bank',
+        name: 'Other card',
+        last4: '1111',
+        network: CardNetwork.visa,
+        billingDay: 5,
+        dueDay: 25,
+        anniversaryMonth: 1,
+      ),
+    );
+    expect((await repo.watchCardDetail('other').first).rulesKnown, isFalse);
   });
 
   test('app lock turns on only after a successful unlock', () async {
