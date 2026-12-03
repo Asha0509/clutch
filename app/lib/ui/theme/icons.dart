@@ -28,12 +28,15 @@ abstract final class ClutchIcons {
   static const edit = IconData(0xf097, fontFamily: _family);
   static const error = IconData(0xf8b6, fontFamily: _family);
   static const expandMore = IconData(0xe5cf, fontFamily: _family);
+  static const flashlightOff = IconData(0xf009, fontFamily: _family);
+  static const flashlightOn = IconData(0xf00a, fontFamily: _family);
   static const home = IconData(0xe9b2, fontFamily: _family);
   static const info = IconData(0xe88e, fontFamily: _family);
   static const lock = IconData(0xe897, fontFamily: _family);
   static const notifications = IconData(0xe7f5, fontFamily: _family);
   static const openInNew = IconData(0xe89e, fontFamily: _family);
   static const person = IconData(0xf0d3, fontFamily: _family);
+  static const photoLibrary = IconData(0xe413, fontFamily: _family);
   static const qrCodeScanner = IconData(0xf206, fontFamily: _family);
   static const refresh = IconData(0xe5d5, fontFamily: _family);
   static const schedule = IconData(0xefd6, fontFamily: _family);
