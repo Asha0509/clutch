@@ -41,6 +41,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
   Recommendation? _recommendation;
   bool _loading = false;
   bool _paymentStarted = false;
+  bool _storeLinkUnavailable = false;
   String? _error;
   int _requestId = 0;
 
@@ -110,6 +111,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
       setState(() {
         _merchant = selected;
         _paymentStarted = false;
+        _storeLinkUnavailable = false;
       });
       _loadRecommendation();
     }
@@ -204,6 +206,26 @@ class _PayScreenState extends ConsumerState<PayScreen> {
         content: Text("We'll confirm when your bank's SMS arrives"),
       ),
     );
+    GoRouter.maybeOf(context)?.go(Routes.home);
+  }
+
+  Future<void> _openStoreApp() async {
+    final merchant = _merchant;
+    final purchase = _currentPurchase();
+    final rec = _recommendation;
+    if (merchant == null) return;
+    final repo = ref.read(clutchRepositoryProvider);
+    final opened = await repo.openStore(merchant.name);
+    if (!mounted) return;
+    if (!opened) {
+      setState(() => _storeLinkUnavailable = true);
+      return;
+    }
+    if (purchase != null && rec != null && !_paymentStarted) {
+      await repo.startPayment(purchase, suggestedMethodId: rec.best.methodId);
+      if (mounted) setState(() => _paymentStarted = true);
+    }
+    if (!mounted) return;
     GoRouter.maybeOf(context)?.go(Routes.home);
   }
 
@@ -431,6 +453,19 @@ class _PayScreenState extends ConsumerState<PayScreen> {
             padding: const EdgeInsets.symmetric(horizontal: Space.screen),
             child: _buildRecommendationArea(now),
           ),
+          if (canConfirm &&
+              merchant.upiId == null &&
+              !_storeLinkUnavailable) ...[
+            const SizedBox(height: Space.item),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+              child: OutlinedButton.icon(
+                onPressed: _openStoreApp,
+                icon: const Icon(ClutchIcons.openInNew, size: Space.screen),
+                label: Text('Open ${merchant.name}'),
+              ),
+            ),
+          ],
           if (rec != null &&
               !_loading &&
               _error == null &&
