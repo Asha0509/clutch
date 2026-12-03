@@ -13,6 +13,8 @@ import '../ui/screens/onboarding/onboarding_screen.dart';
 import '../ui/screens/pay/pay_screen.dart';
 import '../ui/screens/scan/scan_screen.dart';
 import '../ui/screens/settings/settings_screen.dart';
+import '../ui/screens/spends/spends_screen.dart';
+import '../ui/screens/spends/transactions_screen.dart';
 import '../ui/screens/stores/store_search_screen.dart';
 import '../ui/screens/wallet/wallet_screen.dart';
 
@@ -28,6 +30,9 @@ abstract final class Routes {
   static const insights = '/insights';
   static const alerts = '/alerts';
   static const settings = '/settings';
+  static const spends = '/spends';
+  static const transactions = '/transactions';
+  static const cards = '/cards';
   static String card(String id) => '/cards/$id';
   static String renewal(String id) => '/cards/$id/renewal';
   static String offer(String id) => '/offers/$id';
@@ -77,6 +82,13 @@ GoRouter buildRouter({String? initialLocation}) => GoRouter(
       ),
     ),
     GoRoute(path: Routes.wallet, builder: (_, _) => const WalletScreen()),
+    // SPEC nav: Cards is the wallet list; card detail stays at /cards/:id.
+    GoRoute(path: Routes.cards, builder: (_, _) => const WalletScreen()),
+    GoRoute(path: Routes.spends, builder: (_, _) => const SpendsScreen()),
+    GoRoute(
+      path: Routes.transactions,
+      builder: (_, _) => const TransactionsScreen(),
+    ),
     GoRoute(path: Routes.insights, builder: (_, _) => const InsightsScreen()),
     GoRoute(path: Routes.alerts, builder: (_, _) => const AlertsScreen()),
     GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
