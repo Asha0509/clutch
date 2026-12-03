@@ -125,6 +125,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('Rewards likely: the bank may see a different merchant code.'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(
       find.text('Rewards likely: the bank may see a different merchant code.'),
       findsOneWidget,

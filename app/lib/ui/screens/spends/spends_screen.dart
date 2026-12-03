@@ -305,36 +305,56 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
               ],
               if (categories.isNotEmpty) ...[
                 const SizedBox(height: Space.section),
-                _SectionHeader(title: 'By category'),
+                const _SectionHeader(title: 'By category'),
                 const Divider(),
                 for (final entry in categories) ...[
                   _AmountListRow(
                     title: _categoryLabel(entry.key),
                     amountPaise: entry.value,
+                    barRatio: categories.first.value > 0
+                        ? entry.value / categories.first.value
+                        : 0,
                   ),
                   const Divider(),
                 ],
               ],
               if (methods.isNotEmpty) ...[
                 const SizedBox(height: Space.section),
-                _SectionHeader(title: 'By card (credit & debit)'),
+                const _SectionHeader(title: 'By card (credit & debit)'),
                 const Divider(),
                 for (final entry in methods) ...[
-                  _AmountListRow(title: entry.key, amountPaise: entry.value),
+                  _AmountListRow(
+                    title: entry.key,
+                    amountPaise: entry.value,
+                    barRatio: methods.first.value > 0
+                        ? entry.value / methods.first.value
+                        : 0,
+                  ),
                   const Divider(),
                 ],
               ],
               if (summary.byMonth.isNotEmpty) ...[
                 const SizedBox(height: Space.section),
-                _SectionHeader(title: 'Month by month'),
+                const _SectionHeader(title: 'Month by month'),
                 const Divider(),
-                for (final m in summary.byMonth) ...[
-                  _AmountListRow(
-                    title: _monthLabel(m.month),
-                    amountPaise: m.totalPaise,
-                  ),
-                  const Divider(),
-                ],
+                () {
+                  var maxMonth = 0;
+                  for (final m in summary.byMonth) {
+                    if (m.totalPaise > maxMonth) maxMonth = m.totalPaise;
+                  }
+                  return Column(
+                    children: [
+                      for (final m in summary.byMonth) ...[
+                        _AmountListRow(
+                          title: _monthLabel(m.month),
+                          amountPaise: m.totalPaise,
+                          barRatio: maxMonth > 0 ? m.totalPaise / maxMonth : 0,
+                        ),
+                        const Divider(),
+                      ],
+                    ],
+                  );
+                }(),
               ],
               if (summary.highest.isNotEmpty) ...[
                 const SizedBox(height: Space.section),
@@ -556,36 +576,72 @@ class _AmountListRow extends StatelessWidget {
     required this.title,
     required this.amountPaise,
     this.subtitle,
+    this.barRatio,
   });
 
   final String title;
   final String? subtitle;
   final int amountPaise;
+  final double? barRatio;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final type = context.type;
+    final ratio = barRatio?.clamp(0.0, 1.0);
+
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: Space.screen,
         vertical: Space.item,
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: type.bodyStrong),
-                if (subtitle != null) ...[
-                  const SizedBox(height: Space.xxs),
-                  Text(subtitle!, style: type.caption),
-                ],
-              ],
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: type.bodyStrong),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: Space.xxs),
+                      Text(subtitle!, style: type.caption),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: Space.md),
+              Money(amountPaise, role: MoneyRole.bodyStrong),
+            ],
           ),
-          const SizedBox(width: Space.md),
-          Money(amountPaise, role: MoneyRole.bodyStrong),
+          if (ratio != null) ...[
+            const SizedBox(height: Space.tight),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(Radii.full),
+              child: SizedBox(
+                height: Space.xs,
+                width: double.infinity,
+                child: ColoredBox(
+                  color: colors.hairline,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0, end: ratio),
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, child) => FractionallySizedBox(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: value,
+                      child: child,
+                    ),
+                    child: ColoredBox(
+                      color: colors.primary.withValues(alpha: 0.78),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

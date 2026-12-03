@@ -94,9 +94,15 @@ class ProgressLine extends StatelessWidget {
               width: double.infinity,
               child: ColoredBox(
                 color: colors.hairline,
-                child: FractionallySizedBox(
-                  alignment: AlignmentDirectional.centerStart,
-                  widthFactor: clamped,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: clamped),
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, value, child) => FractionallySizedBox(
+                    alignment: AlignmentDirectional.centerStart,
+                    widthFactor: value,
+                    child: child,
+                  ),
                   child: ColoredBox(color: fill),
                 ),
               ),

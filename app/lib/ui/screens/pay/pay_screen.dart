@@ -85,6 +85,10 @@ class _PayScreenState extends ConsumerState<PayScreen> {
       final repo = ref.read(clutchRepositoryProvider);
       final rec = await repo.recommend(purchase);
       if (!mounted || id != _requestId) return;
+      final previousBest = _recommendation?.best.methodId;
+      if (previousBest != null && previousBest != rec.best.methodId) {
+        HapticFeedback.selectionClick();
+      }
       setState(() {
         _recommendation = rec;
         _loading = false;
@@ -319,7 +323,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
               Space.screen,
               Space.tight,
               Space.screen,
-              Space.md,
+              Space.tight,
             ),
             child: AmountField(
               initialPaise: _amountPaise,
@@ -330,6 +334,35 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                 });
                 _loadRecommendation();
               },
+            ),
+          ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(
+              Space.screen,
+              0,
+              Space.screen,
+              Space.md,
+            ),
+            child: Row(
+              children: [
+                for (final quick in const [500, 1000, 2500, 5000]) ...[
+                  ChoiceChip(
+                    label: Text(formatRupees(rupees(quick))),
+                    selected: _amountPaise == rupees(quick),
+                    visualDensity: VisualDensity.compact,
+                    onSelected: (_) {
+                      HapticFeedback.selectionClick();
+                      setState(() {
+                        _amountPaise = rupees(quick);
+                        _paymentStarted = false;
+                      });
+                      _loadRecommendation();
+                    },
+                  ),
+                  const SizedBox(width: Space.tight),
+                ],
+              ],
             ),
           ),
           const Divider(),
@@ -451,7 +484,17 @@ class _PayScreenState extends ConsumerState<PayScreen> {
           const SizedBox(height: Space.md),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.screen),
-            child: _buildRecommendationArea(now),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 180),
+              switchInCurve: Curves.easeOut,
+              switchOutCurve: Curves.easeIn,
+              child: KeyedSubtree(
+                key: ValueKey(
+                  '${merchant?.name}:${_amountPaise > 0}:${rec?.best.methodId}:$_loading:${_error != null}',
+                ),
+                child: _buildRecommendationArea(now),
+              ),
+            ),
           ),
           if (canConfirm &&
               merchant.upiId == null &&

@@ -292,14 +292,7 @@ class _CardRow extends ConsumerWidget {
           ),
           child: Row(
             children: [
-              Container(
-                width: Space.accentBar,
-                height: Space.lg,
-                decoration: BoxDecoration(
-                  color: BankAccents.of(card.bank),
-                  borderRadius: BorderRadius.circular(Radii.full),
-                ),
-              ),
+              _MiniCardBadge(bank: card.bank, network: card.network),
               const SizedBox(width: Space.item),
               Expanded(
                 child: Column(
@@ -334,6 +327,66 @@ class _CardRow extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _MiniCardBadge extends StatelessWidget {
+  const _MiniCardBadge({required this.bank, required this.network});
+
+  final String bank;
+  final CardNetwork network;
+
+  String get _networkShort => switch (network) {
+    CardNetwork.visa => 'VISA',
+    CardNetwork.mastercard => 'MC',
+    CardNetwork.rupay => 'RuPay',
+    CardNetwork.amex => 'AMEX',
+    CardNetwork.diners => 'DC',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = BankAccents.of(bank);
+    final colors = context.colors;
+    return Container(
+      width: 48,
+      height: 32,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(Radii.xs),
+        border: Border.all(
+          color: accent.withValues(alpha: 0.45),
+          width: Space.hairline,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Container(
+            width: 10,
+            height: 7,
+            decoration: BoxDecoration(
+              color: colors.brandOrange.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          Align(
+            alignment: AlignmentDirectional.bottomEnd,
+            child: Text(
+              _networkShort,
+              style: context.type.micro.copyWith(
+                fontSize: 8.5,
+                fontWeight: FontWeight.w600,
+                color: colors.ink,
+                height: 1.0,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
