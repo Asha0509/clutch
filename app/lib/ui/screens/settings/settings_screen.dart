@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../components/brand_logo.dart';
 import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
@@ -103,6 +104,78 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         const SnackBar(content: Text('Backup restored on this device.')),
       );
     }
+  }
+
+  Future<void> _showDebugReport() async {
+    // TODO(issue #12): Call repo.debugReport() once pushed to origin/main.
+    final info = await ref.read(clutchRepositoryProvider).catalogueInfo();
+    final stats = await ref.read(clutchRepositoryProvider).pilotStats();
+    final report = [
+      'Clutch debug report',
+      'App: 0.1.1',
+      'Catalogue: ${info.version}',
+      'Cards: ${stats.cards}',
+      'Days active: ${stats.daysActive}',
+    ].join('\n');
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      builder: (context) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Space.screen,
+            Space.xs,
+            Space.screen,
+            Space.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text('Debug report', style: context.type.title),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    tooltip: 'Close',
+                    icon: const Icon(ClutchIcons.close),
+                  ),
+                ],
+              ),
+              Text(
+                'Send this to the Clutch team. It has no amounts or card numbers.',
+                style: context.type.caption,
+              ),
+              const SizedBox(height: Space.md),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 200),
+                child: SingleChildScrollView(
+                  child: SelectableText(report, style: context.type.caption),
+                ),
+              ),
+              const SizedBox(height: Space.lg),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () {
+                    Clipboard.setData(ClipboardData(text: report));
+                    Navigator.of(context).maybePop();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Copied debug report.')),
+                    );
+                  },
+                  child: const Text('Copy'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _showUnparsedReport() async {
@@ -479,6 +552,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onTap: _showUnparsedReport,
           ),
           const Divider(),
+          ListTile(
+            title: const Text('Share debug report'),
+            subtitle: const Text(
+              'Send to the Clutch team · no amounts or card numbers',
+            ),
+            trailing: Icon(
+              ClutchIcons.chevronRight,
+              size: Space.screen,
+              color: colors.inkSecondary,
+            ),
+            onTap: _showDebugReport,
+          ),
+          const Divider(),
           if (helper.available) ...[
             const SizedBox(height: Space.section),
             Padding(
@@ -588,9 +674,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: Space.section),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.screen),
-            child: Text(
-              'Clutch never moves money, and never asks for full card numbers, CVV, PIN, or bank logins. Your data stays on this device.',
-              style: type.caption,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('About', style: type.section),
+                const SizedBox(height: Space.item),
+                const ClutchBrandTagline(height: 52),
+                const SizedBox(height: Space.tight),
+                Text('Version 0.1.1', style: type.caption),
+                const SizedBox(height: Space.tight),
+                Text(
+                  'Clutch never moves money, and never asks for full card numbers, CVV, PIN, or bank logins. Your data stays on this device.',
+                  style: type.caption,
+                ),
+              ],
             ),
           ),
           const SizedBox(height: Space.lg),

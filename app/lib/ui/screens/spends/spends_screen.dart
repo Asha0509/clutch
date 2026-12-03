@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router.dart';
 import '../../components/clutch_nav_bar.dart';
 import '../../components/components.dart';
 import '../../format.dart';
@@ -255,6 +256,53 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
                   ),
                 ),
               ),
+              if (summary.totalPaise == 0 &&
+                  categories.isEmpty &&
+                  methods.isEmpty) ...[
+                const SizedBox(height: Space.md),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(Radii.surface),
+                      border: Border.all(
+                        color: colors.hairline,
+                        width: Space.hairline,
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(Space.screen),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('No spends tracked yet', style: type.bodyStrong),
+                          const SizedBox(height: Space.xs),
+                          Text(
+                            'Allow bank SMS to see where your money goes, or add a spend by hand.',
+                            style: type.caption,
+                          ),
+                          const SizedBox(height: Space.md),
+                          Wrap(
+                            spacing: Space.tight,
+                            runSpacing: Space.tight,
+                            children: [
+                              FilledButton(
+                                onPressed: () => _push(Routes.settings),
+                                child: const Text('Allow bank SMS'),
+                              ),
+                              OutlinedButton(
+                                onPressed: () => _push(Routes.transactions),
+                                child: const Text('Add a spend by hand'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               if (categories.isNotEmpty) ...[
                 const SizedBox(height: Space.section),
                 _SectionHeader(title: 'By category'),

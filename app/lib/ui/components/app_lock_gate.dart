@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers.dart';
 import '../theme/clutch_theme.dart';
+import 'brand_logo.dart';
 
 /// Wraps the app root so nothing is shown until [ClutchRepository.unlock] or
 /// [ClutchRepository.unlockWithPin] succeeds whenever
@@ -159,6 +160,8 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Spacer(),
+                const ClutchBrandWordmark(height: 36),
+                const SizedBox(height: Space.lg),
                 Text('Clutch is locked', style: type.title),
                 const SizedBox(height: Space.tight),
                 Text(

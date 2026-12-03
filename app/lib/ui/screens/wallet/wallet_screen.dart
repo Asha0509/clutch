@@ -45,6 +45,7 @@ class WalletScreen extends ConsumerWidget {
     final accountsAsync = ref.watch(accountsProvider);
     final detected =
         ref.watch(detectedMethodsProvider).value ?? const <DetectedMethod>[];
+    final sources = ref.watch(dataSourcesProvider).value;
     final colors = context.colors;
     final type = context.type;
 
@@ -151,6 +152,31 @@ class WalletScreen extends ConsumerWidget {
                     ),
                     const Divider(),
                   ],
+                  if (sources != null &&
+                      sources.importedCount == 0 &&
+                      sources.statementImports == 0)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        Space.screen,
+                        Space.item,
+                        Space.screen,
+                        0,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Allow bank SMS or import a statement PDF to see due amounts.',
+                              style: type.caption,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => _push(context, Routes.settings),
+                            child: const Text('Allow SMS'),
+                          ),
+                        ],
+                      ),
+                    ),
                 ],
               );
             },
@@ -245,8 +271,12 @@ class _CardRow extends ConsumerWidget {
     final dueText = detail != null
         ? 'Due ${shortDate(detail.nextDueDate)}'
         : 'Due day ${card.dueDay}';
+    final isUnlisted = card.catalogueCardId.startsWith('unlisted:');
     final meta = <String>[
-      dueText,
+      if (isUnlisted)
+        'Rewards not in Clutch yet · Share debug report'
+      else
+        dueText,
       if (card.network == CardNetwork.rupay && card.upiLinked) 'UPI linked',
       if (card.isDefault) 'Default',
     ].join(' · ');

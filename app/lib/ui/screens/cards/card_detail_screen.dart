@@ -243,6 +243,42 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
                 ),
               ),
               const SizedBox(height: Space.lg),
+              if (card.catalogueCardId.startsWith('unlisted:')) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Space.screen,
+                    0,
+                    Space.screen,
+                    Space.md,
+                  ),
+                  child: Material(
+                    color: colors.surface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Radii.control),
+                      side: BorderSide(
+                        color: colors.hairline,
+                        width: Space.hairline,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      title: Text(
+                        'Rewards not in Clutch yet',
+                        style: type.bodyStrong,
+                      ),
+                      subtitle: const Text(
+                        'Share the debug report so we can add this card.',
+                      ),
+                      trailing: Icon(
+                        ClutchIcons.chevronRight,
+                        size: Space.screen,
+                        color: colors.inkSecondary,
+                      ),
+                      onTap: () => _push(context, Routes.settings),
+                    ),
+                  ),
+                ),
+              ],
               const Divider(),
               SwitchListTile(
                 title: const Text('Default card'),
