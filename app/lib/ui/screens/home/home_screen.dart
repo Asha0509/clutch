@@ -1,4 +1,5 @@
 import 'package:clutch_contract/clutch_contract.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -189,28 +190,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         loading: () => const _HomeSkeleton(),
         error: (error, _) =>
             _HomeError(onRetry: () => ref.invalidate(dashboardProvider)),
-        data: (summary) => _HomeBody(
-          summary: summary,
-          recentTransactions: recentTxns,
-          pendingPayments: pendingPayments,
-          updateInfo: updateInfo,
-          missedReport: missedReport,
-          now: now,
-          isDemo: repo.isDemo,
-          onOpenUpdate: () {
-            if (updateInfo != null) repo.openUpdate(updateInfo);
+        data: (summary) => RefreshIndicator(
+          onRefresh: () async {
+            HapticFeedback.lightImpact();
+            ref.invalidate(dashboardProvider);
+            ref.invalidate(recentTransactionsProvider);
+            ref.invalidate(pendingPaymentsProvider);
+            ref.invalidate(
+              missedSavingsProvider(
+                missedSavingsRange(MissedSavingsPeriod.lastMonth, now),
+              ),
+            );
           },
-          onTapUpdateNotes: () {
-            if (updateInfo != null) _openUpdateNotes(updateInfo);
-          },
-          onOpenMissedSavings: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const MissedSavingsScreen(),
+          child: _HomeBody(
+            summary: summary,
+            recentTransactions: recentTxns,
+            pendingPayments: pendingPayments,
+            updateInfo: updateInfo,
+            missedReport: missedReport,
+            now: now,
+            isDemo: repo.isDemo,
+            onShareSavings: () => showSavingsShareSheet(
+              context,
+              savedThisMonthPaise: summary.savedThisMonthPaise,
+              savedThisYearPaise: summary.savedThisYearPaise,
             ),
+            onOpenUpdate: () {
+              if (updateInfo != null) repo.openUpdate(updateInfo);
+            },
+            onTapUpdateNotes: () {
+              if (updateInfo != null) _openUpdateNotes(updateInfo);
+            },
+            onOpenMissedSavings: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const MissedSavingsScreen(),
+              ),
+            ),
+            onResolvePending: (p) => _openPendingSheet(p, cards, accounts),
+            onGo: (loc) => _go(context, loc),
+            onPush: (loc) => _push(context, loc),
           ),
-          onResolvePending: (p) => _openPendingSheet(p, cards, accounts),
-          onGo: (loc) => _go(context, loc),
-          onPush: (loc) => _push(context, loc),
         ),
       ),
       bottomNavigationBar: ClutchNavBar(
@@ -232,6 +251,7 @@ class _HomeBody extends StatelessWidget {
     required this.missedReport,
     required this.now,
     required this.isDemo,
+    required this.onShareSavings,
     required this.onOpenUpdate,
     required this.onTapUpdateNotes,
     required this.onOpenMissedSavings,
@@ -247,6 +267,7 @@ class _HomeBody extends StatelessWidget {
   final MissedSavingsReport? missedReport;
   final DateTime now;
   final bool isDemo;
+  final VoidCallback onShareSavings;
   final VoidCallback onOpenUpdate;
   final VoidCallback onTapUpdateNotes;
   final VoidCallback onOpenMissedSavings;
@@ -394,34 +415,59 @@ class _HomeBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  InkWell(
-                    onTap: () => onGo(Routes.insights),
-                    borderRadius: BorderRadius.circular(Radii.control),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Space.xs),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Saved this month',
-                            style: type.caption.copyWith(
-                              color: ClutchColors.light.onPrimary.withValues(
-                                alpha: 0.72,
-                              ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: InkWell(
+                          onTap: () => onGo(Routes.insights),
+                          borderRadius: BorderRadius.circular(Radii.control),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: Space.xs,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Saved this month',
+                                  style: type.caption.copyWith(
+                                    color: ClutchColors.light.onPrimary
+                                        .withValues(alpha: 0.72),
+                                  ),
+                                ),
+                                const SizedBox(height: Space.xxs),
+                                TweenAnimationBuilder<int>(
+                                  tween: IntTween(
+                                    begin: 0,
+                                    end: summary.savedThisMonthPaise,
+                                  ),
+                                  duration: Motion.countUp,
+                                  curve: Motion.standard,
+                                  builder: (context, value, _) => Text(
+                                    formatRupees(value),
+                                    style: type.hero.copyWith(
+                                      color: summary.savedThisMonthPaise > 0
+                                          ? ClutchColors.dark.positive
+                                          : ClutchColors.light.onPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: Space.xxs),
-                          Text(
-                            formatRupees(summary.savedThisMonthPaise),
-                            style: type.hero.copyWith(
-                              color: summary.savedThisMonthPaise > 0
-                                  ? ClutchColors.dark.positive
-                                  : ClutchColors.light.onPrimary,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                      if (summary.savedThisMonthPaise > 0)
+                        TextButton(
+                          onPressed: onShareSavings,
+                          style: TextButton.styleFrom(
+                            foregroundColor: ClutchColors.light.onPrimary
+                                .withValues(alpha: 0.85),
+                          ),
+                          child: const Text('Share'),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: Space.md),
                   Row(

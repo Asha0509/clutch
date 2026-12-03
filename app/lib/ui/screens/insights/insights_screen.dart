@@ -1,4 +1,5 @@
 import 'package:clutch_contract/clutch_contract.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -134,59 +135,20 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     ? feed.atRiskPaise
                     : summary.atRiskPaise;
 
-                return ListView(
-                  padding: const EdgeInsets.only(bottom: Space.xl),
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        Space.screen,
-                        0,
-                        Space.screen,
-                        Space.md,
+                return RefreshIndicator(
+                  onRefresh: () async {
+                    HapticFeedback.lightImpact();
+                    ref.invalidate(insightsProvider(_period));
+                    ref.invalidate(insightsFeedProvider);
+                    ref.invalidate(
+                      missedSavingsProvider(
+                        missedSavingsRange(MissedSavingsPeriod.lastMonth, now),
                       ),
-                      child: Material(
-                        color: colors.surface,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(Radii.surface),
-                          side: BorderSide(
-                            color: colors.hairline,
-                            width: Space.hairline,
-                          ),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.all(Space.md),
-                          title: Text(
-                            missedReport != null
-                                ? 'Last month you left ${formatRupees(missedReport.missedPaise)} on the table'
-                                : 'Money left on the table',
-                            style: type.bodyStrong,
-                          ),
-                          subtitle: Padding(
-                            padding: const EdgeInsets.only(top: Space.xxs),
-                            child: Text(
-                              missedReport != null
-                                  ? 'You earned ${formatRupees(missedReport.earnedPaise)} · best possible ${formatRupees(missedReport.bestPaise)} · ${missedReport.transactionsChecked} payments checked'
-                                  : 'See which past payments could have earned more',
-                              style: type.caption,
-                            ),
-                          ),
-                          trailing: Icon(
-                            ClutchIcons.chevronRight,
-                            size: Space.screen,
-                            color: colors.inkSecondary,
-                          ),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const MissedSavingsScreen(),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (summary.spendPaise == 0 &&
-                        feed.changes.isEmpty &&
-                        feed.advice.isEmpty) ...[
+                    );
+                  },
+                  child: ListView(
+                    padding: const EdgeInsets.only(bottom: Space.xl),
+                    children: [
                       Padding(
                         padding: const EdgeInsets.fromLTRB(
                           Space.screen,
@@ -194,12 +156,115 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                           Space.screen,
                           Space.md,
                         ),
+                        child: Material(
+                          color: colors.surface,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(Radii.surface),
+                            side: BorderSide(
+                              color: colors.hairline,
+                              width: Space.hairline,
+                            ),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.all(Space.md),
+                            title: Text(
+                              missedReport != null
+                                  ? 'Last month you left ${formatRupees(missedReport.missedPaise)} on the table'
+                                  : 'Money left on the table',
+                              style: type.bodyStrong,
+                            ),
+                            subtitle: Padding(
+                              padding: const EdgeInsets.only(top: Space.xxs),
+                              child: Text(
+                                missedReport != null
+                                    ? 'You earned ${formatRupees(missedReport.earnedPaise)} · best possible ${formatRupees(missedReport.bestPaise)} · ${missedReport.transactionsChecked} payments checked'
+                                    : 'See which past payments could have earned more',
+                                style: type.caption,
+                              ),
+                            ),
+                            trailing: Icon(
+                              ClutchIcons.chevronRight,
+                              size: Space.screen,
+                              color: colors.inkSecondary,
+                            ),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const MissedSavingsScreen(),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (summary.spendPaise == 0 &&
+                          feed.changes.isEmpty &&
+                          feed.advice.isEmpty) ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            Space.screen,
+                            0,
+                            Space.screen,
+                            Space.md,
+                          ),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: colors.surface,
+                              borderRadius: BorderRadius.circular(
+                                Radii.surface,
+                              ),
+                              border: Border.all(
+                                color: colors.hairline,
+                                width: Space.hairline,
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(Space.screen),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Allow SMS to see card insights',
+                                    style: type.bodyStrong,
+                                  ),
+                                  const SizedBox(height: Space.xs),
+                                  Text(
+                                    'Import bank SMS or add a spend by hand so Clutch can spot missed savings, caps and card advice.',
+                                    style: type.caption,
+                                  ),
+                                  const SizedBox(height: Space.md),
+                                  Wrap(
+                                    spacing: Space.tight,
+                                    runSpacing: Space.tight,
+                                    children: [
+                                      FilledButton(
+                                        onPressed: () => push(Routes.settings),
+                                        child: const Text('Allow bank SMS'),
+                                      ),
+                                      OutlinedButton(
+                                        onPressed: () =>
+                                            push(Routes.transactions),
+                                        child: const Text(
+                                          'Add a spend by hand',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Space.screen,
+                        ),
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: colors.surface,
+                            color: const Color(0xFF15213D),
                             borderRadius: BorderRadius.circular(Radii.surface),
                             border: Border.all(
-                              color: colors.hairline,
+                              color: const Color(0x24FFFFFF),
                               width: Space.hairline,
                             ),
                           ),
@@ -208,28 +273,90 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  'Allow SMS to see card insights',
-                                  style: type.bodyStrong,
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        'Saved over default card',
+                                        style: type.caption.copyWith(
+                                          color: const Color(0xFFA9B7D0),
+                                        ),
+                                      ),
+                                    ),
+                                    if (summary.savedPaise > 0)
+                                      TextButton.icon(
+                                        onPressed: () {
+                                          HapticFeedback.selectionClick();
+                                          showSavingsShareSheet(
+                                            context,
+                                            savedThisMonthPaise:
+                                                summary.savedPaise,
+                                            periodLabel: _periodLabel(_period)
+                                                .toLowerCase(),
+                                          );
+                                        },
+                                        icon: const Icon(
+                                          Icons.ios_share_rounded,
+                                          size: 16,
+                                        ),
+                                        label: const Text('Share'),
+                                        style: TextButton.styleFrom(
+                                          foregroundColor: const Color(
+                                            0xFFBFD4FF,
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: Space.xs,
+                                            vertical: Space.xxs,
+                                          ),
+                                          minimumSize: Size.zero,
+                                          tapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                      ),
+                                  ],
                                 ),
-                                const SizedBox(height: Space.xs),
+                                const SizedBox(height: Space.xxs),
                                 Text(
-                                  'Import bank SMS or add a spend by hand so Clutch can spot missed savings, caps and card advice.',
-                                  style: type.caption,
+                                  formatRupees(summary.savedPaise),
+                                  style: type.hero.copyWith(
+                                    color: summary.savedPaise > 0
+                                        ? const Color(0xFF34D399)
+                                        : const Color(0xFFFFFFFF),
+                                  ),
                                 ),
                                 const SizedBox(height: Space.md),
-                                Wrap(
-                                  spacing: Space.tight,
-                                  runSpacing: Space.tight,
+                                const Divider(
+                                  color: Color(0x22FFFFFF),
+                                  height: 1,
+                                ),
+                                const SizedBox(height: Space.item),
+                                Row(
                                   children: [
-                                    FilledButton(
-                                      onPressed: () => push(Routes.settings),
-                                      child: const Text('Allow bank SMS'),
+                                    Expanded(
+                                      child: _StatCell(
+                                        label: 'Rewards ($ratePct%)',
+                                        labelColor: const Color(0xFFA9B7D0),
+                                        child: Text(
+                                          formatRupees(summary.rewardsPaise),
+                                          style: type.bodyStrong.copyWith(
+                                            color: const Color(0xFF34D399),
+                                          ),
+                                        ),
+                                      ),
                                     ),
-                                    OutlinedButton(
-                                      onPressed: () =>
-                                          push(Routes.transactions),
-                                      child: const Text('Add a spend by hand'),
+                                    Expanded(
+                                      child: _StatCell(
+                                        label: 'Card check-up (at risk)',
+                                        labelColor: const Color(0xFFA9B7D0),
+                                        child: Text(
+                                          formatRupees(atRisk),
+                                          style: type.bodyStrong.copyWith(
+                                            color: atRisk > 0
+                                                ? const Color(0xFFF87171)
+                                                : const Color(0xFFFFFFFF),
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -238,217 +365,159 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                           ),
                         ),
                       ),
-                    ],
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Space.screen,
-                      ),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: colors.surface,
-                          borderRadius: BorderRadius.circular(Radii.surface),
-                          border: Border.all(
-                            color: colors.hairline,
-                            width: Space.hairline,
+                      if (feed.changes.isNotEmpty) ...[
+                        const SizedBox(height: Space.section),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            Space.screen,
+                            0,
+                            Space.screen,
+                            Space.tight,
                           ),
+                          child: Text('Policy changes', style: type.section),
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(Space.screen),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Saved over default card',
-                                style: type.caption,
+                        InsetGroup(
+                          children: [
+                            for (final change in feed.changes)
+                              ListTile(
+                                title: Text(
+                                  change.headline,
+                                  style: type.bodyStrong,
+                                ),
+                                subtitle: Text(
+                                  '${change.cardLabel} · Effective ${shortDate(change.effectiveOn)} · ${formatRupees(change.impactPaisePerYear)}/yr',
+                                  style: type.caption,
+                                ),
+                                trailing: Icon(
+                                  ClutchIcons.chevronRight,
+                                  size: Space.screen,
+                                  color: colors.inkSecondary,
+                                ),
+                                onTap: () => push(Routes.bankChange(change.id)),
                               ),
-                              const SizedBox(height: Space.xxs),
-                              Money(
-                                summary.savedPaise,
-                                role: MoneyRole.hero,
-                                tone: summary.savedPaise > 0
-                                    ? MoneyTone.positive
-                                    : MoneyTone.neutral,
-                                textAlign: TextAlign.start,
-                              ),
-                              const SizedBox(height: Space.md),
-                              const Divider(),
-                              const SizedBox(height: Space.item),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _StatCell(
-                                      label: 'Rewards ($ratePct%)',
-                                      child: Money(
-                                        summary.rewardsPaise,
-                                        role: MoneyRole.bodyStrong,
-                                        tone: MoneyTone.positive,
-                                        textAlign: TextAlign.start,
-                                      ),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: _StatCell(
-                                      label: 'Card check-up (at risk)',
-                                      child: Money(
-                                        atRisk,
-                                        role: MoneyRole.bodyStrong,
-                                        tone: atRisk > 0
-                                            ? MoneyTone.negative
-                                            : MoneyTone.neutral,
-                                        textAlign: TextAlign.start,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+                          ],
                         ),
-                      ),
-                    ),
-                    if (feed.changes.isNotEmpty) ...[
+                      ],
                       const SizedBox(height: Space.section),
                       Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: Space.screen,
                         ),
-                        child: Text('Policy changes', style: type.section),
-                      ),
-                      const SizedBox(height: Space.tight),
-                      const Divider(),
-                      for (final change in feed.changes) ...[
-                        ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: Space.screen,
-                          ),
-                          title: Text(change.headline, style: type.bodyStrong),
-                          subtitle: Text(
-                            '${change.cardLabel} · Effective ${shortDate(change.effectiveOn)} · ${formatRupees(change.impactPaisePerYear)}/yr',
-                            style: type.caption,
-                          ),
-                          trailing: Icon(
-                            ClutchIcons.chevronRight,
-                            size: Space.screen,
-                            color: colors.inkSecondary,
-                          ),
-                          onTap: () => push(Routes.bankChange(change.id)),
-                        ),
-                        const Divider(),
-                      ],
-                    ],
-                    const SizedBox(height: Space.section),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Space.screen,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              'Bank tie-ups & discounts',
-                              style: type.section,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Bank tie-ups & discounts',
+                                style: type.section,
+                              ),
                             ),
-                          ),
-                          TextButton(
-                            onPressed: () => push(Routes.offers),
-                            child: const Text('All offers'),
-                          ),
-                        ],
+                            TextButton(
+                              onPressed: () => push(Routes.offers),
+                              child: const Text('All offers'),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    if (feed.offers.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Space.screen,
-                        ),
-                        child: Text(
-                          'Active merchant discounts for your cards will appear here.',
-                          style: type.caption,
-                        ),
-                      )
-                    else ...[
-                      const Divider(),
-                      for (final offer in feed.offers) ...[
-                        ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: Space.screen,
-                          ),
-                          title: Text(offer.merchant, style: type.bodyStrong),
-                          subtitle: Text(
-                            [
-                              offer.headline,
-                              if (offer.yourSpendPaise > 0)
-                                'You spent ${formatRupees(offer.yourSpendPaise)} here',
-                              'Until ${shortDate(offer.validTo)}',
-                            ].join(' · '),
-                            style: type.caption,
-                          ),
-                          trailing: Icon(
-                            ClutchIcons.chevronRight,
-                            size: Space.screen,
-                            color: colors.inkSecondary,
-                          ),
-                          onTap: () =>
-                              push(Routes.offer(offer.id), extra: offer),
-                        ),
-                        const Divider(),
-                      ],
-                    ],
-                    if (feed.advice.isNotEmpty) ...[
-                      const SizedBox(height: Space.section),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Space.screen,
-                        ),
-                        child: Text('Recommendations', style: type.section),
-                      ),
-                      const SizedBox(height: Space.tight),
-                      const Divider(),
-                      for (final item in feed.advice) ...[
+                      if (feed.offers.isEmpty)
                         Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: Space.screen,
-                            vertical: Space.item,
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: Space.tight,
-                                      vertical: Space.xxs,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: colors.surfaceMuted,
-                                      borderRadius: BorderRadius.circular(
-                                        Radii.xs,
-                                      ),
-                                    ),
-                                    child: Text('Advice', style: type.micro),
-                                  ),
-                                  const Spacer(),
-                                  if (item.savesPaisePerYear != null)
-                                    Text(
-                                      '+${formatRupees(item.savesPaisePerYear!)}/yr',
-                                      style: type.bodyStrong.copyWith(
-                                        color: colors.positive,
-                                      ),
-                                    ),
-                                ],
+                          child: Text(
+                            'Active merchant discounts for your cards will appear here.',
+                            style: type.caption,
+                          ),
+                        )
+                      else
+                        InsetGroup(
+                          children: [
+                            for (final offer in feed.offers)
+                              ListTile(
+                                title: Text(
+                                  offer.merchant,
+                                  style: type.bodyStrong,
+                                ),
+                                subtitle: Text(
+                                  [
+                                    offer.headline,
+                                    if (offer.yourSpendPaise > 0)
+                                      'You spent ${formatRupees(offer.yourSpendPaise)} here',
+                                    'Until ${shortDate(offer.validTo)}',
+                                  ].join(' · '),
+                                  style: type.caption,
+                                ),
+                                trailing: Icon(
+                                  ClutchIcons.chevronRight,
+                                  size: Space.screen,
+                                  color: colors.inkSecondary,
+                                ),
+                                onTap: () =>
+                                    push(Routes.offer(offer.id), extra: offer),
                               ),
-                              const SizedBox(height: Space.xs),
-                              Text(item.title, style: type.bodyStrong),
-                              const SizedBox(height: Space.xxs),
-                              Text(item.detail, style: type.caption),
-                            ],
-                          ),
+                          ],
                         ),
-                        const Divider(),
+                      if (feed.advice.isNotEmpty) ...[
+                        const SizedBox(height: Space.section),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            Space.screen,
+                            0,
+                            Space.screen,
+                            Space.tight,
+                          ),
+                          child: Text('Recommendations', style: type.section),
+                        ),
+                        InsetGroup(
+                          children: [
+                            for (final item in feed.advice)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: Space.md,
+                                  vertical: Space.item,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: Space.tight,
+                                            vertical: Space.xxs,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: colors.surfaceMuted,
+                                            borderRadius: BorderRadius.circular(
+                                              Radii.xs,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'Advice',
+                                            style: type.micro,
+                                          ),
+                                        ),
+                                        const Spacer(),
+                                        if (item.savesPaisePerYear != null)
+                                          Text(
+                                            '+${formatRupees(item.savesPaisePerYear!)}/yr',
+                                            style: type.bodyStrong.copyWith(
+                                              color: colors.positive,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: Space.xs),
+                                    Text(item.title, style: type.bodyStrong),
+                                    const SizedBox(height: Space.xxs),
+                                    Text(item.detail, style: type.caption),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
                       ],
                     ],
-                  ],
+                  ),
                 );
               },
             ),
@@ -466,17 +535,23 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 }
 
 class _StatCell extends StatelessWidget {
-  const _StatCell({required this.label, required this.child});
+  const _StatCell({required this.label, required this.child, this.labelColor});
 
   final String label;
   final Widget child;
+  final Color? labelColor;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: context.type.caption),
+        Text(
+          label,
+          style: labelColor != null
+              ? context.type.caption.copyWith(color: labelColor)
+              : context.type.caption,
+        ),
         const SizedBox(height: Space.xxs),
         child,
       ],
