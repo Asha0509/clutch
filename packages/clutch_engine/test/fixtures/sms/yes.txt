@@ -1,0 +1,17 @@
+# REAL bank SMS from the team, redacted: card last 4 and UPI refs replaced.
+# Sender IDs as shown on the phone. Format: see synthetic.txt.
+
+from: AD-YESBNK-S
+at: 2026-10-05T11:57
+sms: Dear Cardmember, payment of Rs.30,477.98 is received towards your YES BANK Credit Card ending 5555. It will reflect in your Credit Card within 1-2 working days
+expect: kind=paymentReceived | amount=30477.98 | last4=5555
+---
+from: AD-YESBNK-S
+at: 2026-11-02T10:02
+sms: INR 49,800.00 spent on YES BANK Card X5555 @UPI_EESHA FINTECH PRIV 02-11-2026 10:02:24 am. Avl Lmt INR 245,700.00. SMS BLKCC 5555 to 9840909000 if not you
+expect: kind=cardSpend | amount=49800.00 | last4=5555 | merchant=EESHA FINTECH PRIV
+---
+from: AD-YESBNK-S
+at: 2026-11-22T10:43
+sms: Dear Cardmember, payment of Rs.99,300.00 is received towards your YES BANK Credit Card ending 5555. It will reflect in your Credit Card within 1-2 working days
+expect: kind=paymentReceived | amount=99300.00 | last4=5555

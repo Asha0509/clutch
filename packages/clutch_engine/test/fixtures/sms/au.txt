@@ -1,0 +1,13 @@
+# REAL bank SMS from the team, redacted: card last 4 and UPI refs replaced.
+# Sender IDs as shown on the phone. Format: see synthetic.txt.
+# Sender ID not given; AUBANK assumed.
+
+from: VM-AUBANK-S
+at: 2026-10-13T07:11
+sms: INR 200.00 spent at AIRTEL PAYMENTS BANK LTD on AU Bank Credit Card x6666 13-10-2026 07:11:33 AM. Not you? Call 180012001500 or SMS PBLOCK 6666 to 5676767
+expect: kind=cardSpend | amount=200.00 | last4=6666 | merchant=AIRTEL PAYMENTS BANK LTD
+---
+from: VM-AUBANK-S
+at: 2025-11-24T23:40
+sms: INR 2,500.00 spent at L AND T METRO RAIL on AU Bank Credit Card x6666 24-11-2025 11:40:43 PM. Not you? Call 180012001500 or SMS PBLOCK 6666 to 5676767
+expect: kind=cardSpend | amount=2500.00 | last4=6666 | merchant=L AND T METRO RAIL

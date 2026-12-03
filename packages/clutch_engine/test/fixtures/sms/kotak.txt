@@ -1,8 +1,18 @@
 # REAL Kotak Bank SMS from the team, redacted: card last 4 and UPI ref
-# digits replaced. Sender ID assumed (KOTAKB); confirm from the phone.
+# digits replaced. Sender ID confirmed from the phone (VM-KOTAKB-S).
 # Format: see synthetic.txt.
 
-from: AX-KOTAKB-S
+from: VM-KOTAKB-S
 at: 2025-12-09T13:05
 sms: INR 40 spent on Kotak Credit Card x1234 on 09-DEC-2025 at UPI-123456789012-KONAR. Avl limit INR 174050.32 Fraud? https://www.kotak.bank.in/KBANKT/querytxn
 expect: kind=cardSpend | amount=40 | last4=1234 | merchant=KONAR | ref=123456789012
+---
+from: VM-KOTAKB-S
+at: 2026-11-29T19:04
+sms: INR 60 spent on Kotak Credit Card x1234 on 29-11-26 at UPI-K-111122223333-B25. Avl limit INR 192769.39 Not you? SMS CCLOST 1234 to 5676788
+expect: kind=cardSpend | amount=60 | last4=1234 | merchant=B25 | ref=111122223333
+---
+from: VM-KOTAKB-S
+at: 2026-12-01T11:27
+sms: INR 75 spent on Kotak Credit Card x1234 on 01-12-26 at UPI-K-444455556666-CEL. Avl limit INR 192502.71 Not you? SMS CCLOST 1234 to 5676788
+expect: kind=cardSpend | amount=75 | last4=1234 | merchant=CEL

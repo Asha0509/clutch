@@ -72,7 +72,7 @@ void main() {
       // SPEC §6: ≥95% of financial SMS parsed.
       // ignore: avoid_print
       print('${f.uri.pathSegments.last}: $parsed/$total parsed');
-      expect(parsed / (total == 0 ? 1 : total), greaterThanOrEqualTo(0.95));
+      expect(total == 0 ? 1.0 : parsed / total, greaterThanOrEqualTo(0.95));
     });
   }
 
@@ -81,6 +81,17 @@ void main() {
     expect(isFinancialSender('VM-HDFCBK-S'), isTrue);
     expect(isFinancialSender('+919812345678'), isFalse);
     expect(isFinancialSender('VM-SWIGGY'), isFalse);
+    // Real codes from the team's phones.
+    for (final s in [
+      'VM-KOTAKB-S',
+      'VM-HSBCIM-S',
+      'VM-FEDONE-S',
+      'AD-YESBNK-S',
+      'AD-ICICIO-T',
+    ]) {
+      expect(isFinancialSender(s), isTrue, reason: s);
+    }
+    expect(bankForSender('FEDONE'), 'Federal Bank');
   });
 
   test('redaction hides digits and VPA names', () {

@@ -77,6 +77,10 @@ const _senderBanks = {
   'AXISBK': 'Axis Bank',
   'KOTAKB': 'Kotak Mahindra Bank',
   'HSBCIN': 'HSBC',
+  'HSBCIM': 'HSBC', // seen on the team's phones
+  'ICICIO': 'ICICI Bank', // OTPs
+  'FEDONE': 'Federal Bank', // OneCard
+  'AUBANK': 'AU Small Finance Bank',
   'IDBIBK': 'IDBI Bank',
   'INDUSB': 'IndusInd Bank',
   'SCBANK': 'Standard Chartered',
@@ -108,6 +112,7 @@ bool isFinancialSender(
     return false;
   }
   return templates.any((t) => t.senders.contains(code)) ||
+      _senderBanks.containsKey(code) ||
       _bankish.hasMatch(code);
 }
 
@@ -199,12 +204,17 @@ final _refRe = _re(
 final _merchantRe = _re(
   r"\b(?:at|to|towards|info:?)\s+([a-z0-9@][a-z0-9 &.*'_@/-]{1,60}?)(?=\s+(?:on|at|via|ref|dated|for|from|avl|avbl|upi|txn|using|is)\b|\s*[.,;(]|\s*$)",
 );
+
+/// "Card X1234 @UPI_PAYEE NAME 02-11-2026" (YES Bank): a payee after a lone @.
+final _atPayeeRe = _re(
+  r"(?:^|\s)@\s*(?:upi_)?([a-z0-9][a-z0-9 &.*'_-]{1,60}?)(?=\s+\d{1,2}[-/]|\s*[.,;]|\s*$)",
+);
 final _vpaRe = _re(r'\b(?:vpa\s*)?([a-z0-9._-]+@[a-z]{2,})\b');
 final _totalRe = _re(
-  r'total\s*(?:amount\s*|amt\s*)?due\s*(?:is|of|:)?\s*(?:rs\.?|inr|₹)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
+  r'(?:total\s*(?:amount\s*|amt\s*)?due|bill(?:\s*amount)?)\s*(?:is|of|:)?\s*(?:rs\.?|inr|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
 );
 final _minRe = _re(
-  r'min(?:imum)?\.?\s*(?:amount\s*|amt\s*)?due\s*(?:is|of|:)?\s*(?:rs\.?|inr|₹)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
+  r'min(?:imum)?\.?\s*(?:amount\s*|amt\s*)?due\s*(?:is|of|:)?\s*(?:rs\.?|inr|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
 );
 final _dueDateRe = _re(
   r'(?:due\s*(?:date|on|by)|pay\s*by|payable\s*by)\s*(?:is|:)?\s*([0-9]{1,2}[-/ ][a-z0-9]{2,9}[-/ ,]*[0-9]{2,4})',
@@ -225,9 +235,13 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
 
   // Statements and dues first: they also mention amounts and "card".
   final total = _paise(_totalRe.firstMatch(body)?.group(1));
-  if (total != null && (b.contains('statement') || b.contains('due'))) {
+  final billReady = RegExp(r'bill .*(?:is ready|generated)').hasMatch(b);
+  if (total != null &&
+      (b.contains('statement') || b.contains('due') || billReady)) {
     return ParsedSms(
-      kind: b.contains('statement') ? SmsKind.statement : SmsKind.dueReminder,
+      kind: b.contains('statement') || billReady
+          ? SmsKind.statement
+          : SmsKind.dueReminder,
       at: receivedAt,
       last4: last4,
       totalDuePaise: total,
@@ -259,10 +273,15 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
   }
   if (kind == null) return null;
 
-  String? merchant = _merchantRe.firstMatch(body)?.group(1)?.trim();
+  String? merchant =
+      (_atPayeeRe.firstMatch(body) ?? _merchantRe.firstMatch(body))
+          ?.group(1)
+          ?.trim();
   if (isUpi) merchant = _vpaRe.firstMatch(body)?.group(1) ?? merchant;
-  // Card spend over UPI (RuPay credit): "at UPI-<ref>-<payee>" (Kotak).
-  final upiPayee = RegExp(r'^UPI-(\d{6,})-(.+)$').firstMatch(merchant ?? '');
+  // Card spend over UPI (RuPay credit): "at UPI-[K-]<ref>-<payee>" (Kotak).
+  final upiPayee = RegExp(
+    r'^UPI-(?:[A-Z]-)?(\d{6,})-(.+)$',
+  ).firstMatch(merchant ?? '');
   if (upiPayee != null) {
     ref ??= upiPayee.group(1);
     merchant = upiPayee.group(2);

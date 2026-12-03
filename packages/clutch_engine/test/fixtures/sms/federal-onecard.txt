@@ -1,0 +1,12 @@
+# REAL bank SMS from the team, redacted: card last 4 and UPI refs replaced.
+# Sender IDs as shown on the phone. Format: see synthetic.txt.
+
+from: VM-FEDONE-S
+at: 2026-11-20T20:20
+sms: Your Federal Bank  One Credit Card bill of Rs. 374.00 is ready. Pay by 07 Dec, 2026 via the OneCard app: https://1crd.in/OneCrd/BillDetails
+expect: kind=statement | total=374.00 | due=2026-12-07
+---
+from: VM-FEDONE-S
+at: 2026-11-26T18:15
+sms: Tasty choice! Rs. 509.00 spent at Swiggy Pvt Ltd Food1 on your Federal Bank  One Credit Card xxXX3333. Reward points added. To dispute, click: https://1crd.in/OneCrd/HQL
+expect: kind=cardSpend | amount=509.00 | last4=3333 | merchant=Swiggy Pvt Ltd Food1

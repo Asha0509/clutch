@@ -1,0 +1,22 @@
+# REAL bank SMS from the team, redacted: card last 4 and UPI refs replaced.
+# Sender IDs as shown on the phone. Format: see synthetic.txt.
+
+from: VM-HSBCIM-S
+at: 2026-06-20T10:00
+sms: HSBC Credit Card ending 2222 : Total due: 104450, minimum due: 1044.5; pay by 03-Jul-26. Payment modes- https://gs.im/HSBCIM/e/XXXXXXXX. Ignore if paid.
+expect: kind=dueReminder | total=104450 | min=1044.5 | due=2026-07-03 | last4=2222
+---
+from: VM-HSBCIM-S
+at: 2026-11-25T19:30
+sms: Dear Customer, we have received a payment of INR 119997 for credit card ending 2222 on 23-NOV-26. Thank you for using HSBC credit card.
+expect: kind=paymentReceived | amount=119997 | last4=2222
+---
+from: VM-HSBCIM-S
+at: 2026-07-03T12:00
+sms: Dear Customer, we have received a payment of INR 104450 for credit card ending 2222 on 03-JUL-26. Thank you for using HSBC credit card.
+expect: kind=paymentReceived | amount=104450 | last4=2222
+---
+from: VM-HSBCIM-S
+at: 2026-08-05T13:50
+sms: HSBC-We observed that you have utilized higher credit limits in the recent past on your card ending with 2222. We provide an overlimit facility that can be used for transacting beyond your credit limit. You can activate it by visiting the 'Manage Cards' section on the HSBC India Mobile banking app. Terms and conditions apply https://gs.im/HSBCIM/e/XXXXXXXX .
+expect: none

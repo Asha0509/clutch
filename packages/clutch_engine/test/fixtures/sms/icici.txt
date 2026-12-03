@@ -1,0 +1,7 @@
+# REAL bank SMS from the team, redacted: card last 4 and UPI refs replaced.
+# Sender IDs as shown on the phone. Format: see synthetic.txt.
+
+from: AD-ICICIO-T
+at: 2026-09-08T17:56
+sms: RESEND 1:000000 is One-Time Password for INR 392.00 transaction towards SWIGGY PVT using ICICI Bank Credit Card XX4444. OTPs are SECRET. DO NOT disclose
+expect: none
