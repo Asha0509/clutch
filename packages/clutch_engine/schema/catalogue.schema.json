@@ -77,7 +77,19 @@
             "default": { "type": "boolean" },
             "international": { "type": "boolean", "description": "true: only international payments; false: only domestic. Absent: either." },
             "days_of_week": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 7 }, "description": "ISO weekdays the rule applies on (6, 7 = weekend)." },
-            "require_all": { "type": "boolean", "description": "Every given list (merchants, categories, mccs) must match, not just one." }
+            "require_all": { "type": "boolean", "description": "Every given list (merchants, categories, mccs) must match, not just one." },
+            "top_categories": {
+              "type": "object",
+              "description": "Only the user's own top N spend categories on this card in the period (e.g. OneCard 5X on top 2).",
+              "required": ["count"],
+              "additionalProperties": false,
+              "properties": {
+                "count": { "type": "integer", "minimum": 1 },
+                "period": { "enum": ["calendar_month", "statement_cycle"], "default": "calendar_month" },
+                "min_categories": { "type": "integer", "minimum": 1, "description": "The bonus needs spend in at least this many categories in the period." },
+                "min_per_category_inr": { "$ref": "#/$defs/inr", "description": "Each of those categories needs at least this much spend." }
+              }
+            }
           }
         },
         "label": { "type": "string" },
@@ -178,6 +190,8 @@
             "source": { "$ref": "#/$defs/source" }
           }
         },
+        "effective_from": { "$ref": "#/$defs/date", "description": "This version of the card's rules applies from this day. Absent: since always." },
+        "effective_to": { "$ref": "#/$defs/date", "description": "Last day this version applies. The next version (same id) starts the day after." },
         "kind": { "enum": ["credit", "debit"], "default": "credit", "description": "Debit cards hang off a bank account (BankAccount.debitCatalogueId)." },
         "earn": { "type": "array", "items": { "$ref": "#/$defs/earn" }, "description": "Empty only for cards with no rewards (some debit cards)." },
         "caps": { "type": "array", "items": { "$ref": "#/$defs/cap" } },

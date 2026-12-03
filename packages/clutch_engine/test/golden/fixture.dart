@@ -160,7 +160,7 @@ Terms termsFor(
 }) {
   final cc = c ?? cat;
   return score(
-    Method.card(card, cc.card(card.catalogueCardId)),
+    Method.card(card, cc.card(card.catalogueCardId, at: at ?? p.at)),
     p,
     Wallet(cards: [card]),
     s,

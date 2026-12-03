@@ -50,7 +50,7 @@ List<CapStatus> capStatuses(
   Catalogue c,
   DateTime now,
 ) {
-  final rules = c.card(card.catalogueCardId);
+  final rules = c.card(card.catalogueCardId, at: now);
   if (rules == null) return const [];
   final pv = pointValue(rules);
   return [
@@ -82,7 +82,7 @@ List<MilestoneStatus> milestoneStatuses(
   Catalogue c,
   DateTime now,
 ) {
-  final rules = c.card(card.catalogueCardId);
+  final rules = c.card(card.catalogueCardId, at: now);
   if (rules == null) return const [];
   MilestoneStatus status(String label, int target, DateRange range) {
     final spent = spendIn(

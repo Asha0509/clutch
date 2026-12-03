@@ -58,6 +58,8 @@ void main() {
             'min' => r!.minDuePaise,
             'due' => r!.dueDate?.toIso8601String().substring(0, 10),
             'template' => r!.templateId,
+            'cadence' => r!.cadence?.name,
+            'next' => r!.debitOn?.toIso8601String().substring(0, 10),
             _ => throw ArgumentError('unknown key $k'),
           };
           final want = switch (k) {

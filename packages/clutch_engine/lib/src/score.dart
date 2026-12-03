@@ -120,18 +120,30 @@ bool _channelMatches(List<PayChannel> channels, PayChannel ch) =>
     (ch == PayChannel.netBanking && channels.contains(PayChannel.online));
 
 /// The earn rule that applies: first match whose own minimum is met.
-EarnRule? matchingRule(CatalogueCard c, Purchase p, String? merchantId) => c
-    .earn
+EarnRule? matchingRule(
+  CatalogueCard c,
+  Purchase p,
+  String? merchantId, {
+  Set<SpendCategory> topCategories = const {},
+}) => c.earn
     .where(
       (r) =>
-          ruleMatches(r, p, merchantId) &&
+          ruleMatches(r, p, merchantId, topCategories: topCategories) &&
           p.amountPaise >= (r.minTxnPaise ?? 0) &&
           (r.maxTxnPaise == null || p.amountPaise <= r.maxTxnPaise!),
     )
     .firstOrNull;
 
-bool ruleMatches(EarnRule r, Purchase p, String? merchantId) {
+bool ruleMatches(
+  EarnRule r,
+  Purchase p,
+  String? merchantId, {
+  Set<SpendCategory> topCategories = const {},
+}) {
   final m = r.match;
+  if (m.topCategories != null && !topCategories.contains(p.merchant.category)) {
+    return false;
+  }
   if (!_channelMatches(m.channels, p.channel)) return false;
   if (m.international != null && m.international != p.isInternational) {
     return false;
@@ -141,7 +153,9 @@ bool ruleMatches(EarnRule r, Purchase p, String? merchantId) {
   }
   if (m.isDefault) return true;
   if (m.merchants.isEmpty && m.categories.isEmpty && m.mccs.isEmpty) {
-    return m.channels.isNotEmpty || m.international != null;
+    return m.channels.isNotEmpty ||
+        m.international != null ||
+        m.topCategories != null;
   }
   final hits = [
     if (m.merchants.isNotEmpty)
@@ -165,9 +179,10 @@ Earned earn(
   Purchase p, {
   required String? merchantId,
   required int capUsedUnits,
+  Set<SpendCategory> topCategories = const {},
 }) {
   final mcc = p.merchant.mcc;
-  final rule = matchingRule(c, p, merchantId);
+  final rule = matchingRule(c, p, merchantId, topCategories: topCategories);
   if (mcc != null &&
       c.rewardExcludedMccs.contains(mcc) &&
       !(rule?.ignoresExclusions ?? false)) {
@@ -267,6 +282,43 @@ int capUsed(
 }
 
 /// Spend on [card] in [range] before [now], leaving out [excludedMccs].
+/// The user's top spend categories on [card] this period, counting [p], when
+/// one of the card's rules depends on them (and its qualifying minimums are
+/// met so far). Empty otherwise.
+///
+/// ponytail: month-to-date ranking; the bank ranks at month end, so early in
+/// the month this under-promises. Categories are Clutch's, not the bank's
+/// (OneCard doesn't publish its MCC → category list).
+Set<SpendCategory> topCategoriesFor(
+  CatalogueCard rules,
+  UserCard card,
+  Purchase p,
+  TrackerState s,
+  DateTime now,
+) {
+  final tc = rules.earn
+      .map((r) => r.match.topCategories)
+      .whereType<TopCategories>()
+      .firstOrNull;
+  if (tc == null) return const {};
+  final range = tc.period == SurchargePeriod.calendarMonth
+      ? calendarMonth(now)
+      : statementCycle(now, card.billingDay);
+  final byCat = <SpendCategory, int>{p.merchant.category: p.amountPaise};
+  for (final pay in s.forMethod(card.id)) {
+    if (!range.contains(pay.at) || !pay.at.isBefore(now)) continue;
+    final cat = pay.purchase.merchant.category;
+    byCat[cat] = (byCat[cat] ?? 0) + pay.purchase.amountPaise;
+  }
+  final qualifying = byCat.values
+      .where((v) => v >= (tc.minPerCategoryPaise ?? 0))
+      .length;
+  if (qualifying < (tc.minCategories ?? 0)) return const {};
+  final ranked = byCat.entries.toList()
+    ..sort((a, b) => b.value.compareTo(a.value));
+  return ranked.take(tc.count).map((e) => e.key).toSet();
+}
+
 int spendIn(
   TrackerState s,
   String cardId,
@@ -473,13 +525,15 @@ Terms score(
   final rules = m.rules;
   if (card == null || rules == null) return t;
 
-  final rule = matchingRule(rules, p, merchantId);
+  final top = topCategoriesFor(rules, card, p, s, now);
+  final rule = matchingRule(rules, p, merchantId, topCategories: top);
   final cap = rules.cap(rule?.capId);
   t.earned = earn(
     rules,
     p,
     merchantId: merchantId,
     capUsedUnits: cap == null ? 0 : capUsed(cap, card, rules, s, c, now),
+    topCategories: top,
   );
   t.pointPaise = pointValue(rules);
 

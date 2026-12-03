@@ -29,7 +29,7 @@ List<ClutchAlert> dueAlerts(
   final today = dateOnly(now);
   final alerts = <ClutchAlert>[];
   for (final card in w.cards) {
-    final rules = c.card(card.catalogueCardId);
+    final rules = c.card(card.catalogueCardId, at: now);
 
     // Bills: the most recent statement's due date.
     final lastClose = statementCycle(

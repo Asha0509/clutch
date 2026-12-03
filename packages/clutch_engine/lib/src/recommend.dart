@@ -77,7 +77,7 @@ Recommendation recommend(
 
 Iterable<Method> _methods(Purchase p, Wallet w, Catalogue c) sync* {
   for (final card in w.cards) {
-    yield Method.card(card, c.card(card.catalogueCardId));
+    yield Method.card(card, c.card(card.catalogueCardId, at: p.at));
   }
   final online =
       p.channel == PayChannel.online || p.channel == PayChannel.netBanking;
@@ -88,7 +88,7 @@ Iterable<Method> _methods(Purchase p, Wallet w, Catalogue c) sync* {
     if (a.hasDebitCard && p.channel != PayChannel.upiQr) {
       final rules = a.debitCatalogueId == null
           ? null
-          : c.card(a.debitCatalogueId!);
+          : c.card(a.debitCatalogueId!, at: p.at);
       yield rules == null
           ? Method.account(a, MethodKind.debitCard)
           : Method.debit(a, rules);

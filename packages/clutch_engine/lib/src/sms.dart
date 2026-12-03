@@ -37,6 +37,8 @@ class ParsedSms {
     this.bank,
     this.templateId,
     this.generic = false,
+    this.cadence,
+    this.debitOn,
   });
 
   final SmsKind kind;
@@ -56,6 +58,10 @@ class ParsedSms {
 
   /// Read by the any-bank fallback, not a bank template: ask the user to check.
   final bool generic;
+
+  /// Mandates: "Frequency: Monthly", and the pre-debit notice's debit date.
+  final Cadence? cadence;
+  final DateTime? debitOn;
 }
 
 /// 'VM-HDFCBK-S' → 'HDFCBK'. Phone numbers come back unchanged.
@@ -253,8 +259,11 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
   if (amount == null) return null;
 
   SmsKind? kind;
-  if (b.contains('mandate') || b.contains('autopay') || b.contains('e-nach')) {
-    kind = b.contains('debited') ? SmsKind.mandateDebit : SmsKind.mandate;
+  if (RegExp(r'mandate|autopay|e-nach|standing instruction').hasMatch(b)) {
+    // "will be debited on 25-Nov" is the pre-debit notice, not the debit.
+    kind = b.contains('debited') && !b.contains('will be')
+        ? SmsKind.mandateDebit
+        : SmsKind.mandate;
   } else if (b.contains('refund')) {
     kind = SmsKind.cardRefund;
   } else if (b.contains('revers')) {
@@ -286,6 +295,10 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
     ref ??= upiPayee.group(1);
     merchant = upiPayee.group(2);
   }
+  final isMandate = kind == SmsKind.mandate || kind == SmsKind.mandateDebit;
+  if (isMandate) {
+    merchant = _mandatePayeeRe.firstMatch(body)?.group(1)?.trim() ?? merchant;
+  }
   return ParsedSms(
     kind: kind,
     at: at,
@@ -294,8 +307,30 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
     merchant: merchant,
     refNo: ref,
     generic: true,
+    cadence: isMandate ? _cadence(b) : null,
+    debitOn: kind == SmsKind.mandate
+        ? _date(_debitOnRe.firstMatch(body)?.group(1), receivedAt)
+        : null,
   );
 }
+
+/// "for NETFLIX on", "towards LIC OF INDIA set up", "to youtube@okaxis."
+final _mandatePayeeRe = _re(
+  r"\b(?:for|towards|to|in favour of)\s+(?!rs\b|inr\b|₹|your\b|e-mandate\b)([a-z0-9@][a-z0-9 &.*'_@/-]{1,60}?)(?=\s+(?:on|will|set|from|via|ref|is|has|using|frequency)\b|\s*[,;(]|\.(?:\s|$)|\s*$)",
+);
+final _debitOnRe = _re(
+  r'(?:debited|deducted)\b.*?\bon\s+(\d{1,2}[-/ ][a-z0-9]{2,9}[-/ ]\d{2,4})',
+);
+
+Cadence? _cadence(String b) => switch (RegExp(
+  r'\b(weekly|monthly|quarterly|yearly|annually|annual)\b',
+).firstMatch(b)?.group(1)) {
+  'weekly' => Cadence.weekly,
+  'monthly' => Cadence.monthly,
+  'quarterly' => Cadence.quarterly,
+  'yearly' || 'annually' || 'annual' => Cadence.yearly,
+  _ => null,
+};
 
 int? _paise(String? s) {
   if (s == null) return null;
@@ -390,4 +425,93 @@ final _gateway = RegExp(
       .map((w) => w[0].toUpperCase() + w.substring(1).toLowerCase())
       .join(' ');
   return (name: title.isEmpty ? raw.trim() : title, known: null);
+}
+
+// --- Statement PDFs (SPEC §3.2): the same reader over the PDF's text ---
+
+/// One line of a card statement's transaction table.
+class StatementLine {
+  const StatementLine({
+    required this.at,
+    required this.description,
+    required this.amountPaise,
+    this.isCredit = false,
+  });
+  final DateTime at;
+  final String description;
+  final int amountPaise;
+
+  /// "Cr": payment or refund, not spending.
+  final bool isCredit;
+}
+
+class ParsedStatement {
+  const ParsedStatement({
+    this.last4,
+    this.statementDate,
+    this.dueDate,
+    this.totalDuePaise,
+    this.minDuePaise,
+    this.pointsBalance,
+    this.lines = const [],
+  });
+  final String? last4;
+  final DateTime? statementDate;
+  final DateTime? dueDate;
+  final int? totalDuePaise;
+  final int? minDuePaise;
+  final int? pointsBalance;
+  final List<StatementLine> lines;
+}
+
+final _stmtDateRe = _re(
+  r'statement\s*date\s*:?\s*([0-9]{1,2}[-/ ][a-z0-9]{2,9}[-/ ,]*[0-9]{2,4})',
+);
+final _stmtDueRe = _re(
+  r'(?:payment\s*)?due\s*date\s*:?\s*([0-9]{1,2}[-/ ][a-z0-9]{2,9}[-/ ,]*[0-9]{2,4})',
+);
+final _stmtTotalRe = _re(
+  r'total\s*(?:amount\s*)?(?:due|dues|payable)\s*:?\s*(?:rs\.?|inr|₹|`)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
+);
+final _stmtMinRe = _re(
+  r'min(?:imum)?\.?\s*(?:amount\s*)?(?:due|payable)\s*:?\s*(?:rs\.?|inr|₹|`)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
+);
+final _stmtPointsRe = _re(
+  r'(?:reward\s*)?points?\b[^\n]{0,60}?closing\s*balance\s*:?\s*([0-9][0-9,]*)|closing\s*(?:reward\s*)?points?\s*(?:balance)?\s*:?\s*([0-9][0-9,]*)',
+);
+final _stmtLast4Re = _re(
+  r'card\s*(?:no\.?|number)?\s*:?\s*[0-9x*\s]{6,}?([0-9]{4})\b',
+);
+// "12/11/2026  AMAZON PAY INDIA  1,249.00 Cr", "12 Nov 26 SWIGGY 349.00"
+final _stmtLineRe = _re(
+  r'^\s*([0-9]{1,2}[-/ ](?:[0-9]{1,2}|[a-z]{3})[-/ ][0-9]{2,4})\s+(?:[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?\s+)?(.+?)\s+(?:rs\.?|inr|₹)?\s*([0-9][0-9,]*\.[0-9]{2})\s*(cr|dr|c|d)?\s*$',
+);
+
+/// Reads a card statement's text (from the PDF). Any field it can't find is
+/// null; transaction lines are those that look like "date  description  amount [Cr]".
+ParsedStatement parseStatementText(String text, {required DateTime now}) {
+  final statementDate = _date(_stmtDateRe.firstMatch(text)?.group(1), now);
+  final ref = statementDate ?? now;
+  final points = _stmtPointsRe.firstMatch(text);
+  return ParsedStatement(
+    last4: _stmtLast4Re.firstMatch(text)?.group(1),
+    statementDate: statementDate,
+    dueDate: _date(_stmtDueRe.firstMatch(text)?.group(1), ref),
+    totalDuePaise: _paise(_stmtTotalRe.firstMatch(text)?.group(1)),
+    minDuePaise: _paise(_stmtMinRe.firstMatch(text)?.group(1)),
+    pointsBalance: int.tryParse(
+      (points?.group(1) ?? points?.group(2) ?? '').replaceAll(',', ''),
+    ),
+    lines: [
+      for (final l in text.split('\n'))
+        if (_stmtLineRe.firstMatch(l) case final m?)
+          if (_date(m[1], ref) case final at?)
+            StatementLine(
+              at: DateTime(at.year, at.month, at.day),
+              description: m[2]!.trim(),
+              amountPaise: _paise(m[3])!,
+              isCredit: (m[4] ?? '').toLowerCase().startsWith('c'),
+            ),
+    ],
+  );
 }

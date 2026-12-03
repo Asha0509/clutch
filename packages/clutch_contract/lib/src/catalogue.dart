@@ -49,6 +49,7 @@ class EarnMatch {
     this.international,
     this.daysOfWeek = const [],
     this.requireAll = false,
+    this.topCategories,
   });
 
   /// Merchant ids from [Catalogue.merchants].
@@ -69,6 +70,9 @@ class EarnMatch {
   /// only on MCC 4121. Default: any one of them.
   final bool requireAll;
 
+  /// Only the user's own top spend categories on this card (OneCard 5X).
+  final TopCategories? topCategories;
+
   factory EarnMatch.fromJson(Map<String, dynamic> j) => EarnMatch(
     merchants: _strings(j['merchants']),
     categories: _strings(
@@ -82,6 +86,34 @@ class EarnMatch {
         .map((d) => (d as num).toInt())
         .toList(),
     requireAll: j['require_all'] as bool? ?? false,
+    topCategories: j['top_categories'] == null
+        ? null
+        : TopCategories.fromJson(j['top_categories'] as Map<String, dynamic>),
+  );
+}
+
+/// "5X on your top 2 categories each month, if you spend ₹750+ in 3+
+/// categories": ranked by the user's spend on that card in [period].
+class TopCategories {
+  const TopCategories({
+    required this.count,
+    this.period = SurchargePeriod.calendarMonth,
+    this.minCategories,
+    this.minPerCategoryPaise,
+  });
+
+  final int count;
+  final SurchargePeriod period;
+  final int? minCategories;
+  final int? minPerCategoryPaise;
+
+  factory TopCategories.fromJson(Map<String, dynamic> j) => TopCategories(
+    count: (j['count'] as num).toInt(),
+    period: j['period'] == 'statement_cycle'
+        ? SurchargePeriod.statementCycle
+        : SurchargePeriod.calendarMonth,
+    minCategories: (j['min_categories'] as num?)?.toInt(),
+    minPerCategoryPaise: _paise(j['min_per_category_inr']),
   );
 }
 
@@ -396,6 +428,8 @@ class CatalogueCard {
     this.roundsRewardsDownToRupee = false,
     this.minCycleSpendPaise,
     this.isDebit = false,
+    this.effectiveFrom,
+    this.effectiveTo,
   });
 
   final String id;
@@ -405,6 +439,18 @@ class CatalogueCard {
 
   /// `kind: debit`: belongs to a bank account, not offered as a credit card.
   final bool isDebit;
+
+  /// This version's rules apply on days in [effectiveFrom, effectiveTo]
+  /// (either end open). A card id can have several versions.
+  final DateTime? effectiveFrom;
+  final DateTime? effectiveTo;
+
+  bool inForceOn(DateTime day) {
+    final d = DateTime(day.year, day.month, day.day);
+    return (effectiveFrom == null || !d.isBefore(effectiveFrom!)) &&
+        (effectiveTo == null || !d.isAfter(effectiveTo!));
+  }
+
   final FeeRule fee;
   final List<EarnRule> earn;
   final List<RewardCap> caps;
@@ -473,6 +519,12 @@ class CatalogueCard {
     roundsRewardsDownToRupee: j['reward_rounding'] == 'rupee_down',
     minCycleSpendPaise: _paise(j['min_cycle_spend_inr']),
     isDebit: j['kind'] == 'debit',
+    effectiveFrom: j['effective_from'] == null
+        ? null
+        : DateTime.parse(j['effective_from'] as String),
+    effectiveTo: j['effective_to'] == null
+        ? null
+        : DateTime.parse(j['effective_to'] as String),
     source: SourceRef.fromJson(j['source'] as Map<String, dynamic>),
   );
 }
@@ -671,7 +723,20 @@ class Catalogue {
   /// Bank SMS formats, shipped as data so new formats need no app update.
   final List<SmsTemplate> smsTemplates;
 
-  CatalogueCard? card(String id) => cards.where((c) => c.id == id).firstOrNull;
+  /// The version of card [id] in force on [at] (default: today). Rule changes
+  /// are new versions with `effective_from`, so past payments keep the rules
+  /// of their day and new ones switch on the effective date.
+  CatalogueCard? card(String id, {DateTime? at}) {
+    final day = at ?? DateTime.now();
+    final versions = cards.where((c) => c.id == id);
+    return versions.where((c) => c.inForceOn(day)).firstOrNull ??
+        versions.firstOrNull; // ponytail: no version that day → the first
+  }
+
+  /// One entry per card id: the version in force on [at] (default: today).
+  List<CatalogueCard> currentCards({DateTime? at}) => [
+    for (final id in {for (final c in cards) c.id}) card(id, at: at)!,
+  ];
 
   factory Catalogue.fromJson(Map<String, dynamic> j) => Catalogue(
     version: j['version'] as String,
