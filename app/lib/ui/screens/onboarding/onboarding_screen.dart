@@ -127,6 +127,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             paysInFull: c.paysInFull,
             pointsBalance: c.pointsBalance,
             upiLinked: c.upiLinked,
+            conditionsOff: c.conditionsOff,
           ),
         );
       }

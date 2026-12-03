@@ -40,6 +40,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
   bool _upiLinked = false;
   bool _isDefault = false;
   bool _paysInFull = true;
+  final Set<String> _conditionsOff = {};
   int _billingDay = 15;
   int _dueDay = 5;
   int _anniversaryMonth = 1;
@@ -88,6 +89,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
       _selected = card;
       _network = available.first;
       _upiLinked = false;
+      _conditionsOff.clear();
       _error = null;
     });
   }
@@ -117,6 +119,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
       isDefault: _isDefault,
       paysInFull: _paysInFull,
       upiLinked: _network == CardNetwork.rupay && _upiLinked,
+      conditionsOff: Set.unmodifiable(_conditionsOff),
     );
     try {
       await ref.read(clutchRepositoryProvider).saveCard(card);
@@ -471,6 +474,24 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
             value: _upiLinked,
             onChanged: (v) => setState(() => _upiLinked = v),
           ),
+        ],
+        if (selected.conditions.isNotEmpty) ...[
+          const SizedBox(height: Space.md),
+          const Divider(),
+          for (final condition in selected.conditions) ...[
+            SwitchListTile(
+              title: Text(condition.label),
+              value: !_conditionsOff.contains(condition.id),
+              onChanged: (on) => setState(() {
+                if (on) {
+                  _conditionsOff.remove(condition.id);
+                } else {
+                  _conditionsOff.add(condition.id);
+                }
+              }),
+            ),
+            const Divider(),
+          ],
         ],
         const SizedBox(height: Space.md),
         const Divider(),
