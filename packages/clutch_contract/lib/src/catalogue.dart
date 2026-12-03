@@ -234,9 +234,13 @@ class Milestone {
     required this.label,
     this.valuePaise,
     this.source,
+    this.paymentsNeeded,
+    this.minPaymentPaise,
   });
 
   final String id;
+
+  /// Spend target. 0 for a payment-count milestone ([paymentsNeeded]).
   final int spendPaise;
   final MilestonePeriod period;
   final String label;
@@ -245,14 +249,26 @@ class Milestone {
   final int? valuePaise;
   final SourceRef? source;
 
-  factory Milestone.fromJson(Map<String, dynamic> j) => Milestone(
-    id: j['id'] as String,
-    spendPaise: _paise(j['spend_inr'])!,
-    period: _enum(MilestonePeriod.values, j['period']),
-    label: j['label'] as String,
-    valuePaise: _paise(j['value_inr']),
-    source: _source(j['source']),
-  );
+  /// "4 payments of ₹1,500+ in a month" (Amex MRCC): the count, and the
+  /// smallest payment that counts. Null for a spend milestone.
+  final int? paymentsNeeded;
+  final int? minPaymentPaise;
+
+  bool get isCount => paymentsNeeded != null;
+
+  factory Milestone.fromJson(Map<String, dynamic> j) {
+    final pay = j['payments'] as Map<String, dynamic>?;
+    return Milestone(
+      id: j['id'] as String,
+      spendPaise: _paise(j['spend_inr']) ?? 0,
+      period: _enum(MilestonePeriod.values, j['period']),
+      label: j['label'] as String,
+      valuePaise: _paise(j['value_inr']),
+      source: _source(j['source']),
+      paymentsNeeded: (pay?['count'] as num?)?.toInt(),
+      minPaymentPaise: _paise(pay?['min_txn_inr']),
+    );
+  }
 }
 
 /// A benefit a card holds (lounge visits, insurance cover…), from the catalogue.
@@ -336,9 +352,14 @@ class Surcharge {
     this.periodThresholdPaise,
     this.thresholdPeriod = SurchargePeriod.statementCycle,
     this.basis = SurchargeBasis.all,
+    this.strictlyAbove = false,
   });
 
   final List<String> mccs;
+
+  /// The bank says "exceeding ₹1,000": a payment of exactly [minTxnPaise]
+  /// has no fee. Default: at or above.
+  final bool strictlyAbove;
 
   /// 0 when the fee is flat ([flatPaise]).
   final int rateBp;
@@ -380,6 +401,7 @@ class Surcharge {
     basis: j['basis'] == null
         ? SurchargeBasis.all
         : _enum(SurchargeBasis.values, j['basis']),
+    strictlyAbove: j['strictly_above'] as bool? ?? false,
   );
 }
 
@@ -777,11 +799,11 @@ class Catalogue {
     upiCreditBlockedMccs: _strings(
       (j['upi_credit_blocked'] as Map<String, dynamic>?)?['mccs'],
     ),
-    merchants: _list(j['merchants'], MerchantEntry.fromJson),
-    cards: _list(j['cards'], CatalogueCard.fromJson),
-    offers: _list(j['offers'], Offer.fromJson),
-    changes: _list(j['changes'], CatalogueChange.fromJson),
-    smsTemplates: _list(j['sms_templates'], SmsTemplate.fromJson),
+    merchants: _skipBroken(j['merchants'], MerchantEntry.fromJson),
+    cards: _skipBroken(j['cards'], CatalogueCard.fromJson),
+    offers: _skipBroken(j['offers'], Offer.fromJson),
+    changes: _skipBroken(j['changes'], CatalogueChange.fromJson),
+    smsTemplates: _skipBroken(j['sms_templates'], SmsTemplate.fromJson),
   );
 }
 
@@ -821,6 +843,22 @@ class SmsTemplate {
 
 List<String> _strings(Object? v) =>
     ((v as List?) ?? const []).cast<String>().toList();
+
+/// Top-level records an older app can't read (a field or value added by a
+/// newer catalogue) are skipped one by one, so one record never takes the
+/// whole catalogue down. The rest still loads.
+List<T> _skipBroken<T>(Object? v, T Function(Map<String, dynamic>) f) => [
+  for (final e in (v as List?) ?? const [])
+    if (_tryParse(e, f) case final T x) x,
+];
+
+T? _tryParse<T>(Object? e, T Function(Map<String, dynamic>) f) {
+  try {
+    return f(e as Map<String, dynamic>);
+  } on Object {
+    return null;
+  }
+}
 
 List<T> _list<T>(Object? v, T Function(Map<String, dynamic>) f) =>
     ((v as List?) ?? const [])

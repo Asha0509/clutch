@@ -126,11 +126,22 @@
     },
     "milestone": {
       "type": "object",
-      "required": ["id", "spend_inr", "period", "label"],
+      "required": ["id", "period", "label"],
+      "oneOf": [{ "required": ["spend_inr"] }, { "required": ["payments"] }],
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string" },
         "spend_inr": { "type": "number", "exclusiveMinimum": 0 },
+        "payments": {
+          "type": "object",
+          "description": "A payment-count milestone, e.g. 4 payments of Rs 1,500+ in a calendar month.",
+          "required": ["count", "min_txn_inr"],
+          "additionalProperties": false,
+          "properties": {
+            "count": { "type": "integer", "minimum": 1 },
+            "min_txn_inr": { "$ref": "#/$defs/inr" }
+          }
+        },
         "period": { "enum": ["statement_cycle", "calendar_month", "quarter", "year", "fee_year"] },
         "value_inr": { "$ref": "#/$defs/inr" },
         "label": { "type": "string" },
@@ -168,6 +179,7 @@
         "threshold_period": { "enum": ["statement_cycle", "calendar_month"] },
         "basis": { "enum": ["all", "excess"], "description": "Past the threshold: fee on all of the period's spend, or only the excess. Default all." },
         "min_txn_inr": { "$ref": "#/$defs/inr" },
+        "strictly_above": { "type": "boolean", "description": "The bank says 'exceeding'/'above': a payment of exactly min_txn_inr has no fee." },
         "label": { "type": "string" },
         "source": { "$ref": "#/$defs/source" }
       }

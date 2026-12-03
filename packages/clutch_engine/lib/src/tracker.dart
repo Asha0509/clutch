@@ -112,10 +112,38 @@ List<MilestoneStatus> milestoneStatuses(
     );
   }
 
+  MilestoneStatus countStatus(Milestone ms, DateRange range) {
+    final done = paymentsIn(
+      s,
+      card.id,
+      range,
+      now.add(const Duration(microseconds: 1)),
+      minPaise: ms.minPaymentPaise ?? 0,
+      excludedMccs: rules.milestoneExcludedMccs,
+    );
+    return MilestoneStatus(
+      cardId: card.id,
+      cardLabel: card.label,
+      rewardLabel: ms.label,
+      spentPaise: 0,
+      thresholdPaise: 0,
+      endsOn: range.lastDay,
+      onTrack:
+          done >= ms.paymentsNeeded! ||
+          chanceHalves(done, ms.paymentsNeeded!, range, now) == 2,
+      paymentsDone: done,
+      paymentsNeeded: ms.paymentsNeeded,
+      minPaymentPaise: ms.minPaymentPaise,
+    );
+  }
+
   final fee = rules.fee;
   return [
     for (final ms in rules.milestones)
-      status(ms.label, ms.spendPaise, milestoneRange(ms.period, now, card)),
+      if (ms.isCount)
+        countStatus(ms, milestoneRange(ms.period, now, card))
+      else
+        status(ms.label, ms.spendPaise, milestoneRange(ms.period, now, card)),
     if ((fee.annualPaise ?? 0) > 0 && (fee.waiverSpendPaise ?? 0) > 0)
       status(
         '${formatRupees(fee.annualPaise!)} annual fee waived',

@@ -94,6 +94,33 @@ List<ClutchAlert> dueAlerts(
     // Milestones close to done.
     for (final ms in rules.milestones) {
       final range = milestoneRange(ms.period, today, card);
+      if (ms.isCount) {
+        final done = paymentsIn(
+          s,
+          card.id,
+          range,
+          now,
+          minPaise: ms.minPaymentPaise ?? 0,
+          excludedMccs: rules.milestoneExcludedMccs,
+        );
+        if (ms.paymentsNeeded! - done == 1) {
+          final min = formatRupees(ms.minPaymentPaise ?? 0);
+          alerts.add(
+            ClutchAlert(
+              id: 'milestone-${card.id}-${ms.id}-${_key(range.start)}',
+              kind: AlertKind.milestoneClose,
+              title: 'One more $min+ payment on your ${card.label}',
+              body:
+                  'One more payment of $min or more by ${_date(range.lastDay)} unlocks ${ms.label}.',
+              actionLabel: 'View card',
+              deepLink: '/cards/${card.id}',
+              createdAt: now,
+              impactPaisePerYear: ms.valuePaise,
+            ),
+          );
+        }
+        continue;
+      }
       final spent = spendIn(
         s,
         card.id,

@@ -48,10 +48,20 @@ Future<void> runBackgroundTask(
   await notifier.init();
   // Read SMS that arrived while the app was closed first, so a payment the
   // bank already confirmed doesn't get a "Did you pay?".
+  // A payment the SMS confirms here gets its "Paid with … saved" now: the
+  // app may be closed, so nothing else would show it. Same notification id
+  // as the app's own, so it never shows twice.
+  final shown = <Future<void>>[];
+  final sub = repo.watchConfirmations().listen(
+    (c) => shown.add(notifier.showConfirmation(c)),
+  );
   try {
     await repo.syncSms();
   } on Object {
     // no SMS access: fall through to the manual "Did you pay?"
+  } finally {
+    await sub.cancel();
+    await Future.wait(shown);
   }
   for (final p in await repo.takeOverduePayments()) {
     await notifier.showDidYouPay(p);
@@ -96,9 +106,20 @@ Future<void> scheduleBackgroundWork() async {
   );
 }
 
-/// Checks for a bank SMS 11 minutes after Pay; "Did you pay?" if none.
-Future<void> scheduleDidYouPay() => Workmanager().registerOneOffTask(
-  '$taskDidYouPay-${DateTime.now().millisecondsSinceEpoch}',
-  taskDidYouPay,
-  initialDelay: RealLedger.askAfter + const Duration(minutes: 1),
-);
+/// After Pay: reads new bank SMS at +2 and +5 min (so "Paid with … saved"
+/// shows even if Android closed Clutch), and at +11 min asks "Did you pay?"
+/// if none matched.
+Future<void> scheduleDidYouPay() async {
+  final at = DateTime.now().millisecondsSinceEpoch;
+  for (final d in [
+    const Duration(minutes: 2),
+    const Duration(minutes: 5),
+    RealLedger.askAfter + const Duration(minutes: 1),
+  ]) {
+    await Workmanager().registerOneOffTask(
+      '$taskDidYouPay-$at-${d.inMinutes}',
+      taskDidYouPay,
+      initialDelay: d,
+    );
+  }
+}

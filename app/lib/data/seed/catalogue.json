@@ -1,6 +1,6 @@
 {
- "version": "2026.12.03-3",
- "generated_at": "2026-12-03T05:47:23Z",
+ "version": "2026.12.03-14",
+ "generated_at": "2026-12-03T21:32:29Z",
  "mcc_categories": {
   "3000": "travel",
   "4011": "travel",
@@ -768,6 +768,1455 @@
     {
      "url": "https://www.americanexpress.com/content/dam/amex/in/benefits/Membership_Rewards_Terms_Others.pdf",
      "verified_at": "2026-12-01"
+    }
+   ]
+  },
+  {
+   "id": "au-altura-plus",
+   "bank": "AU Small Finance Bank",
+   "name": "Altura Plus Credit Card",
+   "networks": [],
+   "fee": {
+    "annual_inr": 499,
+    "joining_inr": 499,
+    "waiver_spend_inr": 80000,
+    "source": {
+     "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "channels": [
+       "in_store"
+      ]
+     },
+     "label": "1.5% cashback on offline (POS) spends; the 1 point per ₹100 also earned there is not modelled",
+     "rate_pct": 1.5,
+     "source": {
+      "url": "https://www.au.bank.in/personal-banking/credit-cards/altura-plus-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "channels": [
+       "online"
+      ]
+     },
+     "label": "2X points online: 2 points per ₹100",
+     "points": 2,
+     "per_inr": 100,
+     "cap_id": "cycle-25000",
+     "source": {
+      "url": "https://www.au.bank.in/personal-banking/credit-cards/altura-plus-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "1 point per ₹100 on other (offline) spends",
+     "points": 1,
+     "per_inr": 100,
+     "cap_id": "cycle-25000",
+     "source": {
+      "url": "https://www.au.bank.in/personal-banking/credit-cards/altura-plus-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "min_inr": 99,
+     "label": "1% fee on domestic rent payments (min ₹99)",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "4900"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 50000,
+     "threshold_period": "calendar_month",
+     "basis": "excess",
+     "label": "1% fee on utility spends above ₹50,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "5172",
+      "5541",
+      "5542",
+      "5552",
+      "5983"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 25000,
+     "threshold_period": "calendar_month",
+     "basis": "all",
+     "label": "1% fee on all fuel spends once they pass ₹25,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "4111",
+      "4112",
+      "4784"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 25000,
+     "threshold_period": "calendar_month",
+     "basis": "all",
+     "label": "1% fee on all transport and toll spends once they pass ₹25,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 400,
+    "max_txn_inr": 5000,
+    "max_per_cycle_inr": 100,
+    "source": {
+     "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "forex_markup_pct": 3.49,
+   "source": {
+    "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+    "verified_at": "2026-12-03"
+   },
+   "sources": [
+    {
+     "url": "https://www.au.bank.in/pdf/credit-card/Schedule-of-Charges-CC.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/pdf/credit-card/credit-card-member-agreement.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/ausfb-reward-points-ausfb-credit-card-reward-points-usage-tnc_2ndjune23.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/personal-banking/credit-cards/altura-plus-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   ],
+   "caps": [
+    {
+     "id": "cycle-25000",
+     "period": "statement_cycle",
+     "limit_points": 25000,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.au.bank.in/pdf/credit-card/credit-card-member-agreement.pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "milestones": [
+    {
+     "id": "month-20k",
+     "spend_inr": 20000,
+     "period": "calendar_month",
+     "value_inr": null,
+     "label": "500 bonus points on ₹20,000 retail spend in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/personal-banking/credit-cards/altura-plus-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "benefits": [
+    {
+     "id": "railway-lounge",
+     "kind": "lounge",
+     "title": "8 IRCTC railway lounge visits",
+     "count": 8,
+     "source": {
+      "url": "https://www.au.bank.in/personal-banking/credit-cards/altura-plus-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "point_value_inr": {
+    "vouchers": 0.2
+   }
+  },
+  {
+   "id": "au-altura",
+   "bank": "AU Small Finance Bank",
+   "name": "Altura Credit Card",
+   "networks": [],
+   "fee": {
+    "annual_inr": 199,
+    "joining_inr": 199,
+    "waiver_spend_inr": 40000,
+    "source": {
+     "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "categories": [
+       "grocery",
+       "utilities"
+      ],
+      "mccs": [
+       "5311"
+      ]
+     },
+     "label": "2% cashback on groceries, departmental stores and utility bills",
+     "rate_pct": 2,
+     "source": {
+      "url": "https://www.au.bank.in/personal-banking/credit-cards/altura-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "1% cashback on other retail spends",
+     "rate_pct": 1,
+     "source": {
+      "url": "https://www.au.bank.in/personal-banking/credit-cards/altura-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "min_inr": 99,
+     "label": "1% fee on domestic rent payments (min ₹99)",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "4900"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 50000,
+     "threshold_period": "calendar_month",
+     "basis": "excess",
+     "label": "1% fee on utility spends above ₹50,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "5172",
+      "5541",
+      "5542",
+      "5552",
+      "5983"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 25000,
+     "threshold_period": "calendar_month",
+     "basis": "all",
+     "label": "1% fee on all fuel spends once they pass ₹25,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "4111",
+      "4112",
+      "4784"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 25000,
+     "threshold_period": "calendar_month",
+     "basis": "all",
+     "label": "1% fee on all transport and toll spends once they pass ₹25,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 400,
+    "max_txn_inr": 5000,
+    "max_per_cycle_inr": 100,
+    "source": {
+     "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "forex_markup_pct": 3.49,
+   "source": {
+    "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+    "verified_at": "2026-12-03"
+   },
+   "sources": [
+    {
+     "url": "https://www.au.bank.in/pdf/credit-card/Schedule-of-Charges-CC.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/pdf/credit-card/credit-card-member-agreement.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/personal-banking/credit-cards/altura-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   ],
+   "milestones": [
+    {
+     "id": "cycle-10k",
+     "spend_inr": 10000,
+     "period": "statement_cycle",
+     "value_inr": 50,
+     "label": "₹50 extra cashback on ₹10,000 retail spend in a statement cycle",
+     "source": {
+      "url": "https://www.au.bank.in/personal-banking/credit-cards/altura-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "benefits": [
+    {
+     "id": "railway-lounge",
+     "kind": "lounge",
+     "title": "8 railway lounge visits a year",
+     "count": 8,
+     "period": "year",
+     "source": {
+      "url": "https://www.au.bank.in/personal-banking/credit-cards/altura-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "au-ca",
+   "bank": "AU Small Finance Bank",
+   "name": "AU CA Credit Card",
+   "networks": [],
+   "fee": {
+    "annual_inr": 0,
+    "joining_inr": 0,
+    "source": {
+     "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "5811",
+       "5812",
+       "5813",
+       "5814",
+       "4722",
+       "4723",
+       "4511",
+       "3000",
+       "3001",
+       "3004",
+       "3005",
+       "3006",
+       "3007",
+       "3008",
+       "3009",
+       "3010",
+       "3011",
+       "3012",
+       "3013",
+       "3014",
+       "3015",
+       "3016",
+       "3017",
+       "3018",
+       "3020",
+       "3021",
+       "3022",
+       "3023",
+       "3024",
+       "3025",
+       "3026",
+       "3027",
+       "3028",
+       "3029",
+       "3030",
+       "3031",
+       "3032",
+       "3034",
+       "3035",
+       "3037",
+       "3038",
+       "3039",
+       "3040",
+       "3042",
+       "3043",
+       "3044",
+       "3045",
+       "3047",
+       "3048",
+       "3049",
+       "3050",
+       "3051",
+       "3052",
+       "3054",
+       "3058",
+       "3061",
+       "3064",
+       "3066",
+       "3068",
+       "3069",
+       "3071",
+       "3072",
+       "3075",
+       "3076",
+       "3077",
+       "3078",
+       "3079",
+       "3082",
+       "3083",
+       "3084",
+       "3085",
+       "3088",
+       "3089",
+       "3090",
+       "3096",
+       "3098",
+       "3099",
+       "3100",
+       "3102",
+       "3103",
+       "3111",
+       "3112",
+       "3115",
+       "3127",
+       "3129",
+       "3132",
+       "3136",
+       "3144",
+       "3146",
+       "3156",
+       "3161",
+       "3167",
+       "3171",
+       "3174",
+       "3175",
+       "3177",
+       "3180",
+       "3181",
+       "3182",
+       "3183",
+       "3184",
+       "3186",
+       "3187",
+       "3190",
+       "3191",
+       "3193",
+       "3196",
+       "3200",
+       "3204",
+       "3206",
+       "3211",
+       "3212",
+       "3213",
+       "3217",
+       "3219",
+       "3220",
+       "3221",
+       "3228",
+       "3234",
+       "3236",
+       "3240",
+       "3245",
+       "3246",
+       "3247",
+       "3248",
+       "3252",
+       "3256",
+       "3259",
+       "3260",
+       "3261",
+       "3266",
+       "3267",
+       "3280",
+       "3282",
+       "3285",
+       "3286",
+       "3287",
+       "3294",
+       "3295",
+       "3297",
+       "3298",
+       "3299",
+       "3300",
+       "3301",
+       "9311",
+       "7276",
+       "5734",
+       "5045"
+      ]
+     },
+     "label": "8 points per ₹100 on dining, travel (airlines, hotels via OTAs), tax and software",
+     "points": 8,
+     "per_inr": 100,
+     "cap_id": "cycle-25000",
+     "source": {
+      "url": "https://www.au.bank.in/pdf/ca-credit-card/AU-CA-Credit-Card-Reward-Points-Terms-and-Conditions.pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "4812",
+       "4814",
+       "4899",
+       "4900"
+      ]
+     },
+     "label": "1 point per ₹100 on utility and telecom (max 100 points a payment)",
+     "points": 1,
+     "per_inr": 100,
+     "cap_id": "utility-per-txn",
+     "source": {
+      "url": "https://www.au.bank.in/pdf/ca-credit-card/AU-CA-Credit-Card-Reward-Points-Terms-and-Conditions.pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "5960",
+       "6300"
+      ]
+     },
+     "label": "1 point per ₹100 on insurance",
+     "points": 1,
+     "per_inr": 100,
+     "cap_id": "cycle-25000",
+     "source": {
+      "url": "https://www.au.bank.in/pdf/ca-credit-card/AU-CA-Credit-Card-Reward-Points-Terms-and-Conditions.pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "2 points per ₹100 on other retail spends",
+     "points": 2,
+     "per_inr": 100,
+     "cap_id": "cycle-25000",
+     "source": {
+      "url": "https://www.au.bank.in/pdf/ca-credit-card/AU-CA-Credit-Card-Reward-Points-Terms-and-Conditions.pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "utility-per-txn",
+     "period": "per_transaction",
+     "limit_points": 100,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.au.bank.in/pdf/credit-card/credit-card-member-agreement.pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "cycle-25000",
+     "period": "statement_cycle",
+     "limit_points": 25000,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.au.bank.in/pdf/credit-card/credit-card-member-agreement.pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "5983",
+    "5541",
+    "5542",
+    "5172",
+    "6513",
+    "6540",
+    "6010",
+    "6011",
+    "8211",
+    "8220",
+    "8241",
+    "8244",
+    "8249",
+    "8299",
+    "9211",
+    "9222",
+    "9223",
+    "9399",
+    "9402",
+    "9405",
+    "9950"
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "min_inr": 99,
+     "label": "1% fee on domestic rent payments (min ₹99)",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "4900"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 50000,
+     "threshold_period": "calendar_month",
+     "basis": "excess",
+     "label": "1% fee on utility spends above ₹50,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "5172",
+      "5541",
+      "5542",
+      "5552",
+      "5983"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 25000,
+     "threshold_period": "calendar_month",
+     "basis": "all",
+     "label": "1% fee on all fuel spends once they pass ₹25,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "4111",
+      "4112",
+      "4784"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 25000,
+     "threshold_period": "calendar_month",
+     "basis": "all",
+     "label": "1% fee on all transport and toll spends once they pass ₹25,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 400,
+    "max_txn_inr": 5000,
+    "max_per_cycle_inr": 250,
+    "source": {
+     "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "point_value_inr": {
+    "vouchers": 0.2
+   },
+   "forex_markup_pct": 1.99,
+   "source": {
+    "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+    "verified_at": "2026-12-03"
+   },
+   "sources": [
+    {
+     "url": "https://www.au.bank.in/pdf/credit-card/Schedule-of-Charges-CC.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/pdf/credit-card/credit-card-member-agreement.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/pdf/ca-credit-card/AU-CA-Credit-Card-Reward-Points-Terms-and-Conditions.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/ausfb-reward-points-ausfb-credit-card-reward-points-usage-tnc_2ndjune23.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/personal-banking/credit-cards/ca-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   ],
+   "benefits": [
+    {
+     "id": "domestic-lounge",
+     "kind": "lounge",
+     "title": "2 domestic airport lounge visits a quarter",
+     "count": 2,
+     "period": "quarter",
+     "source": {
+      "url": "https://www.au.bank.in/personal-banking/credit-cards/ca-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "air-accident",
+     "kind": "insurance",
+     "title": "Air accident cover up to ₹50 lakh",
+     "value_inr": 5000000,
+     "source": {
+      "url": "https://www.au.bank.in/personal-banking/credit-cards/ca-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "au-cheq",
+   "bank": "AU Small Finance Bank",
+   "name": "CheQ AU Credit Card",
+   "networks": [
+    "visa",
+    "rupay"
+   ],
+   "fee": {
+    "annual_inr": 0,
+    "joining_inr": 0,
+    "source": {
+     "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "merchants": [
+       "amazon",
+       "flipkart",
+       "zomato",
+       "bigbasket"
+      ]
+     },
+     "label": "12% in CheQ points at partner brands (Visa variant)",
+     "rate_pct": 12,
+     "cap_id": "accelerated",
+     "source": {
+      "url": "https://www.au.bank.in/pdf/credit-card/CheQ-Rewards-TnC.pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "5814",
+       "5812",
+       "5262",
+       "5611",
+       "5621",
+       "5651",
+       "5691",
+       "5699",
+       "5732",
+       "5942",
+       "5311",
+       "5631",
+       "5641",
+       "5999",
+       "7296",
+       "5310",
+       "5331",
+       "5399",
+       "5655",
+       "5661",
+       "5681",
+       "5698",
+       "5941",
+       "5945",
+       "5411",
+       "5499",
+       "4112",
+       "4511",
+       "4131",
+       "4722",
+       "4723",
+       "4011",
+       "4121",
+       "7011"
+      ]
+     },
+     "label": "5% in CheQ points on food, shopping, grocery and travel codes (Visa variant)",
+     "rate_pct": 5,
+     "cap_id": "accelerated",
+     "source": {
+      "url": "https://www.au.bank.in/pdf/credit-card/CheQ-Rewards-TnC.pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "channels": [
+       "upi"
+      ]
+     },
+     "label": "2.5% in CheQ points on UPI paid through the CheQ app (RuPay variant)",
+     "rate_pct": 2.5,
+     "source": {
+      "url": "https://www.au.bank.in/pdf/credit-card/CheQ-Rewards-TnC.pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "1% in CheQ points on other spends",
+     "rate_pct": 1,
+     "source": {
+      "url": "https://www.au.bank.in/pdf/credit-card/CheQ-Rewards-TnC.pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "accelerated",
+     "period": "statement_cycle",
+     "limit_points": 12000,
+     "over_cap": "base",
+     "source": {
+      "url": "https://www.au.bank.in/pdf/credit-card/credit-card-member-agreement.pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "min_txn_inr": 200,
+   "reward_excluded_mcc": [
+    "6540",
+    "5944",
+    "5094",
+    "6513",
+    "6300",
+    "6381",
+    "5960",
+    "6012",
+    "6051",
+    "6399",
+    "8211",
+    "8220",
+    "8241",
+    "8244",
+    "8249",
+    "8299",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9400",
+    "9402",
+    "9405",
+    "5983",
+    "5172",
+    "5541",
+    "5542",
+    "5816",
+    "6010",
+    "6011"
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "min_inr": 99,
+     "label": "1% fee on domestic rent payments (min ₹99)",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "4900"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 50000,
+     "threshold_period": "calendar_month",
+     "basis": "excess",
+     "label": "1% fee on utility spends above ₹50,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "5172",
+      "5541",
+      "5542",
+      "5552",
+      "5983"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 25000,
+     "threshold_period": "calendar_month",
+     "basis": "all",
+     "label": "1% fee on all fuel spends once they pass ₹25,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "4111",
+      "4112",
+      "4784"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 25000,
+     "threshold_period": "calendar_month",
+     "basis": "all",
+     "label": "1% fee on all transport and toll spends once they pass ₹25,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 5000,
+    "max_per_cycle_inr": 150,
+    "source": {
+     "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "forex_markup_pct": 3.49,
+   "source": {
+    "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+    "verified_at": "2026-12-03"
+   },
+   "sources": [
+    {
+     "url": "https://www.au.bank.in/pdf/credit-card/Schedule-of-Charges-CC.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/pdf/credit-card/credit-card-member-agreement.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/pdf/credit-card/CheQ-Rewards-TnC.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/pdfs/press-release/2026/Press-Release-CheQ-and-AU-Small-Finance-Bank-launch-Indias-First-Co-branded-LED-Credit-Card.pdf",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "id": "au-instapay",
+   "bank": "AU Small Finance Bank",
+   "name": "InstaPay Credit Card",
+   "networks": [],
+   "fee": {
+    "annual_inr": 0,
+    "joining_inr": 0,
+    "source": {
+     "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "categories": [
+       "dining",
+       "grocery"
+      ]
+     },
+     "label": "1% cashback on dining and groceries (max ₹100 a statement cycle)",
+     "rate_pct": 1,
+     "cap_id": "cycle-100",
+     "source": {
+      "url": "https://www.au.bank.in/personal-banking/credit-cards/instapay-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "No cashback outside the selected categories",
+     "rate_pct": 0,
+     "source": {
+      "url": "https://www.au.bank.in/personal-banking/credit-cards/instapay-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "min_inr": 99,
+     "label": "1% fee on domestic rent payments (min ₹99)",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "4900"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 50000,
+     "threshold_period": "calendar_month",
+     "basis": "excess",
+     "label": "1% fee on utility spends above ₹50,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "5172",
+      "5541",
+      "5542",
+      "5552",
+      "5983"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 25000,
+     "threshold_period": "calendar_month",
+     "basis": "all",
+     "label": "1% fee on all fuel spends once they pass ₹25,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "4111",
+      "4112",
+      "4784"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 25000,
+     "threshold_period": "calendar_month",
+     "basis": "all",
+     "label": "1% fee on all transport and toll spends once they pass ₹25,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 400,
+    "max_txn_inr": 5000,
+    "max_per_cycle_inr": 100,
+    "source": {
+     "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "forex_markup_pct": 3.49,
+   "source": {
+    "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+    "verified_at": "2026-12-03"
+   },
+   "sources": [
+    {
+     "url": "https://www.au.bank.in/pdf/credit-card/Schedule-of-Charges-CC.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/pdf/credit-card/credit-card-member-agreement.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/personal-banking/credit-cards/instapay-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   ],
+   "caps": [
+    {
+     "id": "cycle-100",
+     "period": "statement_cycle",
+     "limit_inr": 100,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.au.bank.in/personal-banking/credit-cards/instapay-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "au-prathama",
+   "bank": "AU Small Finance Bank",
+   "name": "Prathama Credit Card",
+   "networks": [],
+   "fee": {
+    "annual_inr": 100,
+    "joining_inr": 100,
+    "waiver_spend_inr": 75000,
+    "source": {
+     "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "4812",
+       "4814",
+       "4899",
+       "4900"
+      ]
+     },
+     "label": "1 point per ₹100 on utility and telecom (max 100 points a payment)",
+     "points": 1,
+     "per_inr": 100,
+     "cap_id": "utility-per-txn",
+     "source": {
+      "url": "https://www.au.bank.in/pdf/credit-card/credit-card-member-agreement.pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "2 points per ₹100 once the cycle's spend passes ₹5,000",
+     "points": 2,
+     "per_inr": 100,
+     "cap_id": "cycle-1000",
+     "source": {
+      "url": "https://www.au.bank.in/pdf/credit-card/credit-card-member-agreement.pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "utility-per-txn",
+     "period": "per_transaction",
+     "limit_points": 100,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.au.bank.in/pdf/credit-card/credit-card-member-agreement.pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "cycle-1000",
+     "period": "statement_cycle",
+     "limit_points": 1000,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.au.bank.in/pdf/credit-card/credit-card-member-agreement.pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "min_inr": 99,
+     "label": "1% fee on domestic rent payments (min ₹99)",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "4900"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 50000,
+     "threshold_period": "calendar_month",
+     "basis": "excess",
+     "label": "1% fee on utility spends above ₹50,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "5172",
+      "5541",
+      "5542",
+      "5552",
+      "5983"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 25000,
+     "threshold_period": "calendar_month",
+     "basis": "all",
+     "label": "1% fee on all fuel spends once they pass ₹25,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "4111",
+      "4112",
+      "4784"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 25000,
+     "threshold_period": "calendar_month",
+     "basis": "all",
+     "label": "1% fee on all transport and toll spends once they pass ₹25,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 400,
+    "max_txn_inr": 5000,
+    "max_per_cycle_inr": 100,
+    "source": {
+     "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "point_value_inr": {
+    "vouchers": 0.2
+   },
+   "forex_markup_pct": 3.49,
+   "min_cycle_spend_inr": 5000,
+   "source": {
+    "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+    "verified_at": "2026-12-03"
+   },
+   "sources": [
+    {
+     "url": "https://www.au.bank.in/pdf/credit-card/Schedule-of-Charges-CC.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/pdf/credit-card/credit-card-member-agreement.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/ausfb-reward-points-ausfb-credit-card-reward-points-usage-tnc_2ndjune23.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/personal-banking/credit-cards/prathama-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "id": "au-spont",
+   "bank": "AU Small Finance Bank",
+   "name": "SPONT Credit Card",
+   "networks": [],
+   "fee": {
+    "annual_inr": 299,
+    "joining_inr": 299,
+    "source": {
+     "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "default": true
+     },
+     "label": "1% cashback on all transactions (UPI coins not modelled)",
+     "rate_pct": 1,
+     "source": {
+      "url": "https://www.au.bank.in/personal-banking/credit-cards/au-spont-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "min_inr": 99,
+     "label": "1% fee on domestic rent payments (min ₹99)",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "4900"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 50000,
+     "threshold_period": "calendar_month",
+     "basis": "excess",
+     "label": "1% fee on utility spends above ₹50,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "5172",
+      "5541",
+      "5542",
+      "5552",
+      "5983"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 25000,
+     "threshold_period": "calendar_month",
+     "basis": "all",
+     "label": "1% fee on all fuel spends once they pass ₹25,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "mccs": [
+      "4111",
+      "4112",
+      "4784"
+     ],
+     "pct": 1,
+     "period_threshold_inr": 25000,
+     "threshold_period": "calendar_month",
+     "basis": "all",
+     "label": "1% fee on all transport and toll spends once they pass ₹25,000 in a calendar month",
+     "source": {
+      "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 400,
+    "max_txn_inr": 5000,
+    "max_per_cycle_inr": 100,
+    "source": {
+     "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "benefits": [
+    {
+     "id": "domestic-lounge",
+     "kind": "lounge",
+     "title": "2 domestic airport lounge visits a quarter",
+     "detail": "Unlocked by ₹50,000 net retail spend in the previous calendar quarter. Primary cardholder only. ₹2 card check at entry.",
+     "count": 2,
+     "period": "quarter",
+     "unlock_spend_inr": 50000,
+     "source": {
+      "url": "https://www.au.bank.in/pdf/zenith-credit-card/revision-of-usage-terms-and-conditions_jan_25-4.pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "forex_markup_pct": 3.49,
+   "source": {
+    "url": "https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf",
+    "verified_at": "2026-12-03"
+   },
+   "sources": [
+    {
+     "url": "https://www.au.bank.in/pdf/credit-card/Schedule-of-Charges-CC.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/pdf/credit-card/credit-card-member-agreement.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/pdf/zenith-credit-card/revision-of-usage-terms-and-conditions_jan_25-4.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.au.bank.in/personal-banking/credit-cards/au-spont-credit-card",
+     "verified_at": "2026-12-03"
     }
    ]
   },
@@ -1771,6 +3220,116 @@
    ]
   },
   {
+   "id": "federal-onecard",
+   "bank": "Federal Bank",
+   "name": "OneCard",
+   "networks": [
+    "visa"
+   ],
+   "fee": {
+    "annual_inr": 0,
+    "joining_inr": 0,
+    "source": {
+     "url": "https://www.getonecard.app/metal-credit-card/fees-and-charges/",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "top_categories": {
+       "count": 2,
+       "period": "calendar_month",
+       "min_categories": 3,
+       "min_per_category_inr": 750
+      }
+     },
+     "label": "5X points on your top 2 categories this month (needs Rs. 750+ in 3 categories)",
+     "points": 5,
+     "per_inr": 50,
+     "source": {
+      "url": "https://www.getonecard.app/legal/fed_mitc/",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "1 point per ₹50 (fractional points below ₹50; 5X on your top 2 categories each month not modelled)",
+     "points": 1,
+     "per_inr": 50,
+     "source": {
+      "url": "https://www.getonecard.app/legal/fed_tncs/",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "label": "1% fee on rent payments",
+     "source": {
+      "url": "https://www.getonecard.app/metal-credit-card/fees-and-charges/",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "max_per_cycle_inr": 400,
+    "source": {
+     "url": "https://www.getonecard.app/legal/fed_mitc/",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "benefits": [
+    {
+     "id": "death-dues-waiver",
+     "kind": "insurance",
+     "title": "Dues waived up to ₹50,000 on accidental death",
+     "detail": "Outstanding waived up to ₹50,000 or the credit limit if the primary cardholder dies in an accident; card must have had a transaction in the 90 days before.",
+     "value_inr": 50000,
+     "source": {
+      "url": "https://www.getonecard.app/legal/fed_mitc/",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "forex_markup_pct": 1,
+   "source": {
+    "url": "https://www.getonecard.app/metal-credit-card/",
+    "verified_at": "2026-12-03"
+   },
+   "sources": [
+    {
+     "url": "https://www.getonecard.app/legal/fed_mitc/",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.getonecard.app/legal/fed_tncs/",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.getonecard.app/legal/kfs_fed/",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.getonecard.app/metal-credit-card/fees-and-charges/",
+     "verified_at": "2026-12-03"
+    }
+   ],
+   "reward_excluded_mcc": [
+    "5541",
+    "5542",
+    "5983",
+    "6513"
+   ]
+  },
+  {
    "id": "hdfc-diners-black-metal",
    "bank": "HDFC Bank",
    "name": "Diners Club Black Metal Edition",
@@ -1967,7 +3526,8 @@
      "source": {
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
       "verified_at": "2026-12-01"
-     }
+     },
+     "strictly_above": true
     },
     {
      "mccs": [
@@ -2256,7 +3816,8 @@
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/millennia-credit-card/pdf/millennia-tnc-20th-jul26.pdf",
       "verified_at": "2026-11-30"
      },
-     "max_inr": 3000
+     "max_inr": 3000,
+     "strictly_above": true
     },
     {
      "mccs": [
@@ -2531,7 +4092,8 @@
      "source": {
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
       "verified_at": "2026-12-01"
-     }
+     },
+     "strictly_above": true
     },
     {
      "mccs": [
@@ -2765,7 +4327,8 @@
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/combined-mitc-02-sept-2026-swiggy.pdf",
       "verified_at": "2026-11-30"
      },
-     "max_inr": 4999
+     "max_inr": 4999,
+     "strictly_above": true
     },
     {
      "mccs": [
@@ -3195,7 +4758,8 @@
       "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
       "verified_at": "2026-11-30"
      },
-     "max_inr": 4999
+     "max_inr": 4999,
+     "strictly_above": true
     },
     {
      "mccs": [
@@ -3278,6 +4842,66 @@
     {
      "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
      "verified_at": "2026-11-30"
+    }
+   ]
+  },
+  {
+   "id": "hsbc-debit",
+   "kind": "debit",
+   "bank": "HSBC",
+   "name": "Debit Card",
+   "networks": [
+    "visa"
+   ],
+   "fee": {
+    "annual_inr": 300,
+    "source": {
+     "url": "https://www.hsbc.bank.in/accounts/terms/",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [],
+   "surcharges": [
+    {
+     "mccs": [
+      "5541",
+      "5542",
+      "5983"
+     ],
+     "pct": 2.5,
+     "min_inr": 10,
+     "label": "Fuel surcharge 2.5% (at least ₹10)",
+     "source": {
+      "url": "https://www.hsbc.bank.in/accounts/terms/",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "forex_markup_pct": 3.5,
+   "benefits": [
+    {
+     "id": "hsbc-debit-fraud-cover",
+     "kind": "insurance",
+     "title": "Card fraud cover",
+     "detail": "Lost card, skimming and online fraud, up to ₹4,00,000 (HSBC's FAQ says ₹2,00,000)",
+     "source": {
+      "url": "https://www.hsbc.bank.in/accounts/products/debit-card/",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "source": {
+    "url": "https://www.hsbc.bank.in/accounts/products/debit-card/",
+    "verified_at": "2026-12-03"
+   },
+   "sources": [
+    {
+     "url": "https://www.hsbc.bank.in/accounts/terms/",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.hsbc.bank.in/content/dam/hsbc/in/documents/accounts/debit-card/guide.pdf",
+     "verified_at": "2026-12-03"
     }
    ]
   },
@@ -3709,13 +5333,27 @@
      "match": {
       "merchants": [
        "amazon"
-      ]
+      ],
+      "requires": "amazon_prime"
      },
      "label": "5% back on Amazon.in (Prime members)",
      "rate_pct": 5,
      "source": {
       "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/tc-for-amazon-pay-credit-card.pdf",
       "verified_at": "2026-11-30"
+     }
+    },
+    {
+     "match": {
+      "merchants": [
+       "amazon"
+      ]
+     },
+     "label": "3% back on Amazon.in (non-Prime members)",
+     "rate_pct": 3,
+     "source": {
+      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/amazon-pay-credit-card",
+      "verified_at": "2026-12-03"
      }
     },
     {
@@ -3836,7 +5474,8 @@
      "source": {
       "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc-cc-gk-t.pdf",
       "verified_at": "2026-11-30"
-     }
+     },
+     "strictly_above": true
     },
     {
      "mccs": [
@@ -3855,7 +5494,8 @@
      "source": {
       "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc-cc-gk-t.pdf",
       "verified_at": "2026-11-30"
-     }
+     },
+     "strictly_above": true
     },
     {
      "mccs": [
@@ -3915,7 +5555,13 @@
     }
    ],
    "reward_rounding": "rupee_down",
-   "benefits": []
+   "benefits": [],
+   "conditions": [
+    {
+     "id": "amazon_prime",
+     "label": "I'm an Amazon Prime member"
+    }
+   ]
   },
   {
    "id": "icici-coral",
@@ -4122,7 +5768,8 @@
      "source": {
       "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc_cc.pdf",
       "verified_at": "2026-12-01"
-     }
+     },
+     "strictly_above": true
     },
     {
      "mccs": [
@@ -4138,7 +5785,8 @@
      "source": {
       "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/mitc_cc.pdf",
       "verified_at": "2026-12-01"
-     }
+     },
+     "strictly_above": true
     },
     {
      "mccs": [
@@ -4302,6 +5950,90 @@
     {
      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/rupay-credit-card",
      "verified_at": "2026-12-01"
+    }
+   ]
+  },
+  {
+   "id": "icici-platinum-debit",
+   "kind": "debit",
+   "bank": "ICICI Bank",
+   "name": "Platinum Debit Card",
+   "networks": [
+    "visa"
+   ],
+   "fee": {
+    "annual_inr": 300,
+    "source": {
+     "url": "https://www.icici.bank.in/personal-banking/cards/debit-card/platinum-chip-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "international": true
+     },
+     "label": "2 points per ₹200 abroad",
+     "points": 2,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.icici.bank.in/personal-banking/cards/debit-card/platinum-chip-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "1 point per ₹200",
+     "points": 1,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.icici.bank.in/personal-banking/cards/debit-card/platinum-chip-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "5541",
+    "5542",
+    "5983"
+   ],
+   "forex_markup_pct": 3.5,
+   "benefits": [
+    {
+     "id": "icici-plat-debit-fuel",
+     "kind": "other",
+     "title": "No fuel surcharge on ICICI card machines",
+     "detail": "At HPCL, IOCL and BPCL pumps using ICICI Bank card machines",
+     "source": {
+      "url": "https://www.icici.bank.in/personal-banking/cards/debit-card/platinum-chip-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "icici-plat-debit-lounge-select",
+     "kind": "lounge",
+     "title": "Domestic lounge (Select Banking only)",
+     "detail": "1 visit a quarter for Select Banking accounts, after ₹10,000 card spend in the previous quarter",
+     "source": {
+      "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/docs/pdf/debit-card-approved-t-and-c.pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "source": {
+    "url": "https://www.icici.bank.in/personal-banking/cards/debit-card/platinum-chip-card",
+    "verified_at": "2026-12-03"
+   },
+   "sources": [
+    {
+     "url": "https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/docs/pdf/debit-card-approved-t-and-c.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.icici.bank.in/personal-banking/cards/debit-card/debit-card-reward-points",
+     "verified_at": "2026-12-03"
     }
    ]
   },
@@ -6891,6 +8623,83 @@
    ]
   },
   {
+   "id": "indusind-visa-platinum-debit",
+   "kind": "debit",
+   "bank": "IndusInd Bank",
+   "name": "Visa Platinum Debit Card",
+   "networks": [
+    "visa"
+   ],
+   "earn": [],
+   "forex_markup_pct": 3.5,
+   "benefits": [
+    {
+     "id": "indusind-plat-debit-air-accident",
+     "kind": "insurance",
+     "title": "Air accident cover ₹30,00,000",
+     "detail": "Ticket bought with the card. Needs at least one card payment in the 90 days before the loss.",
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/cards/debit-card/visa-platinum-debit-card.html",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "indusind-plat-debit-lost-card",
+     "kind": "insurance",
+     "title": "Lost card cover ₹4,00,000",
+     "detail": "Needs at least one card payment in the 90 days before the loss.",
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/cards/debit-card/visa-platinum-debit-card.html",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "indusind-plat-debit-purchase",
+     "kind": "insurance",
+     "title": "Purchase protection ₹50,000",
+     "detail": "Purchases on the card, for 90 days. Needs at least one card payment in the 90 days before the loss.",
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/insurance-on-card.html",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "indusind-plat-debit-baggage",
+     "kind": "insurance",
+     "title": "Checked-baggage delay ₹25,000",
+     "detail": "Needs at least one card payment in the 90 days before the loss.",
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/cards/debit-card/visa-platinum-debit-card.html",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "indusind-plat-debit-fuel",
+     "kind": "other",
+     "title": "Fuel surcharge waiver",
+     "detail": "Up to ₹250 a month (the bank states no other conditions)",
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/cards/debit-card/visa-platinum-debit-card.html",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "source": {
+    "url": "https://www.indusind.bank.in/in/en/personal/cards/debit-card/visa-platinum-debit-card.html",
+    "verified_at": "2026-12-03"
+   },
+   "sources": [
+    {
+     "url": "https://www.indusind.bank.in/content/dam/indusind-corporate/schedule-of-charges/debit-cards/Schedule-of-Benefits-Charges-Paid-DC.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.indusind.bank.in/in/en/personal/insurance-on-card.html",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
    "id": "kotak-811",
    "bank": "Kotak Mahindra Bank",
    "name": "811 #DreamDifferent",
@@ -7503,7 +9312,8 @@
      "source": {
       "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
       "verified_at": "2026-12-01"
-     }
+     },
+     "strictly_above": true
     },
     {
      "mccs": [
@@ -7517,7 +9327,8 @@
      "source": {
       "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
       "verified_at": "2026-12-01"
-     }
+     },
+     "strictly_above": true
     },
     {
      "mccs": [
@@ -7722,7 +9533,8 @@
      "source": {
       "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
       "verified_at": "2026-11-30"
-     }
+     },
+     "strictly_above": true
     },
     {
      "mccs": [
@@ -7736,7 +9548,8 @@
      "source": {
       "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
       "verified_at": "2026-11-30"
-     }
+     },
+     "strictly_above": true
     },
     {
      "mccs": [
@@ -7876,7 +9689,8 @@
      "source": {
       "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
       "verified_at": "2026-12-01"
-     }
+     },
+     "strictly_above": true
     },
     {
      "mccs": [
@@ -7890,7 +9704,8 @@
      "source": {
       "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
       "verified_at": "2026-12-01"
-     }
+     },
+     "strictly_above": true
     },
     {
      "mccs": [
@@ -8117,7 +9932,8 @@
      "source": {
       "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
       "verified_at": "2026-11-30"
-     }
+     },
+     "strictly_above": true
     },
     {
      "mccs": [
@@ -8131,7 +9947,8 @@
      "source": {
       "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
       "verified_at": "2026-11-30"
-     }
+     },
+     "strictly_above": true
     },
     {
      "mccs": [
@@ -8351,6 +10168,2228 @@
      "verified_at": "2026-12-03"
     }
    ]
+  },
+  {
+   "id": "yes-ace",
+   "bank": "YES Bank",
+   "name": "ACE",
+   "networks": [],
+   "fee": {
+    "annual_inr": 499,
+    "joining_inr": 499,
+    "waiver_spend_inr": 50000,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/ace-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "4900"
+      ]
+     },
+     "label": "2 points per ₹200 on utilities (Select category, max 150 points a cycle)",
+     "points": 2,
+     "per_inr": 200,
+     "cap_id": "utility",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/ace-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "4899"
+      ]
+     },
+     "label": "2 points per ₹200 on cable, satellite and streaming (Select category)",
+     "points": 2,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/ace-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "channels": [
+       "online"
+      ]
+     },
+     "label": "8 points per ₹200 online (max 5,000 points a cycle)",
+     "points": 8,
+     "per_inr": 200,
+     "cap_id": "online",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/ace-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "4 points per ₹200 offline",
+     "points": 4,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/ace-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "utility",
+     "period": "statement_cycle",
+     "limit_points": 150,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/ace-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "online",
+     "period": "statement_cycle",
+     "limit_points": 5000,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/ace-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513",
+    "6540",
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "9752",
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5966",
+    "5967",
+    "5968",
+    "5969",
+    "7311",
+    "6300",
+    "6381",
+    "8211",
+    "8220",
+    "8249",
+    "8299",
+    "8241",
+    "8244",
+    "7911",
+    "4112",
+    "4011",
+    "4784",
+    "4111",
+    "5094",
+    "5944"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "max_per_cycle_inr": 100,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/ace-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "benefits": [
+    {
+     "id": "coffee-bogo",
+     "kind": "dining",
+     "title": "Buy 1 Get 1 on coffee at mall outlets",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/ace-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/ace-credit-card",
+    "verified_at": "2026-12-03"
+   },
+   "point_value_inr": {
+    "statement_credit": 0.1,
+    "vouchers": 0.1,
+    "travel": 0.25
+   },
+   "sources": [
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONT0D7487AE860E45A6A28CEF0199C9AC63/native/redemption_rules.pdf",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "id": "yes-anq-phi",
+   "bank": "YES Bank",
+   "name": "Anq Phi (closed to new applicants)",
+   "networks": [],
+   "fee": {
+    "annual_inr": 499,
+    "waiver_spend_inr": 120000,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/anq-phi-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "4722",
+       "3000",
+       "3001",
+       "3002",
+       "3003",
+       "3004",
+       "3005",
+       "3006",
+       "3007",
+       "3008",
+       "3009",
+       "3010",
+       "3011",
+       "3012",
+       "3013",
+       "3014",
+       "3015",
+       "3016",
+       "3017",
+       "3018",
+       "3019",
+       "3020",
+       "3021",
+       "3022",
+       "3023",
+       "3024",
+       "3025",
+       "3026",
+       "3027",
+       "3028",
+       "3029",
+       "3030",
+       "3031",
+       "3032",
+       "3033",
+       "3034",
+       "3035",
+       "3036",
+       "3037",
+       "3038",
+       "3039",
+       "3040",
+       "3041",
+       "3042",
+       "3043",
+       "3044",
+       "3045",
+       "3046",
+       "3047",
+       "3048",
+       "3049",
+       "3050",
+       "3051",
+       "3052",
+       "3053",
+       "3054",
+       "3055",
+       "3056",
+       "3057",
+       "3058",
+       "3059",
+       "3060",
+       "3061",
+       "3062",
+       "3063",
+       "3064",
+       "3065",
+       "3066",
+       "3067",
+       "3068",
+       "3069",
+       "3070",
+       "3071",
+       "3072",
+       "3073",
+       "3074",
+       "3075",
+       "3076",
+       "3077",
+       "3078",
+       "3079",
+       "3080",
+       "3081",
+       "3082",
+       "3083",
+       "3084",
+       "3085",
+       "3086",
+       "3087",
+       "3088",
+       "3089",
+       "3090",
+       "3091",
+       "3092",
+       "3093",
+       "3094",
+       "3095",
+       "3096",
+       "3097",
+       "3098",
+       "3099",
+       "3100",
+       "3101",
+       "3102",
+       "3103",
+       "3104",
+       "3105",
+       "3106",
+       "3107",
+       "3108",
+       "3109",
+       "3110",
+       "3111",
+       "3112",
+       "3113",
+       "3114",
+       "3115",
+       "3116",
+       "3117",
+       "3118",
+       "3119",
+       "3120",
+       "3121",
+       "3122",
+       "3123",
+       "3124",
+       "3125",
+       "3126",
+       "3127",
+       "3128",
+       "3129",
+       "3130",
+       "3131",
+       "3132",
+       "3133",
+       "3134",
+       "3135",
+       "3136",
+       "3137",
+       "3138",
+       "3139",
+       "3140",
+       "3141",
+       "3142",
+       "3143",
+       "3144",
+       "3145",
+       "3146",
+       "3147",
+       "3148",
+       "3149",
+       "3150",
+       "3151",
+       "3152",
+       "3153",
+       "3154",
+       "3155",
+       "3156",
+       "3157",
+       "3158",
+       "3159",
+       "3160",
+       "3161",
+       "3162",
+       "3163",
+       "3164",
+       "3165",
+       "3166",
+       "3167",
+       "3168",
+       "3169",
+       "3170",
+       "3171",
+       "3172",
+       "3173",
+       "3174",
+       "3175",
+       "3176",
+       "3177",
+       "3178",
+       "3179",
+       "3180",
+       "3181",
+       "3182",
+       "3183",
+       "3184",
+       "3185",
+       "3186",
+       "3187",
+       "3188",
+       "3189",
+       "3190",
+       "3191",
+       "3192",
+       "3193",
+       "3194",
+       "3195",
+       "3196",
+       "3197",
+       "3198",
+       "3199",
+       "3200",
+       "3201",
+       "3202",
+       "3203",
+       "3204",
+       "3205",
+       "3206",
+       "3207",
+       "3208",
+       "3209",
+       "3210",
+       "3211",
+       "3212",
+       "3213",
+       "3214",
+       "3215",
+       "3216",
+       "3217",
+       "3218",
+       "3219",
+       "3220",
+       "3221",
+       "3222",
+       "3223",
+       "3224",
+       "3225",
+       "3226",
+       "3227",
+       "3228",
+       "3229",
+       "3230",
+       "3231",
+       "3232",
+       "3233",
+       "3234",
+       "3235",
+       "3236",
+       "3237",
+       "3238",
+       "3239",
+       "3240",
+       "3241",
+       "3242",
+       "3243",
+       "3244",
+       "3245",
+       "3246",
+       "3247",
+       "3248",
+       "3249",
+       "3250",
+       "3251",
+       "3252",
+       "3253",
+       "3254",
+       "3255",
+       "3256",
+       "3257",
+       "3258",
+       "3259",
+       "3260",
+       "3261",
+       "3262",
+       "3263",
+       "3264",
+       "3265",
+       "3266",
+       "3267",
+       "3268",
+       "3269",
+       "3270",
+       "3271",
+       "3272",
+       "3273",
+       "3274",
+       "3275",
+       "3276",
+       "3277",
+       "3278",
+       "3279",
+       "3280",
+       "3281",
+       "3282",
+       "3283",
+       "3284",
+       "3285",
+       "3286",
+       "3287",
+       "3288",
+       "3289",
+       "3290",
+       "3291",
+       "3292",
+       "3293",
+       "3294",
+       "3295",
+       "3296",
+       "3297",
+       "3298",
+       "3299",
+       "3300",
+       "3301",
+       "3302",
+       "3303",
+       "3304",
+       "3305",
+       "3306",
+       "3307",
+       "3308",
+       "3309",
+       "3310",
+       "3311",
+       "3312",
+       "3313",
+       "3314",
+       "3315",
+       "3316",
+       "3317",
+       "3318",
+       "3319",
+       "3320",
+       "3321",
+       "3322",
+       "3323",
+       "3324",
+       "3325",
+       "3326",
+       "3327",
+       "3328",
+       "3329",
+       "3330",
+       "3331",
+       "3332",
+       "3333",
+       "3334",
+       "3335",
+       "3336",
+       "3337",
+       "3338",
+       "3339",
+       "3340",
+       "3341",
+       "3342",
+       "3343",
+       "3344",
+       "3345",
+       "3346",
+       "3347",
+       "3348",
+       "3349",
+       "3350",
+       "3501",
+       "3502",
+       "3503",
+       "3504",
+       "3505",
+       "3506",
+       "3507",
+       "3508",
+       "3509",
+       "3510",
+       "3511",
+       "3512",
+       "3513",
+       "3514",
+       "3515",
+       "3516",
+       "3517",
+       "3518",
+       "3519",
+       "3520",
+       "3521",
+       "3522",
+       "3523",
+       "3524",
+       "3525",
+       "3526",
+       "3527",
+       "3528",
+       "3529",
+       "3530",
+       "3531",
+       "3532",
+       "3533",
+       "3534",
+       "3535",
+       "3536",
+       "3537",
+       "3538",
+       "3539",
+       "3540",
+       "3541",
+       "3542",
+       "3543",
+       "3544",
+       "3545",
+       "3546",
+       "3547",
+       "3548",
+       "3549",
+       "3550",
+       "3551",
+       "3552",
+       "3553",
+       "3554",
+       "3555",
+       "3556",
+       "3557",
+       "3558",
+       "3559",
+       "3560",
+       "3561",
+       "3562",
+       "3563",
+       "3564",
+       "3565",
+       "3566",
+       "3567",
+       "3568",
+       "3569",
+       "3570",
+       "3571",
+       "3572",
+       "3573",
+       "3574",
+       "3575",
+       "3576",
+       "3577",
+       "3578",
+       "3579",
+       "3580",
+       "3581",
+       "3582",
+       "3583",
+       "3584",
+       "3585",
+       "3586",
+       "3587",
+       "3588",
+       "3589",
+       "3590",
+       "3591",
+       "3592",
+       "3593",
+       "3594",
+       "3595",
+       "3596",
+       "3597",
+       "3598",
+       "3599",
+       "3600",
+       "3601",
+       "3602",
+       "3603",
+       "3604",
+       "3605",
+       "3606",
+       "3607",
+       "3608",
+       "3609",
+       "3610",
+       "3611",
+       "3612",
+       "3613",
+       "3614",
+       "3615",
+       "3616",
+       "3617",
+       "3618",
+       "3619",
+       "3620",
+       "3621",
+       "3622",
+       "3623",
+       "3624",
+       "3625",
+       "3626",
+       "3627",
+       "3628",
+       "3629",
+       "3630",
+       "3631",
+       "3632",
+       "3633",
+       "3634",
+       "3635",
+       "3636",
+       "3637",
+       "3638",
+       "3639",
+       "3640",
+       "3641",
+       "3642",
+       "3643",
+       "3644",
+       "3645",
+       "3646",
+       "3647",
+       "3648",
+       "3649",
+       "3650",
+       "3651",
+       "3652",
+       "3653",
+       "3654",
+       "3655",
+       "3656",
+       "3657",
+       "3658",
+       "3659",
+       "3660",
+       "3661",
+       "3662",
+       "3663",
+       "3664",
+       "3665",
+       "3666",
+       "3667",
+       "3668",
+       "3669",
+       "3670",
+       "3671",
+       "3672",
+       "3673",
+       "3674",
+       "3675",
+       "3676",
+       "3677",
+       "3678",
+       "3679",
+       "3680",
+       "3681",
+       "3682",
+       "3683",
+       "3684",
+       "3685",
+       "3686",
+       "3687",
+       "3688",
+       "3689",
+       "3690",
+       "3691",
+       "3692",
+       "3693",
+       "3694",
+       "3695",
+       "3696",
+       "3697",
+       "3698",
+       "3699",
+       "3700",
+       "3701",
+       "3702",
+       "3703",
+       "3704",
+       "3705",
+       "3706",
+       "3707",
+       "3708",
+       "3709",
+       "3710",
+       "3711",
+       "3712",
+       "3713",
+       "3714",
+       "3715",
+       "3716",
+       "3717",
+       "3718",
+       "3719",
+       "3720",
+       "3721",
+       "3722",
+       "3723",
+       "3724",
+       "3725",
+       "3726",
+       "3727",
+       "3728",
+       "3729",
+       "3730",
+       "3731",
+       "3732",
+       "3733",
+       "3734",
+       "3735",
+       "3736",
+       "3737",
+       "3738",
+       "3739",
+       "3740",
+       "3741",
+       "3742",
+       "3743",
+       "3744",
+       "3745",
+       "3746",
+       "3747",
+       "3748",
+       "3749",
+       "3750",
+       "3751",
+       "3752",
+       "3753",
+       "3754",
+       "3755",
+       "3756",
+       "3757",
+       "3758",
+       "3759",
+       "3760",
+       "3761",
+       "3762",
+       "3763",
+       "3764",
+       "3765",
+       "3766",
+       "3767",
+       "3768",
+       "3769",
+       "3770",
+       "3771",
+       "3772",
+       "3773",
+       "3774",
+       "3775",
+       "3776",
+       "3777",
+       "3778",
+       "3779",
+       "3780",
+       "3781",
+       "3782",
+       "3783",
+       "3784",
+       "3785",
+       "3786",
+       "3787",
+       "3788",
+       "3789",
+       "3790",
+       "3791",
+       "3792",
+       "3793",
+       "3794",
+       "3795",
+       "3796",
+       "3797",
+       "3798",
+       "3799",
+       "3800",
+       "3801",
+       "3802",
+       "3803",
+       "3804",
+       "3805",
+       "3806",
+       "3807",
+       "3808",
+       "3809",
+       "3810",
+       "3811",
+       "3812",
+       "3813",
+       "3814",
+       "3815",
+       "3816",
+       "3817",
+       "3818",
+       "3819",
+       "3820",
+       "3821",
+       "3822",
+       "3823",
+       "3824",
+       "3825",
+       "3826",
+       "3827",
+       "3828",
+       "3829",
+       "3830",
+       "3831",
+       "3832",
+       "3833",
+       "3834",
+       "3835",
+       "3836",
+       "3837",
+       "3838",
+       "3839",
+       "3840",
+       "3841",
+       "3842",
+       "3843",
+       "3844",
+       "3845",
+       "3846",
+       "3847",
+       "3848",
+       "3849",
+       "3850",
+       "3851",
+       "3852",
+       "3853",
+       "3854",
+       "3855",
+       "3856",
+       "3857",
+       "3858",
+       "3859",
+       "3860",
+       "3861",
+       "3862",
+       "3863",
+       "3864",
+       "3865",
+       "3866",
+       "3867",
+       "3868",
+       "3869",
+       "3870",
+       "3871",
+       "3872",
+       "3873",
+       "3874",
+       "3875",
+       "3876",
+       "3877",
+       "3878",
+       "3879",
+       "3880",
+       "3881",
+       "3882",
+       "3883",
+       "3884",
+       "3885",
+       "3886",
+       "3887",
+       "3888",
+       "3889",
+       "3890",
+       "3891",
+       "3892",
+       "3893",
+       "3894",
+       "3895",
+       "3896",
+       "3897",
+       "3898",
+       "3899",
+       "3900",
+       "3901",
+       "3902",
+       "3903",
+       "3904",
+       "3905",
+       "3906",
+       "3907",
+       "3908",
+       "3909",
+       "3910",
+       "3911",
+       "3912",
+       "3913",
+       "3914",
+       "3915",
+       "3916",
+       "3917",
+       "3918",
+       "3919",
+       "3920",
+       "3921",
+       "3922",
+       "3923",
+       "3924",
+       "3925",
+       "3926",
+       "3927",
+       "3928",
+       "3929",
+       "3930",
+       "3931",
+       "3932",
+       "3933",
+       "3934",
+       "3935",
+       "3936",
+       "3937",
+       "3938",
+       "3939",
+       "3940",
+       "3941",
+       "3942",
+       "3943",
+       "3944",
+       "3945",
+       "3946",
+       "3947",
+       "3948",
+       "3949",
+       "3950",
+       "3951",
+       "3952",
+       "3953",
+       "3954",
+       "3955",
+       "3956",
+       "3957",
+       "3958",
+       "3959",
+       "3960",
+       "3961",
+       "3962",
+       "3963",
+       "3964",
+       "3965",
+       "3966",
+       "3967",
+       "3968",
+       "3969",
+       "3970",
+       "3971",
+       "3972",
+       "3973",
+       "3974",
+       "3975",
+       "3976",
+       "3977",
+       "3978",
+       "3979",
+       "3980",
+       "3981",
+       "3982",
+       "3983",
+       "3984",
+       "3985",
+       "3986",
+       "3987",
+       "3988",
+       "3989",
+       "3990",
+       "3991",
+       "3992",
+       "3993",
+       "3994",
+       "3995",
+       "3996",
+       "3997",
+       "3998",
+       "3999",
+       "7011",
+       "5812",
+       "5814",
+       "5499"
+      ]
+     },
+     "label": "24 points per ₹200 on travel, hotels, dining and fast food",
+     "points": 24,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/anq-phi-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "5411",
+       "5499",
+       "5311",
+       "5300",
+       "5699",
+       "5651",
+       "5137",
+       "5691",
+       "5631",
+       "5655",
+       "5948",
+       "5611",
+       "5734",
+       "5735",
+       "5815",
+       "5816",
+       "5817",
+       "5818",
+       "5968",
+       "5994",
+       "7841",
+       "7993",
+       "7994",
+       "7999",
+       "7929",
+       "4899"
+      ]
+     },
+     "label": "24 points per ₹200 on groceries, supermarkets, apparel and entertainment",
+     "points": 24,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/anq-phi-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "4 points per ₹200 on other spends",
+     "points": 4,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/anq-phi-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "9752",
+    "6513",
+    "6540",
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "4900",
+    "6300",
+    "4784",
+    "8299",
+    "8211",
+    "8241",
+    "8220",
+    "8244",
+    "8249",
+    "5944",
+    "6538",
+    "8062",
+    "8099",
+    "8071",
+    "5047",
+    "6011",
+    "5094"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 3000,
+    "max_per_cycle_inr": 300,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/anq-phi-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "benefits": [
+    {
+     "id": "international-lounge",
+     "kind": "lounge",
+     "title": "3 international lounge visits a year",
+     "count": 3,
+     "period": "year",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/anq-phi-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/anq-phi-credit-card",
+    "verified_at": "2026-12-03"
+   },
+   "point_value_inr": {
+    "statement_credit": 0.1,
+    "vouchers": 0.1,
+    "travel": 0.25
+   },
+   "sources": [
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONT0D7487AE860E45A6A28CEF0199C9AC63/native/redemption_rules.pdf",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "id": "yes-byoc-cashback",
+   "bank": "YES Bank",
+   "name": "BYOC (Cashback perk)",
+   "networks": [],
+   "earn": [
+    {
+     "match": {
+      "default": true
+     },
+     "label": "1% back on all spends (max ₹1,000 a cycle)",
+     "rate_pct": 1,
+     "cap_id": "cycle",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/byoc-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "cycle",
+     "period": "statement_cycle",
+     "limit_inr": 1000,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/byoc-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513",
+    "6540",
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "9752",
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5966",
+    "5967",
+    "5968",
+    "5969",
+    "7311"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 3000,
+    "max_per_cycle_inr": 125,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/byoc-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "benefits": [
+    {
+     "id": "domestic-lounge",
+     "kind": "lounge",
+     "title": "1 domestic lounge visit a quarter",
+     "count": 1,
+     "period": "quarter",
+     "detail": "Primary cardholder.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/byoc-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/byoc-credit-card",
+    "verified_at": "2026-12-03"
+   }
+  },
+  {
+   "id": "yes-byoc-rewards",
+   "bank": "YES Bank",
+   "name": "BYOC (Rewards perk)",
+   "networks": [],
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "4900"
+      ]
+     },
+     "label": "8 points per ₹200 on utilities (max 600 points a cycle)",
+     "points": 8,
+     "per_inr": 200,
+     "cap_id": "utility",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/byoc-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "8 points per ₹200 spent",
+     "points": 8,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/byoc-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "utility",
+     "period": "statement_cycle",
+     "limit_points": 600,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/byoc-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513",
+    "6540",
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "9752",
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5966",
+    "5967",
+    "5968",
+    "5969",
+    "7311",
+    "6300",
+    "6381",
+    "8211",
+    "8220",
+    "8249",
+    "8299",
+    "8241",
+    "8244",
+    "7911",
+    "4112",
+    "4011",
+    "4784",
+    "4111",
+    "5094",
+    "5944"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 3000,
+    "max_per_cycle_inr": 125,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/byoc-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "benefits": [
+    {
+     "id": "domestic-lounge",
+     "kind": "lounge",
+     "title": "1 domestic lounge visit a quarter",
+     "count": 1,
+     "period": "quarter",
+     "detail": "Primary cardholder.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/byoc-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/byoc-credit-card",
+    "verified_at": "2026-12-03"
+   },
+   "point_value_inr": {
+    "statement_credit": 0.1,
+    "vouchers": 0.1,
+    "travel": 0.25
+   },
+   "sources": [
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONT0D7487AE860E45A6A28CEF0199C9AC63/native/redemption_rules.pdf",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "id": "yes-elite-plus",
+   "bank": "YES Bank",
+   "name": "ELITE+",
+   "networks": [],
+   "fee": {
+    "annual_inr": 999,
+    "joining_inr": 999,
+    "waiver_spend_inr": 200000,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/elite-plus-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "4900"
+      ]
+     },
+     "label": "4 points per ₹200 on utilities (Select category, max 300 points a cycle)",
+     "points": 4,
+     "per_inr": 200,
+     "cap_id": "utility",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/elite-plus-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "4899"
+      ]
+     },
+     "label": "4 points per ₹200 on cable, satellite and streaming (Select category)",
+     "points": 4,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/elite-plus-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "channels": [
+       "online"
+      ]
+     },
+     "label": "12 points per ₹200 online (max 12,000 points a cycle)",
+     "points": 12,
+     "per_inr": 200,
+     "cap_id": "online",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/elite-plus-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "6 points per ₹200 offline",
+     "points": 6,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/elite-plus-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "utility",
+     "period": "statement_cycle",
+     "limit_points": 300,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/elite-plus-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "online",
+     "period": "statement_cycle",
+     "limit_points": 12000,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/elite-plus-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513",
+    "6540",
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "9752",
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5966",
+    "5967",
+    "5968",
+    "5969",
+    "7311",
+    "6300",
+    "6381",
+    "8211",
+    "8220",
+    "8249",
+    "8299",
+    "8241",
+    "8244",
+    "7911",
+    "4112",
+    "4011",
+    "4784",
+    "4111",
+    "5094",
+    "5944"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "max_per_cycle_inr": 125,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/elite-plus-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "benefits": [
+    {
+     "id": "district-movies",
+     "kind": "movies",
+     "title": "25% off movie tickets on District",
+     "count": 1,
+     "period": "calendar_month",
+     "value_inr": 250,
+     "detail": "Discount capped at ₹250 a calendar month.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/elite-plus-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/elite-plus-credit-card",
+    "verified_at": "2026-12-03"
+   },
+   "point_value_inr": {
+    "statement_credit": 0.1,
+    "vouchers": 0.1,
+    "travel": 0.25
+   },
+   "sources": [
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONT0D7487AE860E45A6A28CEF0199C9AC63/native/redemption_rules.pdf",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "id": "yes-emi",
+   "bank": "YES Bank",
+   "name": "EMI Credit Card",
+   "networks": [],
+   "fee": {
+    "annual_inr": 499,
+    "joining_inr": 499,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/emi-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "default": true
+     },
+     "label": "1% back on payments not converted to EMI (max ₹500 a month)",
+     "rate_pct": 1,
+     "cap_id": "month",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/emi-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "month",
+     "period": "calendar_month",
+     "limit_inr": 500,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/emi-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 3000,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/emi-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "forex_markup_pct": 3.5,
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/emi-credit-card",
+    "verified_at": "2026-12-03"
+   }
+  },
+  {
+   "id": "yes-essence",
+   "bank": "YES Bank",
+   "name": "Essence",
+   "networks": [],
+   "fee": {
+    "annual_inr": 799,
+    "joining_inr": 799,
+    "waiver_spend_inr": 100000,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/essence-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "5691",
+       "5651",
+       "5399",
+       "5699",
+       "5621",
+       "5631",
+       "5641",
+       "5611",
+       "5655",
+       "5661",
+       "5681",
+       "5697",
+       "5698",
+       "5977",
+       "4722",
+       "3020",
+       "4511",
+       "4582",
+       "4131",
+       "7011",
+       "4112",
+       "5812",
+       "5813",
+       "5814",
+       "5411"
+      ],
+      "channels": [
+       "online"
+      ]
+     },
+     "label": "12 points per ₹200 online on fashion, beauty, travel, dining and grocery (max 9,000 points a cycle)",
+     "points": 12,
+     "per_inr": 200,
+     "cap_id": "online",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/essence-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "channels": [
+       "online"
+      ]
+     },
+     "label": "8 points per ₹200 on other online shopping",
+     "points": 8,
+     "per_inr": 200,
+     "cap_id": "online",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/essence-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "4 points per ₹200 offline",
+     "points": 4,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/essence-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "online",
+     "period": "statement_cycle",
+     "limit_points": 9000,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/essence-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513",
+    "6540",
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "9752",
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5966",
+    "5967",
+    "5968",
+    "5969",
+    "7311",
+    "6300",
+    "8211",
+    "8220",
+    "8249",
+    "8299",
+    "8241",
+    "8244",
+    "7911"
+   ],
+   "milestones": [
+    {
+     "id": "annual-1l",
+     "spend_inr": 100000,
+     "period": "year",
+     "value_inr": null,
+     "label": "10,000 bonus points on ₹1,00,000 annual spend",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/essence-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "benefits": [
+    {
+     "id": "district-bogo",
+     "kind": "movies",
+     "title": "Buy 1 Get 1 on District movie tickets",
+     "count": 1,
+     "period": "calendar_month",
+     "value_inr": 250,
+     "detail": "Up to ₹250 off the second ticket, once a calendar month.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/essence-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "birthday-myntra",
+     "kind": "other",
+     "title": "₹1,000 Myntra voucher and a health checkup on your birthday",
+     "count": 1,
+     "period": "year",
+     "value_inr": 1000,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/essence-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/essence-credit-card",
+    "verified_at": "2026-12-03"
+   },
+   "point_value_inr": {
+    "statement_credit": 0.1,
+    "vouchers": 0.1,
+    "travel": 0.25
+   },
+   "sources": [
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONT0D7487AE860E45A6A28CEF0199C9AC63/native/redemption_rules.pdf",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "id": "yes-finbooster",
+   "bank": "YES Bank",
+   "name": "FinBooster (BankBazaar)",
+   "networks": [],
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "5262",
+       "5499",
+       "5814"
+      ],
+      "channels": [
+       "online"
+      ]
+     },
+     "label": "10 points per ₹200 on online dining",
+     "points": 10,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/finbooster-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "5411",
+       "5812",
+       "5699",
+       "5964"
+      ],
+      "channels": [
+       "online"
+      ]
+     },
+     "label": "6 points per ₹200 on online grocery and apparel",
+     "points": 6,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/finbooster-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "2 points per ₹200 on other spends",
+     "points": 2,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/finbooster-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513",
+    "6540",
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "9752",
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5966",
+    "5967",
+    "5968",
+    "5969",
+    "7311",
+    "4900",
+    "6300",
+    "6381",
+    "8211",
+    "8220",
+    "8249",
+    "8299",
+    "8241",
+    "8244",
+    "7911",
+    "4112",
+    "4011",
+    "4784",
+    "4111",
+    "5094",
+    "5944"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 3000,
+    "max_per_cycle_inr": 100,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/finbooster-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/finbooster-card",
+    "verified_at": "2026-12-03"
+   },
+   "point_value_inr": {
+    "statement_credit": 0.1,
+    "vouchers": 0.1,
+    "travel": 0.25
+   },
+   "sources": [
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONT0D7487AE860E45A6A28CEF0199C9AC63/native/redemption_rules.pdf",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "id": "yes-first-preferred",
+   "bank": "YES Bank",
+   "name": "YES FIRST Preferred",
+   "networks": [],
+   "fee": {
+    "annual_inr": 999,
+    "joining_inr": 999,
+    "waiver_spend_inr": 250000,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-first/cards/credit-card/yes-first-preferred-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "channels": [
+       "online"
+      ]
+     },
+     "label": "40 points per ₹200 online (max 1 lakh points a cycle)",
+     "points": 40,
+     "per_inr": 200,
+     "cap_id": "online",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-first/cards/credit-card/yes-first-preferred-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "16 points per ₹200 on other spends",
+     "points": 16,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-first/cards/credit-card/yes-first-preferred-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "online",
+     "period": "statement_cycle",
+     "limit_points": 100000,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-first/cards/credit-card/yes-first-preferred-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513",
+    "6540",
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "9752",
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5966",
+    "5967",
+    "5968",
+    "5969",
+    "7311",
+    "6300",
+    "6381",
+    "8211",
+    "8220",
+    "8249",
+    "8299",
+    "8241",
+    "8244",
+    "7911",
+    "4112",
+    "4011",
+    "4784",
+    "4111",
+    "5094",
+    "5944",
+    "4900",
+    "4814",
+    "0825",
+    "1520",
+    "4899",
+    "1799",
+    "1731",
+    "5261",
+    "7349",
+    "0822",
+    "0820",
+    "1761",
+    "1771",
+    "1740",
+    "1750",
+    "0821",
+    "0824",
+    "0780",
+    "1711",
+    "7211",
+    "8999",
+    "4816"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 5000,
+    "max_per_cycle_inr": 750,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-first/cards/credit-card/yes-first-preferred-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "benefits": [
+    {
+     "id": "international-lounge",
+     "kind": "lounge",
+     "title": "4 international lounge visits a year",
+     "count": 4,
+     "period": "year",
+     "detail": "Per calendar year (Priority Pass).",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-first/cards/credit-card/yes-first-preferred-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "domestic-lounge",
+     "kind": "lounge",
+     "title": "Unlimited domestic lounge visits",
+     "unlock_spend_inr": 100000,
+     "detail": "Primary and add-on; plus 2 guest visits per calendar quarter. Needs ₹1 lakh spend in the previous calendar quarter.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-first/cards/credit-card/yes-first-preferred-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "golf-lesson",
+     "kind": "golf",
+     "title": "1 golf lesson every calendar month",
+     "count": 1,
+     "period": "calendar_month",
+     "detail": "Plus 4 additional sessions with green fee waiver, at select courses in India.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-first/cards/credit-card/yes-first-preferred-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "district-bogo",
+     "kind": "movies",
+     "title": "Buy 1 Get 1 on District movie tickets, twice a month",
+     "count": 2,
+     "period": "calendar_month",
+     "value_inr": 500,
+     "detail": "Up to ₹500.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-first/cards/credit-card/yes-first-preferred-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "forex_markup_pct": 1,
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-first/cards/credit-card/yes-first-preferred-credit-card",
+    "verified_at": "2026-12-03"
+   },
+   "point_value_inr": {
+    "statement_credit": 0.1,
+    "vouchers": 0.1,
+    "travel": 0.25
+   },
+   "sources": [
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONT0D7487AE860E45A6A28CEF0199C9AC63/native/redemption_rules.pdf",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "id": "yes-freo",
+   "bank": "YES Bank",
+   "name": "FREO (closed to new applicants)",
+   "networks": [
+    "mastercard"
+   ],
+   "fee": {
+    "annual_inr": 399,
+    "joining_inr": 399,
+    "waiver_spend_inr": 100000,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/freo-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "default": true
+     },
+     "label": "1% back on all spends, no cap",
+     "rate_pct": 1,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/freo-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 400,
+    "max_txn_inr": 5000,
+    "max_per_cycle_inr": 125,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/freo-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "forex_markup_pct": 3.4,
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/freo-credit-card",
+    "verified_at": "2026-12-03"
+   }
   },
   {
    "id": "yes-kiwi",
@@ -8595,6 +12634,2091 @@
     {
      "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONT07A77C257C7A4BDD85DB97E51D2B5B8F/native/yesbank_key_fact_statement.pdf",
      "verified_at": "2026-12-01"
+    }
+   ]
+  },
+  {
+   "id": "yes-marquee",
+   "bank": "YES Bank",
+   "name": "MARQUÉE",
+   "networks": [
+    "visa"
+   ],
+   "fee": {
+    "annual_inr": 4999,
+    "joining_inr": 9999,
+    "waiver_spend_inr": 1000000,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/marquee-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "4900"
+      ]
+     },
+     "label": "10 points per ₹200 on utilities (Select category, max 1250 points a cycle)",
+     "points": 10,
+     "per_inr": 200,
+     "cap_id": "utility",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/marquee-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "4899"
+      ]
+     },
+     "label": "10 points per ₹200 on cable, satellite and streaming (Select category)",
+     "points": 10,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/marquee-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "channels": [
+       "online"
+      ]
+     },
+     "label": "36 points per ₹200 online (max 100,000 points a cycle)",
+     "points": 36,
+     "per_inr": 200,
+     "cap_id": "online",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/marquee-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "18 points per ₹200 offline",
+     "points": 18,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/marquee-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "utility",
+     "period": "statement_cycle",
+     "limit_points": 1250,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/marquee-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "online",
+     "period": "statement_cycle",
+     "limit_points": 100000,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/marquee-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513",
+    "6540",
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "9752",
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5966",
+    "5967",
+    "5968",
+    "5969",
+    "7311",
+    "6300",
+    "6381",
+    "8211",
+    "8220",
+    "8249",
+    "8299",
+    "8241",
+    "8244",
+    "7911",
+    "4112",
+    "4011",
+    "4784",
+    "4111"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 5000,
+    "max_per_cycle_inr": 1000,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/marquee-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "benefits": [
+    {
+     "id": "domestic-lounge",
+     "kind": "lounge",
+     "title": "6 domestic lounge visits a quarter",
+     "count": 6,
+     "period": "quarter",
+     "detail": "Per calendar quarter, primary and add-on cardholders; plus 2 guest visits a quarter. Subject to a spend threshold (in the lounge T&C PDF).",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/marquee-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "international-lounge",
+     "kind": "lounge",
+     "title": "Unlimited international lounge access",
+     "detail": "Priority Pass; primary and add-on cardholders. Refundable $1 authorisation at entry.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/marquee-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "golf-lesson",
+     "kind": "golf",
+     "title": "1 golf lesson every calendar month",
+     "count": 1,
+     "period": "calendar_month",
+     "detail": "At select golf courses in India. Also 4 green fee waivers (period not stated on the page).",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/marquee-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "bms-bogo",
+     "kind": "movies",
+     "title": "Buy 1 Get 1 on BookMyShow movie tickets",
+     "count": 3,
+     "period": "calendar_month",
+     "value_inr": 800,
+     "detail": "Up to 3 tickets a calendar month; discount capped at ₹800 per ticket.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/marquee-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "purchase-protection",
+     "kind": "insurance",
+     "title": "Purchase protection up to ₹50,000",
+     "value_inr": 50000,
+     "detail": "Accidental damage cover for 6 months on mobiles and electronics bought online.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/marquee-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "renewal-points",
+     "kind": "other",
+     "title": "20,000 bonus points on paying the renewal fee",
+     "count": 1,
+     "period": "fee_year",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/marquee-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "etprime",
+     "kind": "other",
+     "title": "ETPrime voucher worth ₹4,500 on joining fee payment",
+     "value_inr": 4500,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/marquee-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "forex_markup_pct": 1,
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/marquee-credit-card",
+    "verified_at": "2026-12-03"
+   },
+   "point_value_inr": {
+    "statement_credit": 0.1,
+    "vouchers": 0.15,
+    "travel": 0.25
+   },
+   "sources": [
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONT0D7487AE860E45A6A28CEF0199C9AC63/native/redemption_rules.pdf",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "id": "yes-max",
+   "bank": "YES Bank",
+   "name": "Max",
+   "networks": [],
+   "earn": [
+    {
+     "match": {
+      "default": true,
+      "channels": [
+       "in_store",
+       "online"
+      ]
+     },
+     "label": "5% back as cashback points on eligible POS and online payments",
+     "rate_pct": 5,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/max-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513",
+    "7349",
+    "6540",
+    "6541",
+    "7800",
+    "7801",
+    "7802",
+    "7995",
+    "9211",
+    "9222",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "6211",
+    "8211",
+    "8220",
+    "8241",
+    "8244",
+    "8249",
+    "8299",
+    "4900",
+    "4814",
+    "4816",
+    "4899",
+    "5960",
+    "6300",
+    "6381",
+    "4011",
+    "4111",
+    "4112",
+    "4784",
+    "7311",
+    "6010",
+    "6011",
+    "6012",
+    "6051",
+    "7322",
+    "4829",
+    "0820",
+    "0821",
+    "0822",
+    "0823",
+    "0824",
+    "0825",
+    "0763",
+    "0780",
+    "5261",
+    "1520",
+    "1711",
+    "1731",
+    "1740",
+    "1750",
+    "1761",
+    "1771",
+    "1799",
+    "5541",
+    "5542"
+   ],
+   "forex_markup_pct": 3.5,
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/max-credit-card",
+    "verified_at": "2026-12-03"
+   }
+  },
+  {
+   "id": "yes-paisabazaar-paisasave-rupay",
+   "bank": "YES Bank",
+   "name": "Paisabazaar PaisaSave RuPay (virtual)",
+   "networks": [
+    "rupay"
+   ],
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "5812",
+       "5813",
+       "5814",
+       "4511",
+       "4582",
+       "4722",
+       "7011",
+       "3501",
+       "3509",
+       "3513",
+       "3520",
+       "3530",
+       "3543",
+       "3553",
+       "3583",
+       "3637",
+       "3640",
+       "3642",
+       "3649",
+       "3657",
+       "3659",
+       "3690",
+       "3812",
+       "3020"
+      ],
+      "channels": [
+       "in_store",
+       "online"
+      ]
+     },
+     "label": "6% back (12 points per ₹200) on dining and travel, not on UPI (max 3,000 points a cycle)",
+     "points": 12,
+     "per_inr": 200,
+     "cap_id": "accelerated",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/paisabazaar-rupay-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "channels": [
+       "upi"
+      ]
+     },
+     "label": "1% back (2 points per ₹200) on UPI payments above ₹2,000",
+     "points": 2,
+     "per_inr": 200,
+     "min_txn_inr": 2000,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/paisabazaar-rupay-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true,
+      "channels": [
+       "in_store",
+       "online"
+      ]
+     },
+     "label": "1% back (2 points per ₹200) on other card spends",
+     "points": 2,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/paisabazaar-rupay-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "accelerated",
+     "period": "statement_cycle",
+     "limit_points": 3000,
+     "over_cap": "base",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/paisabazaar-rupay-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513",
+    "4900",
+    "8299",
+    "8211",
+    "8220",
+    "8241",
+    "6300",
+    "5094",
+    "5944",
+    "6538",
+    "9399",
+    "9311",
+    "8062",
+    "5912",
+    "4812",
+    "4784",
+    "4112",
+    "7538",
+    "5511",
+    "5521",
+    "5571",
+    "5533",
+    "5013",
+    "4814",
+    "8249",
+    "8099",
+    "8071",
+    "8050",
+    "5960",
+    "5965",
+    "7299",
+    "7311",
+    "7392",
+    "7399",
+    "8931",
+    "8999",
+    "8011",
+    "5172",
+    "5541",
+    "5542",
+    "5983"
+   ],
+   "point_value_inr": {
+    "statement_credit": 1
+   },
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/paisabazaar-rupay-credit-card",
+    "verified_at": "2026-12-03"
+   }
+  },
+  {
+   "id": "yes-paisabazaar-paisasave",
+   "bank": "YES Bank",
+   "name": "Paisabazaar PaisaSave",
+   "networks": [],
+   "fee": {
+    "annual_inr": 499,
+    "waiver_spend_inr": 120000,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/paisabazaar-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "5812",
+       "5813",
+       "5814",
+       "4511",
+       "4582",
+       "4722",
+       "7011",
+       "3501",
+       "3509",
+       "3513",
+       "3520",
+       "3530",
+       "3543",
+       "3553",
+       "3583",
+       "3637",
+       "3640",
+       "3642",
+       "3649",
+       "3657",
+       "3659",
+       "3690",
+       "3812",
+       "3020"
+      ]
+     },
+     "label": "6% back (12 points per ₹200) on dining and travel (max 3,000 points a cycle)",
+     "points": 12,
+     "per_inr": 200,
+     "cap_id": "accelerated",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/paisabazaar-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "1% back (2 points per ₹200) on other spends",
+     "points": 2,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/paisabazaar-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "accelerated",
+     "period": "statement_cycle",
+     "limit_points": 3000,
+     "over_cap": "base",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/paisabazaar-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513",
+    "4900",
+    "8299",
+    "8211",
+    "8220",
+    "8241",
+    "6300",
+    "5094",
+    "5944",
+    "6538",
+    "9399",
+    "9311",
+    "8062",
+    "5912",
+    "4812",
+    "4784",
+    "4112",
+    "7538",
+    "5511",
+    "5521",
+    "5571",
+    "5533",
+    "5013",
+    "4814",
+    "8249",
+    "8099",
+    "8071",
+    "8050",
+    "5960",
+    "5965",
+    "7299",
+    "7311",
+    "7392",
+    "7399",
+    "8931",
+    "8999",
+    "8011",
+    "5172",
+    "5541",
+    "5542",
+    "5983"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/paisabazaar-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "point_value_inr": {
+    "statement_credit": 1
+   },
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/paisabazaar-credit-card",
+    "verified_at": "2026-12-03"
+   }
+  },
+  {
+   "id": "yes-private",
+   "bank": "YES Bank",
+   "name": "YES Private",
+   "networks": [],
+   "fee": {
+    "annual_inr": 10000,
+    "joining_inr": 50000,
+    "waiver_spend_inr": 2500000,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-private-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "international": true
+     },
+     "label": "40 points per ₹200 on international spends",
+     "points": 40,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-private-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "20 points per ₹200 on domestic spends",
+     "points": 20,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-private-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "benefits": [
+    {
+     "id": "oberoi-vouchers",
+     "kind": "other",
+     "title": "Oberoi e-gift vouchers worth ₹9,000",
+     "value_inr": 9000,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-private-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "forex_markup_pct": 0.5,
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-private-credit-card",
+    "verified_at": "2026-12-03"
+   },
+   "point_value_inr": {
+    "statement_credit": 0.1,
+    "vouchers": 0.15,
+    "travel": 0.25
+   },
+   "sources": [
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONT0D7487AE860E45A6A28CEF0199C9AC63/native/redemption_rules.pdf",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "id": "yes-prosperity-cashback-plus",
+   "bank": "YES Bank",
+   "name": "Prosperity Cashback Plus (discontinued)",
+   "networks": [],
+   "fee": {
+    "annual_inr": 1499,
+    "joining_inr": 1499,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-prosperity-cashback-plus-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "5300",
+       "5310",
+       "5311",
+       "5331",
+       "5399",
+       "5411",
+       "5422",
+       "5441",
+       "5451",
+       "5462",
+       "5499",
+       "5815",
+       "7820",
+       "7832",
+       "7841",
+       "7922"
+      ]
+     },
+     "label": "5% back on movies and grocery, on payments over ₹500 (max ₹100 a cycle)",
+     "rate_pct": 5,
+     "cap_id": "movie-grocery",
+     "min_txn_inr": 500,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-prosperity-cashback-plus-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "4900"
+      ]
+     },
+     "label": "0.75% back on utility bills (max ₹750 a cycle)",
+     "rate_pct": 0.75,
+     "cap_id": "utility",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-prosperity-cashback-plus-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "0.75% back on other spends",
+     "rate_pct": 0.75,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-prosperity-cashback-plus-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "movie-grocery",
+     "period": "statement_cycle",
+     "limit_inr": 100,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-prosperity-cashback-plus-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "utility",
+     "period": "statement_cycle",
+     "limit_inr": 750,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-prosperity-cashback-plus-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513",
+    "6540",
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "9752",
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5966",
+    "5967",
+    "5968",
+    "5969",
+    "7311"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 3000,
+    "max_per_cycle_inr": 100,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-prosperity-cashback-plus-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "forex_markup_pct": 3.5,
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-prosperity-cashback-plus-credit-card",
+    "verified_at": "2026-12-03"
+   }
+  },
+  {
+   "id": "yes-prosperity-cashback",
+   "bank": "YES Bank",
+   "name": "Prosperity Cashback (discontinued)",
+   "networks": [],
+   "fee": {
+    "annual_inr": 999,
+    "joining_inr": 999,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-prosperity-cashback-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "5300",
+       "5310",
+       "5311",
+       "5331",
+       "5399",
+       "5411",
+       "5422",
+       "5441",
+       "5451",
+       "5462",
+       "5499",
+       "5815",
+       "7820",
+       "7832",
+       "7841",
+       "7922"
+      ]
+     },
+     "label": "5% back on movies and grocery, on payments over ₹500 (max ₹100 a cycle)",
+     "rate_pct": 5,
+     "cap_id": "movie-grocery",
+     "min_txn_inr": 500,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-prosperity-cashback-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "4900"
+      ]
+     },
+     "label": "0.5% back on utility bills (max ₹750 a cycle)",
+     "rate_pct": 0.5,
+     "cap_id": "utility",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-prosperity-cashback-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "0.5% back on other spends",
+     "rate_pct": 0.5,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-prosperity-cashback-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "movie-grocery",
+     "period": "statement_cycle",
+     "limit_inr": 100,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-prosperity-cashback-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "utility",
+     "period": "statement_cycle",
+     "limit_inr": 750,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-prosperity-cashback-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513",
+    "6540",
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "9752",
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5966",
+    "5967",
+    "5968",
+    "5969",
+    "7311"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 3000,
+    "max_per_cycle_inr": 100,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-prosperity-cashback-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "forex_markup_pct": 3.5,
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-prosperity-cashback-credit-card",
+    "verified_at": "2026-12-03"
+   }
+  },
+  {
+   "id": "yes-reserv",
+   "bank": "YES Bank",
+   "name": "RESERV",
+   "networks": [],
+   "fee": {
+    "annual_inr": 2499,
+    "joining_inr": 2499,
+    "waiver_spend_inr": 300000,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/cards/credit-card/reserv-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "4900"
+      ]
+     },
+     "label": "6 points per ₹200 on utilities (Select category, max 750 points a cycle)",
+     "points": 6,
+     "per_inr": 200,
+     "cap_id": "utility",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/cards/credit-card/reserv-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "4899"
+      ]
+     },
+     "label": "6 points per ₹200 on cable, satellite and streaming (Select category)",
+     "points": 6,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/cards/credit-card/reserv-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "channels": [
+       "online"
+      ]
+     },
+     "label": "24 points per ₹200 online (max 36,000 points a cycle)",
+     "points": 24,
+     "per_inr": 200,
+     "cap_id": "online",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/cards/credit-card/reserv-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "12 points per ₹200 offline",
+     "points": 12,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/cards/credit-card/reserv-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "utility",
+     "period": "statement_cycle",
+     "limit_points": 750,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/cards/credit-card/reserv-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "online",
+     "period": "statement_cycle",
+     "limit_points": 36000,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/cards/credit-card/reserv-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513",
+    "6540",
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "9752",
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5966",
+    "5967",
+    "5968",
+    "5969",
+    "7311",
+    "6300",
+    "6381",
+    "8211",
+    "8220",
+    "8249",
+    "8299",
+    "8241",
+    "8244",
+    "7911",
+    "4112",
+    "4011",
+    "4784",
+    "4111"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 4000,
+    "max_per_cycle_inr": 500,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/cards/credit-card/reserv-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "benefits": [
+    {
+     "id": "domestic-lounge",
+     "kind": "lounge",
+     "title": "3 domestic lounge visits a quarter",
+     "count": 3,
+     "period": "quarter",
+     "detail": "Primary and add-on combined. Subject to a spend threshold (in the lounge T&C PDF).",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/cards/credit-card/reserv-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "international-lounge",
+     "kind": "lounge",
+     "title": "International lounge access",
+     "detail": "Priority Pass (LoungeKey for RuPay variant). Visit count not stated on the page.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/cards/credit-card/reserv-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "golf-green-fee",
+     "kind": "golf",
+     "title": "4 golf green fee waivers a year",
+     "count": 4,
+     "period": "year",
+     "detail": "Plus 1 golf lesson a year, at select courses in India.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/cards/credit-card/reserv-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "golf-lesson",
+     "kind": "golf",
+     "title": "1 golf lesson a year",
+     "count": 1,
+     "period": "year",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/cards/credit-card/reserv-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "purchase-protection",
+     "kind": "insurance",
+     "title": "Purchase protection up to ₹50,000",
+     "value_inr": 50000,
+     "detail": "Accidental damage cover for 6 months on mobiles and electronics bought online.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/cards/credit-card/reserv-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "bms-discount",
+     "kind": "movies",
+     "title": "25% off on BookMyShow",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/cards/credit-card/reserv-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "renewal-points",
+     "kind": "other",
+     "title": "8,000 bonus points when the renewal fee is charged",
+     "count": 1,
+     "period": "fee_year",
+     "detail": "From the 2nd year.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/cards/credit-card/reserv-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "forex_markup_pct": 2,
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/cards/credit-card/reserv-credit-card",
+    "verified_at": "2026-12-03"
+   },
+   "point_value_inr": {
+    "statement_credit": 0.1,
+    "vouchers": 0.1,
+    "travel": 0.25
+   },
+   "sources": [
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONT0D7487AE860E45A6A28CEF0199C9AC63/native/redemption_rules.pdf",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "id": "yes-rupay",
+   "bank": "YES Bank",
+   "name": "RuPay Credit Card (virtual)",
+   "networks": [
+    "rupay"
+   ],
+   "earn": [
+    {
+     "match": {
+      "channels": [
+       "upi"
+      ]
+     },
+     "label": "4 points per ₹200 on UPI payments above ₹2,000 (max 5,000 points a month)",
+     "points": 4,
+     "per_inr": 200,
+     "cap_id": "upi",
+     "min_txn_inr": 2000,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/rupay-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true,
+      "channels": [
+       "online"
+      ]
+     },
+     "label": "2 points per ₹200 on online spends",
+     "points": 2,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/rupay-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "upi",
+     "period": "calendar_month",
+     "limit_points": 5000,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/rupay-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5966",
+    "5967",
+    "5968",
+    "5969",
+    "7311",
+    "6513",
+    "6540",
+    "5542",
+    "5983",
+    "5172",
+    "5541",
+    "6011",
+    "6300",
+    "6381",
+    "8211",
+    "8220",
+    "8249",
+    "8299",
+    "8241",
+    "8244",
+    "7911",
+    "4112",
+    "4011",
+    "4784",
+    "4111",
+    "5094",
+    "5944"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 3000,
+    "max_per_cycle_inr": 125,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/rupay-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/rupay-credit-card",
+    "verified_at": "2026-12-03"
+   },
+   "point_value_inr": {
+    "statement_credit": 0.1,
+    "vouchers": 0.1,
+    "travel": 0.25
+   },
+   "sources": [
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONT0D7487AE860E45A6A28CEF0199C9AC63/native/redemption_rules.pdf",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "id": "yes-select",
+   "bank": "YES Bank",
+   "name": "SELECT",
+   "networks": [],
+   "fee": {
+    "annual_inr": 599,
+    "joining_inr": 599,
+    "waiver_spend_inr": 100000,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/select-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "4900"
+      ]
+     },
+     "label": "2 points per ₹200 on utilities (Select category, max 150 points a cycle)",
+     "points": 2,
+     "per_inr": 200,
+     "cap_id": "utility",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/select-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "4899"
+      ]
+     },
+     "label": "2 points per ₹200 on cable, satellite and streaming (Select category)",
+     "points": 2,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/select-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "channels": [
+       "online"
+      ]
+     },
+     "label": "8 points per ₹200 online (max 5,000 points a cycle)",
+     "points": 8,
+     "per_inr": 200,
+     "cap_id": "online",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/select-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "4 points per ₹200 offline",
+     "points": 4,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/select-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "utility",
+     "period": "statement_cycle",
+     "limit_points": 150,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/select-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "online",
+     "period": "statement_cycle",
+     "limit_points": 5000,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/select-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513",
+    "6540",
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "9752",
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5966",
+    "5967",
+    "5968",
+    "5969",
+    "7311",
+    "6300",
+    "6381",
+    "8211",
+    "8220",
+    "8249",
+    "8299",
+    "8241",
+    "8244",
+    "7911",
+    "4112",
+    "4011",
+    "4784",
+    "4111",
+    "5094",
+    "5944"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 3000,
+    "max_per_cycle_inr": 125,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/select-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "benefits": [
+    {
+     "id": "domestic-lounge",
+     "kind": "lounge",
+     "title": "1 domestic lounge visit a quarter",
+     "count": 1,
+     "period": "quarter",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/select-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "international-lounge-delay",
+     "kind": "lounge",
+     "title": "1 international lounge visit a quarter if your flight is delayed",
+     "count": 1,
+     "period": "quarter",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/select-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "golf-green-fee",
+     "kind": "golf",
+     "title": "4 golf green fee waivers a year",
+     "count": 4,
+     "period": "year",
+     "detail": "Per calendar year. Not on SELECT cards issued against FD.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/select-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "golf-lesson",
+     "kind": "golf",
+     "title": "1 golf lesson every calendar month",
+     "count": 1,
+     "period": "calendar_month",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/select-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "district-bogo",
+     "kind": "movies",
+     "title": "Buy 1 Get 1 on District movie tickets",
+     "count": 1,
+     "period": "calendar_month",
+     "value_inr": 150,
+     "detail": "Up to ₹150 off the second ticket, once a calendar month.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/select-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "purchase-protection",
+     "kind": "insurance",
+     "title": "Purchase protection up to ₹50,000",
+     "value_inr": 50000,
+     "detail": "Accidental damage cover for 6 months on mobiles and electronics bought online.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/select-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "coffee-bogo",
+     "kind": "dining",
+     "title": "Buy 1 Get 1 on coffee at mall outlets",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/select-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "forex_markup_pct": 3.5,
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/select-credit-card",
+    "verified_at": "2026-12-03"
+   },
+   "point_value_inr": {
+    "statement_credit": 0.1,
+    "vouchers": 0.1,
+    "travel": 0.25
+   },
+   "sources": [
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONT0D7487AE860E45A6A28CEF0199C9AC63/native/redemption_rules.pdf",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "id": "yes-uni-rupay",
+   "bank": "YES Bank",
+   "name": "Uni RuPay (virtual)",
+   "networks": [
+    "rupay"
+   ],
+   "earn": [
+    {
+     "match": {
+      "default": true,
+      "international": false
+     },
+     "label": "1% back as Uni coins on domestic spends",
+     "rate_pct": 1,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/uni-rupay-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "5542",
+    "5983",
+    "5172",
+    "5540",
+    "6540",
+    "6513",
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "8211",
+    "8220",
+    "8249",
+    "8299",
+    "8241",
+    "8244",
+    "4900",
+    "4812",
+    "4814",
+    "4815",
+    "4816",
+    "4821",
+    "4829",
+    "4899",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5966",
+    "5967",
+    "5968",
+    "5969",
+    "7311"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "max_txn_inr": 7500,
+    "max_per_cycle_inr": 500,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/uni-rupay-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/uni-rupay-credit-card",
+    "verified_at": "2026-12-03"
+   }
+  },
+  {
+   "id": "yes-uni",
+   "bank": "YES Bank",
+   "name": "Uni",
+   "networks": [
+    "mastercard"
+   ],
+   "fee": {
+    "annual_inr": 499,
+    "waiver_spend_inr": 50000,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/uni-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "default": true,
+      "international": false
+     },
+     "label": "1% back as Uni coins on domestic spends",
+     "rate_pct": 1,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/uni-credit-card",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "5542",
+    "5983",
+    "5172",
+    "5540",
+    "6540",
+    "6513",
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "8211",
+    "8220",
+    "8249",
+    "8299",
+    "8241",
+    "8244",
+    "4900",
+    "4812",
+    "4814",
+    "4815",
+    "4816",
+    "4821",
+    "4829",
+    "4899",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5966",
+    "5967",
+    "5968",
+    "5969",
+    "7311"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "max_txn_inr": 7500,
+    "max_per_cycle_inr": 500,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/uni-credit-card",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "forex_markup_pct": 0,
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/uni-credit-card",
+    "verified_at": "2026-12-03"
+   }
+  },
+  {
+   "id": "yes-wellness-plus",
+   "bank": "YES Bank",
+   "name": "Wellness Plus",
+   "networks": [],
+   "fee": {
+    "annual_inr": 1499,
+    "joining_inr": 1499,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-plus-cards",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "5912"
+      ]
+     },
+     "label": "30 points per ₹200 at chemists and pharmacies",
+     "points": 30,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-plus-cards",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "4900"
+      ]
+     },
+     "label": "6 points per ₹200 on utilities (max 300 points a cycle)",
+     "points": 6,
+     "per_inr": 200,
+     "cap_id": "utility",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-plus-cards",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "6 points per ₹200 on other spends",
+     "points": 6,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-plus-cards",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "utility",
+     "period": "statement_cycle",
+     "limit_points": 300,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-plus-cards",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513",
+    "6540",
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "9752",
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5966",
+    "5967",
+    "5968",
+    "5969",
+    "7311",
+    "6300",
+    "6381",
+    "8211",
+    "8220",
+    "8249",
+    "8299",
+    "8241",
+    "8244",
+    "7911",
+    "4112",
+    "4011",
+    "4784",
+    "4111",
+    "5094",
+    "5944"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 3000,
+    "max_per_cycle_inr": 250,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-plus-cards",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "benefits": [
+    {
+     "id": "health-checkup",
+     "kind": "other",
+     "title": "Annual preventive health check-up",
+     "count": 1,
+     "period": "year",
+     "detail": "31 parameters, plus annual eye and dental check-up, via the Activ Health app.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-plus-cards",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "domestic-lounge",
+     "kind": "lounge",
+     "title": "2 domestic lounge visits a quarter",
+     "count": 2,
+     "period": "quarter",
+     "detail": "Primary cardholder.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-plus-cards",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "fitness",
+     "kind": "other",
+     "title": "12 fitness sessions a month",
+     "count": 12,
+     "period": "calendar_month",
+     "detail": "Gym, yoga, Zumba etc. via the Activ Health app.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-plus-cards",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-plus-cards",
+    "verified_at": "2026-12-03"
+   },
+   "point_value_inr": {
+    "statement_credit": 0.1,
+    "vouchers": 0.1,
+    "travel": 0.25
+   },
+   "sources": [
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONT0D7487AE860E45A6A28CEF0199C9AC63/native/redemption_rules.pdf",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "id": "yes-wellness",
+   "bank": "YES Bank",
+   "name": "Wellness",
+   "networks": [],
+   "fee": {
+    "annual_inr": 499,
+    "joining_inr": 499,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-cards",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "5912"
+      ]
+     },
+     "label": "20 points per ₹200 at chemists and pharmacies",
+     "points": 20,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-cards",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "4900"
+      ]
+     },
+     "label": "4 points per ₹200 on utilities (max 300 points a cycle)",
+     "points": 4,
+     "per_inr": 200,
+     "cap_id": "utility",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-cards",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "4 points per ₹200 on other spends",
+     "points": 4,
+     "per_inr": 200,
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-cards",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "utility",
+     "period": "statement_cycle",
+     "limit_points": 300,
+     "over_cap": "none",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-cards",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6513",
+    "6540",
+    "5172",
+    "5541",
+    "5542",
+    "5983",
+    "9752",
+    "9034",
+    "9211",
+    "9222",
+    "9223",
+    "9311",
+    "9399",
+    "9402",
+    "9405",
+    "9700",
+    "9701",
+    "9702",
+    "9751",
+    "9754",
+    "9950",
+    "5960",
+    "5962",
+    "5964",
+    "5965",
+    "5966",
+    "5967",
+    "5968",
+    "5969",
+    "7311",
+    "6300",
+    "6381",
+    "8211",
+    "8220",
+    "8249",
+    "8299",
+    "8241",
+    "8244",
+    "7911",
+    "4112",
+    "4011",
+    "4784",
+    "4111",
+    "5094",
+    "5944"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 500,
+    "max_txn_inr": 3000,
+    "max_per_cycle_inr": 125,
+    "source": {
+     "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-cards",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "benefits": [
+    {
+     "id": "health-checkup",
+     "kind": "other",
+     "title": "Annual preventive health check-up",
+     "count": 1,
+     "period": "year",
+     "detail": "25 parameters, plus annual eye and dental check-up, via the Activ Health app.",
+     "source": {
+      "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-cards",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "source": {
+    "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/wellness-cards",
+    "verified_at": "2026-12-03"
+   },
+   "point_value_inr": {
+    "statement_credit": 0.1,
+    "vouchers": 0.1,
+    "travel": 0.25
+   },
+   "sources": [
+    {
+     "url": "https://www.yes.bank.in/sites/web/content/published/api/v1.1/assets/CONT0D7487AE860E45A6A28CEF0199C9AC63/native/redemption_rules.pdf",
+     "verified_at": "2026-12-03"
     }
    ]
   }

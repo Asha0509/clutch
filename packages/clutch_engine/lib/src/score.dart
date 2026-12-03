@@ -367,6 +367,25 @@ int spendIn(
   return sum;
 }
 
+/// Payments of at least [minPaise] on [cardId] in [range] before [now]:
+/// progress on a payment-count milestone.
+int paymentsIn(
+  TrackerState s,
+  String cardId,
+  DateRange range,
+  DateTime now, {
+  required int minPaise,
+  List<String> excludedMccs = const [],
+}) {
+  var n = 0;
+  for (final pay in s.forMethod(cardId)) {
+    if (!range.contains(pay.at) || !pay.at.isBefore(now)) continue;
+    if (excludedMccs.contains(pay.purchase.merchant.mcc)) continue;
+    if (pay.purchase.amountPaise >= minPaise) n++;
+  }
+  return n;
+}
+
 /// Chance of reaching a spend target in [range], in halves (2 = sure, 1 = maybe, 0 = no).
 ///
 /// 1 if the current pace gets there, 0 if it can't be reached in time,
@@ -592,6 +611,31 @@ Terms score(
     for (final ms in rules.milestones) {
       if (ms.valuePaise == null) continue;
       final range = milestoneRange(ms.period, now, card);
+      if (ms.isCount) {
+        // Only a payment big enough to count moves it, by one.
+        if (p.amountPaise < (ms.minPaymentPaise ?? 0)) continue;
+        final c = progressValue(
+          valuePaise: ms.valuePaise!,
+          target: ms.paymentsNeeded!,
+          spent: paymentsIn(
+            s,
+            card.id,
+            range,
+            now,
+            minPaise: ms.minPaymentPaise ?? 0,
+            excludedMccs: rules.milestoneExcludedMccs,
+          ),
+          amount: 1,
+          range: range,
+          now: now,
+        );
+        if (c.value > 0) {
+          t.milestone += c.value;
+          t.milestoneHit ??= ms;
+          t.completesMilestone |= c.completes;
+        }
+        continue;
+      }
       final r = progressValue(
         valuePaise: ms.valuePaise!,
         target: ms.spendPaise,
@@ -708,7 +752,10 @@ int surchargeFee(Surcharge sc, int amount, {int priorInPeriodPaise = 0}) {
         : priorInPeriodPaise <= threshold
         ? total
         : amount;
-  } else if (sc.minTxnPaise != null && amount < sc.minTxnPaise!) {
+  } else if (sc.minTxnPaise != null &&
+      (sc.strictlyAbove
+          ? amount <= sc.minTxnPaise!
+          : amount < sc.minTxnPaise!)) {
     return 0;
   }
   final fee = max(sc.flatPaise ?? base * sc.rateBp ~/ 10000, sc.minPaise ?? 0);
