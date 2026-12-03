@@ -4,6 +4,7 @@ import 'package:drift/native.dart';
 import '../data/catalogue_store.dart';
 import '../data/categoriser_loader.dart';
 import '../data/db.dart';
+import '../data/platform/sms.dart';
 import '../data/real_repository.dart';
 
 /// The real app on sample data: real engine, real catalogue, an in-memory
@@ -15,6 +16,7 @@ Future<RealClutchRepository> demoRepository({DateTime? now}) async {
     CatalogueStore(db),
     loadCategoriser: loadCategoriser,
     isDemo: true,
+    sms: const NoSms(),
     clock: now == null ? null : () => now,
   );
   await seedDemo(repo, now ?? DateTime.now());

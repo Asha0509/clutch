@@ -27,7 +27,8 @@
     "merchants": { "type": "array", "items": { "$ref": "#/$defs/merchant" } },
     "cards": { "type": "array", "items": { "$ref": "#/$defs/card" } },
     "offers": { "type": "array", "items": { "$ref": "#/$defs/offer" } },
-    "changes": { "type": "array", "items": { "$ref": "#/$defs/change" } }
+    "changes": { "type": "array", "items": { "$ref": "#/$defs/change" } },
+    "sms_templates": { "type": "array", "items": { "$ref": "#/$defs/sms_template" } }
   },
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
@@ -272,6 +273,19 @@
         },
         "promo_code": { "type": ["string", "null"] },
         "source": { "$ref": "#/$defs/source" }
+      }
+    },
+    "sms_template": {
+      "type": "object",
+      "required": ["id", "bank", "senders", "kind", "pattern"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "bank": { "type": "string" },
+        "senders": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[A-Z0-9]{3,8}$" }, "description": "DLT header codes, e.g. HDFCBK (without the 'VM-' prefix or '-S' suffix)." },
+        "kind": { "enum": ["card_spend", "card_refund", "reversal", "upi_debit", "upi_credit", "account_debit", "account_credit", "statement", "payment_received", "due_reminder", "mandate", "mandate_debit", "points"] },
+        "pattern": { "type": "string", "description": "Case-insensitive regex with named groups: amount, merchant, last4, date, ref, total, min, due, points." },
+        "example": { "type": "string", "description": "A redacted real message it must match (tested in CI)." }
       }
     },
     "change": {

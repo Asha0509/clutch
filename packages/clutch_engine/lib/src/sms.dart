@@ -1,0 +1,339 @@
+// Bank SMS → structured facts. Pure Dart: the app reads the inbox and stores
+// results; raw text never leaves this function.
+//
+// Order: the catalogue's bank templates (exact, per sender) → a generic
+// parser for any bank (marked [ParsedSms.generic], lower trust).
+
+import 'package:clutch_contract/clutch_contract.dart';
+
+enum SmsKind {
+  cardSpend,
+  cardRefund,
+  reversal,
+  upiDebit,
+  upiCredit,
+  accountDebit,
+  accountCredit,
+  statement,
+  paymentReceived,
+  dueReminder,
+  mandate,
+  mandateDebit,
+  points,
+}
+
+class ParsedSms {
+  const ParsedSms({
+    required this.kind,
+    required this.at,
+    this.amountPaise,
+    this.last4,
+    this.merchant,
+    this.refNo,
+    this.totalDuePaise,
+    this.minDuePaise,
+    this.dueDate,
+    this.points,
+    this.bank,
+    this.templateId,
+    this.generic = false,
+  });
+
+  final SmsKind kind;
+  final DateTime at;
+  final int? amountPaise;
+  final String? last4;
+
+  /// As the bank wrote it ("AMAZON PAY INDIA PVT"); normalise before showing.
+  final String? merchant;
+  final String? refNo;
+  final int? totalDuePaise;
+  final int? minDuePaise;
+  final DateTime? dueDate;
+  final int? points;
+  final String? bank;
+  final String? templateId;
+
+  /// Read by the any-bank fallback, not a bank template: ask the user to check.
+  final bool generic;
+}
+
+/// 'VM-HDFCBK-S' → 'HDFCBK'. Phone numbers come back unchanged.
+String smsSenderCode(String address) {
+  final parts = address.toUpperCase().split('-');
+  if (parts.length == 1) return parts.single;
+  // 'VM-HDFCBK', 'VM-HDFCBK-S' (DLT suffix S/T/P/G).
+  return parts[1];
+}
+
+final _bankish = RegExp(r'BK|BNK|BANK|CRD|CARD|ICICI|HDFC|AXIS|KOTAK|HSBC|SBI');
+
+/// Bank sender IDs only: letters, not phone numbers, and bank-like.
+bool isFinancialSender(
+  String address, {
+  List<SmsTemplate> templates = const [],
+}) {
+  final code = smsSenderCode(address);
+  if (!RegExp(r'^[A-Z0-9]{3,9}$').hasMatch(code) ||
+      RegExp(r'^\d+$').hasMatch(code)) {
+    return false;
+  }
+  return templates.any((t) => t.senders.contains(code)) ||
+      _bankish.hasMatch(code);
+}
+
+final _otp = RegExp(
+  r'\bOTP\b|one[- ]time password|verification code',
+  caseSensitive: false,
+);
+final _promo = RegExp(
+  r'pre-?approved|apply now|click here to apply|get up to|limited period offer|eligible for a loan',
+  caseSensitive: false,
+);
+final _amount = RegExp(
+  r'(?:rs\.?|inr|₹)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
+  caseSensitive: false,
+);
+final _moneyVerb = RegExp(
+  r'debited|credited|spent|used|charged|withdrawn|paid|refund|revers|transaction|txn|purchase|statement|due',
+  caseSensitive: false,
+);
+
+/// Looks like a money message worth keeping as "unparsed" if nothing reads it.
+bool looksTransactional(String body) =>
+    !_otp.hasMatch(body) &&
+    !_promo.hasMatch(body) &&
+    _amount.hasMatch(body) &&
+    _moneyVerb.hasMatch(body);
+
+/// Reads one bank SMS. Null = not a money fact we understand (or an OTP/ad).
+ParsedSms? parseSms(
+  String sender,
+  String body,
+  DateTime receivedAt, {
+  List<SmsTemplate> templates = const [],
+}) {
+  if (_otp.hasMatch(body) || _promo.hasMatch(body)) return null;
+  final code = smsSenderCode(sender);
+  for (final t in templates) {
+    if (!t.senders.contains(code)) continue;
+    final m = RegExp(
+      t.pattern,
+      caseSensitive: false,
+      dotAll: true,
+    ).firstMatch(body);
+    if (m == null) continue;
+    String? g(String name) =>
+        m.groupNames.contains(name) ? m.namedGroup(name)?.trim() : null;
+    return ParsedSms(
+      kind: _kindByName[t.kind] ?? SmsKind.cardSpend,
+      at: _date(g('date'), receivedAt) ?? receivedAt,
+      amountPaise: _paise(g('amount')),
+      last4: _last4(g('last4')),
+      merchant: g('merchant'),
+      refNo: g('ref'),
+      totalDuePaise: _paise(g('total')),
+      minDuePaise: _paise(g('min')),
+      dueDate: _date(g('due'), receivedAt),
+      points: _int(g('points')),
+      bank: t.bank,
+      templateId: t.id,
+    );
+  }
+  return _generic(body, receivedAt);
+}
+
+const _kindByName = {
+  'card_spend': SmsKind.cardSpend,
+  'card_refund': SmsKind.cardRefund,
+  'reversal': SmsKind.reversal,
+  'upi_debit': SmsKind.upiDebit,
+  'upi_credit': SmsKind.upiCredit,
+  'account_debit': SmsKind.accountDebit,
+  'account_credit': SmsKind.accountCredit,
+  'statement': SmsKind.statement,
+  'payment_received': SmsKind.paymentReceived,
+  'due_reminder': SmsKind.dueReminder,
+  'mandate': SmsKind.mandate,
+  'mandate_debit': SmsKind.mandateDebit,
+  'points': SmsKind.points,
+};
+
+RegExp _re(String p) => RegExp(p, caseSensitive: false);
+
+final _last4Re = _re(
+  r'(?:card|a/c|acct|account|ac)\s*(?:no\.?\s*)?(?:ending\s*(?:with|in)?\s*)?[x*]*\s*(\d{4})\b',
+);
+final _refRe = _re(
+  r'(?:upi\s*ref(?:\s*no)?|ref(?:erence)?\s*(?:no|number)?|rrn|txn\s*id)\.?\s*[:#-]?\s*([a-z0-9]{6,})',
+);
+final _merchantRe = _re(
+  r"\b(?:at|to|towards|info:?)\s+([a-z0-9@][a-z0-9 &.*'_@/-]{1,60}?)(?=\s+(?:on|at|via|ref|dated|for|from|avl|avbl|upi|txn|using|is)\b|\s*[.,;(]|\s*$)",
+);
+final _vpaRe = _re(r'\b(?:vpa\s*)?([a-z0-9._-]+@[a-z]{2,})\b');
+final _totalRe = _re(
+  r'total\s*(?:amount\s*|amt\s*)?due\s*(?:is|of|:)?\s*(?:rs\.?|inr|₹)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
+);
+final _minRe = _re(
+  r'min(?:imum)?\.?\s*(?:amount\s*|amt\s*)?due\s*(?:is|of|:)?\s*(?:rs\.?|inr|₹)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
+);
+final _dueDateRe = _re(
+  r'(?:due\s*(?:date|on|by)|pay\s*by|payable\s*by)\s*(?:is|:)?\s*([0-9]{1,2}[-/ ][a-z0-9]{2,9}[-/ ,]*[0-9]{2,4})',
+);
+final _txnDateRe = _re(
+  r'\b(?:on|dated)\s+([0-9]{1,2}[-/ ][a-z0-9]{2,9}[-/ ,]*[0-9]{2,4})',
+);
+
+ParsedSms? _generic(String body, DateTime receivedAt) {
+  final b = body.toLowerCase();
+  final amount = _paise(_amount.firstMatch(body)?.group(1));
+  final last4 = _last4Re.firstMatch(body)?.group(1);
+  final ref = _refRe.firstMatch(body)?.group(1);
+  final at =
+      _date(_txnDateRe.firstMatch(body)?.group(1), receivedAt) ?? receivedAt;
+  final isCard = RegExp(r'credit card|debit card|\bcard\b').hasMatch(b);
+  final isUpi = b.contains('upi') || b.contains('vpa');
+
+  // Statements and dues first: they also mention amounts and "card".
+  final total = _paise(_totalRe.firstMatch(body)?.group(1));
+  if (total != null && (b.contains('statement') || b.contains('due'))) {
+    return ParsedSms(
+      kind: b.contains('statement') ? SmsKind.statement : SmsKind.dueReminder,
+      at: receivedAt,
+      last4: last4,
+      totalDuePaise: total,
+      minDuePaise: _paise(_minRe.firstMatch(body)?.group(1)),
+      dueDate: _date(_dueDateRe.firstMatch(body)?.group(1), receivedAt),
+      generic: true,
+    );
+  }
+  if (amount == null) return null;
+
+  SmsKind? kind;
+  if (b.contains('mandate') || b.contains('autopay') || b.contains('e-nach')) {
+    kind = b.contains('debited') ? SmsKind.mandateDebit : SmsKind.mandate;
+  } else if (b.contains('refund')) {
+    kind = SmsKind.cardRefund;
+  } else if (b.contains('revers')) {
+    kind = SmsKind.reversal;
+  } else if (RegExp(
+    r'payment .*received|received .*payment|thank you for (your )?payment',
+  ).hasMatch(b)) {
+    kind = SmsKind.paymentReceived;
+  } else if (RegExp(r'\b(spent|used|charged|purchase)\b').hasMatch(b) ||
+      (isCard && b.contains('debited') && !b.contains('a/c'))) {
+    kind = isUpi && !isCard ? SmsKind.upiDebit : SmsKind.cardSpend;
+  } else if (RegExp(r'debited|withdrawn|\bsent\b|\bpaid\b').hasMatch(b)) {
+    kind = isUpi ? SmsKind.upiDebit : SmsKind.accountDebit;
+  } else if (b.contains('credited') || b.contains('received')) {
+    kind = isUpi ? SmsKind.upiCredit : SmsKind.accountCredit;
+  }
+  if (kind == null) return null;
+
+  String? merchant = _merchantRe.firstMatch(body)?.group(1)?.trim();
+  if (isUpi) merchant = _vpaRe.firstMatch(body)?.group(1) ?? merchant;
+  return ParsedSms(
+    kind: kind,
+    at: at,
+    amountPaise: amount,
+    last4: last4,
+    merchant: merchant,
+    refNo: ref,
+    generic: true,
+  );
+}
+
+int? _paise(String? s) {
+  if (s == null) return null;
+  final v = double.tryParse(s.replaceAll(',', ''));
+  return v == null ? null : (v * 100).round();
+}
+
+int? _int(String? s) => s == null ? null : int.tryParse(s.replaceAll(',', ''));
+
+String? _last4(String? s) {
+  if (s == null) return null;
+  final d = s.replaceAll(RegExp(r'\D'), '');
+  return d.length >= 4 ? d.substring(d.length - 4) : null;
+}
+
+const _months = {
+  'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6, //
+  'jul': 7, 'aug': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12,
+};
+
+/// dd-mm-yy, dd/mm/yyyy, dd-MMM-yy, dd MMM yyyy, yyyy-mm-dd. Two-digit years
+/// are 20xx. Null if unreadable or implausible (more than a year from [ref]).
+DateTime? _date(String? s, DateTime ref) {
+  if (s == null) return null;
+  final iso = RegExp(r'^(\d{4})-(\d{1,2})-(\d{1,2})').firstMatch(s);
+  int? d, m, y;
+  if (iso != null) {
+    y = int.parse(iso[1]!);
+    m = int.parse(iso[2]!);
+    d = int.parse(iso[3]!);
+  } else {
+    final p = RegExp(
+      r'^(\d{1,2})[-/ ]([a-z]{3,9}|\d{1,2})[-/ ,]*(\d{2,4})',
+      caseSensitive: false,
+    ).firstMatch(s.trim());
+    if (p == null) return null;
+    d = int.parse(p[1]!);
+    final mm = p[2]!.toLowerCase();
+    m = int.tryParse(mm) ?? _months[mm.substring(0, 3)];
+    y = int.parse(p[3]!);
+    if (y < 100) y += 2000;
+  }
+  if (m == null || m < 1 || m > 12 || d < 1 || d > 31) return null;
+  final t = DateTime(y, m, d, ref.hour, ref.minute);
+  return t.difference(ref).inDays.abs() > 400 ? null : t;
+}
+
+/// For the shareable "unparsed" report: digits → X, VPA names hidden.
+String redactSms(String body) => body
+    .replaceAllMapped(_vpaRe, (m) => '***@${m[1]!.split('@').last}')
+    .replaceAll(RegExp(r'\d'), 'X');
+
+final _noise = RegExp(
+  r'\b(pvt|private|ltd|limited|llp|inc|india|in|technologies|retail|services|payments?|online|com|www)\b|[*_.]+',
+  caseSensitive: false,
+);
+final _gateway = RegExp(
+  r'^(payu|razorpay|rzp|cashfree|ccavenue|billdesk|paytm|phonepe|bharatpe|pinelabs|easebuzz)\s*[*/-]?\s*',
+  caseSensitive: false,
+);
+
+/// "PAYU*SWIGGY" / "AMAZON PAY INDIA PVT" → the catalogue store if one
+/// matches, else a tidy title-cased name.
+({String name, MerchantEntry? known}) normaliseSmsMerchant(
+  String raw,
+  Catalogue c,
+) {
+  var s = raw.trim();
+  if (s.contains('@')) s = s.split('@').first; // VPA: local part
+  s = s.replaceFirst(_gateway, '');
+  final cleaned = s
+      .replaceAll(_noise, ' ')
+      .replaceAll(RegExp(r'[^A-Za-z0-9& ]'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  final key = ' ${cleaned.toLowerCase()} ';
+  MerchantEntry? known;
+  var best = 0;
+  for (final m in c.merchants) {
+    for (final n in m.names) {
+      final nk = n.toLowerCase().replaceAll(RegExp(r'[^a-z0-9& ]'), ' ').trim();
+      if (nk.length > best && key.contains(' $nk ')) {
+        known = m;
+        best = nk.length;
+      }
+    }
+  }
+  if (known != null) return (name: known.names.first, known: known);
+  final title = cleaned
+      .split(' ')
+      .where((w) => w.isNotEmpty)
+      .map((w) => w[0].toUpperCase() + w.substring(1).toLowerCase())
+      .join(' ');
+  return (name: title.isEmpty ? raw.trim() : title, known: null);
+}

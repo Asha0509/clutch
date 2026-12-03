@@ -1,4 +1,9 @@
 {
+  "sms_templates": [
+    { "id": "tst-card-spend", "bank": "Testbank", "senders": ["TSTBNK"], "kind": "card_spend",
+      "pattern": "Txn of INR (?<amount>[\\d,.]+) on Testbank card (?<last4>\\d{4}) at (?<merchant>.+?) on (?<date>\\d{2}-\\d{2}-\\d{4})\\.",
+      "example": "Txn of INR 99.00 on Testbank card 1234 at UBER INDIA on 02-12-2026." }
+  ],
   "version": "2026.12.01-1",
   "generated_at": "2026-12-01T00:30:00Z",
   "mcc_categories": {

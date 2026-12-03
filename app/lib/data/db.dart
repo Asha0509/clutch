@@ -32,8 +32,31 @@ class Accounts extends Table {
   BoolColumn get upiEnabled => boolean().withDefault(const Constant(true))();
   BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
 
+  // v5: last 4 digits only, to match "A/c XX1234" and debit-card SMS.
+  TextColumn get accountLast4 => text().nullable()();
+  TextColumn get debitLast4 => text().nullable()();
+  TextColumn get debitNetwork => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
+}
+
+/// Bank SMS already read (sha-256 of sender, time and text). Raw text is
+/// never stored.
+class SmsSeen extends Table {
+  TextColumn get hash => text()();
+
+  @override
+  Set<Column> get primaryKey => {hash};
+}
+
+/// Money SMS nothing could read, redacted (digits masked), for the
+/// shareable "unparsed" report.
+class UnparsedSms extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get sender => text()();
+  TextColumn get redacted => text()();
+  DateTimeColumn get at => dateTime()();
 }
 
 /// Confirmed payments, with what Clutch suggested at the time.
@@ -158,13 +181,15 @@ class Settings extends Table {
     Settings,
     Statements,
     BenefitUses,
+    SmsSeen,
+    UnparsedSms,
   ],
 )
 class ClutchDb extends _$ClutchDb {
   ClutchDb([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'clutch'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -186,6 +211,17 @@ class ClutchDb extends _$ClutchDb {
         await m.createTable(statements);
       }
       if (from < 4) await m.createTable(benefitUses);
+      if (from < 5) {
+        for (final c in [
+          accounts.accountLast4,
+          accounts.debitLast4,
+          accounts.debitNetwork,
+        ]) {
+          await m.addColumn(accounts, c);
+        }
+        await m.createTable(smsSeen);
+        await m.createTable(unparsedSms);
+      }
     },
   );
 }

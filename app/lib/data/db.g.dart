@@ -851,6 +851,39 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _accountLast4Meta = const VerificationMeta(
+    'accountLast4',
+  );
+  @override
+  late final GeneratedColumn<String> accountLast4 = GeneratedColumn<String>(
+    'account_last4',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _debitLast4Meta = const VerificationMeta(
+    'debitLast4',
+  );
+  @override
+  late final GeneratedColumn<String> debitLast4 = GeneratedColumn<String>(
+    'debit_last4',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _debitNetworkMeta = const VerificationMeta(
+    'debitNetwork',
+  );
+  @override
+  late final GeneratedColumn<String> debitNetwork = GeneratedColumn<String>(
+    'debit_network',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -859,6 +892,9 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
     hasDebitCard,
     upiEnabled,
     isDefault,
+    accountLast4,
+    debitLast4,
+    debitNetwork,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -914,6 +950,30 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
         isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta),
       );
     }
+    if (data.containsKey('account_last4')) {
+      context.handle(
+        _accountLast4Meta,
+        accountLast4.isAcceptableOrUnknown(
+          data['account_last4']!,
+          _accountLast4Meta,
+        ),
+      );
+    }
+    if (data.containsKey('debit_last4')) {
+      context.handle(
+        _debitLast4Meta,
+        debitLast4.isAcceptableOrUnknown(data['debit_last4']!, _debitLast4Meta),
+      );
+    }
+    if (data.containsKey('debit_network')) {
+      context.handle(
+        _debitNetworkMeta,
+        debitNetwork.isAcceptableOrUnknown(
+          data['debit_network']!,
+          _debitNetworkMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -947,6 +1007,18 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
         DriftSqlType.bool,
         data['${effectivePrefix}is_default'],
       )!,
+      accountLast4: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}account_last4'],
+      ),
+      debitLast4: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}debit_last4'],
+      ),
+      debitNetwork: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}debit_network'],
+      ),
     );
   }
 
@@ -963,6 +1035,9 @@ class Account extends DataClass implements Insertable<Account> {
   final bool hasDebitCard;
   final bool upiEnabled;
   final bool isDefault;
+  final String? accountLast4;
+  final String? debitLast4;
+  final String? debitNetwork;
   const Account({
     required this.id,
     required this.bank,
@@ -970,6 +1045,9 @@ class Account extends DataClass implements Insertable<Account> {
     required this.hasDebitCard,
     required this.upiEnabled,
     required this.isDefault,
+    this.accountLast4,
+    this.debitLast4,
+    this.debitNetwork,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -980,6 +1058,15 @@ class Account extends DataClass implements Insertable<Account> {
     map['has_debit_card'] = Variable<bool>(hasDebitCard);
     map['upi_enabled'] = Variable<bool>(upiEnabled);
     map['is_default'] = Variable<bool>(isDefault);
+    if (!nullToAbsent || accountLast4 != null) {
+      map['account_last4'] = Variable<String>(accountLast4);
+    }
+    if (!nullToAbsent || debitLast4 != null) {
+      map['debit_last4'] = Variable<String>(debitLast4);
+    }
+    if (!nullToAbsent || debitNetwork != null) {
+      map['debit_network'] = Variable<String>(debitNetwork);
+    }
     return map;
   }
 
@@ -991,6 +1078,15 @@ class Account extends DataClass implements Insertable<Account> {
       hasDebitCard: Value(hasDebitCard),
       upiEnabled: Value(upiEnabled),
       isDefault: Value(isDefault),
+      accountLast4: accountLast4 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accountLast4),
+      debitLast4: debitLast4 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(debitLast4),
+      debitNetwork: debitNetwork == null && nullToAbsent
+          ? const Value.absent()
+          : Value(debitNetwork),
     );
   }
 
@@ -1006,6 +1102,9 @@ class Account extends DataClass implements Insertable<Account> {
       hasDebitCard: serializer.fromJson<bool>(json['hasDebitCard']),
       upiEnabled: serializer.fromJson<bool>(json['upiEnabled']),
       isDefault: serializer.fromJson<bool>(json['isDefault']),
+      accountLast4: serializer.fromJson<String?>(json['accountLast4']),
+      debitLast4: serializer.fromJson<String?>(json['debitLast4']),
+      debitNetwork: serializer.fromJson<String?>(json['debitNetwork']),
     );
   }
   @override
@@ -1018,6 +1117,9 @@ class Account extends DataClass implements Insertable<Account> {
       'hasDebitCard': serializer.toJson<bool>(hasDebitCard),
       'upiEnabled': serializer.toJson<bool>(upiEnabled),
       'isDefault': serializer.toJson<bool>(isDefault),
+      'accountLast4': serializer.toJson<String?>(accountLast4),
+      'debitLast4': serializer.toJson<String?>(debitLast4),
+      'debitNetwork': serializer.toJson<String?>(debitNetwork),
     };
   }
 
@@ -1028,6 +1130,9 @@ class Account extends DataClass implements Insertable<Account> {
     bool? hasDebitCard,
     bool? upiEnabled,
     bool? isDefault,
+    Value<String?> accountLast4 = const Value.absent(),
+    Value<String?> debitLast4 = const Value.absent(),
+    Value<String?> debitNetwork = const Value.absent(),
   }) => Account(
     id: id ?? this.id,
     bank: bank ?? this.bank,
@@ -1035,6 +1140,9 @@ class Account extends DataClass implements Insertable<Account> {
     hasDebitCard: hasDebitCard ?? this.hasDebitCard,
     upiEnabled: upiEnabled ?? this.upiEnabled,
     isDefault: isDefault ?? this.isDefault,
+    accountLast4: accountLast4.present ? accountLast4.value : this.accountLast4,
+    debitLast4: debitLast4.present ? debitLast4.value : this.debitLast4,
+    debitNetwork: debitNetwork.present ? debitNetwork.value : this.debitNetwork,
   );
   Account copyWithCompanion(AccountsCompanion data) {
     return Account(
@@ -1048,6 +1156,15 @@ class Account extends DataClass implements Insertable<Account> {
           ? data.upiEnabled.value
           : this.upiEnabled,
       isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      accountLast4: data.accountLast4.present
+          ? data.accountLast4.value
+          : this.accountLast4,
+      debitLast4: data.debitLast4.present
+          ? data.debitLast4.value
+          : this.debitLast4,
+      debitNetwork: data.debitNetwork.present
+          ? data.debitNetwork.value
+          : this.debitNetwork,
     );
   }
 
@@ -1059,14 +1176,26 @@ class Account extends DataClass implements Insertable<Account> {
           ..write('label: $label, ')
           ..write('hasDebitCard: $hasDebitCard, ')
           ..write('upiEnabled: $upiEnabled, ')
-          ..write('isDefault: $isDefault')
+          ..write('isDefault: $isDefault, ')
+          ..write('accountLast4: $accountLast4, ')
+          ..write('debitLast4: $debitLast4, ')
+          ..write('debitNetwork: $debitNetwork')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, bank, label, hasDebitCard, upiEnabled, isDefault);
+  int get hashCode => Object.hash(
+    id,
+    bank,
+    label,
+    hasDebitCard,
+    upiEnabled,
+    isDefault,
+    accountLast4,
+    debitLast4,
+    debitNetwork,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1076,7 +1205,10 @@ class Account extends DataClass implements Insertable<Account> {
           other.label == this.label &&
           other.hasDebitCard == this.hasDebitCard &&
           other.upiEnabled == this.upiEnabled &&
-          other.isDefault == this.isDefault);
+          other.isDefault == this.isDefault &&
+          other.accountLast4 == this.accountLast4 &&
+          other.debitLast4 == this.debitLast4 &&
+          other.debitNetwork == this.debitNetwork);
 }
 
 class AccountsCompanion extends UpdateCompanion<Account> {
@@ -1086,6 +1218,9 @@ class AccountsCompanion extends UpdateCompanion<Account> {
   final Value<bool> hasDebitCard;
   final Value<bool> upiEnabled;
   final Value<bool> isDefault;
+  final Value<String?> accountLast4;
+  final Value<String?> debitLast4;
+  final Value<String?> debitNetwork;
   final Value<int> rowid;
   const AccountsCompanion({
     this.id = const Value.absent(),
@@ -1094,6 +1229,9 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     this.hasDebitCard = const Value.absent(),
     this.upiEnabled = const Value.absent(),
     this.isDefault = const Value.absent(),
+    this.accountLast4 = const Value.absent(),
+    this.debitLast4 = const Value.absent(),
+    this.debitNetwork = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AccountsCompanion.insert({
@@ -1103,6 +1241,9 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     this.hasDebitCard = const Value.absent(),
     this.upiEnabled = const Value.absent(),
     this.isDefault = const Value.absent(),
+    this.accountLast4 = const Value.absent(),
+    this.debitLast4 = const Value.absent(),
+    this.debitNetwork = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        bank = Value(bank),
@@ -1114,6 +1255,9 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     Expression<bool>? hasDebitCard,
     Expression<bool>? upiEnabled,
     Expression<bool>? isDefault,
+    Expression<String>? accountLast4,
+    Expression<String>? debitLast4,
+    Expression<String>? debitNetwork,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1123,6 +1267,9 @@ class AccountsCompanion extends UpdateCompanion<Account> {
       if (hasDebitCard != null) 'has_debit_card': hasDebitCard,
       if (upiEnabled != null) 'upi_enabled': upiEnabled,
       if (isDefault != null) 'is_default': isDefault,
+      if (accountLast4 != null) 'account_last4': accountLast4,
+      if (debitLast4 != null) 'debit_last4': debitLast4,
+      if (debitNetwork != null) 'debit_network': debitNetwork,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1134,6 +1281,9 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     Value<bool>? hasDebitCard,
     Value<bool>? upiEnabled,
     Value<bool>? isDefault,
+    Value<String?>? accountLast4,
+    Value<String?>? debitLast4,
+    Value<String?>? debitNetwork,
     Value<int>? rowid,
   }) {
     return AccountsCompanion(
@@ -1143,6 +1293,9 @@ class AccountsCompanion extends UpdateCompanion<Account> {
       hasDebitCard: hasDebitCard ?? this.hasDebitCard,
       upiEnabled: upiEnabled ?? this.upiEnabled,
       isDefault: isDefault ?? this.isDefault,
+      accountLast4: accountLast4 ?? this.accountLast4,
+      debitLast4: debitLast4 ?? this.debitLast4,
+      debitNetwork: debitNetwork ?? this.debitNetwork,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1168,6 +1321,15 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     if (isDefault.present) {
       map['is_default'] = Variable<bool>(isDefault.value);
     }
+    if (accountLast4.present) {
+      map['account_last4'] = Variable<String>(accountLast4.value);
+    }
+    if (debitLast4.present) {
+      map['debit_last4'] = Variable<String>(debitLast4.value);
+    }
+    if (debitNetwork.present) {
+      map['debit_network'] = Variable<String>(debitNetwork.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1183,6 +1345,9 @@ class AccountsCompanion extends UpdateCompanion<Account> {
           ..write('hasDebitCard: $hasDebitCard, ')
           ..write('upiEnabled: $upiEnabled, ')
           ..write('isDefault: $isDefault, ')
+          ..write('accountLast4: $accountLast4, ')
+          ..write('debitLast4: $debitLast4, ')
+          ..write('debitNetwork: $debitNetwork, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4780,6 +4945,455 @@ class BenefitUsesCompanion extends UpdateCompanion<BenefitUse> {
   }
 }
 
+class $SmsSeenTable extends SmsSeen with TableInfo<$SmsSeenTable, SmsSeenData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SmsSeenTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _hashMeta = const VerificationMeta('hash');
+  @override
+  late final GeneratedColumn<String> hash = GeneratedColumn<String>(
+    'hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [hash];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sms_seen';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SmsSeenData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('hash')) {
+      context.handle(
+        _hashMeta,
+        hash.isAcceptableOrUnknown(data['hash']!, _hashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hashMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {hash};
+  @override
+  SmsSeenData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SmsSeenData(
+      hash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hash'],
+      )!,
+    );
+  }
+
+  @override
+  $SmsSeenTable createAlias(String alias) {
+    return $SmsSeenTable(attachedDatabase, alias);
+  }
+}
+
+class SmsSeenData extends DataClass implements Insertable<SmsSeenData> {
+  final String hash;
+  const SmsSeenData({required this.hash});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['hash'] = Variable<String>(hash);
+    return map;
+  }
+
+  SmsSeenCompanion toCompanion(bool nullToAbsent) {
+    return SmsSeenCompanion(hash: Value(hash));
+  }
+
+  factory SmsSeenData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SmsSeenData(hash: serializer.fromJson<String>(json['hash']));
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{'hash': serializer.toJson<String>(hash)};
+  }
+
+  SmsSeenData copyWith({String? hash}) => SmsSeenData(hash: hash ?? this.hash);
+  SmsSeenData copyWithCompanion(SmsSeenCompanion data) {
+    return SmsSeenData(hash: data.hash.present ? data.hash.value : this.hash);
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SmsSeenData(')
+          ..write('hash: $hash')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => hash.hashCode;
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SmsSeenData && other.hash == this.hash);
+}
+
+class SmsSeenCompanion extends UpdateCompanion<SmsSeenData> {
+  final Value<String> hash;
+  final Value<int> rowid;
+  const SmsSeenCompanion({
+    this.hash = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SmsSeenCompanion.insert({
+    required String hash,
+    this.rowid = const Value.absent(),
+  }) : hash = Value(hash);
+  static Insertable<SmsSeenData> custom({
+    Expression<String>? hash,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (hash != null) 'hash': hash,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SmsSeenCompanion copyWith({Value<String>? hash, Value<int>? rowid}) {
+    return SmsSeenCompanion(
+      hash: hash ?? this.hash,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (hash.present) {
+      map['hash'] = Variable<String>(hash.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SmsSeenCompanion(')
+          ..write('hash: $hash, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UnparsedSmsTable extends UnparsedSms
+    with TableInfo<$UnparsedSmsTable, UnparsedSm> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UnparsedSmsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _senderMeta = const VerificationMeta('sender');
+  @override
+  late final GeneratedColumn<String> sender = GeneratedColumn<String>(
+    'sender',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _redactedMeta = const VerificationMeta(
+    'redacted',
+  );
+  @override
+  late final GeneratedColumn<String> redacted = GeneratedColumn<String>(
+    'redacted',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, sender, redacted, at];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'unparsed_sms';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UnparsedSm> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('sender')) {
+      context.handle(
+        _senderMeta,
+        sender.isAcceptableOrUnknown(data['sender']!, _senderMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_senderMeta);
+    }
+    if (data.containsKey('redacted')) {
+      context.handle(
+        _redactedMeta,
+        redacted.isAcceptableOrUnknown(data['redacted']!, _redactedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_redactedMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UnparsedSm map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UnparsedSm(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      sender: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sender'],
+      )!,
+      redacted: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}redacted'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+    );
+  }
+
+  @override
+  $UnparsedSmsTable createAlias(String alias) {
+    return $UnparsedSmsTable(attachedDatabase, alias);
+  }
+}
+
+class UnparsedSm extends DataClass implements Insertable<UnparsedSm> {
+  final int id;
+  final String sender;
+  final String redacted;
+  final DateTime at;
+  const UnparsedSm({
+    required this.id,
+    required this.sender,
+    required this.redacted,
+    required this.at,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['sender'] = Variable<String>(sender);
+    map['redacted'] = Variable<String>(redacted);
+    map['at'] = Variable<DateTime>(at);
+    return map;
+  }
+
+  UnparsedSmsCompanion toCompanion(bool nullToAbsent) {
+    return UnparsedSmsCompanion(
+      id: Value(id),
+      sender: Value(sender),
+      redacted: Value(redacted),
+      at: Value(at),
+    );
+  }
+
+  factory UnparsedSm.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UnparsedSm(
+      id: serializer.fromJson<int>(json['id']),
+      sender: serializer.fromJson<String>(json['sender']),
+      redacted: serializer.fromJson<String>(json['redacted']),
+      at: serializer.fromJson<DateTime>(json['at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'sender': serializer.toJson<String>(sender),
+      'redacted': serializer.toJson<String>(redacted),
+      'at': serializer.toJson<DateTime>(at),
+    };
+  }
+
+  UnparsedSm copyWith({
+    int? id,
+    String? sender,
+    String? redacted,
+    DateTime? at,
+  }) => UnparsedSm(
+    id: id ?? this.id,
+    sender: sender ?? this.sender,
+    redacted: redacted ?? this.redacted,
+    at: at ?? this.at,
+  );
+  UnparsedSm copyWithCompanion(UnparsedSmsCompanion data) {
+    return UnparsedSm(
+      id: data.id.present ? data.id.value : this.id,
+      sender: data.sender.present ? data.sender.value : this.sender,
+      redacted: data.redacted.present ? data.redacted.value : this.redacted,
+      at: data.at.present ? data.at.value : this.at,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UnparsedSm(')
+          ..write('id: $id, ')
+          ..write('sender: $sender, ')
+          ..write('redacted: $redacted, ')
+          ..write('at: $at')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, sender, redacted, at);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UnparsedSm &&
+          other.id == this.id &&
+          other.sender == this.sender &&
+          other.redacted == this.redacted &&
+          other.at == this.at);
+}
+
+class UnparsedSmsCompanion extends UpdateCompanion<UnparsedSm> {
+  final Value<int> id;
+  final Value<String> sender;
+  final Value<String> redacted;
+  final Value<DateTime> at;
+  const UnparsedSmsCompanion({
+    this.id = const Value.absent(),
+    this.sender = const Value.absent(),
+    this.redacted = const Value.absent(),
+    this.at = const Value.absent(),
+  });
+  UnparsedSmsCompanion.insert({
+    this.id = const Value.absent(),
+    required String sender,
+    required String redacted,
+    required DateTime at,
+  }) : sender = Value(sender),
+       redacted = Value(redacted),
+       at = Value(at);
+  static Insertable<UnparsedSm> custom({
+    Expression<int>? id,
+    Expression<String>? sender,
+    Expression<String>? redacted,
+    Expression<DateTime>? at,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sender != null) 'sender': sender,
+      if (redacted != null) 'redacted': redacted,
+      if (at != null) 'at': at,
+    });
+  }
+
+  UnparsedSmsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? sender,
+    Value<String>? redacted,
+    Value<DateTime>? at,
+  }) {
+    return UnparsedSmsCompanion(
+      id: id ?? this.id,
+      sender: sender ?? this.sender,
+      redacted: redacted ?? this.redacted,
+      at: at ?? this.at,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (sender.present) {
+      map['sender'] = Variable<String>(sender.value);
+    }
+    if (redacted.present) {
+      map['redacted'] = Variable<String>(redacted.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UnparsedSmsCompanion(')
+          ..write('id: $id, ')
+          ..write('sender: $sender, ')
+          ..write('redacted: $redacted, ')
+          ..write('at: $at')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ClutchDb extends GeneratedDatabase {
   _$ClutchDb(QueryExecutor e) : super(e);
   $ClutchDbManager get managers => $ClutchDbManager(this);
@@ -4794,6 +5408,8 @@ abstract class _$ClutchDb extends GeneratedDatabase {
   late final $SettingsTable settings = $SettingsTable(this);
   late final $StatementsTable statements = $StatementsTable(this);
   late final $BenefitUsesTable benefitUses = $BenefitUsesTable(this);
+  late final $SmsSeenTable smsSeen = $SmsSeenTable(this);
+  late final $UnparsedSmsTable unparsedSms = $UnparsedSmsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4809,6 +5425,8 @@ abstract class _$ClutchDb extends GeneratedDatabase {
     settings,
     statements,
     benefitUses,
+    smsSeen,
+    unparsedSms,
   ];
 }
 
@@ -5175,6 +5793,9 @@ typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
   Value<bool> hasDebitCard,
   Value<bool> upiEnabled,
   Value<bool> isDefault,
+  Value<String?> accountLast4,
+  Value<String?> debitLast4,
+  Value<String?> debitNetwork,
   Value<int> rowid,
 });
 typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
@@ -5184,6 +5805,9 @@ typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
   Value<bool> hasDebitCard,
   Value<bool> upiEnabled,
   Value<bool> isDefault,
+  Value<String?> accountLast4,
+  Value<String?> debitLast4,
+  Value<String?> debitNetwork,
   Value<int> rowid,
 });
 
@@ -5223,6 +5847,21 @@ class $$AccountsTableFilterComposer
 
   ColumnFilters<bool> get isDefault => $composableBuilder(
     column: $table.isDefault,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accountLast4 => $composableBuilder(
+    column: $table.accountLast4,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get debitLast4 => $composableBuilder(
+    column: $table.debitLast4,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get debitNetwork => $composableBuilder(
+    column: $table.debitNetwork,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5265,6 +5904,21 @@ class $$AccountsTableOrderingComposer
     column: $table.isDefault,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get accountLast4 => $composableBuilder(
+    column: $table.accountLast4,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get debitLast4 => $composableBuilder(
+    column: $table.debitLast4,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get debitNetwork => $composableBuilder(
+    column: $table.debitNetwork,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AccountsTableAnnotationComposer
@@ -5297,6 +5951,21 @@ class $$AccountsTableAnnotationComposer
 
   GeneratedColumn<bool> get isDefault =>
       $composableBuilder(column: $table.isDefault, builder: (column) => column);
+
+  GeneratedColumn<String> get accountLast4 => $composableBuilder(
+    column: $table.accountLast4,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get debitLast4 => $composableBuilder(
+    column: $table.debitLast4,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get debitNetwork => $composableBuilder(
+    column: $table.debitNetwork,
+    builder: (column) => column,
+  );
 }
 
 class $$AccountsTableTableManager
@@ -5333,6 +6002,9 @@ class $$AccountsTableTableManager
                 Value<bool> hasDebitCard = const Value.absent(),
                 Value<bool> upiEnabled = const Value.absent(),
                 Value<bool> isDefault = const Value.absent(),
+                Value<String?> accountLast4 = const Value.absent(),
+                Value<String?> debitLast4 = const Value.absent(),
+                Value<String?> debitNetwork = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AccountsCompanion(
                 id: id,
@@ -5341,6 +6013,9 @@ class $$AccountsTableTableManager
                 hasDebitCard: hasDebitCard,
                 upiEnabled: upiEnabled,
                 isDefault: isDefault,
+                accountLast4: accountLast4,
+                debitLast4: debitLast4,
+                debitNetwork: debitNetwork,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5351,6 +6026,9 @@ class $$AccountsTableTableManager
                 Value<bool> hasDebitCard = const Value.absent(),
                 Value<bool> upiEnabled = const Value.absent(),
                 Value<bool> isDefault = const Value.absent(),
+                Value<String?> accountLast4 = const Value.absent(),
+                Value<String?> debitLast4 = const Value.absent(),
+                Value<String?> debitNetwork = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AccountsCompanion.insert(
                 id: id,
@@ -5359,6 +6037,9 @@ class $$AccountsTableTableManager
                 hasDebitCard: hasDebitCard,
                 upiEnabled: upiEnabled,
                 isDefault: isDefault,
+                accountLast4: accountLast4,
+                debitLast4: debitLast4,
+                debitNetwork: debitNetwork,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -7309,6 +7990,303 @@ typedef $$BenefitUsesTableProcessedTableManager =
       BenefitUse,
       PrefetchHooks Function()
     >;
+typedef $$SmsSeenTableCreateCompanionBuilder = SmsSeenCompanion Function({
+  required String hash,
+  Value<int> rowid,
+});
+typedef $$SmsSeenTableUpdateCompanionBuilder = SmsSeenCompanion Function({
+  Value<String> hash,
+  Value<int> rowid,
+});
+
+class $$SmsSeenTableFilterComposer extends Composer<_$ClutchDb, $SmsSeenTable> {
+  $$SmsSeenTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get hash => $composableBuilder(
+    column: $table.hash,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SmsSeenTableOrderingComposer
+    extends Composer<_$ClutchDb, $SmsSeenTable> {
+  $$SmsSeenTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get hash => $composableBuilder(
+    column: $table.hash,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SmsSeenTableAnnotationComposer
+    extends Composer<_$ClutchDb, $SmsSeenTable> {
+  $$SmsSeenTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get hash =>
+      $composableBuilder(column: $table.hash, builder: (column) => column);
+}
+
+class $$SmsSeenTableTableManager
+    extends
+        RootTableManager<
+          _$ClutchDb,
+          $SmsSeenTable,
+          SmsSeenData,
+          $$SmsSeenTableFilterComposer,
+          $$SmsSeenTableOrderingComposer,
+          $$SmsSeenTableAnnotationComposer,
+          $$SmsSeenTableCreateCompanionBuilder,
+          $$SmsSeenTableUpdateCompanionBuilder,
+          (SmsSeenData, BaseReferences<_$ClutchDb, $SmsSeenTable, SmsSeenData>),
+          SmsSeenData,
+          PrefetchHooks Function()
+        > {
+  $$SmsSeenTableTableManager(_$ClutchDb db, $SmsSeenTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SmsSeenTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SmsSeenTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SmsSeenTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> hash = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => SmsSeenCompanion(hash: hash, rowid: rowid),
+          createCompanionCallback: ({
+            required String hash,
+            Value<int> rowid = const Value.absent(),
+          }) => SmsSeenCompanion.insert(hash: hash, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SmsSeenTable, SmsSeenData>(table),
+                  BaseReferences<_$ClutchDb, $SmsSeenTable, SmsSeenData>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SmsSeenTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ClutchDb,
+      $SmsSeenTable,
+      SmsSeenData,
+      $$SmsSeenTableFilterComposer,
+      $$SmsSeenTableOrderingComposer,
+      $$SmsSeenTableAnnotationComposer,
+      $$SmsSeenTableCreateCompanionBuilder,
+      $$SmsSeenTableUpdateCompanionBuilder,
+      (SmsSeenData, BaseReferences<_$ClutchDb, $SmsSeenTable, SmsSeenData>),
+      SmsSeenData,
+      PrefetchHooks Function()
+    >;
+typedef $$UnparsedSmsTableCreateCompanionBuilder =
+    UnparsedSmsCompanion Function({
+      Value<int> id,
+      required String sender,
+      required String redacted,
+      required DateTime at,
+    });
+typedef $$UnparsedSmsTableUpdateCompanionBuilder =
+    UnparsedSmsCompanion Function({
+      Value<int> id,
+      Value<String> sender,
+      Value<String> redacted,
+      Value<DateTime> at,
+    });
+
+class $$UnparsedSmsTableFilterComposer
+    extends Composer<_$ClutchDb, $UnparsedSmsTable> {
+  $$UnparsedSmsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sender => $composableBuilder(
+    column: $table.sender,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get redacted => $composableBuilder(
+    column: $table.redacted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UnparsedSmsTableOrderingComposer
+    extends Composer<_$ClutchDb, $UnparsedSmsTable> {
+  $$UnparsedSmsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sender => $composableBuilder(
+    column: $table.sender,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get redacted => $composableBuilder(
+    column: $table.redacted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UnparsedSmsTableAnnotationComposer
+    extends Composer<_$ClutchDb, $UnparsedSmsTable> {
+  $$UnparsedSmsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get sender =>
+      $composableBuilder(column: $table.sender, builder: (column) => column);
+
+  GeneratedColumn<String> get redacted =>
+      $composableBuilder(column: $table.redacted, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+}
+
+class $$UnparsedSmsTableTableManager
+    extends
+        RootTableManager<
+          _$ClutchDb,
+          $UnparsedSmsTable,
+          UnparsedSm,
+          $$UnparsedSmsTableFilterComposer,
+          $$UnparsedSmsTableOrderingComposer,
+          $$UnparsedSmsTableAnnotationComposer,
+          $$UnparsedSmsTableCreateCompanionBuilder,
+          $$UnparsedSmsTableUpdateCompanionBuilder,
+          (
+            UnparsedSm,
+            BaseReferences<_$ClutchDb, $UnparsedSmsTable, UnparsedSm>,
+          ),
+          UnparsedSm,
+          PrefetchHooks Function()
+        > {
+  $$UnparsedSmsTableTableManager(_$ClutchDb db, $UnparsedSmsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UnparsedSmsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UnparsedSmsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UnparsedSmsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> sender = const Value.absent(),
+                Value<String> redacted = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+              }) => UnparsedSmsCompanion(
+                id: id,
+                sender: sender,
+                redacted: redacted,
+                at: at,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String sender,
+                required String redacted,
+                required DateTime at,
+              }) => UnparsedSmsCompanion.insert(
+                id: id,
+                sender: sender,
+                redacted: redacted,
+                at: at,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UnparsedSmsTable, UnparsedSm>(table),
+                  BaseReferences<_$ClutchDb, $UnparsedSmsTable, UnparsedSm>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UnparsedSmsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ClutchDb,
+      $UnparsedSmsTable,
+      UnparsedSm,
+      $$UnparsedSmsTableFilterComposer,
+      $$UnparsedSmsTableOrderingComposer,
+      $$UnparsedSmsTableAnnotationComposer,
+      $$UnparsedSmsTableCreateCompanionBuilder,
+      $$UnparsedSmsTableUpdateCompanionBuilder,
+      (UnparsedSm, BaseReferences<_$ClutchDb, $UnparsedSmsTable, UnparsedSm>),
+      UnparsedSm,
+      PrefetchHooks Function()
+    >;
 
 class $ClutchDbManager {
   final _$ClutchDb _db;
@@ -7333,4 +8311,8 @@ class $ClutchDbManager {
       $$StatementsTableTableManager(_db, _db.statements);
   $$BenefitUsesTableTableManager get benefitUses =>
       $$BenefitUsesTableTableManager(_db, _db.benefitUses);
+  $$SmsSeenTableTableManager get smsSeen =>
+      $$SmsSeenTableTableManager(_db, _db.smsSeen);
+  $$UnparsedSmsTableTableManager get unparsedSms =>
+      $$UnparsedSmsTableTableManager(_db, _db.unparsedSms);
 }

@@ -8,6 +8,7 @@ import 'package:drift/drift.dart';
 
 import 'catalogue_store.dart';
 import 'db.dart';
+import 'platform/sms.dart';
 
 /// Contract v1 (SPEC) on the real database: transactions, spends,
 /// subscriptions, card detail, insights, data sources and the app PIN.
@@ -25,6 +26,8 @@ mixin RealLedger {
   Future<void> setMerchantCategory(Merchant merchant, SpendCategory category);
   Future<List<BankChange>> changesAt(DateTime now);
   Future<int> atRiskAt(DateTime now);
+  Future<Merchant> resolveScan(String rawQr);
+  SmsSource get sms;
 
   /// Re-runs [compute] whenever any table changes.
   Stream<T> _live<T>(Future<T> Function() compute) async* {
@@ -515,34 +518,261 @@ mixin RealLedger {
     );
   });
 
-  // --- data sources (SMS and statements land in SPEC weeks 2 and 4) ---
+  // --- data sources: bank SMS (statements PDF lands in SPEC week 4) ---
+
+  static const _smsSyncKey = 'sms_synced_at';
 
   Stream<DataSourceStatus> watchDataSources() => _live(() async {
     final all = await _all();
     final info = await catalogue.info();
     final statements = await db.select(db.statements).get();
+    final synced = await _setting(_smsSyncKey);
     return DataSourceStatus(
+      sms: await sms.status(),
+      lastSmsImportAt: synced == null ? null : DateTime.parse(synced),
       importedCount: all.where((t) => t.source == TxnSource.sms).length,
+      unparsedCount: await db.unparsedSms.count().getSingle(),
       statementImports: statements.length,
       catalogueVersion: info.version,
     );
   });
 
-  Future<SmsAccess> requestSmsAccess() async => SmsAccess.notAsked;
+  Future<SmsAccess> requestSmsAccess() => sms.request();
 
-  Future<void> openRestrictedSettings() async {}
+  Future<void> openRestrictedSettings() => sms.openAppSettings();
 
-  Stream<ImportProgress> importSmsHistory({int days = 180}) => Stream.value(
-    const ImportProgress(
-      scanned: 0,
-      total: 0,
-      transactions: 0,
-      cards: 0,
+  /// First run: the last [days] of bank SMS, with progress.
+  Stream<ImportProgress> importSmsHistory({int days = 180}) async* {
+    if (await sms.status() != SmsAccess.granted) {
+      yield const ImportProgress(
+        scanned: 0,
+        total: 0,
+        transactions: 0,
+        cards: 0,
+        done: true,
+      );
+      return;
+    }
+    final msgs = await sms.inbox(clockNow().subtract(Duration(days: days)));
+    final r = _SmsRun();
+    for (var i = 0; i < msgs.length; i++) {
+      await _ingestOne(msgs[i], r);
+      if (i % 25 == 24) {
+        yield ImportProgress(
+          scanned: i + 1,
+          total: msgs.length,
+          transactions: r.transactions,
+          cards: r.methods.length,
+        );
+      }
+    }
+    await _putSetting(_smsSyncKey, clockNow().toIso8601String());
+    yield ImportProgress(
+      scanned: msgs.length,
+      total: msgs.length,
+      transactions: r.transactions,
+      cards: r.methods.length,
       done: true,
-    ),
-  );
+    );
+  }
 
-  Future<String> unparsedSmsReport() async => '';
+  /// New bank SMS since the last sync (app open and resume). Re-reads a day
+  /// of overlap; the seen-hash skips repeats. Returns transactions added.
+  Future<int> syncSms() async {
+    if (await sms.status() != SmsAccess.granted) return 0;
+    final last = await _setting(_smsSyncKey);
+    if (last == null) return 0; // history import hasn't run yet
+    final since = DateTime.parse(last).subtract(const Duration(days: 1));
+    final r = _SmsRun();
+    for (final m in await sms.inbox(since)) {
+      await _ingestOne(m, r);
+    }
+    await _putSetting(_smsSyncKey, clockNow().toIso8601String());
+    return r.transactions;
+  }
+
+  Future<String> unparsedSmsReport() async {
+    final rows = await (db.select(
+      db.unparsedSms,
+    )..orderBy([(u) => OrderingTerm.desc(u.at)])).get();
+    return rows
+        .map((u) => '${smsSenderCode(u.sender)} | ${u.redacted}')
+        .join('\n');
+  }
+
+  Future<void> _ingestOne(RawSms m, _SmsRun run) async {
+    final c = await catalogue.current();
+    if (!isFinancialSender(m.sender, templates: c.smsTemplates)) return;
+    final digest = await Sha256().hash(
+      utf8.encode('${m.sender}|${m.at.millisecondsSinceEpoch}|${m.body}'),
+    );
+    final hash = base64Url.encode(digest.bytes);
+    final seen = await (db.select(
+      db.smsSeen,
+    )..where((s) => s.hash.equals(hash))).getSingleOrNull();
+    if (seen != null) return;
+    await db.into(db.smsSeen).insert(SmsSeenCompanion.insert(hash: hash));
+
+    final p = parseSms(m.sender, m.body, m.at, templates: c.smsTemplates);
+    if (p == null) {
+      if (looksTransactional(m.body)) {
+        await db
+            .into(db.unparsedSms)
+            .insert(
+              UnparsedSmsCompanion.insert(
+                sender: m.sender,
+                redacted: redactSms(m.body),
+                at: m.at,
+              ),
+            );
+      }
+      return;
+    }
+    final w = await wallet();
+    final card = p.last4 == null
+        ? null
+        : w.cards.where((x) => x.last4 == p.last4).firstOrNull;
+
+    switch (p.kind) {
+      case SmsKind.statement || SmsKind.dueReminder:
+        if (card == null || p.dueDate == null) return;
+        if (p.kind == SmsKind.statement && p.totalDuePaise != null) {
+          await db
+              .into(db.statements)
+              .insertOnConflictUpdate(
+                StatementsCompanion.insert(
+                  cardId: card.id,
+                  statementDate: dateOnly(p.at),
+                  dueDate: dateOnly(p.dueDate!),
+                  totalDuePaise: p.totalDuePaise!,
+                  minDuePaise: Value(p.minDuePaise),
+                ),
+              );
+        }
+        // Learn the cycle from what the bank says.
+        await (db.update(db.cards)..where((x) => x.id.equals(card.id))).write(
+          CardsCompanion(
+            dueDay: Value(p.dueDate!.day),
+            billingDay: p.kind == SmsKind.statement
+                ? Value(p.at.day)
+                : const Value.absent(),
+          ),
+        );
+      case SmsKind.paymentReceived:
+        if (card == null) return;
+        final open =
+            await (db.select(db.statements)
+                  ..where((s) => s.cardId.equals(card.id) & s.paidOn.isNull())
+                  ..orderBy([(s) => OrderingTerm.desc(s.statementDate)])
+                  ..limit(1))
+                .getSingleOrNull();
+        if (open == null) return;
+        await (db.update(db.statements)..where(
+              (s) =>
+                  s.cardId.equals(card.id) &
+                  s.statementDate.equals(open.statementDate),
+            ))
+            .write(StatementsCompanion(paidOn: Value(p.at)));
+      case SmsKind.points:
+        if (card == null || p.points == null) return;
+        await (db.update(db.cards)..where((x) => x.id.equals(card.id))).write(
+          CardsCompanion(pointsBalance: Value(p.points)),
+        );
+      case SmsKind.upiCredit || SmsKind.accountCredit || SmsKind.mandate:
+        return; // income and P2P credits aren't spending; mandates: week 3
+      case SmsKind.cardSpend ||
+          SmsKind.cardRefund ||
+          SmsKind.reversal ||
+          SmsKind.upiDebit ||
+          SmsKind.accountDebit ||
+          SmsKind.mandateDebit:
+        if (p.amountPaise == null) return;
+        final methodId = _methodFor(p, w, card);
+        if (await _confirmsClutchPayment(p, methodId)) {
+          run.methods.add(methodId);
+          return;
+        }
+        final norm = normaliseSmsMerchant(p.merchant ?? p.bank ?? 'Bank', c);
+        final category =
+            norm.known?.category ?? (await resolveScan(norm.name)).category;
+        await addTransaction(
+          Transaction(
+            id: 'sms-${hash.substring(0, 22)}',
+            at: p.at,
+            amountPaise: p.amountPaise!,
+            merchant: norm.name,
+            rawMerchant: p.merchant,
+            category: category,
+            methodId: methodId,
+            direction: switch (p.kind) {
+              SmsKind.cardRefund => TxnDirection.refund,
+              SmsKind.reversal => TxnDirection.reversal,
+              _ => TxnDirection.spend,
+            },
+            source: TxnSource.sms,
+            last4: p.last4,
+            refNo: p.refNo,
+            note: p.generic ? 'Read automatically: check the details' : null,
+          ),
+        );
+        run.transactions++;
+        run.methods.add(methodId);
+    }
+  }
+
+  /// Last 4 digits → the user's card, else an account (its debit card or the
+  /// account itself). Unknown → `unknown:last4` so it still shows.
+  static String _methodFor(ParsedSms p, Wallet w, UserCard? card) {
+    if (card != null) return card.id;
+    final l4 = p.last4;
+    for (final a in w.accounts) {
+      if (l4 != null && a.debitLast4 == l4) return '${a.id}:debit';
+      if (l4 != null && a.accountLast4 == l4) {
+        return p.kind == SmsKind.upiDebit
+            ? '${a.id}:upi'
+            : '${a.id}:netbanking';
+      }
+    }
+    return 'unknown:${l4 ?? p.bank ?? '?'}';
+  }
+
+  /// A payment Clutch started (same amount, within 10 min, not yet matched)
+  /// gets the bank's details instead of a second row.
+  Future<bool> _confirmsClutchPayment(ParsedSms p, String methodId) async {
+    final lo = p.at.subtract(const Duration(minutes: 10));
+    final hi = p.at.add(const Duration(minutes: 10));
+    final match =
+        await (db.select(db.payments)
+              ..where(
+                (x) =>
+                    x.source.equals('clutch') &
+                    x.refNo.isNull() &
+                    x.amountPaise.equals(p.amountPaise!) &
+                    x.at.isBetweenValues(lo, hi),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    if (match == null) return false;
+    await (db.update(db.payments)..where((x) => x.id.equals(match.id))).write(
+      PaymentsCompanion(
+        last4: Value(p.last4),
+        refNo: Value(p.refNo ?? 'sms'),
+        rawMerchant: Value(p.merchant),
+        methodId: methodId.startsWith('unknown:')
+            ? const Value.absent()
+            : Value(methodId),
+      ),
+    );
+    return true;
+  }
+
+  Future<String?> _setting(String key) async => (await (db.select(
+    db.settings,
+  )..where((s) => s.key.equals(key))).getSingleOrNull())?.value;
+
+  Future<void> _putSetting(String key, String value) => db
+      .into(db.settings)
+      .insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
 
   Future<int> pickAndImportStatement({
     String? cardId,
@@ -617,4 +847,9 @@ mixin RealLedger {
 
   /// The release feed arrives with signed APKs (SPEC §9).
   Future<UpdateInfo?> checkForUpdate() async => null;
+}
+
+class _SmsRun {
+  int transactions = 0;
+  final methods = <String>{};
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:home_widget/home_widget.dart';
 import 'package:go_router/go_router.dart';
@@ -58,6 +59,9 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
   // On app open: fetch the catalogue if the last check is over 6 h old,
   // then notify and redraw the widget.
   unawaited(runBackgroundTask(taskCatalogue, repo, notifier));
+  // New bank SMS: read on open and whenever the app comes back.
+  unawaited(repo.syncSms());
+  _lifecycle = AppLifecycleListener(onResume: () => unawaited(repo.syncSms()));
 
   return (
     router: router,
@@ -67,3 +71,7 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
     ],
   );
 }
+
+// Kept alive for the app's lifetime.
+// ignore: unused_element
+AppLifecycleListener? _lifecycle;

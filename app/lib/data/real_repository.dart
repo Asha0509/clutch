@@ -11,6 +11,7 @@ import 'backup.dart';
 import 'db.dart';
 import 'real_ledger.dart';
 import 'platform/app_lock.dart';
+import 'platform/sms.dart';
 import 'platform/upi_handoff.dart';
 
 /// The shipped repository: drift for state, the engine for every rupee.
@@ -22,6 +23,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     this.loadCategoriser,
     Future<bool> Function(String reason)? unlockDevice,
     this.isDemo = false,
+    this.sms = const SmsSource(),
   }) : _clock = clock ?? DateTime.now,
        _unlockDevice = unlockDevice ?? deviceUnlock;
 
@@ -29,6 +31,9 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
 
   @override
   final bool isDemo;
+
+  @override
+  final SmsSource sms;
 
   @override
   final ClutchDb db;
@@ -376,6 +381,9 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
             hasDebitCard: Value(account.hasDebitCard),
             upiEnabled: Value(account.upiEnabled),
             isDefault: Value(account.isDefault),
+            accountLast4: Value(account.accountLast4),
+            debitLast4: Value(account.debitLast4),
+            debitNetwork: Value(account.debitNetwork?.name),
           ),
         );
   });
@@ -751,6 +759,11 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       db.suggestions,
       db.merchantOverrides,
       db.seenAlerts,
+      db.statements,
+      db.benefitUses,
+      db.settings,
+      db.smsSeen,
+      db.unparsedSms,
     ]) {
       await db.delete(t).go();
     }
@@ -876,6 +889,11 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     hasDebitCard: r.hasDebitCard,
     upiEnabled: r.upiEnabled,
     isDefault: r.isDefault,
+    accountLast4: r.accountLast4,
+    debitLast4: r.debitLast4,
+    debitNetwork: r.debitNetwork == null
+        ? null
+        : CardNetwork.values.byName(r.debitNetwork!),
   );
 
   static ConfirmedPayment _payment(Payment r) => ConfirmedPayment(

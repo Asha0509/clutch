@@ -1,0 +1,154 @@
+import 'dart:io';
+
+import 'package:clutch/data/catalogue_store.dart';
+import 'package:clutch/data/db.dart';
+import 'package:clutch/data/platform/sms.dart';
+import 'package:clutch/data/real_repository.dart';
+import 'package:clutch_engine/clutch_engine.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final _fixture = File(
+  '../packages/clutch_engine/test/fixtures/catalogue_example.json',
+).readAsStringSync();
+final _now = DateTime(2026, 12, 11, 19, 40);
+
+class _Inbox extends SmsSource {
+  _Inbox(this.msgs);
+  final List<RawSms> msgs;
+
+  @override
+  Future<SmsAccess> status() async => SmsAccess.granted;
+
+  @override
+  Future<List<RawSms>> inbox(DateTime since) async =>
+      msgs.where((m) => !m.at.isBefore(since)).toList();
+}
+
+RawSms _sms(String body, DateTime at, [String from = 'VM-TSTBNK-S']) =>
+    RawSms(from, body, at);
+
+void main() {
+  late ClutchDb db;
+  late RealClutchRepository repo;
+  late _Inbox inbox;
+
+  setUp(() async {
+    db = ClutchDb(NativeDatabase.memory());
+    inbox = _Inbox([]);
+    repo = RealClutchRepository(
+      db,
+      CatalogueStore(db, loadSeed: () async => _fixture),
+      clock: () => _now,
+      sms: inbox,
+    );
+    await repo.saveCard(
+      const UserCard(
+        id: 'cb',
+        catalogueCardId: 'testbank-cashback',
+        bank: 'Testbank',
+        name: 'Cashback',
+        last4: '1111',
+        network: CardNetwork.visa,
+        billingDay: 10,
+        dueDay: 30,
+        anniversaryMonth: 3,
+      ),
+    );
+    await repo.saveAccount(
+      const BankAccount(
+        id: 'sav',
+        bank: 'Testbank',
+        label: 'Savings',
+        accountLast4: '4321',
+        debitLast4: '8888',
+      ),
+    );
+  });
+  tearDown(() => db.close());
+
+  test('history import: spends, UPI, statement, payment; no repeats, no OTPs', () async {
+    final spend = _sms(
+      'Rs.2,400.00 spent on your credit card XX1111 at AMAZON PAY INDIA PVT on 05-12-26.',
+      DateTime(2026, 12, 5, 13),
+    );
+    inbox.msgs.addAll([
+      spend,
+      spend, // same SMS twice: counted once
+      _sms(
+        'Your A/c XX4321 is debited for Rs 120.00 on 06-12-2026 to VPA chaiwala@okaxis UPI Ref No 633512345678.',
+        DateTime(2026, 12, 6, 9),
+      ),
+      _sms(
+        'Statement for card XX1111: Total amount due Rs.18,450.75, Minimum due Rs.920.00. Pay by 28-12-2026.',
+        DateTime(2026, 12, 8, 8),
+      ),
+      _sms(
+        '482913 is the OTP for your transaction of Rs.2,000. Do not share it.',
+        DateTime(2026, 12, 9),
+      ),
+      _sms('Your txn of Rs.500 is pending.', DateTime(2026, 12, 9, 1)),
+      _sms('Lunch at 1? Rs 200 each', DateTime(2026, 12, 9), '+919800000000'),
+    ]);
+
+    final last = await repo.importSmsHistory().last;
+    expect((last.transactions, last.cards, last.done), (2, 2, true));
+
+    final txns = await repo.watchTransactions(const TransactionQuery()).first;
+    final amazon = txns.firstWhere((t) => t.methodId == 'cb');
+    // Merchant table match → Amazon, a 5% partner on this card: ₹120.
+    expect((amazon.merchant, amazon.rewardsPaise), ('Amazon', rupees(120)));
+    expect(amazon.rawMerchant, 'AMAZON PAY INDIA PVT');
+    final upi = txns.firstWhere((t) => t.methodId == 'sav:upi');
+    expect((upi.merchant, upi.refNo), ('Chaiwala', '633512345678'));
+
+    // The statement teaches the cycle: billed on the 8th, due on the 28th.
+    final card = (await repo.watchCards().first).single;
+    expect((card.billingDay, card.dueDay), (8, 28));
+
+    // Only the money message nobody could read is kept, redacted.
+    expect(
+      await repo.unparsedSmsReport(),
+      'TSTBNK | Your txn of Rs.XXX is pending.',
+    );
+
+    // Payment received marks the statement paid.
+    inbox.msgs.add(
+      _sms(
+        'Payment of Rs.18,450.75 received towards your credit card XX1111. Thank you.',
+        DateTime(2026, 12, 11, 10),
+      ),
+    );
+    expect(await repo.syncSms(), 0);
+    final d = await repo.watchCardDetail('cb').first;
+    expect(d.statements.single.paidOn, DateTime(2026, 12, 11, 10));
+  });
+
+  test(
+    'a payment Clutch started is confirmed by its SMS, not doubled',
+    () async {
+      await repo.addTransaction(
+        Transaction(
+          id: 'clutch-1',
+          at: DateTime(2026, 12, 11, 19, 30),
+          amountPaise: rupees(560),
+          merchant: 'Swiggy',
+          category: SpendCategory.dining,
+          methodId: 'cb',
+          source: TxnSource.clutch,
+        ),
+      );
+      await repo.importSmsHistory().last; // sets the sync point
+      inbox.msgs.add(
+        _sms(
+          'INR 560.00 was spent on card ending 1111 at PAYU*SWIGGY. Ref no 99887766.',
+          DateTime(2026, 12, 11, 19, 33),
+        ),
+      );
+      expect(await repo.syncSms(), 0);
+      final t =
+          (await repo.watchTransactions(const TransactionQuery()).first).single;
+      expect((t.id, t.last4, t.refNo), ('clutch-1', '1111', '99887766'));
+    },
+  );
+}

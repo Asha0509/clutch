@@ -1,0 +1,56 @@
+# SYNTHETIC: made-up messages in the usual Indian bank shapes, to test the
+# any-bank fallback. NOT real bank formats; real redacted samples go in
+# <bank>.txt files next to this one.
+#
+# Format: blocks separated by a line "---".
+#   from:   sender ID
+#   at:     received time (ISO)
+#   sms:    the message (one line)
+#   expect: optional, "key=value | key=value" (kind, amount in ₹, last4, merchant, ref, total, min, due)
+#           no expect line = must parse to something (coverage only)
+#           expect: none = must NOT parse (OTP, ads)
+
+from: VM-TSTBNK-S
+at: 2026-12-03T10:15
+sms: Rs.1,249.00 spent on your credit card XX1234 at AMAZON PAY INDIA PVT on 03-12-26. Avl limit Rs.45,000. Not you? Call 1800XXXXXXX
+expect: kind=cardSpend | amount=1249.00 | last4=1234 | merchant=AMAZON PAY INDIA PVT
+---
+from: AD-TSTCRD
+at: 2026-12-02T20:40
+sms: INR 560.50 was spent on card ending 9876 at PAYU*SWIGGY on 02 Dec 2026.
+expect: kind=cardSpend | amount=560.50 | last4=9876 | merchant=PAYU*SWIGGY
+---
+from: JM-TSTBNK-T
+at: 2026-12-01T09:00
+sms: Your A/c XX4321 is debited for Rs 300.00 on 01-12-2026 to VPA chaiwala@okaxis UPI Ref No 633512345678.
+expect: kind=upiDebit | amount=300.00 | last4=4321 | merchant=chaiwala@okaxis | ref=633512345678
+---
+from: VM-TSTBNK
+at: 2026-12-01T11:00
+sms: Refund of Rs.799 has been credited to your credit card XX1234 from MYNTRA.
+expect: kind=cardRefund | amount=799 | last4=1234
+---
+from: VM-TSTCRD
+at: 2026-11-28T08:00
+sms: Statement for card XX1234: Total amount due Rs.18,450.75, Minimum due Rs.920.00. Pay by 18-12-2026.
+expect: kind=statement | total=18450.75 | min=920.00 | due=2026-12-18 | last4=1234
+---
+from: VM-TSTBNK
+at: 2026-12-03T07:00
+sms: Payment of Rs.18,450.75 received towards your credit card XX1234. Thank you.
+expect: kind=paymentReceived | amount=18450.75 | last4=1234
+---
+from: VM-TSTBNK
+at: 2026-12-03T07:05
+sms: 482913 is the OTP for your transaction of Rs.2,000 at FLIPKART. Do not share it with anyone.
+expect: none
+---
+from: VM-TSTBNK
+at: 2026-12-03T07:06
+sms: You are pre-approved for a personal loan of Rs.5,00,000. Apply now!
+expect: none
+---
+from: VM-TSTBNK-S
+at: 2026-12-02T21:00
+sms: Txn of INR 99.00 on Testbank card 1234 at UBER INDIA on 02-12-2026.
+expect: kind=cardSpend | amount=99.00 | last4=1234 | merchant=UBER INDIA | template=tst-card-spend

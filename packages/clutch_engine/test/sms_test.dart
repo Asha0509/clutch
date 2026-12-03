@@ -1,0 +1,101 @@
+import 'dart:convert';
+
+import 'dart:io';
+
+import 'package:clutch_engine/clutch_engine.dart';
+import 'package:test/test.dart';
+
+/// Every fixture file in test/fixtures/sms: real redacted samples per bank,
+/// plus synthetic.txt. Messages without an `expect:` line must still parse.
+void main() {
+  final catalogue = Catalogue.fromJson(
+    jsonDecode(File('test/fixtures/catalogue_example.json').readAsStringSync())
+        as Map<String, dynamic>,
+  );
+  final files = Directory(
+    'test/fixtures/sms',
+  ).listSync().whereType<File>().where((f) => f.path.endsWith('.txt'));
+
+  for (final f in files) {
+    final blocks = f
+        .readAsLinesSync()
+        .where((l) => !l.startsWith('#'))
+        .join('\n')
+        .split(RegExp(r'^---$', multiLine: true));
+    var parsed = 0, total = 0;
+    for (final block in blocks) {
+      final fields = <String, String>{};
+      for (final l in block.split('\n')) {
+        final i = l.indexOf(':');
+        if (i > 0) fields[l.substring(0, i).trim()] = l.substring(i + 1).trim();
+      }
+      final body = fields['sms'];
+      if (body == null) continue;
+      final expectLine = fields['expect'];
+      final r = parseSms(
+        fields['from'] ?? '',
+        body,
+        DateTime.parse(fields['at'] ?? '2026-01-01T00:00'),
+        templates: catalogue.smsTemplates,
+      );
+      if (expectLine != 'none') {
+        total++;
+        if (r != null) parsed++;
+      }
+      test('${f.uri.pathSegments.last}: $body', () {
+        if (expectLine == 'none') return expect(r, isNull);
+        expect(r, isNotNull, reason: 'unparsed');
+        if (expectLine == null) return;
+        for (final kv in expectLine.split('|')) {
+          final [k, v] = kv.split('=').map((s) => s.trim()).toList();
+          final actual = switch (k) {
+            'kind' => r!.kind.name,
+            'amount' => r!.amountPaise,
+            'last4' => r!.last4,
+            'merchant' => r!.merchant,
+            'ref' => r!.refNo,
+            'total' => r!.totalDuePaise,
+            'min' => r!.minDuePaise,
+            'due' => r!.dueDate?.toIso8601String().substring(0, 10),
+            'template' => r!.templateId,
+            _ => throw ArgumentError('unknown key $k'),
+          };
+          final want = switch (k) {
+            'amount' || 'total' || 'min' => (double.parse(v) * 100).round(),
+            _ => v,
+          };
+          expect(actual, want, reason: k);
+        }
+      });
+    }
+    test('${f.uri.pathSegments.last}: coverage', () {
+      // SPEC §6: ≥95% of financial SMS parsed.
+      // ignore: avoid_print
+      print('${f.uri.pathSegments.last}: $parsed/$total parsed');
+      expect(parsed / (total == 0 ? 1 : total), greaterThanOrEqualTo(0.95));
+    });
+  }
+
+  test('sender IDs: banks yes, phone numbers no', () {
+    expect(smsSenderCode('VM-HDFCBK-S'), 'HDFCBK');
+    expect(isFinancialSender('VM-HDFCBK-S'), isTrue);
+    expect(isFinancialSender('+919812345678'), isFalse);
+    expect(isFinancialSender('VM-SWIGGY'), isFalse);
+  });
+
+  test('redaction hides digits and VPA names', () {
+    expect(
+      redactSms('Rs 300 to raj.k@okaxis ref 6335'),
+      'Rs XXX to ***@okaxis ref XXXX',
+    );
+  });
+
+  test('merchant names: gateway prefixes and company suffixes go', () {
+    expect(
+      normaliseSmsMerchant('AMAZON PAY INDIA PVT', catalogue).name,
+      'Amazon',
+    );
+    expect(normaliseSmsMerchant('PAYU*SWIGGY', catalogue).name, 'Swiggy');
+    expect(normaliseSmsMerchant('chaiwala@okaxis', catalogue).name, 'Chaiwala');
+  });
+}

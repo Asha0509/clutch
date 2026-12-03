@@ -10,6 +10,7 @@ export 'src/changes.dart' show priceChanges, ruleDiffs, applyChange;
 export 'src/periods.dart';
 export 'src/recommend.dart' show recommend;
 export 'src/recurring.dart' show detectSubscriptions;
+export 'src/sms.dart';
 export 'src/score.dart'
     show
         Method,

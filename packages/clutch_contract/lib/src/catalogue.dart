@@ -644,6 +644,7 @@ class Catalogue {
     this.cards = const [],
     this.offers = const [],
     this.changes = const [],
+    this.smsTemplates = const [],
   });
 
   final String version;
@@ -656,6 +657,9 @@ class Catalogue {
   final List<CatalogueCard> cards;
   final List<Offer> offers;
   final List<CatalogueChange> changes;
+
+  /// Bank SMS formats, shipped as data so new formats need no app update.
+  final List<SmsTemplate> smsTemplates;
 
   CatalogueCard? card(String id) => cards.where((c) => c.id == id).firstOrNull;
 
@@ -675,6 +679,39 @@ class Catalogue {
     cards: _list(j['cards'], CatalogueCard.fromJson),
     offers: _list(j['offers'], Offer.fromJson),
     changes: _list(j['changes'], CatalogueChange.fromJson),
+    smsTemplates: _list(j['sms_templates'], SmsTemplate.fromJson),
+  );
+}
+
+/// One bank SMS format: a regex with named groups (amount, merchant, last4,
+/// date, ref, total, min, due, points), tried for messages from [senders].
+class SmsTemplate {
+  const SmsTemplate({
+    required this.id,
+    required this.bank,
+    required this.senders,
+    required this.kind,
+    required this.pattern,
+  });
+
+  final String id;
+  final String bank;
+
+  /// DLT header codes such as 'HDFCBK'.
+  final List<String> senders;
+
+  /// card_spend | card_refund | reversal | upi_debit | upi_credit |
+  /// account_debit | account_credit | statement | payment_received |
+  /// due_reminder | mandate | mandate_debit | points.
+  final String kind;
+  final String pattern;
+
+  factory SmsTemplate.fromJson(Map<String, dynamic> j) => SmsTemplate(
+    id: j['id'] as String,
+    bank: j['bank'] as String,
+    senders: _strings(j['senders']),
+    kind: j['kind'] as String,
+    pattern: j['pattern'] as String,
   );
 }
 
