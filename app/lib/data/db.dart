@@ -24,6 +24,9 @@ class Cards extends Table {
   BoolColumn get upiLinked => boolean().withDefault(const Constant(false))();
   IntColumn get pointsBalance => integer().nullable()();
 
+  /// Comma-separated [CardCondition] ids the holder switched off.
+  TextColumn get conditionsOff => text().withDefault(const Constant(''))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -312,7 +315,7 @@ class ClutchDb extends _$ClutchDb {
   }
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -348,6 +351,7 @@ class ClutchDb extends _$ClutchDb {
       if (from < 6) await m.createTable(pendingPayments);
       if (from < 7) await m.addColumn(accounts, accounts.debitCatalogueId);
       if (from < 8) await m.createTable(autopays);
+      if (from < 9) await m.addColumn(cards, cards.conditionsOff);
     },
   );
 }

@@ -10,6 +10,7 @@ mixin FakeLedger {
   DateTime get fakeNow;
   List<UserCard> get fakeCards;
   MilestoneStatus get fakeMilestone;
+  MilestoneStatus get fakeCountMilestone;
   List<BankChange> get fakeChanges;
   List<OfferSummary> get fakeOffers;
   bool get withPendingPayment;
@@ -363,7 +364,11 @@ mixin FakeLedger {
                   : DateTime(fakeNow.year, fakeNow.month - i + 2, card.dueDay),
             ),
         ],
-        milestones: cardId == 'c1' ? [fakeMilestone] : const [],
+        milestones: switch (cardId) {
+          'c1' => [fakeMilestone],
+          'c4' => [fakeCountMilestone],
+          _ => const [],
+        },
         caps: [
           CapStatus(
             cardId: cardId,

@@ -443,6 +443,10 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   }
 
   @override
+  Future<List<CardCondition>> cardConditions(String catalogueCardId) async =>
+      (await catalogue.current()).card(catalogueCardId)?.conditions ?? const [];
+
+  @override
   Future<void> saveCard(UserCard card) async {
     await db.transaction(() async {
       if (card.isDefault) {
@@ -467,6 +471,9 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
               paysInFull: Value(card.paysInFull),
               upiLinked: Value(card.upiLinked),
               pointsBalance: Value(card.pointsBalance),
+              conditionsOff: Value(
+                (card.conditionsOff.toList()..sort()).join(','),
+              ),
             ),
           );
     });
@@ -1343,6 +1350,10 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     paysInFull: r.paysInFull,
     upiLinked: r.upiLinked,
     pointsBalance: r.pointsBalance,
+    conditionsOff: {
+      for (final c in r.conditionsOff.split(','))
+        if (c.isNotEmpty) c,
+    },
   );
 
   static BankAccount _account(Account r) => BankAccount(

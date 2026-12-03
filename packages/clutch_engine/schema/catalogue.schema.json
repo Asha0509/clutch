@@ -78,6 +78,7 @@
             "international": { "type": "boolean", "description": "true: only international payments; false: only domestic. Absent: either." },
             "days_of_week": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 7 }, "description": "ISO weekdays the rule applies on (6, 7 = weekend)." },
             "require_all": { "type": "boolean", "description": "Every given list (merchants, categories, mccs) must match, not just one." },
+            "requires": { "type": "string", "description": "Id of a card condition (card.conditions) the holder must meet, e.g. amazon_prime. Skipped when the user switches it off." },
             "top_categories": {
               "type": "object",
               "description": "Only the user's own top N spend categories on this card in the period (e.g. OneCard 5X on top 2).",
@@ -192,6 +193,16 @@
         },
         "effective_from": { "$ref": "#/$defs/date", "description": "This version of the card's rules applies from this day. Absent: since always." },
         "effective_to": { "$ref": "#/$defs/date", "description": "Last day this version applies. The next version (same id) starts the day after." },
+        "conditions": {
+          "type": "array",
+          "description": "Holder conditions some earn rules require (earn[].match.requires). The app shows one switch each, on by default.",
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "additionalProperties": false,
+            "properties": { "id": { "type": "string" }, "label": { "type": "string" } }
+          }
+        },
         "kind": { "enum": ["credit", "debit"], "default": "credit", "description": "Debit cards hang off a bank account (BankAccount.debitCatalogueId)." },
         "earn": { "type": "array", "items": { "$ref": "#/$defs/earn" }, "description": "Empty only for cards with no rewards (some debit cards)." },
         "caps": { "type": "array", "items": { "$ref": "#/$defs/cap" } },

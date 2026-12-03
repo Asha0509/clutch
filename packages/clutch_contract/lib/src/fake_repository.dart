@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'catalogue.dart' show CardCondition;
 import 'fake_ledger.dart';
 import 'models.dart';
 import 'money.dart';
@@ -27,6 +28,8 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
   List<UserCard> get fakeCards => _cards;
   @override
   MilestoneStatus get fakeMilestone => _milestone;
+  @override
+  MilestoneStatus get fakeCountMilestone => _countMilestone;
   @override
   List<BankChange> get fakeChanges => [_bankChange('hdfc-millennia-2027-01')];
   @override
@@ -324,6 +327,13 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
               networks: [CardNetwork.visa],
               annualFeePaise: 49900,
             ),
+            CatalogueCardSummary(
+              id: 'icici-amazonpay',
+              bank: 'ICICI',
+              name: 'Amazon Pay',
+              networks: [CardNetwork.visa],
+              conditions: [_prime],
+            ),
           ]
           .where(
             (c) => '${c.bank} ${c.name}'.toLowerCase().contains(
@@ -331,6 +341,15 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
             ),
           )
           .toList();
+
+  static const _prime = CardCondition(
+    id: 'amazon_prime',
+    label: "I'm an Amazon Prime member",
+  );
+
+  @override
+  Future<List<CardCondition>> cardConditions(String catalogueCardId) async =>
+      catalogueCardId == 'icici-amazonpay' ? const [_prime] : const [];
 
   @override
   Future<void> saveCard(UserCard card) async {}
@@ -340,7 +359,25 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
 
   @override
   Future<List<MilestoneStatus>> milestones(String cardId) async =>
-      cardId == 'c1' ? [_milestone] : const [];
+      switch (cardId) {
+        'c1' => [_milestone],
+        'c4' => [_countMilestone],
+        _ => const [],
+      };
+
+  /// A payment-count milestone ("4 payments of ₹1,500+ this month").
+  late final MilestoneStatus _countMilestone = MilestoneStatus(
+    cardId: 'c4',
+    cardLabel: 'ICICI Amazon Pay',
+    rewardLabel: '1,000 bonus points',
+    spentPaise: 0,
+    thresholdPaise: 0,
+    endsOn: DateTime(_now.year, _now.month + 1, 0),
+    onTrack: true,
+    paymentsDone: 2,
+    paymentsNeeded: 4,
+    minPaymentPaise: rupees(1500),
+  );
 
   @override
   Future<List<CapStatus>> caps(String cardId) async => [

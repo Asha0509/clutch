@@ -50,6 +50,7 @@ class EarnMatch {
     this.daysOfWeek = const [],
     this.requireAll = false,
     this.topCategories,
+    this.requires,
   });
 
   /// Merchant ids from [Catalogue.merchants].
@@ -73,6 +74,10 @@ class EarnMatch {
   /// Only the user's own top spend categories on this card (OneCard 5X).
   final TopCategories? topCategories;
 
+  /// A [CardCondition] id the holder must meet, e.g. `amazon_prime`. Skipped
+  /// when the user switched that condition off ([UserCard.conditionsOff]).
+  final String? requires;
+
   factory EarnMatch.fromJson(Map<String, dynamic> j) => EarnMatch(
     merchants: _strings(j['merchants']),
     categories: _strings(
@@ -89,6 +94,7 @@ class EarnMatch {
     topCategories: j['top_categories'] == null
         ? null
         : TopCategories.fromJson(j['top_categories'] as Map<String, dynamic>),
+    requires: j['requires'] as String?,
   );
 }
 
@@ -406,6 +412,21 @@ class FuelWaiver {
   );
 }
 
+/// Something about the holder a card's rules depend on, e.g. Amazon Prime
+/// membership for ICICI Amazon Pay's 5%. The UI shows one switch per
+/// condition; all are on unless the user switches one off.
+class CardCondition {
+  const CardCondition({required this.id, required this.label});
+
+  final String id;
+
+  /// Switch text, e.g. "I'm an Amazon Prime member".
+  final String label;
+
+  factory CardCondition.fromJson(Map<String, dynamic> j) =>
+      CardCondition(id: j['id'] as String, label: j['label'] as String);
+}
+
 class CatalogueCard {
   const CatalogueCard({
     required this.id,
@@ -430,10 +451,14 @@ class CatalogueCard {
     this.isDebit = false,
     this.effectiveFrom,
     this.effectiveTo,
+    this.conditions = const [],
   });
 
   final String id;
   final String bank;
+
+  /// Holder conditions some [earn] rules require (see [EarnMatch.requires]).
+  final List<CardCondition> conditions;
   final String name;
   final List<CardNetwork> networks;
 
@@ -485,6 +510,7 @@ class CatalogueCard {
     name: name,
     networks: networks,
     annualFeePaise: fee.annualPaise ?? 0,
+    conditions: conditions,
   );
 
   RewardCap? cap(String? id) =>
@@ -509,6 +535,7 @@ class CatalogueCard {
         : FuelWaiver.fromJson(j['fuel_waiver'] as Map<String, dynamic>),
     milestones: _list(j['milestones'], Milestone.fromJson),
     benefits: _list(j['benefits'], CardBenefit.fromJson),
+    conditions: _list(j['conditions'], CardCondition.fromJson),
     pointValuePaise: {
       for (final e
           in ((j['point_value_inr'] as Map<String, dynamic>?) ?? const {})

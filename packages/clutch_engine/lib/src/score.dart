@@ -125,10 +125,17 @@ EarnRule? matchingRule(
   Purchase p,
   String? merchantId, {
   Set<SpendCategory> topCategories = const {},
+  Set<String> conditionsOff = const {},
 }) => c.earn
     .where(
       (r) =>
-          ruleMatches(r, p, merchantId, topCategories: topCategories) &&
+          ruleMatches(
+            r,
+            p,
+            merchantId,
+            topCategories: topCategories,
+            conditionsOff: conditionsOff,
+          ) &&
           p.amountPaise >= (r.minTxnPaise ?? 0) &&
           (r.maxTxnPaise == null || p.amountPaise <= r.maxTxnPaise!),
     )
@@ -139,8 +146,11 @@ bool ruleMatches(
   Purchase p,
   String? merchantId, {
   Set<SpendCategory> topCategories = const {},
+  Set<String> conditionsOff = const {},
 }) {
   final m = r.match;
+  // e.g. ICICI Amazon Pay's Prime-only 5% for a holder who isn't Prime.
+  if (m.requires != null && conditionsOff.contains(m.requires)) return false;
   if (m.topCategories != null && !topCategories.contains(p.merchant.category)) {
     return false;
   }
@@ -180,9 +190,16 @@ Earned earn(
   required String? merchantId,
   required int capUsedUnits,
   Set<SpendCategory> topCategories = const {},
+  Set<String> conditionsOff = const {},
 }) {
   final mcc = p.merchant.mcc;
-  final rule = matchingRule(c, p, merchantId, topCategories: topCategories);
+  final rule = matchingRule(
+    c,
+    p,
+    merchantId,
+    topCategories: topCategories,
+    conditionsOff: conditionsOff,
+  );
   if (mcc != null &&
       c.rewardExcludedMccs.contains(mcc) &&
       !(rule?.ignoresExclusions ?? false)) {
@@ -275,6 +292,7 @@ int capUsed(
       pay.purchase,
       merchantId: merchantIdOf(c, pay.purchase.merchant),
       capUsedUnits: used,
+      conditionsOff: card.conditionsOff,
     );
     if (e.rule?.capId == cap.id) used += e.cappedUnits;
   }
@@ -540,7 +558,13 @@ Terms score(
   if (card == null || rules == null) return t;
 
   final top = topCategoriesFor(rules, card, p, s, now);
-  final rule = matchingRule(rules, p, merchantId, topCategories: top);
+  final rule = matchingRule(
+    rules,
+    p,
+    merchantId,
+    topCategories: top,
+    conditionsOff: card.conditionsOff,
+  );
   final cap = rules.cap(rule?.capId);
   t.earned = earn(
     rules,
@@ -548,6 +572,7 @@ Terms score(
     merchantId: merchantId,
     capUsedUnits: cap == null ? 0 : capUsed(cap, card, rules, s, c, now),
     topCategories: top,
+    conditionsOff: card.conditionsOff,
   );
   t.pointPaise = pointValue(rules);
 

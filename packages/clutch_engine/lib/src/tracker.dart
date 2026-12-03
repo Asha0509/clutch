@@ -16,6 +16,7 @@ Earned earnedBy(
     rules,
     pay.purchase,
     merchantIdOf(c, pay.purchase.merchant),
+    conditionsOff: card.conditionsOff,
   );
   final cap = rules.cap(rule?.capId);
   return earn(
@@ -23,6 +24,7 @@ Earned earnedBy(
     pay.purchase,
     merchantId: merchantIdOf(c, pay.purchase.merchant),
     capUsedUnits: cap == null ? 0 : capUsed(cap, card, rules, s, c, pay.at),
+    conditionsOff: card.conditionsOff,
   );
 }
 

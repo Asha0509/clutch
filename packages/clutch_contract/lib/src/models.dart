@@ -1,3 +1,4 @@
+import 'catalogue.dart' show CardCondition;
 import 'ledger.dart';
 
 // Plain immutable models. Money = int paise. Dates = DateTime (local).
@@ -55,7 +56,12 @@ class UserCard {
     this.paysInFull = true,
     this.pointsBalance,
     this.upiLinked = false,
+    this.conditionsOff = const {},
   });
+
+  /// [CardCondition] ids the holder does NOT meet (switched off). Empty = all
+  /// met, which is the default.
+  final Set<String> conditionsOff;
 
   final String id;
   final String catalogueCardId;
@@ -119,6 +125,7 @@ class CatalogueCardSummary {
     required this.name,
     required this.networks,
     this.annualFeePaise = 0,
+    this.conditions = const [],
   });
 
   final String id;
@@ -126,6 +133,10 @@ class CatalogueCardSummary {
   final String name;
   final List<CardNetwork> networks;
   final int annualFeePaise;
+
+  /// One switch each when adding the card, on by default ("I'm an Amazon
+  /// Prime member"). Empty for most cards.
+  final List<CardCondition> conditions;
 }
 
 class Merchant {
@@ -255,7 +266,17 @@ class MilestoneStatus {
     required this.endsOn,
     required this.onTrack,
     this.weeklyNeededPaise,
+    this.paymentsDone,
+    this.paymentsNeeded,
+    this.minPaymentPaise,
   });
+
+  /// Payment-count milestones ("4 payments of ₹1,500+ a month"): when
+  /// [paymentsNeeded] is set, [spentPaise] and [thresholdPaise] are 0 and the
+  /// UI shows "2 of 4 payments of ₹1,500+".
+  final int? paymentsDone;
+  final int? paymentsNeeded;
+  final int? minPaymentPaise;
 
   final String cardId;
   final String cardLabel;

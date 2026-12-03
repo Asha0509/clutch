@@ -153,6 +153,18 @@ class $CardsTable extends Cards with TableInfo<$CardsTable, Card> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _conditionsOffMeta = const VerificationMeta(
+    'conditionsOff',
+  );
+  @override
+  late final GeneratedColumn<String> conditionsOff = GeneratedColumn<String>(
+    'conditions_off',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -168,6 +180,7 @@ class $CardsTable extends Cards with TableInfo<$CardsTable, Card> {
     paysInFull,
     upiLinked,
     pointsBalance,
+    conditionsOff,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -286,6 +299,15 @@ class $CardsTable extends Cards with TableInfo<$CardsTable, Card> {
         ),
       );
     }
+    if (data.containsKey('conditions_off')) {
+      context.handle(
+        _conditionsOffMeta,
+        conditionsOff.isAcceptableOrUnknown(
+          data['conditions_off']!,
+          _conditionsOffMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -347,6 +369,10 @@ class $CardsTable extends Cards with TableInfo<$CardsTable, Card> {
         DriftSqlType.int,
         data['${effectivePrefix}points_balance'],
       ),
+      conditionsOff: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conditions_off'],
+      )!,
     );
   }
 
@@ -370,6 +396,9 @@ class Card extends DataClass implements Insertable<Card> {
   final bool paysInFull;
   final bool upiLinked;
   final int? pointsBalance;
+
+  /// Comma-separated [CardCondition] ids the holder switched off.
+  final String conditionsOff;
   const Card({
     required this.id,
     required this.catalogueCardId,
@@ -384,6 +413,7 @@ class Card extends DataClass implements Insertable<Card> {
     required this.paysInFull,
     required this.upiLinked,
     this.pointsBalance,
+    required this.conditionsOff,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -403,6 +433,7 @@ class Card extends DataClass implements Insertable<Card> {
     if (!nullToAbsent || pointsBalance != null) {
       map['points_balance'] = Variable<int>(pointsBalance);
     }
+    map['conditions_off'] = Variable<String>(conditionsOff);
     return map;
   }
 
@@ -423,6 +454,7 @@ class Card extends DataClass implements Insertable<Card> {
       pointsBalance: pointsBalance == null && nullToAbsent
           ? const Value.absent()
           : Value(pointsBalance),
+      conditionsOff: Value(conditionsOff),
     );
   }
 
@@ -445,6 +477,7 @@ class Card extends DataClass implements Insertable<Card> {
       paysInFull: serializer.fromJson<bool>(json['paysInFull']),
       upiLinked: serializer.fromJson<bool>(json['upiLinked']),
       pointsBalance: serializer.fromJson<int?>(json['pointsBalance']),
+      conditionsOff: serializer.fromJson<String>(json['conditionsOff']),
     );
   }
   @override
@@ -464,6 +497,7 @@ class Card extends DataClass implements Insertable<Card> {
       'paysInFull': serializer.toJson<bool>(paysInFull),
       'upiLinked': serializer.toJson<bool>(upiLinked),
       'pointsBalance': serializer.toJson<int?>(pointsBalance),
+      'conditionsOff': serializer.toJson<String>(conditionsOff),
     };
   }
 
@@ -481,6 +515,7 @@ class Card extends DataClass implements Insertable<Card> {
     bool? paysInFull,
     bool? upiLinked,
     Value<int?> pointsBalance = const Value.absent(),
+    String? conditionsOff,
   }) => Card(
     id: id ?? this.id,
     catalogueCardId: catalogueCardId ?? this.catalogueCardId,
@@ -497,6 +532,7 @@ class Card extends DataClass implements Insertable<Card> {
     pointsBalance: pointsBalance.present
         ? pointsBalance.value
         : this.pointsBalance,
+    conditionsOff: conditionsOff ?? this.conditionsOff,
   );
   Card copyWithCompanion(CardsCompanion data) {
     return Card(
@@ -523,6 +559,9 @@ class Card extends DataClass implements Insertable<Card> {
       pointsBalance: data.pointsBalance.present
           ? data.pointsBalance.value
           : this.pointsBalance,
+      conditionsOff: data.conditionsOff.present
+          ? data.conditionsOff.value
+          : this.conditionsOff,
     );
   }
 
@@ -541,7 +580,8 @@ class Card extends DataClass implements Insertable<Card> {
           ..write('isDefault: $isDefault, ')
           ..write('paysInFull: $paysInFull, ')
           ..write('upiLinked: $upiLinked, ')
-          ..write('pointsBalance: $pointsBalance')
+          ..write('pointsBalance: $pointsBalance, ')
+          ..write('conditionsOff: $conditionsOff')
           ..write(')'))
         .toString();
   }
@@ -561,6 +601,7 @@ class Card extends DataClass implements Insertable<Card> {
     paysInFull,
     upiLinked,
     pointsBalance,
+    conditionsOff,
   );
   @override
   bool operator ==(Object other) =>
@@ -578,7 +619,8 @@ class Card extends DataClass implements Insertable<Card> {
           other.isDefault == this.isDefault &&
           other.paysInFull == this.paysInFull &&
           other.upiLinked == this.upiLinked &&
-          other.pointsBalance == this.pointsBalance);
+          other.pointsBalance == this.pointsBalance &&
+          other.conditionsOff == this.conditionsOff);
 }
 
 class CardsCompanion extends UpdateCompanion<Card> {
@@ -595,6 +637,7 @@ class CardsCompanion extends UpdateCompanion<Card> {
   final Value<bool> paysInFull;
   final Value<bool> upiLinked;
   final Value<int?> pointsBalance;
+  final Value<String> conditionsOff;
   final Value<int> rowid;
   const CardsCompanion({
     this.id = const Value.absent(),
@@ -610,6 +653,7 @@ class CardsCompanion extends UpdateCompanion<Card> {
     this.paysInFull = const Value.absent(),
     this.upiLinked = const Value.absent(),
     this.pointsBalance = const Value.absent(),
+    this.conditionsOff = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CardsCompanion.insert({
@@ -626,6 +670,7 @@ class CardsCompanion extends UpdateCompanion<Card> {
     this.paysInFull = const Value.absent(),
     this.upiLinked = const Value.absent(),
     this.pointsBalance = const Value.absent(),
+    this.conditionsOff = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        catalogueCardId = Value(catalogueCardId),
@@ -650,6 +695,7 @@ class CardsCompanion extends UpdateCompanion<Card> {
     Expression<bool>? paysInFull,
     Expression<bool>? upiLinked,
     Expression<int>? pointsBalance,
+    Expression<String>? conditionsOff,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -666,6 +712,7 @@ class CardsCompanion extends UpdateCompanion<Card> {
       if (paysInFull != null) 'pays_in_full': paysInFull,
       if (upiLinked != null) 'upi_linked': upiLinked,
       if (pointsBalance != null) 'points_balance': pointsBalance,
+      if (conditionsOff != null) 'conditions_off': conditionsOff,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -684,6 +731,7 @@ class CardsCompanion extends UpdateCompanion<Card> {
     Value<bool>? paysInFull,
     Value<bool>? upiLinked,
     Value<int?>? pointsBalance,
+    Value<String>? conditionsOff,
     Value<int>? rowid,
   }) {
     return CardsCompanion(
@@ -700,6 +748,7 @@ class CardsCompanion extends UpdateCompanion<Card> {
       paysInFull: paysInFull ?? this.paysInFull,
       upiLinked: upiLinked ?? this.upiLinked,
       pointsBalance: pointsBalance ?? this.pointsBalance,
+      conditionsOff: conditionsOff ?? this.conditionsOff,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -746,6 +795,9 @@ class CardsCompanion extends UpdateCompanion<Card> {
     if (pointsBalance.present) {
       map['points_balance'] = Variable<int>(pointsBalance.value);
     }
+    if (conditionsOff.present) {
+      map['conditions_off'] = Variable<String>(conditionsOff.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -768,6 +820,7 @@ class CardsCompanion extends UpdateCompanion<Card> {
           ..write('paysInFull: $paysInFull, ')
           ..write('upiLinked: $upiLinked, ')
           ..write('pointsBalance: $pointsBalance, ')
+          ..write('conditionsOff: $conditionsOff, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6770,6 +6823,7 @@ typedef $$CardsTableCreateCompanionBuilder = CardsCompanion Function({
   Value<bool> paysInFull,
   Value<bool> upiLinked,
   Value<int?> pointsBalance,
+  Value<String> conditionsOff,
   Value<int> rowid,
 });
 typedef $$CardsTableUpdateCompanionBuilder = CardsCompanion Function({
@@ -6786,6 +6840,7 @@ typedef $$CardsTableUpdateCompanionBuilder = CardsCompanion Function({
   Value<bool> paysInFull,
   Value<bool> upiLinked,
   Value<int?> pointsBalance,
+  Value<String> conditionsOff,
   Value<int> rowid,
 });
 
@@ -6859,6 +6914,11 @@ class $$CardsTableFilterComposer extends Composer<_$ClutchDb, $CardsTable> {
 
   ColumnFilters<int> get pointsBalance => $composableBuilder(
     column: $table.pointsBalance,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conditionsOff => $composableBuilder(
+    column: $table.conditionsOff,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6935,6 +6995,11 @@ class $$CardsTableOrderingComposer extends Composer<_$ClutchDb, $CardsTable> {
     column: $table.pointsBalance,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get conditionsOff => $composableBuilder(
+    column: $table.conditionsOff,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CardsTableAnnotationComposer extends Composer<_$ClutchDb, $CardsTable> {
@@ -6993,6 +7058,11 @@ class $$CardsTableAnnotationComposer extends Composer<_$ClutchDb, $CardsTable> {
     column: $table.pointsBalance,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get conditionsOff => $composableBuilder(
+    column: $table.conditionsOff,
+    builder: (column) => column,
+  );
 }
 
 class $$CardsTableTableManager
@@ -7036,6 +7106,7 @@ class $$CardsTableTableManager
                 Value<bool> paysInFull = const Value.absent(),
                 Value<bool> upiLinked = const Value.absent(),
                 Value<int?> pointsBalance = const Value.absent(),
+                Value<String> conditionsOff = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CardsCompanion(
                 id: id,
@@ -7051,6 +7122,7 @@ class $$CardsTableTableManager
                 paysInFull: paysInFull,
                 upiLinked: upiLinked,
                 pointsBalance: pointsBalance,
+                conditionsOff: conditionsOff,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7068,6 +7140,7 @@ class $$CardsTableTableManager
                 Value<bool> paysInFull = const Value.absent(),
                 Value<bool> upiLinked = const Value.absent(),
                 Value<int?> pointsBalance = const Value.absent(),
+                Value<String> conditionsOff = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CardsCompanion.insert(
                 id: id,
@@ -7083,6 +7156,7 @@ class $$CardsTableTableManager
                 paysInFull: paysInFull,
                 upiLinked: upiLinked,
                 pointsBalance: pointsBalance,
+                conditionsOff: conditionsOff,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

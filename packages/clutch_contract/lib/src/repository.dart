@@ -1,3 +1,4 @@
+import 'catalogue.dart' show CardCondition;
 import 'ledger.dart';
 import 'models.dart';
 
@@ -35,6 +36,9 @@ abstract interface class ClutchRepository {
 
   /// Credit cards only.
   Future<List<CatalogueCardSummary>> searchCatalogue(String query);
+
+  /// Holder conditions for a catalogue card, for the edit-card switches.
+  Future<List<CardCondition>> cardConditions(String catalogueCardId);
 
   /// The bank's debit cards in the catalogue, for the add-account sheet
   /// (sets [BankAccount.debitCatalogueId]). Empty when none are listed.
