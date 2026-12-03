@@ -23,6 +23,9 @@ enum SpendCategory {
   other,
 }
 
+/// The app's look. Light by default.
+enum AppThemeMode { light, dark, system }
+
 enum PayChannel { upiQr, cardTap, online, netBanking }
 
 enum MethodKind { creditCard, upiFromAccount, debitCard, netBanking }

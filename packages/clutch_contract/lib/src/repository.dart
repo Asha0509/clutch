@@ -174,6 +174,10 @@ abstract interface class ClutchRepository {
   /// doubling, up to 1 h). Null when a PIN can be tried now. While locked out,
   /// [unlockWithPin] returns false without checking.
   Future<Duration?> pinRetryIn();
+
+  /// Saved Settings → Appearance choice. [AppThemeMode.light] until set.
+  Future<AppThemeMode> themeMode();
+  Future<void> setThemeMode(AppThemeMode mode);
   Future<UpdateInfo?> checkForUpdate();
 
   /// Opens the release page to download [update].

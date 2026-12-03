@@ -471,4 +471,10 @@ void main() {
     final detail = await repo.watchCardDetail('other').first;
     expect(detail.card.id, 'other');
   });
+
+  test('theme choice is saved; light until set', () async {
+    expect(await repo.themeMode(), AppThemeMode.light);
+    await repo.setThemeMode(AppThemeMode.dark);
+    expect(await repo.themeMode(), AppThemeMode.dark);
+  });
 }

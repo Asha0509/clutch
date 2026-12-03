@@ -1001,6 +1001,22 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   }
 
   static const lastBackupKey = 'last_backup_at';
+  static const _themeKey = 'theme_mode';
+
+  @override
+  Future<AppThemeMode> themeMode() async {
+    final v = (await (db.select(
+      db.settings,
+    )..where((s) => s.key.equals(_themeKey))).getSingleOrNull())?.value;
+    return AppThemeMode.values.asNameMap()[v] ?? AppThemeMode.light;
+  }
+
+  @override
+  Future<void> setThemeMode(AppThemeMode mode) => db
+      .into(db.settings)
+      .insertOnConflictUpdate(
+        SettingsCompanion.insert(key: _themeKey, value: mode.name),
+      );
 
   @override
   Future<void> importBackup(String backup, String passphrase) async {

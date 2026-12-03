@@ -538,6 +538,14 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
     fetchedAt: _now.subtract(const Duration(hours: 2)),
   );
 
+  AppThemeMode _themeMode = AppThemeMode.light;
+
+  @override
+  Future<AppThemeMode> themeMode() async => _themeMode;
+
+  @override
+  Future<void> setThemeMode(AppThemeMode mode) async => _themeMode = mode;
+
   /// Handy for previews: format with the shared helper.
   static String money(int paise) => formatRupees(paise);
 }
