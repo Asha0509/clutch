@@ -419,6 +419,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     if (ok != true || !mounted) return;
     await ref.read(clutchRepositoryProvider).deleteAllData();
+    ref.invalidate(themeModeProvider);
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('All local data deleted.')));
