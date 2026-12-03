@@ -63,4 +63,34 @@ class AlertNotifier {
     notificationDetails: _details,
     payload: a.deepLink,
   );
+
+  static const _payments = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'payments',
+      'Payments',
+      channelDescription: 'Payment confirmations from your bank SMS',
+      importance: Importance.high,
+    ),
+  );
+
+  /// "Paid with HDFC Millennia · +₹125 saved".
+  Future<void> showConfirmation(PaymentConfirmation c) => _plugin.show(
+    id: c.transactionId.hashCode & 0x7fffffff,
+    title: c.savedPaise > 0
+        ? 'Paid with ${c.methodLabel} · +${formatRupees(c.savedPaise)} saved'
+        : 'Paid with ${c.methodLabel}',
+    body: '${formatRupees(c.amountPaise)} at ${c.merchant}',
+    notificationDetails: _payments,
+    payload: '/transactions',
+  );
+
+  /// No bank SMS 10 minutes after Pay.
+  Future<void> showDidYouPay(PendingPayment p) => _plugin.show(
+    id: p.id.hashCode & 0x7fffffff,
+    title: 'Did you pay ${p.purchase.merchant.name}?',
+    body:
+        '${formatRupees(p.purchase.amountPaise)}: no bank SMS yet. Tap to confirm.',
+    notificationDetails: _payments,
+    payload: '/',
+  );
 }

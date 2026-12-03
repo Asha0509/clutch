@@ -9,6 +9,7 @@ import '../data/catalogue_store.dart';
 import '../data/categoriser_loader.dart';
 import '../data/db.dart';
 import '../data/platform/background.dart';
+import '../data/platform/entry.dart';
 import '../data/platform/notifications.dart';
 import '../data/platform/widget_data.dart';
 import '../data/real_repository.dart';
@@ -35,6 +36,7 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
     db,
     CatalogueStore(db),
     loadCategoriser: loadCategoriser,
+    onPaymentStarted: () => unawaited(scheduleDidYouPay()),
   );
   final notifier = AlertNotifier();
   // A notification tap opens its screen; a first launch (no cards) opens onboarding.
@@ -42,11 +44,26 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
   final fromWidget = widgetRoute(
     await HomeWidget.initiallyLaunchedFromHomeWidget(),
   );
+  // Quick Settings tile or Share → Clutch.
+  const entry = AppEntry();
+  Future<String?> landing(Map<String, String>? launch) async {
+    if (launch == null) return null;
+    final pdf = launch['pdf'];
+    if (pdf != null) repo.sharedStatementPath = pdf;
+    return routeForLaunch(launch, await repo.catalogue.current());
+  }
+
   final router = buildRouter(
     initialLocation:
         await notifier.launchLink() ??
-        (firstRun ? Routes.onboarding : fromWidget),
+        (firstRun
+            ? Routes.onboarding
+            : await landing(await entry.takeLaunch()) ?? fromWidget),
   );
+  entry.launches.listen((l) async {
+    final route = await landing(l);
+    if (route != null) router.go(route);
+  });
   // A widget tap while the app is running.
   HomeWidget.widgetClicked.listen((uri) {
     final route = widgetRoute(uri);
@@ -61,7 +78,16 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
   unawaited(runBackgroundTask(taskCatalogue, repo, notifier));
   // New bank SMS: read on open and whenever the app comes back.
   unawaited(repo.syncSms());
-  _lifecycle = AppLifecycleListener(onResume: () => unawaited(repo.syncSms()));
+  repo.sms.arrivals.listen((_) => unawaited(repo.syncSms()));
+  repo.watchConfirmations().listen(
+    (c) => unawaited(notifier.showConfirmation(c)),
+  );
+  _lifecycle = AppLifecycleListener(
+    onResume: () {
+      unawaited(repo.syncSms());
+      repo.checkoutHelperMaybeChanged();
+    },
+  );
 
   return (
     router: router,

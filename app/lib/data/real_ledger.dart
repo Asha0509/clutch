@@ -1186,7 +1186,6 @@ mixin RealLedger {
   }
 
   /// The release feed arrives with signed APKs (SPEC §9).
-  Future<UpdateInfo?> checkForUpdate() async => null;
 }
 
 class _SmsRun {

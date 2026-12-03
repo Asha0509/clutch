@@ -1,0 +1,87 @@
+import 'dart:async';
+
+import 'package:clutch_engine/clutch_engine.dart';
+import 'package:flutter/services.dart';
+
+/// `clutch/app` in MainActivity.kt: how the app was opened (Quick Settings
+/// tile, Share → Clutch), the PDF picker, the app version and Accessibility
+/// settings.
+class AppEntry {
+  const AppEntry();
+
+  static const _ch = MethodChannel('clutch/app');
+  static final StreamController<Map<String, String>> _launches =
+      StreamController.broadcast(
+        onListen: () => _ch.setMethodCallHandler((call) async {
+          if (call.method == 'launch') {
+            _launches.add(Map<String, String>.from(call.arguments as Map));
+          }
+        }),
+      );
+
+  /// The launch that started the app, once.
+  Future<Map<String, String>?> takeLaunch() async {
+    final m = await _call<Map<Object?, Object?>>('takeLaunch');
+    return m == null ? null : Map<String, String>.from(m);
+  }
+
+  /// Launches while the app is running (tile tapped, something shared).
+  Stream<Map<String, String>> get launches => _launches.stream;
+
+  /// A statement PDF copied into the app's private cache, or null.
+  Future<String?> pickPdf() => _call<String>('pickPdf');
+  Future<String?> version() => _call<String>('version');
+  Future<void> openAccessibility() => _call<void>('openAccessibility');
+
+  /// Checkout helper: whether the Accessibility service is on, and per-app
+  /// toggles. Null without the Android side.
+  Future<CheckoutHelperStatus?> checkout() async {
+    final m = await _call<Map<Object?, Object?>>('checkout');
+    if (m == null) return null;
+    return CheckoutHelperStatus(
+      available: true,
+      serviceOn: m['serviceOn']! as bool,
+      apps: [
+        for (final a in (m['apps']! as List).cast<Map<Object?, Object?>>())
+          CheckoutApp(
+            packageName: a['pkg']! as String,
+            label: a['label']! as String,
+            enabled: a['enabled']! as bool,
+          ),
+      ],
+    );
+  }
+
+  Future<void> setCheckoutApp(String pkg, bool enabled) =>
+      _call<void>('setCheckoutApp', {'pkg': pkg, 'enabled': enabled});
+
+  /// Store label ("Amazon") → bubble line ("Usually best here: …").
+  Future<void> checkoutHints(Map<String, String> hints) =>
+      _call<void>('checkoutHints', hints);
+
+  static Future<T?> _call<T>(String method, [Object? args]) async {
+    try {
+      return await _ch.invokeMethod<T>(method, args);
+    } on Object {
+      return null; // web preview, tests
+    }
+  }
+}
+
+/// Where a launch lands: the tile and shared text go to Shop online (with the
+/// store and amount when found), a shared PDF to the statement import.
+String? routeForLaunch(Map<String, String> launch, Catalogue c) {
+  final route = launch['route'];
+  if (route != null) return route;
+  if (launch.containsKey('pdf')) return '/settings?statement=shared';
+  final text = launch['text'];
+  if (text == null) return null;
+  final r = parseShared(text, c);
+  return Uri(
+    path: '/stores',
+    queryParameters: {
+      if (r.store != null) 'q': r.store!.names.first,
+      if (r.amountPaise != null) 'amount': '${r.amountPaise! ~/ 100}',
+    },
+  ).toString();
+}

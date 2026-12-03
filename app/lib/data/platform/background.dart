@@ -4,12 +4,14 @@ import 'package:workmanager/workmanager.dart';
 import '../catalogue_store.dart';
 import '../categoriser_loader.dart';
 import '../db.dart';
+import '../real_ledger.dart';
 import '../real_repository.dart';
 import 'notifications.dart';
 import 'widget_data.dart';
 
 const taskCatalogue = 'catalogue-refresh';
 const taskNightly = 'nightly-refresh';
+const taskDidYouPay = 'did-you-pay';
 
 /// Runs in a background isolate started by WorkManager.
 @pragma('vm:entry-point')
@@ -41,13 +43,18 @@ Future<void> runBackgroundTask(
   AlertNotifier notifier,
 ) async {
   final now = DateTime.now();
-  await repo.catalogue.refresh(now: now);
   await notifier.init();
+  for (final p in await repo.takeOverduePayments()) {
+    await notifier.showDidYouPay(p);
+  }
+  if (task == taskDidYouPay) return;
+  await repo.catalogue.refresh(now: now);
   for (final a in await repo.takeUnnotifiedAlerts()) {
     await notifier.show(a);
   }
   if (await repo.takeWeeklyReminder()) await notifier.showWeeklyReminder();
   await writeWidget(await repo.widgetSnapshot(), now);
+  await repo.writeCheckoutHints();
 }
 
 /// Catalogue every 6 h (network needed); widget and alerts nightly.
@@ -70,3 +77,10 @@ Future<void> scheduleBackgroundWork() async {
     existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
   );
 }
+
+/// Checks for a bank SMS 11 minutes after Pay; "Did you pay?" if none.
+Future<void> scheduleDidYouPay() => Workmanager().registerOneOffTask(
+  '$taskDidYouPay-${DateTime.now().millisecondsSinceEpoch}',
+  taskDidYouPay,
+  initialDelay: RealLedger.askAfter + const Duration(minutes: 1),
+);

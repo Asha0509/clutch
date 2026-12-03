@@ -1,25 +1,99 @@
 package `in`.clutchapp.clutch
 
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import android.provider.Telephony
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 
 /** `clutch/sms`: read-only access to the bank SMS in the inbox. Clutch never sends SMS. */
 class MainActivity : FlutterFragmentActivity() {
     private var pending: MethodChannel.Result? = null
+    private var channel: MethodChannel? = null
+
+    /** While the app process is alive: a bank SMS arrived → Dart re-reads the inbox. */
+    private val arrived = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val fromBank = Telephony.Sms.Intents.getMessagesFromIntent(intent)
+                .any { (it.originatingAddress ?: "").any { c -> c.isLetter() } }
+            if (fromBank) channel?.invokeMethod("arrived", null)
+        }
+    }
+    private var listening = false
     private val prefs by lazy { getSharedPreferences("clutch_sms", MODE_PRIVATE) }
+
+    // `clutch/app`: how the app was opened (Quick Settings tile, Share), the
+    // PDF picker and the app version.
+    private var app: MethodChannel? = null
+    private var launch: Map<String, String>? = null
+    private var picking: MethodChannel.Result? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        launch = launchOf(intent)
+        // SPEC §8: no screenshots or recents thumbnails; every screen shows money.
+        window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "clutch/sms")
-            .setMethodCallHandler { call, result ->
+        app = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "clutch/app").also {
+            it.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "takeLaunch" -> { result.success(launch); launch = null }
+                    "version" -> result.success(packageManager.getPackageInfo(packageName, 0).versionName)
+                    "pickPdf" -> {
+                        if (picking != null) return@setMethodCallHandler result.error("busy", null, null)
+                        picking = result
+                        startActivityForResult(
+                            Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/pdf"),
+                            43,
+                        )
+                    }
+                    "checkout" -> {
+                        val cp = getSharedPreferences(CheckoutHelperService.PREFS, MODE_PRIVATE)
+                        val on = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+                            ?.contains("$packageName/") == true
+                        result.success(mapOf(
+                            "serviceOn" to on,
+                            "apps" to CheckoutHelperService.STORES.map { (pkg, label) ->
+                                mapOf("pkg" to pkg, "label" to label, "enabled" to cp.getBoolean("app:$pkg", true))
+                            },
+                        ))
+                    }
+                    "setCheckoutApp" -> {
+                        getSharedPreferences(CheckoutHelperService.PREFS, MODE_PRIVATE).edit()
+                            .putBoolean("app:${call.argument<String>("pkg")}", call.argument<Boolean>("enabled") == true).apply()
+                        result.success(null)
+                    }
+                    "checkoutHints" -> {
+                        val e = getSharedPreferences(CheckoutHelperService.PREFS, MODE_PRIVATE).edit()
+                        (call.arguments as Map<*, *>).forEach { (store, hint) -> e.putString("hint:$store", hint as String) }
+                        e.apply()
+                        result.success(null)
+                    }
+                    "openAccessibility" -> {
+                        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+        channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "clutch/sms")
+        listen()
+        channel!!.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "status" -> result.success(status())
                     "request" -> request(result)
@@ -41,8 +115,68 @@ class MainActivity : FlutterFragmentActivity() {
             }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        launchOf(intent)?.let { app?.invokeMethod("launch", it) }
+    }
+
+    @Deprecated("Activity result API needs a ComponentActivity rewrite; this is enough here")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != 43) return
+        val uri = data?.data
+        picking?.success(if (resultCode == RESULT_OK && uri != null) copyToCache(uri) else null)
+        picking = null
+    }
+
+    /** Tile → {route}; shared text → {text}; shared PDF → {pdf: cached path}. */
+    private fun launchOf(intent: Intent?): Map<String, String>? {
+        intent ?: return null
+        intent.getStringExtra("clutch.route")?.let { return mapOf("route" to it) }
+        if (intent.action != Intent.ACTION_SEND) return null
+        if (intent.type == "application/pdf") {
+            @Suppress("DEPRECATION")
+            val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) ?: return null
+            return copyToCache(uri)?.let { mapOf("pdf" to it) }
+        }
+        val text = listOfNotNull(
+            intent.getStringExtra(Intent.EXTRA_SUBJECT),
+            intent.getStringExtra(Intent.EXTRA_TEXT),
+        ).joinToString(" ")
+        return if (text.isBlank()) null else mapOf("text" to text)
+    }
+
+    /** Statements stay in the app's private cache, never on shared storage. */
+    private fun copyToCache(uri: Uri): String? = try {
+        val out = File(cacheDir, "statement.pdf")
+        contentResolver.openInputStream(uri)?.use { input -> out.outputStream().use { input.copyTo(it) } }
+        out.path
+    } catch (e: Exception) {
+        null
+    }
+
     private fun granted() =
         checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
+
+    private fun listen() {
+        if (listening ||
+            checkSelfPermission(Manifest.permission.RECEIVE_SMS) != PackageManager.PERMISSION_GRANTED
+        ) return
+        // Protected broadcast: only the system can send SMS_RECEIVED.
+        val filter = IntentFilter(Telephony.Sms.Intents.SMS_RECEIVED_ACTION)
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(arrived, filter, Context.RECEIVER_EXPORTED) // sent by the system
+        } else {
+            registerReceiver(arrived, filter)
+        }
+        listening = true
+    }
+
+    override fun onDestroy() {
+        if (listening) unregisterReceiver(arrived)
+        listening = false
+        super.onDestroy()
+    }
 
     private fun status(): String = when {
         granted() -> "granted"
@@ -56,7 +190,7 @@ class MainActivity : FlutterFragmentActivity() {
         if (pending != null) return result.error("busy", "A request is already open", null)
         pending = result
         prefs.edit().putBoolean("first", !prefs.getBoolean("asked", false)).putBoolean("asked", true).apply()
-        requestPermissions(arrayOf(Manifest.permission.READ_SMS), 42)
+        requestPermissions(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS), 42)
     }
 
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
@@ -69,6 +203,7 @@ class MainActivity : FlutterFragmentActivity() {
             prefs.getBoolean("first", false) &&
             !shouldShowRequestPermissionRationale(Manifest.permission.READ_SMS)
         prefs.edit().putBoolean("restricted", restricted && !ok).apply()
+        if (ok) listen()
         pending?.success(if (ok) "granted" else status())
         pending = null
     }

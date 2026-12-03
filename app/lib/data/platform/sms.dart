@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clutch_engine/clutch_engine.dart';
 import 'package:flutter/services.dart';
 
@@ -14,6 +16,15 @@ class SmsSource {
   const SmsSource();
 
   static const _ch = MethodChannel('clutch/sms');
+
+  static final StreamController<void> _arrived = StreamController.broadcast(
+    onListen: () => _ch.setMethodCallHandler((call) async {
+      if (call.method == 'arrived') _arrived.add(null);
+    }),
+  );
+
+  /// A bank SMS just arrived (while the app process is alive).
+  Stream<void> get arrivals => _arrived.stream;
 
   Future<SmsAccess> status() async => _access(await _call<String>('status'));
 
@@ -72,4 +83,7 @@ class NoSms extends SmsSource {
 
   @override
   Future<void> openAppSettings() async {}
+
+  @override
+  Stream<void> get arrivals => const Stream.empty();
 }

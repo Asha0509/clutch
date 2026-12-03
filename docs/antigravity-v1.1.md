@@ -107,7 +107,7 @@ When it returns an `UpdateInfo`, show a slim banner, "Clutch {version} is availa
 **File:** `screens/settings/settings_screen.dart`
 
 Data: `watchCheckoutHelper()` returns `CheckoutHelperStatus`:
-- `available`: if false, hide the whole section. The real app returns false until the helper ships; the fake returns true.
+- `available`: if false, hide the whole section. The real app returns true on Android (false on web/tests); the fake returns true.
 - `serviceOn`;
 - `apps` (`packageName`, `label`, `enabled`).
 
@@ -127,6 +127,11 @@ The Quick Settings tile and "Share → Clutch" open the app at `/stores?q=<store
 - Card detail → benefits: a "Used it" button per counted benefit (`entitlementCount != null`) → `logBenefitUse(id)`. Show "{remaining} left · resets {date}".
 - Benefits with a `detail` starting "Unlocks after" show a lock icon and that text.
 
+## Task 11: Shared statement PDF opens the import
+**File:** `screens/settings/settings_screen.dart`
+
+"Share → Clutch" on a statement PDF opens `/settings?statement=shared`. When that query parameter is present, open the existing statement-import sheet straight away (card picker + password field). Its import button calls `pickAndImportStatement(...)` as today; the repository uses the shared file instead of the picker.
+
 ---
 
 ## Done checklist (for the PR description)
@@ -140,4 +145,5 @@ The Quick Settings tile and "Share → Clutch" open the app at `/stores?q=<store
 - [ ] 8 checkout helper settings
 - [ ] 9 store/amount query params
 - [ ] 10 benefit "Used it" and unlock hint
+- [ ] 11 shared PDF opens the statement import
 - [ ] `make check` green, pushed to `ui/main`

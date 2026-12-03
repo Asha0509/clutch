@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="checkout_helper_description">Clutch shows your best card on the payment page of Amazon, Flipkart, Swiggy, Zomato and Myntra. It reads only the amount and store on that page and stores nothing.</string>
+</resources>

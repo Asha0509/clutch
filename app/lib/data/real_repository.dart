@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:clutch_engine/clutch_engine.dart';
@@ -12,6 +13,7 @@ import 'backup.dart';
 import 'db.dart';
 import 'real_ledger.dart';
 import 'platform/app_lock.dart';
+import 'platform/entry.dart';
 import 'platform/sms.dart';
 import 'platform/upi_handoff.dart';
 
@@ -25,6 +27,8 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     Future<bool> Function(String reason)? unlockDevice,
     this.isDemo = false,
     this.sms = const SmsSource(),
+    this.onPaymentStarted,
+    this.entry = const AppEntry(),
   }) : _clock = clock ?? DateTime.now,
        _unlockDevice = unlockDevice ?? deviceUnlock;
 
@@ -35,6 +39,28 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
 
   @override
   final SmsSource sms;
+
+  final AppEntry entry;
+
+  /// A statement PDF shared to Clutch, used by the next import instead of
+  /// the picker.
+  String? sharedStatementPath;
+
+  /// Schedules the background "Did you pay?" check (WorkManager in the app).
+  final void Function()? onPaymentStarted;
+
+  @override
+  Future<String> startPayment(
+    Purchase purchase, {
+    required String suggestedMethodId,
+  }) async {
+    final id = await super.startPayment(
+      purchase,
+      suggestedMethodId: suggestedMethodId,
+    );
+    onPaymentStarted?.call();
+    return id;
+  }
 
   @override
   final ClutchDb db;
@@ -873,20 +899,84 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
 
   // --- updates and the checkout helper ---
 
+  /// Public release feed (SPEC §9); private-repo assets would need a login.
+  static const releasesApi =
+      'https://api.github.com/repos/Asha0509/clutch-releases/releases/latest';
+
+  /// A newer signed APK on the release feed, or null (none, offline, no feed).
+  @override
+  Future<UpdateInfo?> checkForUpdate() async {
+    final current = await entry.version();
+    if (current == null) return null;
+    final http = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+    try {
+      final req = await http.getUrl(Uri.parse(releasesApi));
+      req.headers.set('Accept', 'application/vnd.github+json');
+      final res = await req.close();
+      if (res.statusCode != 200) return null;
+      final j = jsonDecode(
+        await res.transform(utf8.decoder).join(),
+      ) as Map<String, dynamic>;
+      final latest = (j['tag_name'] as String).replaceFirst('v', '');
+      if (!isNewerVersion(latest, current)) return null;
+      return UpdateInfo(
+        version: latest,
+        url: Uri.parse(j['html_url'] as String),
+        notes: j['body'] as String?,
+      );
+    } on Object {
+      return null;
+    } finally {
+      http.close();
+    }
+  }
+
   @override
   Future<void> openUpdate(UpdateInfo update) async {
     await launchUrl(update.url, mode: LaunchMode.externalApplication);
   }
 
-  @override
-  Stream<CheckoutHelperStatus> watchCheckoutHelper() =>
-      Stream.value(const CheckoutHelperStatus()); // flag off until it ships
+  // Re-read on resume too: the user turns the service on in Android settings.
+  final _checkoutChanged = StreamController<void>.broadcast();
 
   @override
-  Future<void> setCheckoutApp(String packageName, bool enabled) async {}
+  Stream<CheckoutHelperStatus> watchCheckoutHelper() async* {
+    yield await entry.checkout() ?? const CheckoutHelperStatus();
+    await for (final _ in _checkoutChanged.stream) {
+      yield await entry.checkout() ?? const CheckoutHelperStatus();
+    }
+  }
+
+  /// Call on app resume (the Accessibility switch lives outside the app).
+  void checkoutHelperMaybeChanged() => _checkoutChanged.add(null);
 
   @override
-  Future<void> openAccessibilitySettings() async {}
+  Future<void> setCheckoutApp(String packageName, bool enabled) async {
+    await entry.setCheckoutApp(packageName, enabled);
+    _checkoutChanged.add(null);
+  }
+
+  @override
+  Future<void> openAccessibilitySettings() => entry.openAccessibility();
+
+  /// The bubble's line per checkout store: today's best method at ₹1,000.
+  Future<void> writeCheckoutHints() async {
+    final hints = <String, String>{};
+    for (final store in ['Amazon', 'Flipkart', 'Swiggy', 'Zomato', 'Myntra']) {
+      final m = await searchStores(store);
+      if (m.isEmpty) continue;
+      final r = await recommend(
+        Purchase(
+          amountPaise: 100000,
+          merchant: m.first,
+          channel: PayChannel.online,
+          at: _clock(),
+        ),
+      );
+      hints[store] = 'Usually best here: ${r.best.label}';
+    }
+    await entry.checkoutHints(hints);
+  }
 
   @override
   Future<({String version, DateTime fetchedAt})> catalogueInfo() =>
@@ -1034,4 +1124,16 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       ),
     ),
   );
+}
+
+/// "1.10.0" > "1.9.2"; ignores build suffixes ("1.2.0+5").
+bool isNewerVersion(String a, String b) {
+  List<int> parts(String v) =>
+      v.split('+').first.split('.').map((s) => int.tryParse(s) ?? 0).toList();
+  final x = parts(a), y = parts(b);
+  for (var i = 0; i < 3; i++) {
+    final d = (i < x.length ? x[i] : 0) - (i < y.length ? y[i] : 0);
+    if (d != 0) return d > 0;
+  }
+  return false;
 }

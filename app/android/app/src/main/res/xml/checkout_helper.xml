@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Checkout helper (SPEC §5): only these shopping apps, only window text. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/checkout_helper_description"
+    android:notificationTimeout="500"
+    android:packageNames="in.amazon.mShop.android.shopping,com.flipkart.android,in.swiggy.android,com.application.zomato,com.myntra.android" />
