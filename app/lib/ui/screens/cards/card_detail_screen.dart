@@ -94,6 +94,9 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
         ),
         data: (detail) {
           final card = detail.card;
+          final conditions =
+              ref.watch(cardConditionsProvider(card.catalogueCardId)).value ??
+              const <CardCondition>[];
           final claimSoon = detail.claimSoon;
           final useMost = detail.useMost;
 
@@ -299,6 +302,7 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
                     paysInFull: card.paysInFull,
                     pointsBalance: card.pointsBalance,
                     upiLinked: card.upiLinked,
+                    conditionsOff: card.conditionsOff,
                   ),
                 ),
               ),
@@ -325,8 +329,42 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
                       paysInFull: card.paysInFull,
                       pointsBalance: card.pointsBalance,
                       upiLinked: v,
+                      conditionsOff: card.conditionsOff,
                     ),
                   ),
+                ),
+              ],
+              for (final condition in conditions) ...[
+                const Divider(),
+                SwitchListTile(
+                  title: Text(condition.label),
+                  value: !card.conditionsOff.contains(condition.id),
+                  onChanged: (on) {
+                    final nextOff = {...card.conditionsOff};
+                    if (on) {
+                      nextOff.remove(condition.id);
+                    } else {
+                      nextOff.add(condition.id);
+                    }
+                    _updateCard(
+                      UserCard(
+                        id: card.id,
+                        catalogueCardId: card.catalogueCardId,
+                        bank: card.bank,
+                        name: card.name,
+                        last4: card.last4,
+                        network: card.network,
+                        billingDay: card.billingDay,
+                        dueDay: card.dueDay,
+                        anniversaryMonth: card.anniversaryMonth,
+                        isDefault: card.isDefault,
+                        paysInFull: card.paysInFull,
+                        pointsBalance: card.pointsBalance,
+                        upiLinked: card.upiLinked,
+                        conditionsOff: Set.unmodifiable(nextOff),
+                      ),
+                    );
+                  },
                 ),
               ],
               const Divider(),

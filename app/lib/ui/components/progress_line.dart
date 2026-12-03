@@ -25,6 +25,32 @@ class ProgressLine extends StatelessWidget {
     required DateTime now,
     VoidCallback? onTap,
   }) {
+    if (milestone.paymentsNeeded != null) {
+      final done = milestone.paymentsDone ?? 0;
+      final needed = milestone.paymentsNeeded!;
+      final remaining = (needed - done).clamp(0, needed);
+      final minPart =
+          milestone.minPaymentPaise != null && milestone.minPaymentPaise! > 0
+          ? ' of ${formatRupees(milestone.minPaymentPaise!)}+'
+          : '';
+      final right = remaining == 0
+          ? 'Reached'
+          : '$done of $needed payments$minPart · by ${shortDate(milestone.endsOn)}';
+      final caption = remaining == 0
+          ? '${milestone.rewardLabel} unlocked'
+          : milestone.rewardLabel;
+      final progress = needed == 0 ? 0.0 : (done / needed).clamp(0.0, 1.0);
+      return ProgressLine(
+        key: key,
+        label: milestone.cardLabel,
+        rightLabel: right,
+        progress: progress,
+        caption: caption,
+        onTrack: milestone.onTrack,
+        onTap: onTap,
+      );
+    }
+
     final days = daysUntil(milestone.endsOn, now);
     final right = milestone.remainingPaise == 0
         ? 'Reached'

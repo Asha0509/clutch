@@ -53,6 +53,13 @@ final cardDetailProvider = StreamProvider.family<CardDetail, String>(
   (ref, cardId) => ref.watch(clutchRepositoryProvider).watchCardDetail(cardId),
 );
 
+/// Membership/tier conditions for a catalogue card (e.g. Amazon Prime).
+final cardConditionsProvider =
+    FutureProvider.family<List<CardCondition>, String>(
+      (ref, catalogueCardId) =>
+          ref.watch(clutchRepositoryProvider).cardConditions(catalogueCardId),
+    );
+
 /// Spends dashboard summary for a date range.
 final spendsProvider =
     StreamProvider.family<SpendsSummary, ({DateTime from, DateTime to})>(

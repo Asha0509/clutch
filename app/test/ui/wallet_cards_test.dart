@@ -180,6 +180,52 @@ void main() {
     expect(find.text('Options before renewal'), findsOneWidget);
   });
 
+  testWidgets('AddCardScreen saves switched-off card conditions', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    final repo = _RecordingRepo();
+    await tester.pumpWidget(
+      buildTestApp(
+        repository: repo,
+        child: AddCardScreen(onSaved: (_) {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'amazon');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ICICI Amazon Pay'));
+    await tester.pumpAndSettle();
+
+    expect(find.text("I'm an Amazon Prime member"), findsOneWidget);
+    await tester.tap(find.text("I'm an Amazon Prime member"));
+    await tester.enterText(find.byType(TextField), '6612');
+    await tester.tap(find.text('Save ICICI Amazon Pay'));
+    await tester.pumpAndSettle();
+
+    expect(repo.savedCard?.conditionsOff, {'amazon_prime'});
+  });
+
+  testWidgets(
+    'CardDetailScreen shows condition switch and payment-count milestone',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+      await tester.pumpWidget(
+        buildTestApp(child: const CardDetailScreen(cardId: 'c4')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text("I'm an Amazon Prime member"), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.textContaining('2 of 4 payments of ₹1,500+'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.textContaining('2 of 4 payments of ₹1,500+'), findsOneWidget);
+    },
+  );
+
   for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
     testWidgets('WalletScreen golden 390x844_${mode.name}', tags: ['golden'], (
       tester,
