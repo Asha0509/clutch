@@ -11,10 +11,9 @@ abstract final class BrandAssets {
 }
 
 /// Renders the Clutch wordmark (`logo_horizontal` in light mode,
-/// `logo_reversed` in dark mode) with a safe typographic fallback if assets
-/// haven't been registered in `pubspec.yaml` yet.
+/// `logo_reversed` in dark mode) with a safe typographic fallback.
 class ClutchBrandWordmark extends StatelessWidget {
-  const ClutchBrandWordmark({super.key, this.height = 36});
+  const ClutchBrandWordmark({super.key, this.height = 32});
 
   final double height;
 
@@ -33,7 +32,7 @@ class ClutchBrandWordmark extends StatelessWidget {
 }
 
 /// Renders `logo_tagline` ("Your cards owe you money. We collect.") with a
-/// clean fallback for Settings → About and Onboarding.
+/// clean fallback for Settings → About.
 class ClutchBrandTagline extends StatelessWidget {
   const ClutchBrandTagline({super.key, this.height = 56});
 
@@ -60,9 +59,10 @@ class ClutchBrandTagline extends StatelessWidget {
   }
 }
 
-/// Short brand hand-off screen shown after the system splash:
-/// - [isFirstLaunch]: stays ~1.2 s leading into onboarding frame 1.
-/// - Every other launch: fast cross-fade (≤ 400 ms) with no added delay.
+/// Brand launch overlay shown on every app open directly after Android's
+/// native splash: brand navy `#15213D`, `logo_reversed`, and the tagline
+/// **"Your cards owe you money. We collect."** with a crisp, subtle settle
+/// and cross-fade into the app.
 class BrandSplashOverlay extends StatefulWidget {
   const BrandSplashOverlay({
     super.key,
@@ -80,19 +80,35 @@ class BrandSplashOverlay extends StatefulWidget {
 class _BrandSplashOverlayState extends State<BrandSplashOverlay>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<double> _opacity;
+  late final Animation<double> _overlayOpacity;
+  late final Animation<double> _taglineOpacity;
+  late final Animation<double> _logoScale;
   bool _removed = false;
 
   @override
   void initState() {
     super.initState();
-    final totalMs = widget.isFirstLaunch ? 1520 : 320;
-    final fadeStart = widget.isFirstLaunch ? 1200 / totalMs : 0.0;
+    // Fast on every open (~950 ms total including fade) so counter use stays
+    // snappy, slightly longer (~1.45 s) on first launch.
+    final totalMs = widget.isFirstLaunch ? 1450 : 950;
+    final fadeStart = widget.isFirstLaunch ? 0.72 : 0.66;
     _controller = AnimationController(
       vsync: this,
       duration: Duration(milliseconds: totalMs),
     );
-    _opacity = Tween<double>(begin: 1, end: 0).animate(
+    _logoScale = Tween<double>(begin: 0.94, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.35, curve: Curves.easeOutCubic),
+      ),
+    );
+    _taglineOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.12, 0.42, curve: Curves.easeOut),
+      ),
+    );
+    _overlayOpacity = Tween<double>(begin: 1.0, end: 0.0).animate(
       CurvedAnimation(
         parent: _controller,
         curve: Interval(fadeStart, 1.0, curve: Curves.easeOut),
@@ -121,9 +137,9 @@ class _BrandSplashOverlayState extends State<BrandSplashOverlay>
         widget.child,
         IgnorePointer(
           child: FadeTransition(
-            opacity: _opacity,
+            opacity: _overlayOpacity,
             child: ColoredBox(
-              // Matches Android system splash brand navy (#15213D).
+              // Matches Android native splash brand navy (#15213D).
               color: ClutchColors.light.primary,
               child: SafeArea(
                 child: Center(
@@ -134,26 +150,32 @@ class _BrandSplashOverlayState extends State<BrandSplashOverlay>
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Image.asset(
-                          BrandAssets.reversed,
-                          height: 48,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, _, _) => Text(
-                            'clutch.',
-                            style: context.type.title.copyWith(
-                              color: ClutchColors.light.onPrimary,
+                        ScaleTransition(
+                          scale: _logoScale,
+                          child: Image.asset(
+                            BrandAssets.reversed,
+                            height: 52,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, _, _) => Text(
+                              'clutch.',
+                              style: context.type.hero.copyWith(
+                                color: ClutchColors.light.onPrimary,
+                              ),
                             ),
                           ),
                         ),
-                        const SizedBox(height: Space.item),
-                        Text(
-                          'Your cards owe you money. We collect.',
-                          style: context.type.caption.copyWith(
-                            color: ClutchColors.light.onPrimary.withValues(
-                              alpha: 0.82,
+                        const SizedBox(height: Space.md),
+                        FadeTransition(
+                          opacity: _taglineOpacity,
+                          child: Text(
+                            'Your cards owe you money. We collect.',
+                            style: context.type.body.copyWith(
+                              color: ClutchColors.light.onPrimary.withValues(
+                                alpha: 0.84,
+                              ),
                             ),
+                            textAlign: TextAlign.center,
                           ),
-                          textAlign: TextAlign.center,
                         ),
                       ],
                     ),

@@ -1,4 +1,5 @@
 import 'package:clutch_contract/clutch_contract.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -163,7 +164,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Clutch'),
+        title: const ClutchBrandWordmark(height: 28),
         actions: [
           IconButton(
             onPressed: () => _push(context, Routes.alerts),
@@ -189,28 +190,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         loading: () => const _HomeSkeleton(),
         error: (error, _) =>
             _HomeError(onRetry: () => ref.invalidate(dashboardProvider)),
-        data: (summary) => _HomeBody(
-          summary: summary,
-          recentTransactions: recentTxns,
-          pendingPayments: pendingPayments,
-          updateInfo: updateInfo,
-          missedReport: missedReport,
-          now: now,
-          isDemo: repo.isDemo,
-          onOpenUpdate: () {
-            if (updateInfo != null) repo.openUpdate(updateInfo);
+        data: (summary) => RefreshIndicator(
+          onRefresh: () async {
+            HapticFeedback.lightImpact();
+            ref.invalidate(dashboardProvider);
+            ref.invalidate(recentTransactionsProvider);
+            ref.invalidate(pendingPaymentsProvider);
+            ref.invalidate(
+              missedSavingsProvider(
+                missedSavingsRange(MissedSavingsPeriod.lastMonth, now),
+              ),
+            );
           },
-          onTapUpdateNotes: () {
-            if (updateInfo != null) _openUpdateNotes(updateInfo);
-          },
-          onOpenMissedSavings: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const MissedSavingsScreen(),
+          child: _HomeBody(
+            summary: summary,
+            recentTransactions: recentTxns,
+            pendingPayments: pendingPayments,
+            updateInfo: updateInfo,
+            missedReport: missedReport,
+            now: now,
+            isDemo: repo.isDemo,
+            onShareSavings: () => showSavingsShareSheet(
+              context,
+              savedThisMonthPaise: summary.savedThisMonthPaise,
+              savedThisYearPaise: summary.savedThisYearPaise,
             ),
+            onOpenUpdate: () {
+              if (updateInfo != null) repo.openUpdate(updateInfo);
+            },
+            onTapUpdateNotes: () {
+              if (updateInfo != null) _openUpdateNotes(updateInfo);
+            },
+            onOpenMissedSavings: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const MissedSavingsScreen(),
+              ),
+            ),
+            onResolvePending: (p) => _openPendingSheet(p, cards, accounts),
+            onGo: (loc) => _go(context, loc),
+            onPush: (loc) => _push(context, loc),
           ),
-          onResolvePending: (p) => _openPendingSheet(p, cards, accounts),
-          onGo: (loc) => _go(context, loc),
-          onPush: (loc) => _push(context, loc),
         ),
       ),
       bottomNavigationBar: ClutchNavBar(
@@ -232,6 +251,7 @@ class _HomeBody extends StatelessWidget {
     required this.missedReport,
     required this.now,
     required this.isDemo,
+    required this.onShareSavings,
     required this.onOpenUpdate,
     required this.onTapUpdateNotes,
     required this.onOpenMissedSavings,
@@ -247,6 +267,7 @@ class _HomeBody extends StatelessWidget {
   final MissedSavingsReport? missedReport;
   final DateTime now;
   final bool isDemo;
+  final VoidCallback onShareSavings;
   final VoidCallback onOpenUpdate;
   final VoidCallback onTapUpdateNotes;
   final VoidCallback onOpenMissedSavings;
@@ -383,38 +404,70 @@ class _HomeBody extends StatelessWidget {
         ],
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.screen),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.surface,
+          child: Material(
+            color: ClutchColors.light.primary,
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(Radii.surface),
-              border: Border.all(color: colors.hairline, width: Space.hairline),
             ),
+            clipBehavior: Clip.antiAlias,
             child: Padding(
               padding: const EdgeInsets.all(Space.screen),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  InkWell(
-                    onTap: () => onGo(Routes.insights),
-                    borderRadius: BorderRadius.circular(Radii.control),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Space.xs),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Saved this month', style: type.caption),
-                          const SizedBox(height: Space.xxs),
-                          Money(
-                            summary.savedThisMonthPaise,
-                            role: MoneyRole.hero,
-                            tone: summary.savedThisMonthPaise > 0
-                                ? MoneyTone.positive
-                                : MoneyTone.neutral,
-                            textAlign: TextAlign.start,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: InkWell(
+                          onTap: () => onGo(Routes.insights),
+                          borderRadius: BorderRadius.circular(Radii.control),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: Space.xs,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Saved this month',
+                                  style: type.caption.copyWith(
+                                    color: ClutchColors.light.onPrimary
+                                        .withValues(alpha: 0.72),
+                                  ),
+                                ),
+                                const SizedBox(height: Space.xxs),
+                                TweenAnimationBuilder<int>(
+                                  tween: IntTween(
+                                    begin: 0,
+                                    end: summary.savedThisMonthPaise,
+                                  ),
+                                  duration: Motion.countUp,
+                                  curve: Motion.standard,
+                                  builder: (context, value, _) => Text(
+                                    formatRupees(value),
+                                    style: type.hero.copyWith(
+                                      color: summary.savedThisMonthPaise > 0
+                                          ? ClutchColors.dark.positive
+                                          : ClutchColors.light.onPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
+                      if (summary.savedThisMonthPaise > 0)
+                        TextButton(
+                          onPressed: onShareSavings,
+                          style: TextButton.styleFrom(
+                            foregroundColor: ClutchColors.light.onPrimary
+                                .withValues(alpha: 0.85),
+                          ),
+                          child: const Text('Share'),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: Space.md),
                   Row(
@@ -423,13 +476,20 @@ class _HomeBody extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Today', style: type.caption),
+                            Text(
+                              'Today',
+                              style: type.caption.copyWith(
+                                color: ClutchColors.light.onPrimary.withValues(
+                                  alpha: 0.68,
+                                ),
+                              ),
+                            ),
                             const SizedBox(height: Space.xxs),
-                            Money(
-                              summary.savedTodayPaise,
-                              role: MoneyRole.bodyStrong,
-                              tone: MoneyTone.neutral,
-                              textAlign: TextAlign.start,
+                            Text(
+                              formatRupees(summary.savedTodayPaise),
+                              style: type.bodyStrong.copyWith(
+                                color: ClutchColors.light.onPrimary,
+                              ),
                             ),
                           ],
                         ),
@@ -438,13 +498,20 @@ class _HomeBody extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('This year', style: type.caption),
+                            Text(
+                              'This year',
+                              style: type.caption.copyWith(
+                                color: ClutchColors.light.onPrimary.withValues(
+                                  alpha: 0.68,
+                                ),
+                              ),
+                            ),
                             const SizedBox(height: Space.xxs),
-                            Money(
-                              summary.savedThisYearPaise,
-                              role: MoneyRole.bodyStrong,
-                              tone: MoneyTone.neutral,
-                              textAlign: TextAlign.start,
+                            Text(
+                              formatRupees(summary.savedThisYearPaise),
+                              style: type.bodyStrong.copyWith(
+                                color: ClutchColors.light.onPrimary,
+                              ),
                             ),
                           ],
                         ),
@@ -452,7 +519,9 @@ class _HomeBody extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: Space.md),
-                  const Divider(),
+                  Divider(
+                    color: ClutchColors.light.onPrimary.withValues(alpha: 0.14),
+                  ),
                   const SizedBox(height: Space.xxs),
                   InkWell(
                     onTap: () => onPush(Routes.stores),
@@ -464,19 +533,23 @@ class _HomeBody extends StatelessWidget {
                           Icon(
                             ClutchIcons.search,
                             size: Space.screen,
-                            color: colors.inkSecondary,
+                            color: ClutchColors.light.brandOrange,
                           ),
                           const SizedBox(width: Space.tight),
                           Expanded(
                             child: Text(
                               'Shopping online? Check a store',
-                              style: type.section,
+                              style: type.section.copyWith(
+                                color: ClutchColors.light.onPrimary,
+                              ),
                             ),
                           ),
                           Icon(
                             ClutchIcons.chevronRight,
                             size: Space.screen,
-                            color: colors.inkSecondary,
+                            color: ClutchColors.light.onPrimary.withValues(
+                              alpha: 0.72,
+                            ),
                           ),
                         ],
                       ),
@@ -552,72 +625,81 @@ class _HomeBody extends StatelessWidget {
               ],
             ),
           )
-        else ...[
-          const Divider(),
-          for (final pick in summary.todaysBest) ...[
-            InkWell(
-              onTap: () => onPush(Routes.stores),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: Space.touch),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Space.screen,
-                    vertical: Space.item,
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: Space.accentBar,
-                        height: Space.lg,
-                        decoration: BoxDecoration(
-                          color: BankAccents.of(pick.bank),
-                          borderRadius: BorderRadius.circular(Radii.full),
-                        ),
+        else
+          InsetGroup(
+            children: [
+              for (final pick in summary.todaysBest)
+                InkWell(
+                  onTap: () => onPush(Routes.stores),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: Space.touch),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Space.md,
+                        vertical: Space.item,
                       ),
-                      const SizedBox(width: Space.item),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _categoryLabel(pick.category),
-                              style: type.bodyStrong,
+                      child: Row(
+                        children: [
+                          Container(
+                            width: Space.accentBar,
+                            height: Space.lg,
+                            decoration: BoxDecoration(
+                              color: BankAccents.of(pick.bank),
+                              borderRadius: BorderRadius.circular(Radii.full),
                             ),
-                            Text(
-                              pick.switchedRecently
-                                  ? '${pick.cardLabel} · Updated'
-                                  : pick.cardLabel,
-                              style: type.caption,
+                          ),
+                          const SizedBox(width: Space.item),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _categoryLabel(pick.category),
+                                  style: type.bodyStrong,
+                                ),
+                                Text(
+                                  pick.switchedRecently
+                                      ? '${pick.cardLabel} · Updated'
+                                      : pick.cardLabel,
+                                  style: type.caption,
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(width: Space.md),
+                          Text(
+                            pick.rateLabel,
+                            style: type.bodyStrong.copyWith(
+                              color: colors.positive,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: Space.md),
-                      Text(
-                        pick.rateLabel,
-                        style: type.bodyStrong.copyWith(color: colors.positive),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ),
-            const Divider(),
-          ],
-        ],
+            ],
+          ),
         if (summary.nextMilestone != null) ...[
           const SizedBox(height: Space.section),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+            padding: const EdgeInsets.fromLTRB(
+              Space.screen,
+              0,
+              Space.screen,
+              Space.tight,
+            ),
             child: Text('Next milestone', style: type.section),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.screen),
-            child: ProgressLine.fromMilestone(
-              summary.nextMilestone!,
-              now: now,
-              onTap: () => onPush(Routes.card(summary.nextMilestone!.cardId)),
-            ),
+          InsetGroup(
+            padding: const EdgeInsets.symmetric(horizontal: Space.md),
+            children: [
+              ProgressLine.fromMilestone(
+                summary.nextMilestone!,
+                now: now,
+                onTap: () => onPush(Routes.card(summary.nextMilestone!.cardId)),
+              ),
+            ],
           ),
         ],
         if (summary.topAlerts.isNotEmpty) ...[
@@ -634,11 +716,15 @@ class _HomeBody extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(),
-          for (final alert in summary.topAlerts) ...[
-            AlertRow.fromAlert(alert, onAction: () => onPush(alert.deepLink)),
-            const Divider(),
-          ],
+          InsetGroup(
+            children: [
+              for (final alert in summary.topAlerts)
+                AlertRow.fromAlert(
+                  alert,
+                  onAction: () => onPush(alert.deepLink),
+                ),
+            ],
+          ),
         ],
         const SizedBox(height: Space.section),
         Padding(
@@ -647,8 +733,7 @@ class _HomeBody extends StatelessWidget {
             children: [
               Expanded(child: Text('Recent payments', style: type.section)),
               TextButton(
-                // TODO(issue #6): Replace '/transactions' with Routes.transactions.
-                onPressed: () => onPush('/transactions'),
+                onPressed: () => onPush(Routes.transactions),
                 child: const Text('All spends'),
               ),
             ],
@@ -665,44 +750,44 @@ class _HomeBody extends StatelessWidget {
               style: type.caption,
             ),
           )
-        else ...[
-          const Divider(),
-          for (final tx in recentTransactions.take(5)) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Space.screen,
-                vertical: Space.item,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(tx.merchant, style: type.bodyStrong),
-                        const SizedBox(height: Space.xxs),
-                        Text(
-                          '${_categoryLabel(tx.category)} · ${shortDate(tx.at)}',
-                          style: type.caption,
+        else
+          InsetGroup(
+            children: [
+              for (final tx in recentTransactions.take(5))
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Space.md,
+                    vertical: Space.item,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(tx.merchant, style: type.bodyStrong),
+                            const SizedBox(height: Space.xxs),
+                            Text(
+                              '${_categoryLabel(tx.category)} · ${shortDate(tx.at)}',
+                              style: type.caption,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                      Money(
+                        tx.direction == TxnDirection.spend
+                            ? tx.amountPaise
+                            : -tx.amountPaise,
+                        role: MoneyRole.bodyStrong,
+                        tone: tx.direction == TxnDirection.spend
+                            ? MoneyTone.neutral
+                            : MoneyTone.positive,
+                      ),
+                    ],
                   ),
-                  Money(
-                    tx.direction == TxnDirection.spend
-                        ? tx.amountPaise
-                        : -tx.amountPaise,
-                    role: MoneyRole.bodyStrong,
-                    tone: tx.direction == TxnDirection.spend
-                        ? MoneyTone.neutral
-                        : MoneyTone.positive,
-                  ),
-                ],
-              ),
-            ),
-            const Divider(),
-          ],
-        ],
+                ),
+            ],
+          ),
       ],
     );
   }

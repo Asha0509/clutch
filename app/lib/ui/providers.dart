@@ -1,5 +1,20 @@
 import 'package:clutch_contract/clutch_contract.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// User-selected app theme mode. Defaults to [ThemeMode.light] (warm paper,
+/// highest legibility in bright Indian retail/checkout lighting); users can
+/// switch to Dark or System in Settings → Appearance.
+class ThemeModeNotifier extends Notifier<ThemeMode> {
+  @override
+  ThemeMode build() => ThemeMode.light;
+
+  void set(ThemeMode mode) => state = mode;
+}
+
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
+  ThemeModeNotifier.new,
+);
 
 /// The repository the UI reads from.
 ///

@@ -1,4 +1,5 @@
 import 'package:clutch_contract/clutch_contract.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,177 +63,186 @@ class WalletScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.only(top: Space.tight, bottom: Space.xl),
-        children: [
-          if (detected.isNotEmpty) ...[
+      body: RefreshIndicator(
+        onRefresh: () async {
+          HapticFeedback.lightImpact();
+          ref.invalidate(cardsProvider);
+          ref.invalidate(accountsProvider);
+          ref.invalidate(detectedMethodsProvider);
+        },
+        child: ListView(
+          padding: const EdgeInsets.only(top: Space.tight, bottom: Space.xl),
+          children: [
+            if (detected.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.screen,
+                  0,
+                  Space.screen,
+                  Space.md,
+                ),
+                child: Material(
+                  color: colors.surface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(Radii.control),
+                    side: BorderSide(
+                      color: colors.hairline,
+                      width: Space.hairline,
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    title: Text(
+                      'Found ${detected.length} more in your SMS',
+                      style: type.bodyStrong,
+                    ),
+                    subtitle: const Text(
+                      'Tap to add or dismiss cards and accounts seen in SMS',
+                    ),
+                    trailing: Icon(
+                      ClutchIcons.chevronRight,
+                      size: Space.screen,
+                      color: colors.inkSecondary,
+                    ),
+                    onTap: () => showDetectedMethodsSheet(context),
+                  ),
+                ),
+              ),
+            ],
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.screen,
-                0,
-                Space.screen,
-                Space.md,
-              ),
-              child: Material(
-                color: colors.surface,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(Radii.control),
-                  side: BorderSide(
-                    color: colors.hairline,
-                    width: Space.hairline,
-                  ),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: ListTile(
-                  title: Text(
-                    'Found ${detected.length} more in your SMS',
-                    style: type.bodyStrong,
-                  ),
-                  subtitle: const Text(
-                    'Tap to add or dismiss cards and accounts seen in SMS',
-                  ),
-                  trailing: Icon(
-                    ClutchIcons.chevronRight,
-                    size: Space.screen,
-                    color: colors.inkSecondary,
-                  ),
-                  onTap: () => showDetectedMethodsSheet(context),
+              padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+              child: Text('Credit cards', style: type.section),
+            ),
+            const SizedBox(height: Space.tight),
+            cardsAsync.when(
+              loading: () => const _WalletSkeleton(),
+              error: (_, _) => Padding(
+                padding: const EdgeInsets.all(Space.screen),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Could not load your cards.', style: type.body),
+                    const SizedBox(height: Space.tight),
+                    OutlinedButton(
+                      onPressed: () => ref.invalidate(cardsProvider),
+                      child: const Text('Try again'),
+                    ),
+                  ],
                 ),
               ),
+              data: (cards) {
+                if (cards.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.all(Space.screen),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Add the cards you hold so Clutch can compare rewards and track milestones.',
+                          style: type.body.copyWith(color: colors.inkSecondary),
+                        ),
+                        const SizedBox(height: Space.md),
+                        FilledButton(
+                          onPressed: () => _openAddCard(context),
+                          child: const Text('Add your first card'),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                return Column(
+                  children: [
+                    InsetGroup(
+                      children: [
+                        for (final card in cards)
+                          _CardRow(
+                            card: card,
+                            onTap: () => _push(context, Routes.card(card.id)),
+                          ),
+                      ],
+                    ),
+                    if (sources != null &&
+                        sources.importedCount == 0 &&
+                        sources.statementImports == 0)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          Space.screen,
+                          Space.item,
+                          Space.screen,
+                          0,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Allow bank SMS or import a statement PDF to see due amounts.',
+                                style: type.caption,
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () => _push(context, Routes.settings),
+                              child: const Text('Allow SMS'),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: Space.section),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Debit cards & bank accounts',
+                      style: type.section,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => _openAddAccount(context, ref),
+                    child: const Text('Add account'),
+                  ),
+                ],
+              ),
+            ),
+            accountsAsync.when(
+              loading: () => const SizedBox.shrink(),
+              error: (_, _) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+                child: Text(
+                  'Could not load bank accounts.',
+                  style: type.caption,
+                ),
+              ),
+              data: (accounts) {
+                if (accounts.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Space.screen,
+                      vertical: Space.tight,
+                    ),
+                    child: Text(
+                      'No bank accounts added yet. Add one to compare UPI and debit card payments.',
+                      style: type.caption,
+                    ),
+                  );
+                }
+                return InsetGroup(
+                  children: [
+                    for (final account in accounts)
+                      _AccountRow(
+                        account: account,
+                        fallbackCapabilities: _accountCapabilities(account),
+                      ),
+                  ],
+                );
+              },
             ),
           ],
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.screen),
-            child: Text('Credit cards', style: type.section),
-          ),
-          const SizedBox(height: Space.tight),
-          cardsAsync.when(
-            loading: () => const _WalletSkeleton(),
-            error: (_, _) => Padding(
-              padding: const EdgeInsets.all(Space.screen),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Could not load your cards.', style: type.body),
-                  const SizedBox(height: Space.tight),
-                  OutlinedButton(
-                    onPressed: () => ref.invalidate(cardsProvider),
-                    child: const Text('Try again'),
-                  ),
-                ],
-              ),
-            ),
-            data: (cards) {
-              if (cards.isEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.all(Space.screen),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Add the cards you hold so Clutch can compare rewards and track milestones.',
-                        style: type.body.copyWith(color: colors.inkSecondary),
-                      ),
-                      const SizedBox(height: Space.md),
-                      FilledButton(
-                        onPressed: () => _openAddCard(context),
-                        child: const Text('Add your first card'),
-                      ),
-                    ],
-                  ),
-                );
-              }
-              return Column(
-                children: [
-                  const Divider(),
-                  for (final card in cards) ...[
-                    _CardRow(
-                      card: card,
-                      onTap: () => _push(context, Routes.card(card.id)),
-                    ),
-                    const Divider(),
-                  ],
-                  if (sources != null &&
-                      sources.importedCount == 0 &&
-                      sources.statementImports == 0)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        Space.screen,
-                        Space.item,
-                        Space.screen,
-                        0,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              'Allow bank SMS or import a statement PDF to see due amounts.',
-                              style: type.caption,
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => _push(context, Routes.settings),
-                            child: const Text('Allow SMS'),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: Space.section),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.screen),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Debit cards & bank accounts',
-                    style: type.section,
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => _openAddAccount(context, ref),
-                  child: const Text('Add account'),
-                ),
-              ],
-            ),
-          ),
-          accountsAsync.when(
-            loading: () => const SizedBox.shrink(),
-            error: (_, _) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.screen),
-              child: Text('Could not load bank accounts.', style: type.caption),
-            ),
-            data: (accounts) {
-              if (accounts.isEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Space.screen,
-                    vertical: Space.tight,
-                  ),
-                  child: Text(
-                    'No bank accounts added yet. Add one to compare UPI and debit card payments.',
-                    style: type.caption,
-                  ),
-                );
-              }
-              return Column(
-                children: [
-                  const Divider(),
-                  for (final account in accounts) ...[
-                    _AccountRow(
-                      account: account,
-                      fallbackCapabilities: _accountCapabilities(account),
-                    ),
-                    const Divider(),
-                  ],
-                ],
-              );
-            },
-          ),
-        ],
+        ),
       ),
       bottomNavigationBar: ClutchNavBar(
         currentIndex: 3,

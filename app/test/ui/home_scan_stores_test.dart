@@ -164,6 +164,24 @@ void main() {
     },
   );
 
+  testWidgets('HomeScreen Share button opens zero-PII savings share sheet', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    await tester.pumpWidget(
+      buildTestApp(child: HomeScreen(onNavigate: (_) {})),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Share'), findsOneWidget);
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Share your savings'), findsOneWidget);
+    expect(find.text('Copy summary'), findsOneWidget);
+    expect(find.text('Your cards owe you money. We collect.'), findsOneWidget);
+  });
+
   for (final size in const [Size(390, 844), Size(360, 800)]) {
     for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
       final label = '${size.width.toInt()}x${size.height.toInt()}_${mode.name}';
