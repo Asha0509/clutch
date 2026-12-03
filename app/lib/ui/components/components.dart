@@ -1,5 +1,7 @@
 export 'alert_row.dart';
 export 'amount_field.dart';
+export 'brand_logo.dart';
+export 'inset_group.dart';
 export 'method_row.dart';
 export 'money.dart';
 export 'progress_line.dart';

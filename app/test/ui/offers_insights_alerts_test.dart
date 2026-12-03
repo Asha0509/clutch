@@ -188,25 +188,36 @@ void main() {
     expect(repo.deletedAll, isTrue);
   });
 
-  testWidgets('OnboardingScreen renders steps and finishes', (tester) async {
+  testWidgets('OnboardingScreen renders carousel, 3 setup steps and finishes', (
+    tester,
+  ) async {
     await setViewport(tester, const Size(390, 844));
     var finished = false;
     await tester.pumpWidget(
       buildTestApp(child: OnboardingScreen(onFinish: () => finished = true)),
     );
+    await tester.pumpAndSettle();
+
+    // Phase 1: Brand welcome carousel Frame 1.
+    expect(find.text('Your cards owe you money. We collect.'), findsOneWidget);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+
+    // Phase 2 · Step 1: Wallet.
+    expect(find.text('Add credit cards'), findsOneWidget);
+    expect(find.text('Add a bank account'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
 
-    expect(find.text('Your cards owe you money. We collect.'), findsOneWidget);
-    expect(find.text('2. Add your credit cards'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Example with your cards'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    // Phase 2 · Step 2: Live sample + Bank SMS.
     expect(find.text('Example with your cards'), findsOneWidget);
-    expect(find.text('3. Add a bank account'), findsOneWidget);
+    expect(find.text('Allow bank SMS'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    // Phase 2 · Step 3: Security + finish.
     await tester.tap(find.text('Continue to Home'));
     expect(finished, isTrue);
   });

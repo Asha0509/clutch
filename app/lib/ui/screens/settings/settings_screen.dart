@@ -431,6 +431,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ref.watch(dataSourcesProvider).value ?? const DataSourceStatus();
     final helper =
         ref.watch(checkoutHelperProvider).value ?? const CheckoutHelperStatus();
+    final themeMode = ref.watch(themeModeProvider);
     final now = ref.watch(clockProvider)();
     final colors = context.colors;
     final type = context.type;
@@ -448,6 +449,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.only(top: Space.tight, bottom: Space.xl),
         children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+            child: Text('Appearance', style: type.section),
+          ),
+          const SizedBox(height: Space.tight),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+            child: SegmentedButton<ThemeMode>(
+              segments: const [
+                ButtonSegment(value: ThemeMode.light, label: Text('Light')),
+                ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
+                ButtonSegment(value: ThemeMode.system, label: Text('System')),
+              ],
+              selected: {themeMode},
+              onSelectionChanged: (s) =>
+                  ref.read(themeModeProvider.notifier).set(s.first),
+            ),
+          ),
+          const SizedBox(height: Space.section),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.screen),
             child: Text('Privacy & security', style: type.section),

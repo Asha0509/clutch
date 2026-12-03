@@ -163,7 +163,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Clutch'),
+        title: const ClutchBrandWordmark(height: 28),
         actions: [
           IconButton(
             onPressed: () => _push(context, Routes.alerts),
@@ -383,12 +383,12 @@ class _HomeBody extends StatelessWidget {
         ],
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.screen),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.surface,
+          child: Material(
+            color: ClutchColors.light.primary,
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(Radii.surface),
-              border: Border.all(color: colors.hairline, width: Space.hairline),
             ),
+            clipBehavior: Clip.antiAlias,
             child: Padding(
               padding: const EdgeInsets.all(Space.screen),
               child: Column(
@@ -402,15 +402,22 @@ class _HomeBody extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Saved this month', style: type.caption),
+                          Text(
+                            'Saved this month',
+                            style: type.caption.copyWith(
+                              color: ClutchColors.light.onPrimary.withValues(
+                                alpha: 0.72,
+                              ),
+                            ),
+                          ),
                           const SizedBox(height: Space.xxs),
-                          Money(
-                            summary.savedThisMonthPaise,
-                            role: MoneyRole.hero,
-                            tone: summary.savedThisMonthPaise > 0
-                                ? MoneyTone.positive
-                                : MoneyTone.neutral,
-                            textAlign: TextAlign.start,
+                          Text(
+                            formatRupees(summary.savedThisMonthPaise),
+                            style: type.hero.copyWith(
+                              color: summary.savedThisMonthPaise > 0
+                                  ? ClutchColors.dark.positive
+                                  : ClutchColors.light.onPrimary,
+                            ),
                           ),
                         ],
                       ),
@@ -423,13 +430,20 @@ class _HomeBody extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Today', style: type.caption),
+                            Text(
+                              'Today',
+                              style: type.caption.copyWith(
+                                color: ClutchColors.light.onPrimary.withValues(
+                                  alpha: 0.68,
+                                ),
+                              ),
+                            ),
                             const SizedBox(height: Space.xxs),
-                            Money(
-                              summary.savedTodayPaise,
-                              role: MoneyRole.bodyStrong,
-                              tone: MoneyTone.neutral,
-                              textAlign: TextAlign.start,
+                            Text(
+                              formatRupees(summary.savedTodayPaise),
+                              style: type.bodyStrong.copyWith(
+                                color: ClutchColors.light.onPrimary,
+                              ),
                             ),
                           ],
                         ),
@@ -438,13 +452,20 @@ class _HomeBody extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('This year', style: type.caption),
+                            Text(
+                              'This year',
+                              style: type.caption.copyWith(
+                                color: ClutchColors.light.onPrimary.withValues(
+                                  alpha: 0.68,
+                                ),
+                              ),
+                            ),
                             const SizedBox(height: Space.xxs),
-                            Money(
-                              summary.savedThisYearPaise,
-                              role: MoneyRole.bodyStrong,
-                              tone: MoneyTone.neutral,
-                              textAlign: TextAlign.start,
+                            Text(
+                              formatRupees(summary.savedThisYearPaise),
+                              style: type.bodyStrong.copyWith(
+                                color: ClutchColors.light.onPrimary,
+                              ),
                             ),
                           ],
                         ),
@@ -452,7 +473,9 @@ class _HomeBody extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: Space.md),
-                  const Divider(),
+                  Divider(
+                    color: ClutchColors.light.onPrimary.withValues(alpha: 0.14),
+                  ),
                   const SizedBox(height: Space.xxs),
                   InkWell(
                     onTap: () => onPush(Routes.stores),
@@ -464,19 +487,23 @@ class _HomeBody extends StatelessWidget {
                           Icon(
                             ClutchIcons.search,
                             size: Space.screen,
-                            color: colors.inkSecondary,
+                            color: ClutchColors.light.brandOrange,
                           ),
                           const SizedBox(width: Space.tight),
                           Expanded(
                             child: Text(
                               'Shopping online? Check a store',
-                              style: type.section,
+                              style: type.section.copyWith(
+                                color: ClutchColors.light.onPrimary,
+                              ),
                             ),
                           ),
                           Icon(
                             ClutchIcons.chevronRight,
                             size: Space.screen,
-                            color: colors.inkSecondary,
+                            color: ClutchColors.light.onPrimary.withValues(
+                              alpha: 0.72,
+                            ),
                           ),
                         ],
                       ),
@@ -552,72 +579,81 @@ class _HomeBody extends StatelessWidget {
               ],
             ),
           )
-        else ...[
-          const Divider(),
-          for (final pick in summary.todaysBest) ...[
-            InkWell(
-              onTap: () => onPush(Routes.stores),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: Space.touch),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Space.screen,
-                    vertical: Space.item,
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: Space.accentBar,
-                        height: Space.lg,
-                        decoration: BoxDecoration(
-                          color: BankAccents.of(pick.bank),
-                          borderRadius: BorderRadius.circular(Radii.full),
-                        ),
+        else
+          InsetGroup(
+            children: [
+              for (final pick in summary.todaysBest)
+                InkWell(
+                  onTap: () => onPush(Routes.stores),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: Space.touch),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Space.md,
+                        vertical: Space.item,
                       ),
-                      const SizedBox(width: Space.item),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _categoryLabel(pick.category),
-                              style: type.bodyStrong,
+                      child: Row(
+                        children: [
+                          Container(
+                            width: Space.accentBar,
+                            height: Space.lg,
+                            decoration: BoxDecoration(
+                              color: BankAccents.of(pick.bank),
+                              borderRadius: BorderRadius.circular(Radii.full),
                             ),
-                            Text(
-                              pick.switchedRecently
-                                  ? '${pick.cardLabel} · Updated'
-                                  : pick.cardLabel,
-                              style: type.caption,
+                          ),
+                          const SizedBox(width: Space.item),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _categoryLabel(pick.category),
+                                  style: type.bodyStrong,
+                                ),
+                                Text(
+                                  pick.switchedRecently
+                                      ? '${pick.cardLabel} · Updated'
+                                      : pick.cardLabel,
+                                  style: type.caption,
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(width: Space.md),
+                          Text(
+                            pick.rateLabel,
+                            style: type.bodyStrong.copyWith(
+                              color: colors.positive,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: Space.md),
-                      Text(
-                        pick.rateLabel,
-                        style: type.bodyStrong.copyWith(color: colors.positive),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ),
-            const Divider(),
-          ],
-        ],
+            ],
+          ),
         if (summary.nextMilestone != null) ...[
           const SizedBox(height: Space.section),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+            padding: const EdgeInsets.fromLTRB(
+              Space.screen,
+              0,
+              Space.screen,
+              Space.tight,
+            ),
             child: Text('Next milestone', style: type.section),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.screen),
-            child: ProgressLine.fromMilestone(
-              summary.nextMilestone!,
-              now: now,
-              onTap: () => onPush(Routes.card(summary.nextMilestone!.cardId)),
-            ),
+          InsetGroup(
+            padding: const EdgeInsets.symmetric(horizontal: Space.md),
+            children: [
+              ProgressLine.fromMilestone(
+                summary.nextMilestone!,
+                now: now,
+                onTap: () => onPush(Routes.card(summary.nextMilestone!.cardId)),
+              ),
+            ],
           ),
         ],
         if (summary.topAlerts.isNotEmpty) ...[
@@ -634,11 +670,15 @@ class _HomeBody extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(),
-          for (final alert in summary.topAlerts) ...[
-            AlertRow.fromAlert(alert, onAction: () => onPush(alert.deepLink)),
-            const Divider(),
-          ],
+          InsetGroup(
+            children: [
+              for (final alert in summary.topAlerts)
+                AlertRow.fromAlert(
+                  alert,
+                  onAction: () => onPush(alert.deepLink),
+                ),
+            ],
+          ),
         ],
         const SizedBox(height: Space.section),
         Padding(
@@ -647,8 +687,7 @@ class _HomeBody extends StatelessWidget {
             children: [
               Expanded(child: Text('Recent payments', style: type.section)),
               TextButton(
-                // TODO(issue #6): Replace '/transactions' with Routes.transactions.
-                onPressed: () => onPush('/transactions'),
+                onPressed: () => onPush(Routes.transactions),
                 child: const Text('All spends'),
               ),
             ],
@@ -665,44 +704,44 @@ class _HomeBody extends StatelessWidget {
               style: type.caption,
             ),
           )
-        else ...[
-          const Divider(),
-          for (final tx in recentTransactions.take(5)) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Space.screen,
-                vertical: Space.item,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(tx.merchant, style: type.bodyStrong),
-                        const SizedBox(height: Space.xxs),
-                        Text(
-                          '${_categoryLabel(tx.category)} · ${shortDate(tx.at)}',
-                          style: type.caption,
+        else
+          InsetGroup(
+            children: [
+              for (final tx in recentTransactions.take(5))
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Space.md,
+                    vertical: Space.item,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(tx.merchant, style: type.bodyStrong),
+                            const SizedBox(height: Space.xxs),
+                            Text(
+                              '${_categoryLabel(tx.category)} · ${shortDate(tx.at)}',
+                              style: type.caption,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                      Money(
+                        tx.direction == TxnDirection.spend
+                            ? tx.amountPaise
+                            : -tx.amountPaise,
+                        role: MoneyRole.bodyStrong,
+                        tone: tx.direction == TxnDirection.spend
+                            ? MoneyTone.neutral
+                            : MoneyTone.positive,
+                      ),
+                    ],
                   ),
-                  Money(
-                    tx.direction == TxnDirection.spend
-                        ? tx.amountPaise
-                        : -tx.amountPaise,
-                    role: MoneyRole.bodyStrong,
-                    tone: tx.direction == TxnDirection.spend
-                        ? MoneyTone.neutral
-                        : MoneyTone.positive,
-                  ),
-                ],
-              ),
-            ),
-            const Divider(),
-          ],
-        ],
+                ),
+            ],
+          ),
       ],
     );
   }

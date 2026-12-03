@@ -144,14 +144,15 @@ class WalletScreen extends ConsumerWidget {
               }
               return Column(
                 children: [
-                  const Divider(),
-                  for (final card in cards) ...[
-                    _CardRow(
-                      card: card,
-                      onTap: () => _push(context, Routes.card(card.id)),
-                    ),
-                    const Divider(),
-                  ],
+                  InsetGroup(
+                    children: [
+                      for (final card in cards)
+                        _CardRow(
+                          card: card,
+                          onTap: () => _push(context, Routes.card(card.id)),
+                        ),
+                    ],
+                  ),
                   if (sources != null &&
                       sources.importedCount == 0 &&
                       sources.statementImports == 0)
@@ -218,16 +219,13 @@ class WalletScreen extends ConsumerWidget {
                   ),
                 );
               }
-              return Column(
+              return InsetGroup(
                 children: [
-                  const Divider(),
-                  for (final account in accounts) ...[
+                  for (final account in accounts)
                     _AccountRow(
                       account: account,
                       fallbackCapabilities: _accountCapabilities(account),
                     ),
-                    const Divider(),
-                  ],
                 ],
               );
             },
