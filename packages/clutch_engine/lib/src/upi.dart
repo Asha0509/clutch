@@ -69,12 +69,55 @@ MerchantEntry? findMerchant(Catalogue c, {String? vpa, String? name}) {
   }
   if (name != null) {
     final n = _norm(name);
-    if (n.isEmpty) return null;
-    for (final m in c.merchants) {
-      if (m.names.any((x) => _norm(x) == n)) return m;
+    if (n.isNotEmpty) {
+      for (final m in c.merchants) {
+        if (m.names.any((x) => _norm(x) == n)) return m;
+      }
+      // "SWIGGY LIMITED", "Air India Express Ltd": a known name as the first
+      // whole words of the payee name; the longest such name wins.
+      final byWords = _longest(c, (k) => ' $n '.startsWith(' $k '), 3);
+      if (byWords != null) return byWords;
+    }
+  }
+  if (vpa != null) {
+    // "swiggy.stores@axisbank", "zomato-order@paytm": the brand as the first
+    // word of the UPI ID. Matches the store's own name, not a claimed handle.
+    final first = vpa
+        .toLowerCase()
+        .split('@')
+        .first
+        .split(RegExp(r'[^a-z]+'))
+        .firstWhere((w) => w.isNotEmpty, orElse: () => '');
+    if (first.length >= 4) {
+      final byVpa = _longest(c, (k) => k.replaceAll(' ', '') == first, 4);
+      if (byVpa != null) return byVpa;
     }
   }
   return null;
+}
+
+/// The merchant whose longest normalised name (at least [minLetters]
+/// letters, so "M&S" never matches "M S Traders") satisfies [test].
+MerchantEntry? _longest(
+  Catalogue c,
+  bool Function(String) test,
+  int minLetters,
+) {
+  MerchantEntry? best;
+  var bestLen = 0;
+  for (final m in c.merchants) {
+    for (final x in m.names) {
+      final k = _norm(x);
+      if (k.replaceAll(' ', '').length < minLetters || k.length <= bestLen) {
+        continue;
+      }
+      if (test(k)) {
+        best = m;
+        bestLen = k.length;
+      }
+    }
+  }
+  return best;
 }
 
 /// Stores whose name starts with or contains [query], for store search.

@@ -386,13 +386,41 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   Future<List<CatalogueCardSummary>> searchCatalogue(String query) async {
     final q = query.toLowerCase().trim();
     final c = await catalogue.current();
-    return [
+    final found = [
       for (final card in c.currentCards())
         if (!card.isDebit &&
             (q.isEmpty || card.label.toLowerCase().contains(q)))
           card.summary,
     ];
+    // A card the catalogue doesn't have yet can still be added: Clutch tracks
+    // its SMS, spends, dues and statements, and suggests it once its rules
+    // are published (the catalogue updates on its own).
+    final banks = {
+      for (final card in c.currentCards())
+        if (!card.isDebit) bankKey(card.bank): card.bank,
+    };
+    final matching = [
+      for (final b in banks.values)
+        if (q.isEmpty || b.toLowerCase().contains(q) || q.contains(bankKey(b)))
+          b,
+    ];
+    if (matching.isEmpty && q.length >= 3) {
+      matching.add(query.trim()); // a bank Clutch has no cards for yet
+    }
+    return [
+      ...found,
+      for (final b in matching)
+        CatalogueCardSummary(
+          id: '$unlistedCardPrefix${bankKey(b)}',
+          bank: b,
+          name: 'Other card (rules not in Clutch yet)',
+          networks: const [],
+        ),
+    ];
   }
+
+  /// catalogueCardId of a card the catalogue doesn't list ("Other card").
+  static const unlistedCardPrefix = 'unlisted:';
 
   @override
   Future<List<CatalogueCardSummary>> debitCardsFor(String bank) async {

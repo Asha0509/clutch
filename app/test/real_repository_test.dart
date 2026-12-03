@@ -262,4 +262,33 @@ void main() {
     final info = await repo.catalogueInfo();
     expect(info.version, '2026.12.01-1');
   });
+
+  test('a card the catalogue lacks can be added as "Other card"', () async {
+    final found = await repo.searchCatalogue('testbank');
+    final other = found.singleWhere(
+      (s) => s.id.startsWith(RealClutchRepository.unlistedCardPrefix),
+    );
+    expect(other.bank, 'Testbank');
+    // A bank Clutch has no cards for at all.
+    final rbl = await repo.searchCatalogue('RBL Bank');
+    expect(rbl.single.bank, 'RBL Bank');
+
+    await repo.saveCard(
+      UserCard(
+        id: 'other',
+        catalogueCardId: other.id,
+        bank: other.bank,
+        name: other.name,
+        last4: '9999',
+        network: CardNetwork.visa,
+        billingDay: 5,
+        dueDay: 25,
+        anniversaryMonth: 1,
+      ),
+    );
+    final r = await repo.recommend(croma(1000));
+    expect(r.best.methodId, isNot('other')); // earns nothing known
+    final detail = await repo.watchCardDetail('other').first;
+    expect(detail.card.id, 'other');
+  });
 }
