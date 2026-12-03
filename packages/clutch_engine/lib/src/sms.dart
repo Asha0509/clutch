@@ -217,7 +217,7 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
   final b = body.toLowerCase();
   final amount = _paise(_amount.firstMatch(body)?.group(1));
   final last4 = _last4Re.firstMatch(body)?.group(1);
-  final ref = _refRe.firstMatch(body)?.group(1);
+  var ref = _refRe.firstMatch(body)?.group(1);
   final at =
       _date(_txnDateRe.firstMatch(body)?.group(1), receivedAt) ?? receivedAt;
   final isCard = RegExp(r'credit card|debit card|\bcard\b').hasMatch(b);
@@ -261,6 +261,12 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
 
   String? merchant = _merchantRe.firstMatch(body)?.group(1)?.trim();
   if (isUpi) merchant = _vpaRe.firstMatch(body)?.group(1) ?? merchant;
+  // Card spend over UPI (RuPay credit): "at UPI-<ref>-<payee>" (Kotak).
+  final upiPayee = RegExp(r'^UPI-(\d{6,})-(.+)$').firstMatch(merchant ?? '');
+  if (upiPayee != null) {
+    ref ??= upiPayee.group(1);
+    merchant = upiPayee.group(2);
+  }
   return ParsedSms(
     kind: kind,
     at: at,
