@@ -13,3 +13,6 @@
 -keep class androidx.biometric.** { *; }
 -keep class com.google.mlkit.vision.barcode.** { *; }
 -dontwarn com.google.mlkit.**
+
+# pdfbox-android: JPEG 2000 images need an optional decoder we do not ship (statement text only).
+-dontwarn com.gemalto.jp2.JP2Decoder
