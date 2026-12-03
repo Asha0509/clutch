@@ -86,6 +86,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
               child: QrScannerView(
                 useStub: widget.useStubCamera,
                 onDetect: _handleRawQr,
+                onPickImage: () =>
+                    ref.read(clutchRepositoryProvider).pickImage(),
+                onNoQrInImage: () {
+                  if (!mounted) return;
+                  setState(() => _error = 'No QR code found in that image.');
+                },
               ),
             ),
             const SizedBox(height: Space.md),

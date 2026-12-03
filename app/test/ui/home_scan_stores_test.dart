@@ -104,6 +104,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('Torch'), findsOneWidget);
+    expect(find.text('Gallery'), findsOneWidget);
+    await tester.tap(find.text('Torch'));
+    await tester.pumpAndSettle();
+    expect(find.text('Torch on'), findsOneWidget);
+
     await tester.tap(find.text('Sample: Croma QR'));
     await tester.pumpAndSettle();
 
