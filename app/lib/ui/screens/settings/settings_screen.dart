@@ -107,16 +107,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _showDebugReport() async {
-    // TODO(issue #12): Call repo.debugReport() once pushed to origin/main.
-    final info = await ref.read(clutchRepositoryProvider).catalogueInfo();
-    final stats = await ref.read(clutchRepositoryProvider).pilotStats();
-    final report = [
-      'Clutch debug report',
-      'App: 0.1.1',
-      'Catalogue: ${info.version}',
-      'Cards: ${stats.cards}',
-      'Days active: ${stats.daysActive}',
-    ].join('\n');
+    final report = await ref.read(clutchRepositoryProvider).debugReport();
     if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,
