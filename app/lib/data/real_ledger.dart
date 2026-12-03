@@ -8,6 +8,7 @@ import 'package:drift/drift.dart';
 
 import 'catalogue_store.dart';
 import 'db.dart';
+import 'platform/entry.dart';
 import 'platform/sms.dart';
 
 /// Contract v1 (SPEC) on the real database: transactions, spends,
@@ -28,6 +29,9 @@ mixin RealLedger {
   Future<int> atRiskAt(DateTime now);
   Future<Merchant> resolveScan(String rawQr);
   SmsSource get sms;
+  AppEntry get entry;
+  String? get sharedStatementPath;
+  set sharedStatementPath(String? path);
 
   /// Re-runs [compute] whenever any table changes.
   Stream<T> _live<T>(Future<T> Function() compute) async* {
@@ -322,6 +326,7 @@ mixin RealLedger {
             ),
         ].take(5).toList(),
         subscriptionsYearlyPaise: subs.fold(0, (a, s) => a + s.yearlyCostPaise),
+        autopayCount: (await db.select(db.autopays).get()).length,
         cashWithdrawalsPaise: spends
             .where((t) => t.mcc == '6010' || t.mcc == '6011')
             .fold(0, (a, t) => a + t.amountPaise),
@@ -333,8 +338,63 @@ mixin RealLedger {
   Stream<List<Subscription>> watchSubscriptions() =>
       _live(() async => detectSubscriptions(await _all(), clockNow()));
 
-  /// Autopays come from mandate SMS (SPEC week 2).
-  Stream<List<Autopay>> watchAutopays() => Stream.value(const []);
+  /// From mandate SMS: registrations, pre-debit notices and debits.
+  Stream<List<Autopay>> watchAutopays() => _live(() async {
+    final rows = await (db.select(
+      db.autopays,
+    )..orderBy([(a) => OrderingTerm.asc(a.payee)])).get();
+    return [
+      for (final r in rows)
+        Autopay(
+          id: r.id,
+          payee: r.payee,
+          methodId: r.methodId,
+          maxAmountPaise: r.maxAmountPaise,
+          cadence: r.cadence == null ? null : Cadence.values.byName(r.cadence!),
+          nextDebitOn: r.nextDebitOn,
+          registeredOn: r.registeredOn,
+        ),
+    ];
+  });
+
+  /// Upserts the mandate a mandate SMS is about. Debits move the next date on
+  /// by the cadence, when the bank told us one.
+  Future<void> _recordMandate(ParsedSms p, String methodId) async {
+    final payee = p.merchant ?? p.bank ?? 'Autopay';
+    final id = '$methodId|${payee.toLowerCase()}';
+    final old = await (db.select(
+      db.autopays,
+    )..where((a) => a.id.equals(id))).getSingleOrNull();
+    final cadence =
+        p.cadence ??
+        (old?.cadence == null ? null : Cadence.values.byName(old!.cadence!));
+    final isDebit = p.kind == SmsKind.mandateDebit;
+    DateTime? next = p.debitOn ?? old?.nextDebitOn;
+    if (isDebit) next = cadence == null ? null : _after(p.at, cadence);
+    await db
+        .into(db.autopays)
+        .insertOnConflictUpdate(
+          AutopaysCompanion.insert(
+            id: id,
+            payee: payee,
+            methodId: methodId,
+            maxAmountPaise: Value(p.amountPaise ?? old?.maxAmountPaise),
+            cadence: Value(cadence?.name),
+            registeredOn: Value(
+              old?.registeredOn ?? (isDebit ? null : dateOnly(p.at)),
+            ),
+            lastDebitOn: Value(isDebit ? p.at : old?.lastDebitOn),
+            nextDebitOn: Value(next == null ? null : dateOnly(next)),
+          ),
+        );
+  }
+
+  static DateTime _after(DateTime t, Cadence c) => switch (c) {
+    Cadence.weekly => t.add(const Duration(days: 7)),
+    Cadence.monthly => DateTime(t.year, t.month + 1, t.day),
+    Cadence.quarterly => DateTime(t.year, t.month + 3, t.day),
+    Cadence.yearly => DateTime(t.year + 1, t.month, t.day),
+  };
 
   // --- card detail ---
 
@@ -344,7 +404,7 @@ mixin RealLedger {
     final card = w.card(cardId);
     if (card == null) throw StateError('No card $cardId');
     final c = await catalogue.current();
-    final rules = c.card(card.catalogueCardId);
+    final rules = c.card(card.catalogueCardId, at: now);
     final all = await _all();
     final cycle = statementCycle(now, card.billingDay);
     int spentIn(DateRange r) => all
@@ -715,8 +775,14 @@ mixin RealLedger {
         await (db.update(db.cards)..where((x) => x.id.equals(card.id))).write(
           CardsCompanion(pointsBalance: Value(p.points)),
         );
-      case SmsKind.upiCredit || SmsKind.accountCredit || SmsKind.mandate:
-        return; // income and P2P credits aren't spending; mandates: week 3
+      case SmsKind.upiCredit || SmsKind.accountCredit:
+        return; // income and P2P credits aren't spending
+      case SmsKind.mandate:
+        await _recordMandate(
+          p,
+          _methodFor(p, w, card, smsSenderCode(m.sender)),
+        );
+        return;
       case SmsKind.cardSpend ||
           SmsKind.cardRefund ||
           SmsKind.reversal ||
@@ -725,6 +791,7 @@ mixin RealLedger {
           SmsKind.mandateDebit:
         if (p.amountPaise == null) return;
         final methodId = _methodFor(p, w, card, smsSenderCode(m.sender));
+        if (p.kind == SmsKind.mandateDebit) await _recordMandate(p, methodId);
         if (await _matchPending(p, methodId, w)) {
           run.methods.add(methodId);
           return;
@@ -868,7 +935,7 @@ mixin RealLedger {
             catalogueMatches: d.kind != 'card'
                 ? const []
                 : [
-                    for (final card in c.cards)
+                    for (final card in c.currentCards())
                       if (bankKey(card.bank) == bankKey(bank)) card.summary,
                   ],
           );
@@ -919,10 +986,91 @@ mixin RealLedger {
       .into(db.settings)
       .insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
 
-  Future<int> pickAndImportStatement({
-    String? cardId,
-    String? password,
-  }) async => 0;
+  /// The picked/shared PDF, kept while the user types its password.
+  String? _statementPdf;
+
+  /// Reads a statement PDF: its summary becomes the card's statement (cycle
+  /// and due date), its lines become transactions unless an SMS already
+  /// recorded the same amount that day. The PDF is deleted afterwards; the
+  /// password is saved per card (inside the app's database) for next month.
+  Future<int> pickAndImportStatement({String? cardId, String? password}) async {
+    final path = _statementPdf ??= sharedStatementPath ?? await entry.pickPdf();
+    sharedStatementPath = null;
+    if (path == null) return 0;
+    final w = await wallet();
+    password ??= cardId == null ? null : await _setting('pdfpw:$cardId');
+    final String text;
+    try {
+      text = await entry.pdfText(path, password: password);
+    } on FormatException {
+      rethrow; // keep the file: the UI asks for the password and calls again
+    } catch (_) {
+      _statementPdf = null;
+      await entry.deletePdf(path);
+      rethrow;
+    }
+    _statementPdf = null;
+    await entry.deletePdf(path);
+    final now = clockNow();
+    final s = parseStatementText(text, now: now);
+    final card =
+        w.cards.where((c) => c.id == cardId).firstOrNull ??
+        w.cards.where((c) => c.last4 == s.last4).firstOrNull;
+    if (card == null) throw StateError('Which card is this statement for?');
+    if (password != null) await _putSetting('pdfpw:${card.id}', password);
+    if (s.statementDate != null &&
+        s.dueDate != null &&
+        s.totalDuePaise != null) {
+      await db
+          .into(db.statements)
+          .insertOnConflictUpdate(
+            StatementsCompanion.insert(
+              cardId: card.id,
+              statementDate: dateOnly(s.statementDate!),
+              dueDate: dateOnly(s.dueDate!),
+              totalDuePaise: s.totalDuePaise!,
+              minDuePaise: Value(s.minDuePaise),
+            ),
+          );
+      await (db.update(db.cards)..where((x) => x.id.equals(card.id))).write(
+        CardsCompanion(
+          billingDay: Value(s.statementDate!.day),
+          dueDay: Value(s.dueDate!.day),
+        ),
+      );
+    }
+    if (s.pointsBalance != null) {
+      await (db.update(db.cards)..where((x) => x.id.equals(card.id))).write(
+        CardsCompanion(pointsBalance: Value(s.pointsBalance)),
+      );
+    }
+    final have = {
+      for (final t in await _all())
+        if (t.methodId == card.id) '${dateOnly(t.at)}|${t.amountPaise}',
+    };
+    final c = await catalogue.current();
+    var added = 0;
+    for (final l in s.lines) {
+      if (l.isCredit) continue; // payments and refunds: not spending
+      if (!have.add('${dateOnly(l.at)}|${l.amountPaise}')) continue;
+      final norm = normaliseSmsMerchant(l.description, c);
+      await addTransaction(
+        Transaction(
+          id: 'pdf-${card.id}-${l.at.toIso8601String().substring(0, 10)}-${l.amountPaise}-${l.description.hashCode.toUnsigned(32)}',
+          at: l.at,
+          amountPaise: l.amountPaise,
+          merchant: norm.name,
+          rawMerchant: l.description,
+          category:
+              norm.known?.category ?? (await resolveScan(norm.name)).category,
+          methodId: card.id,
+          source: TxnSource.statement,
+        ),
+      );
+      added++;
+    }
+    return added;
+  }
 
   // --- payment confirmation (SPEC §4.1) ---
 

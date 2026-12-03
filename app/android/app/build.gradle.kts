@@ -74,4 +74,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Statement PDFs: text + password-protected files (Android's PdfRenderer does neither).
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
 }

@@ -6177,6 +6177,543 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
   }
 }
 
+class $AutopaysTable extends Autopays
+    with TableInfo<$AutopaysTable, AutopayRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AutopaysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payeeMeta = const VerificationMeta('payee');
+  @override
+  late final GeneratedColumn<String> payee = GeneratedColumn<String>(
+    'payee',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _methodIdMeta = const VerificationMeta(
+    'methodId',
+  );
+  @override
+  late final GeneratedColumn<String> methodId = GeneratedColumn<String>(
+    'method_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _maxAmountPaiseMeta = const VerificationMeta(
+    'maxAmountPaise',
+  );
+  @override
+  late final GeneratedColumn<int> maxAmountPaise = GeneratedColumn<int>(
+    'max_amount_paise',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cadenceMeta = const VerificationMeta(
+    'cadence',
+  );
+  @override
+  late final GeneratedColumn<String> cadence = GeneratedColumn<String>(
+    'cadence',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _registeredOnMeta = const VerificationMeta(
+    'registeredOn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> registeredOn = GeneratedColumn<DateTime>(
+    'registered_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastDebitOnMeta = const VerificationMeta(
+    'lastDebitOn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastDebitOn = GeneratedColumn<DateTime>(
+    'last_debit_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nextDebitOnMeta = const VerificationMeta(
+    'nextDebitOn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> nextDebitOn = GeneratedColumn<DateTime>(
+    'next_debit_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    payee,
+    methodId,
+    maxAmountPaise,
+    cadence,
+    registeredOn,
+    lastDebitOn,
+    nextDebitOn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'autopays';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AutopayRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('payee')) {
+      context.handle(
+        _payeeMeta,
+        payee.isAcceptableOrUnknown(data['payee']!, _payeeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payeeMeta);
+    }
+    if (data.containsKey('method_id')) {
+      context.handle(
+        _methodIdMeta,
+        methodId.isAcceptableOrUnknown(data['method_id']!, _methodIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_methodIdMeta);
+    }
+    if (data.containsKey('max_amount_paise')) {
+      context.handle(
+        _maxAmountPaiseMeta,
+        maxAmountPaise.isAcceptableOrUnknown(
+          data['max_amount_paise']!,
+          _maxAmountPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cadence')) {
+      context.handle(
+        _cadenceMeta,
+        cadence.isAcceptableOrUnknown(data['cadence']!, _cadenceMeta),
+      );
+    }
+    if (data.containsKey('registered_on')) {
+      context.handle(
+        _registeredOnMeta,
+        registeredOn.isAcceptableOrUnknown(
+          data['registered_on']!,
+          _registeredOnMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_debit_on')) {
+      context.handle(
+        _lastDebitOnMeta,
+        lastDebitOn.isAcceptableOrUnknown(
+          data['last_debit_on']!,
+          _lastDebitOnMeta,
+        ),
+      );
+    }
+    if (data.containsKey('next_debit_on')) {
+      context.handle(
+        _nextDebitOnMeta,
+        nextDebitOn.isAcceptableOrUnknown(
+          data['next_debit_on']!,
+          _nextDebitOnMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AutopayRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AutopayRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      payee: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payee'],
+      )!,
+      methodId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}method_id'],
+      )!,
+      maxAmountPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_amount_paise'],
+      ),
+      cadence: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cadence'],
+      ),
+      registeredOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}registered_on'],
+      ),
+      lastDebitOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_debit_on'],
+      ),
+      nextDebitOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}next_debit_on'],
+      ),
+    );
+  }
+
+  @override
+  $AutopaysTable createAlias(String alias) {
+    return $AutopaysTable(attachedDatabase, alias);
+  }
+}
+
+class AutopayRow extends DataClass implements Insertable<AutopayRow> {
+  final String id;
+  final String payee;
+  final String methodId;
+  final int? maxAmountPaise;
+  final String? cadence;
+  final DateTime? registeredOn;
+  final DateTime? lastDebitOn;
+  final DateTime? nextDebitOn;
+  const AutopayRow({
+    required this.id,
+    required this.payee,
+    required this.methodId,
+    this.maxAmountPaise,
+    this.cadence,
+    this.registeredOn,
+    this.lastDebitOn,
+    this.nextDebitOn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['payee'] = Variable<String>(payee);
+    map['method_id'] = Variable<String>(methodId);
+    if (!nullToAbsent || maxAmountPaise != null) {
+      map['max_amount_paise'] = Variable<int>(maxAmountPaise);
+    }
+    if (!nullToAbsent || cadence != null) {
+      map['cadence'] = Variable<String>(cadence);
+    }
+    if (!nullToAbsent || registeredOn != null) {
+      map['registered_on'] = Variable<DateTime>(registeredOn);
+    }
+    if (!nullToAbsent || lastDebitOn != null) {
+      map['last_debit_on'] = Variable<DateTime>(lastDebitOn);
+    }
+    if (!nullToAbsent || nextDebitOn != null) {
+      map['next_debit_on'] = Variable<DateTime>(nextDebitOn);
+    }
+    return map;
+  }
+
+  AutopaysCompanion toCompanion(bool nullToAbsent) {
+    return AutopaysCompanion(
+      id: Value(id),
+      payee: Value(payee),
+      methodId: Value(methodId),
+      maxAmountPaise: maxAmountPaise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(maxAmountPaise),
+      cadence: cadence == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cadence),
+      registeredOn: registeredOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(registeredOn),
+      lastDebitOn: lastDebitOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastDebitOn),
+      nextDebitOn: nextDebitOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nextDebitOn),
+    );
+  }
+
+  factory AutopayRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AutopayRow(
+      id: serializer.fromJson<String>(json['id']),
+      payee: serializer.fromJson<String>(json['payee']),
+      methodId: serializer.fromJson<String>(json['methodId']),
+      maxAmountPaise: serializer.fromJson<int?>(json['maxAmountPaise']),
+      cadence: serializer.fromJson<String?>(json['cadence']),
+      registeredOn: serializer.fromJson<DateTime?>(json['registeredOn']),
+      lastDebitOn: serializer.fromJson<DateTime?>(json['lastDebitOn']),
+      nextDebitOn: serializer.fromJson<DateTime?>(json['nextDebitOn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'payee': serializer.toJson<String>(payee),
+      'methodId': serializer.toJson<String>(methodId),
+      'maxAmountPaise': serializer.toJson<int?>(maxAmountPaise),
+      'cadence': serializer.toJson<String?>(cadence),
+      'registeredOn': serializer.toJson<DateTime?>(registeredOn),
+      'lastDebitOn': serializer.toJson<DateTime?>(lastDebitOn),
+      'nextDebitOn': serializer.toJson<DateTime?>(nextDebitOn),
+    };
+  }
+
+  AutopayRow copyWith({
+    String? id,
+    String? payee,
+    String? methodId,
+    Value<int?> maxAmountPaise = const Value.absent(),
+    Value<String?> cadence = const Value.absent(),
+    Value<DateTime?> registeredOn = const Value.absent(),
+    Value<DateTime?> lastDebitOn = const Value.absent(),
+    Value<DateTime?> nextDebitOn = const Value.absent(),
+  }) => AutopayRow(
+    id: id ?? this.id,
+    payee: payee ?? this.payee,
+    methodId: methodId ?? this.methodId,
+    maxAmountPaise: maxAmountPaise.present
+        ? maxAmountPaise.value
+        : this.maxAmountPaise,
+    cadence: cadence.present ? cadence.value : this.cadence,
+    registeredOn: registeredOn.present ? registeredOn.value : this.registeredOn,
+    lastDebitOn: lastDebitOn.present ? lastDebitOn.value : this.lastDebitOn,
+    nextDebitOn: nextDebitOn.present ? nextDebitOn.value : this.nextDebitOn,
+  );
+  AutopayRow copyWithCompanion(AutopaysCompanion data) {
+    return AutopayRow(
+      id: data.id.present ? data.id.value : this.id,
+      payee: data.payee.present ? data.payee.value : this.payee,
+      methodId: data.methodId.present ? data.methodId.value : this.methodId,
+      maxAmountPaise: data.maxAmountPaise.present
+          ? data.maxAmountPaise.value
+          : this.maxAmountPaise,
+      cadence: data.cadence.present ? data.cadence.value : this.cadence,
+      registeredOn: data.registeredOn.present
+          ? data.registeredOn.value
+          : this.registeredOn,
+      lastDebitOn: data.lastDebitOn.present
+          ? data.lastDebitOn.value
+          : this.lastDebitOn,
+      nextDebitOn: data.nextDebitOn.present
+          ? data.nextDebitOn.value
+          : this.nextDebitOn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AutopayRow(')
+          ..write('id: $id, ')
+          ..write('payee: $payee, ')
+          ..write('methodId: $methodId, ')
+          ..write('maxAmountPaise: $maxAmountPaise, ')
+          ..write('cadence: $cadence, ')
+          ..write('registeredOn: $registeredOn, ')
+          ..write('lastDebitOn: $lastDebitOn, ')
+          ..write('nextDebitOn: $nextDebitOn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    payee,
+    methodId,
+    maxAmountPaise,
+    cadence,
+    registeredOn,
+    lastDebitOn,
+    nextDebitOn,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AutopayRow &&
+          other.id == this.id &&
+          other.payee == this.payee &&
+          other.methodId == this.methodId &&
+          other.maxAmountPaise == this.maxAmountPaise &&
+          other.cadence == this.cadence &&
+          other.registeredOn == this.registeredOn &&
+          other.lastDebitOn == this.lastDebitOn &&
+          other.nextDebitOn == this.nextDebitOn);
+}
+
+class AutopaysCompanion extends UpdateCompanion<AutopayRow> {
+  final Value<String> id;
+  final Value<String> payee;
+  final Value<String> methodId;
+  final Value<int?> maxAmountPaise;
+  final Value<String?> cadence;
+  final Value<DateTime?> registeredOn;
+  final Value<DateTime?> lastDebitOn;
+  final Value<DateTime?> nextDebitOn;
+  final Value<int> rowid;
+  const AutopaysCompanion({
+    this.id = const Value.absent(),
+    this.payee = const Value.absent(),
+    this.methodId = const Value.absent(),
+    this.maxAmountPaise = const Value.absent(),
+    this.cadence = const Value.absent(),
+    this.registeredOn = const Value.absent(),
+    this.lastDebitOn = const Value.absent(),
+    this.nextDebitOn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AutopaysCompanion.insert({
+    required String id,
+    required String payee,
+    required String methodId,
+    this.maxAmountPaise = const Value.absent(),
+    this.cadence = const Value.absent(),
+    this.registeredOn = const Value.absent(),
+    this.lastDebitOn = const Value.absent(),
+    this.nextDebitOn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       payee = Value(payee),
+       methodId = Value(methodId);
+  static Insertable<AutopayRow> custom({
+    Expression<String>? id,
+    Expression<String>? payee,
+    Expression<String>? methodId,
+    Expression<int>? maxAmountPaise,
+    Expression<String>? cadence,
+    Expression<DateTime>? registeredOn,
+    Expression<DateTime>? lastDebitOn,
+    Expression<DateTime>? nextDebitOn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (payee != null) 'payee': payee,
+      if (methodId != null) 'method_id': methodId,
+      if (maxAmountPaise != null) 'max_amount_paise': maxAmountPaise,
+      if (cadence != null) 'cadence': cadence,
+      if (registeredOn != null) 'registered_on': registeredOn,
+      if (lastDebitOn != null) 'last_debit_on': lastDebitOn,
+      if (nextDebitOn != null) 'next_debit_on': nextDebitOn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AutopaysCompanion copyWith({
+    Value<String>? id,
+    Value<String>? payee,
+    Value<String>? methodId,
+    Value<int?>? maxAmountPaise,
+    Value<String?>? cadence,
+    Value<DateTime?>? registeredOn,
+    Value<DateTime?>? lastDebitOn,
+    Value<DateTime?>? nextDebitOn,
+    Value<int>? rowid,
+  }) {
+    return AutopaysCompanion(
+      id: id ?? this.id,
+      payee: payee ?? this.payee,
+      methodId: methodId ?? this.methodId,
+      maxAmountPaise: maxAmountPaise ?? this.maxAmountPaise,
+      cadence: cadence ?? this.cadence,
+      registeredOn: registeredOn ?? this.registeredOn,
+      lastDebitOn: lastDebitOn ?? this.lastDebitOn,
+      nextDebitOn: nextDebitOn ?? this.nextDebitOn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (payee.present) {
+      map['payee'] = Variable<String>(payee.value);
+    }
+    if (methodId.present) {
+      map['method_id'] = Variable<String>(methodId.value);
+    }
+    if (maxAmountPaise.present) {
+      map['max_amount_paise'] = Variable<int>(maxAmountPaise.value);
+    }
+    if (cadence.present) {
+      map['cadence'] = Variable<String>(cadence.value);
+    }
+    if (registeredOn.present) {
+      map['registered_on'] = Variable<DateTime>(registeredOn.value);
+    }
+    if (lastDebitOn.present) {
+      map['last_debit_on'] = Variable<DateTime>(lastDebitOn.value);
+    }
+    if (nextDebitOn.present) {
+      map['next_debit_on'] = Variable<DateTime>(nextDebitOn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AutopaysCompanion(')
+          ..write('id: $id, ')
+          ..write('payee: $payee, ')
+          ..write('methodId: $methodId, ')
+          ..write('maxAmountPaise: $maxAmountPaise, ')
+          ..write('cadence: $cadence, ')
+          ..write('registeredOn: $registeredOn, ')
+          ..write('lastDebitOn: $lastDebitOn, ')
+          ..write('nextDebitOn: $nextDebitOn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ClutchDb extends GeneratedDatabase {
   _$ClutchDb(QueryExecutor e) : super(e);
   $ClutchDbManager get managers => $ClutchDbManager(this);
@@ -6196,6 +6733,7 @@ abstract class _$ClutchDb extends GeneratedDatabase {
   late final $PendingPaymentsTable pendingPayments = $PendingPaymentsTable(
     this,
   );
+  late final $AutopaysTable autopays = $AutopaysTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6214,6 +6752,7 @@ abstract class _$ClutchDb extends GeneratedDatabase {
     smsSeen,
     unparsedSms,
     pendingPayments,
+    autopays,
   ];
 }
 
@@ -9449,6 +9988,272 @@ typedef $$PendingPaymentsTableProcessedTableManager =
       PendingPaymentRow,
       PrefetchHooks Function()
     >;
+typedef $$AutopaysTableCreateCompanionBuilder = AutopaysCompanion Function({
+  required String id,
+  required String payee,
+  required String methodId,
+  Value<int?> maxAmountPaise,
+  Value<String?> cadence,
+  Value<DateTime?> registeredOn,
+  Value<DateTime?> lastDebitOn,
+  Value<DateTime?> nextDebitOn,
+  Value<int> rowid,
+});
+typedef $$AutopaysTableUpdateCompanionBuilder = AutopaysCompanion Function({
+  Value<String> id,
+  Value<String> payee,
+  Value<String> methodId,
+  Value<int?> maxAmountPaise,
+  Value<String?> cadence,
+  Value<DateTime?> registeredOn,
+  Value<DateTime?> lastDebitOn,
+  Value<DateTime?> nextDebitOn,
+  Value<int> rowid,
+});
+
+class $$AutopaysTableFilterComposer
+    extends Composer<_$ClutchDb, $AutopaysTable> {
+  $$AutopaysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payee => $composableBuilder(
+    column: $table.payee,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get methodId => $composableBuilder(
+    column: $table.methodId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxAmountPaise => $composableBuilder(
+    column: $table.maxAmountPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cadence => $composableBuilder(
+    column: $table.cadence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get registeredOn => $composableBuilder(
+    column: $table.registeredOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastDebitOn => $composableBuilder(
+    column: $table.lastDebitOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get nextDebitOn => $composableBuilder(
+    column: $table.nextDebitOn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AutopaysTableOrderingComposer
+    extends Composer<_$ClutchDb, $AutopaysTable> {
+  $$AutopaysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payee => $composableBuilder(
+    column: $table.payee,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get methodId => $composableBuilder(
+    column: $table.methodId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxAmountPaise => $composableBuilder(
+    column: $table.maxAmountPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cadence => $composableBuilder(
+    column: $table.cadence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get registeredOn => $composableBuilder(
+    column: $table.registeredOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastDebitOn => $composableBuilder(
+    column: $table.lastDebitOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get nextDebitOn => $composableBuilder(
+    column: $table.nextDebitOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AutopaysTableAnnotationComposer
+    extends Composer<_$ClutchDb, $AutopaysTable> {
+  $$AutopaysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get payee =>
+      $composableBuilder(column: $table.payee, builder: (column) => column);
+
+  GeneratedColumn<String> get methodId =>
+      $composableBuilder(column: $table.methodId, builder: (column) => column);
+
+  GeneratedColumn<int> get maxAmountPaise => $composableBuilder(
+    column: $table.maxAmountPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cadence =>
+      $composableBuilder(column: $table.cadence, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get registeredOn => $composableBuilder(
+    column: $table.registeredOn,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastDebitOn => $composableBuilder(
+    column: $table.lastDebitOn,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get nextDebitOn => $composableBuilder(
+    column: $table.nextDebitOn,
+    builder: (column) => column,
+  );
+}
+
+class $$AutopaysTableTableManager
+    extends
+        RootTableManager<
+          _$ClutchDb,
+          $AutopaysTable,
+          AutopayRow,
+          $$AutopaysTableFilterComposer,
+          $$AutopaysTableOrderingComposer,
+          $$AutopaysTableAnnotationComposer,
+          $$AutopaysTableCreateCompanionBuilder,
+          $$AutopaysTableUpdateCompanionBuilder,
+          (AutopayRow, BaseReferences<_$ClutchDb, $AutopaysTable, AutopayRow>),
+          AutopayRow,
+          PrefetchHooks Function()
+        > {
+  $$AutopaysTableTableManager(_$ClutchDb db, $AutopaysTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AutopaysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AutopaysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AutopaysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> payee = const Value.absent(),
+                Value<String> methodId = const Value.absent(),
+                Value<int?> maxAmountPaise = const Value.absent(),
+                Value<String?> cadence = const Value.absent(),
+                Value<DateTime?> registeredOn = const Value.absent(),
+                Value<DateTime?> lastDebitOn = const Value.absent(),
+                Value<DateTime?> nextDebitOn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AutopaysCompanion(
+                id: id,
+                payee: payee,
+                methodId: methodId,
+                maxAmountPaise: maxAmountPaise,
+                cadence: cadence,
+                registeredOn: registeredOn,
+                lastDebitOn: lastDebitOn,
+                nextDebitOn: nextDebitOn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String payee,
+                required String methodId,
+                Value<int?> maxAmountPaise = const Value.absent(),
+                Value<String?> cadence = const Value.absent(),
+                Value<DateTime?> registeredOn = const Value.absent(),
+                Value<DateTime?> lastDebitOn = const Value.absent(),
+                Value<DateTime?> nextDebitOn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AutopaysCompanion.insert(
+                id: id,
+                payee: payee,
+                methodId: methodId,
+                maxAmountPaise: maxAmountPaise,
+                cadence: cadence,
+                registeredOn: registeredOn,
+                lastDebitOn: lastDebitOn,
+                nextDebitOn: nextDebitOn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AutopaysTable, AutopayRow>(table),
+                  BaseReferences<_$ClutchDb, $AutopaysTable, AutopayRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AutopaysTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ClutchDb,
+      $AutopaysTable,
+      AutopayRow,
+      $$AutopaysTableFilterComposer,
+      $$AutopaysTableOrderingComposer,
+      $$AutopaysTableAnnotationComposer,
+      $$AutopaysTableCreateCompanionBuilder,
+      $$AutopaysTableUpdateCompanionBuilder,
+      (AutopayRow, BaseReferences<_$ClutchDb, $AutopaysTable, AutopayRow>),
+      AutopayRow,
+      PrefetchHooks Function()
+    >;
 
 class $ClutchDbManager {
   final _$ClutchDb _db;
@@ -9479,4 +10284,6 @@ class $ClutchDbManager {
       $$UnparsedSmsTableTableManager(_db, _db.unparsedSms);
   $$PendingPaymentsTableTableManager get pendingPayments =>
       $$PendingPaymentsTableTableManager(_db, _db.pendingPayments);
+  $$AutopaysTableTableManager get autopays =>
+      $$AutopaysTableTableManager(_db, _db.autopays);
 }

@@ -1,5 +1,10 @@
+import 'dart:io';
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:path_provider/path_provider.dart';
 
 part 'db.g.dart';
 
@@ -60,6 +65,22 @@ class UnparsedSms extends Table {
   TextColumn get sender => text()();
   TextColumn get redacted => text()();
   DateTimeColumn get at => dateTime()();
+}
+
+/// E-mandates / standing instructions, from mandate SMS. Id: method|payee.
+@DataClassName('AutopayRow')
+class Autopays extends Table {
+  TextColumn get id => text()();
+  TextColumn get payee => text()();
+  TextColumn get methodId => text()();
+  IntColumn get maxAmountPaise => integer().nullable()();
+  TextColumn get cadence => text().nullable()();
+  DateTimeColumn get registeredOn => dateTime().nullable()();
+  DateTimeColumn get lastDebitOn => dateTime().nullable()();
+  DateTimeColumn get nextDebitOn => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }
 
 /// Payments Clutch started, waiting for the bank SMS (SPEC §4.1).
@@ -210,13 +231,55 @@ class Settings extends Table {
     SmsSeen,
     UnparsedSms,
     PendingPayments,
+    Autopays,
   ],
 )
 class ClutchDb extends _$ClutchDb {
-  ClutchDb([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'clutch'));
+  ClutchDb(super.e);
+
+  /// The app's database, encrypted (SQLite3MultipleCiphers) with a random key
+  /// kept in Android Keystore-backed storage. A database from before
+  /// encryption is encrypted in place on first open.
+  static Future<ClutchDb> open() async {
+    const store = FlutterSecureStorage();
+    var key = await store.read(key: 'db_key');
+    if (key == null) {
+      final r = Random.secure();
+      key = List.generate(
+        32,
+        (_) => r.nextInt(256),
+      ).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+      await store.write(key: 'db_key', value: key);
+    }
+    final dir = await getApplicationDocumentsDirectory();
+    final path = '${dir.path}/clutch.sqlite';
+    final plain = await _isPlaintext(path);
+    final k = key;
+    return ClutchDb(
+      driftDatabase(
+        name: 'clutch',
+        native: DriftNativeOptions(
+          databasePath: () async => path,
+          setup: (db) {
+            db.execute("PRAGMA ${plain ? 'rekey' : 'key'} = '$k'");
+            db.select(
+              'SELECT count(*) FROM sqlite_master',
+            ); // wrong key fails here
+          },
+        ),
+      ),
+    );
+  }
+
+  static Future<bool> _isPlaintext(String path) async {
+    final f = File(path);
+    if (!await f.exists()) return false;
+    final head = await f.openRead(0, 15).expand((b) => b).toList();
+    return String.fromCharCodes(head) == 'SQLite format 3';
+  }
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -251,6 +314,7 @@ class ClutchDb extends _$ClutchDb {
       }
       if (from < 6) await m.createTable(pendingPayments);
       if (from < 7) await m.addColumn(accounts, accounts.debitCatalogueId);
+      if (from < 8) await m.createTable(autopays);
     },
   );
 }

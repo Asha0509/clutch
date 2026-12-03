@@ -18,7 +18,7 @@ const taskDidYouPay = 'did-you-pay';
 void callbackDispatcher() {
   Workmanager().executeTask((task, _) async {
     WidgetsFlutterBinding.ensureInitialized();
-    final db = ClutchDb();
+    final db = await ClutchDb.open();
     try {
       final repo = RealClutchRepository(
         db,

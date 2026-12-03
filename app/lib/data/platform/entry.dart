@@ -31,6 +31,23 @@ class AppEntry {
   /// A statement PDF copied into the app's private cache, or null.
   Future<String?> pickPdf() => _call<String>('pickPdf');
   Future<String?> version() => _call<String>('version');
+
+  /// The PDF's text. Throws [FormatException] on a wrong or missing password,
+  /// [StateError] if it can't be read.
+  Future<String> pdfText(String path, {String? password}) async {
+    try {
+      return (await _ch.invokeMethod<String>('pdfText', {
+        'path': path,
+        'password': password,
+      }))!;
+    } on PlatformException catch (e) {
+      if (e.code == 'password') throw const FormatException('password');
+      throw StateError('Could not read this PDF');
+    }
+  }
+
+  Future<void> deletePdf(String path) =>
+      _call<void>('deletePdf', {'path': path});
   Future<void> openAccessibility() => _call<void>('openAccessibility');
 
   /// Checkout helper: whether the Accessibility service is on, and per-app

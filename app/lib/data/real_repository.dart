@@ -40,10 +40,12 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   @override
   final SmsSource sms;
 
+  @override
   final AppEntry entry;
 
   /// A statement PDF shared to Clutch, used by the next import instead of
   /// the picker.
+  @override
   String? sharedStatementPath;
 
   /// Schedules the background "Did you pay?" check (WorkManager in the app).
@@ -295,7 +297,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     String? offerId,
   ) async {
     if (card != null) {
-      final rules = c.card(card.catalogueCardId);
+      final rules = c.card(card.catalogueCardId, at: purchase.at);
       final pay = ConfirmedPayment(
         id: id,
         purchase: purchase,
@@ -342,7 +344,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     final q = query.toLowerCase().trim();
     final c = await catalogue.current();
     return [
-      for (final card in c.cards)
+      for (final card in c.currentCards())
         if (!card.isDebit &&
             (q.isEmpty || card.label.toLowerCase().contains(q)))
           card.summary,
@@ -353,7 +355,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   Future<List<CatalogueCardSummary>> debitCardsFor(String bank) async {
     final c = await catalogue.current();
     return [
-      for (final card in c.cards)
+      for (final card in c.currentCards())
         if (card.isDebit && bankKey(card.bank) == bankKey(bank)) card.summary,
     ];
   }
@@ -491,6 +493,24 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
             deepLink: '/bank-change/${ch.id}',
             createdAt: now,
             impactPaisePerYear: ch.impactPaisePerYear,
+          ),
+      for (final ap in await watchAutopays().first)
+        if (ap.nextDebitOn != null &&
+            daysBetween(dateOnly(now), ap.nextDebitOn!) == 1 &&
+            !dismissed.contains(
+              'autopay-${ap.id}-${ap.nextDebitOn!.toIso8601String().substring(0, 10)}',
+            ))
+          ClutchAlert(
+            id: 'autopay-${ap.id}-${ap.nextDebitOn!.toIso8601String().substring(0, 10)}',
+            kind: AlertKind.dueDate,
+            topic: AlertTopic.autopayTomorrow,
+            title: 'Autopay tomorrow: ${ap.payee}',
+            body: ap.maxAmountPaise == null
+                ? '${ap.payee} will be charged tomorrow.'
+                : 'Up to ${formatRupees(ap.maxAmountPaise!)} for ${ap.payee} tomorrow.',
+            actionLabel: 'See autopays',
+            deepLink: '/spends',
+            createdAt: now,
           ),
     ]..sort((a, b) => _rank(a).compareTo(_rank(b)));
   }
@@ -692,7 +712,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     final c = await catalogue.current();
     var risk = 0;
     for (final card in w.cards) {
-      final rules = c.card(card.catalogueCardId);
+      final rules = c.card(card.catalogueCardId, at: now);
       if (rules == null) continue;
       final statuses = milestoneStatuses(card, s, c, now);
       for (var i = 0; i < rules.milestones.length; i++) {
@@ -827,6 +847,8 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       db.settings,
       db.smsSeen,
       db.unparsedSms,
+      db.pendingPayments,
+      db.autopays,
     ]) {
       await db.delete(t).go();
     }

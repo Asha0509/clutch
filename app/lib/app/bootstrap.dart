@@ -31,7 +31,7 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
       overrides: <Override>[clutchRepositoryProvider.overrideWithValue(repo)],
     );
   }
-  final db = ClutchDb();
+  final db = await ClutchDb.open();
   final repo = RealClutchRepository(
     db,
     CatalogueStore(db),

@@ -61,6 +61,21 @@ class MainActivity : FlutterFragmentActivity() {
                             43,
                         )
                     }
+                    "pdfText" -> {
+                        val path = call.argument<String>("path")!!
+                        val password = call.argument<String>("password") ?: ""
+                        Thread {
+                            val out = pdfText(path, password)
+                            runOnUiThread {
+                                when (out) {
+                                    "\u0000password" -> result.error("password", null, null)
+                                    null -> result.error("unreadable", null, null)
+                                    else -> result.success(out)
+                                }
+                            }
+                        }.start()
+                    }
+                    "deletePdf" -> { File(call.argument<String>("path")!!).delete(); result.success(null) }
                     "checkout" -> {
                         val cp = getSharedPreferences(CheckoutHelperService.PREFS, MODE_PRIVATE)
                         val on = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
@@ -144,6 +159,18 @@ class MainActivity : FlutterFragmentActivity() {
             intent.getStringExtra(Intent.EXTRA_TEXT),
         ).joinToString(" ")
         return if (text.isBlank()) null else mapOf("text" to text)
+    }
+
+    /** Text of a (possibly password-protected) PDF; "\u0000password" when the password is wrong. */
+    private fun pdfText(path: String, password: String): String? = try {
+        com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(applicationContext)
+        com.tom_roush.pdfbox.pdmodel.PDDocument.load(File(path), password).use { doc ->
+            com.tom_roush.pdfbox.text.PDFTextStripper().apply { sortByPosition = true }.getText(doc)
+        }
+    } catch (e: com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException) {
+        "\u0000password"
+    } catch (e: Exception) {
+        null
     }
 
     /** Statements stay in the app's private cache, never on shared storage. */
