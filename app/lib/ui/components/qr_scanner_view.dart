@@ -32,17 +32,19 @@ class QrScannerView extends StatefulWidget {
 }
 
 class _QrScannerViewState extends State<QrScannerView>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   MobileScannerController? _controller;
   AnimationController? _sweepController;
   bool _torchOn = false;
   bool _pickingImage = false;
+  bool _emitted = false;
 
   bool get _isStub => kIsWeb || widget.useStub;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (!_isStub) {
       _controller = MobileScannerController();
       _sweepController = AnimationController(
@@ -53,7 +55,21 @@ class _QrScannerViewState extends State<QrScannerView>
   }
 
   @override
+  void didUpdateWidget(covariant QrScannerView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _emitted = false;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _emitted = false;
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _sweepController?.dispose();
     _controller?.dispose();
     super.dispose();
@@ -76,6 +92,8 @@ class _QrScannerViewState extends State<QrScannerView>
   }
 
   void _emitDetected(String raw) {
+    if (_emitted) return;
+    _emitted = true;
     HapticFeedback.mediumImpact();
     widget.onDetect(raw);
   }
