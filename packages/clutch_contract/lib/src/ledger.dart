@@ -237,9 +237,14 @@ class CardDetail {
     this.feeDueOn,
     this.annualFeePaise,
     this.changes = const [],
+    this.rulesKnown = true,
   });
 
   final UserCard card;
+
+  /// False for an "Other card" (or one the catalogue no longer lists): Clutch
+  /// tracks it but has no earn rules, so it can't suggest it.
+  final bool rulesKnown;
 
   /// Amount due on [nextDueDate]: last statement total, else what Clutch tracked.
   final int? duePaise;

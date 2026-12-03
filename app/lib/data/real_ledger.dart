@@ -524,6 +524,7 @@ mixin RealLedger {
       benefits: await _benefits(card, rules, all, now),
       feeDueOn: feeYear(now, card.anniversaryMonth).end,
       annualFeePaise: rules?.fee.annualPaise,
+      rulesKnown: rules != null,
       changes: [
         for (final ch in await changesAt(now))
           if (ch.cardLabel == card.label) ch,
@@ -1353,6 +1354,9 @@ mixin RealLedger {
   Future<bool> hasPin() async => await _pinRecord() != null;
 
   Future<void> setPin(String? pin) async {
+    await (db.delete(
+      db.settings,
+    )..where((s) => s.key.equals(_pinFailsKey))).go();
     if (pin == null) {
       await (db.delete(db.settings)..where((s) => s.key.equals(_pinKey))).go();
       return;
@@ -1376,9 +1380,30 @@ mixin RealLedger {
         );
   }
 
+  static const _pinFailsKey = 'pin_fails';
+
+  /// 5 wrong PINs free, then 30 s, doubling per wrong PIN, up to 1 hour.
+  /// Kept in the database, so restarting the app doesn't reset it.
+  Future<({int fails, DateTime? last})> _pinFails() async {
+    final v = await _setting(_pinFailsKey);
+    if (v == null) return (fails: 0, last: null);
+    final p = v.split(',');
+    return (fails: int.parse(p[0]), last: DateTime.parse(p[1]));
+  }
+
+  Future<Duration?> pinRetryIn() async {
+    final f = await _pinFails();
+    if (f.fails < 5 || f.last == null) return null;
+    final wait = Duration(seconds: math.min(3600, 30 << (f.fails - 5)));
+    final left = f.last!.add(wait).difference(clockNow());
+    return left > Duration.zero ? left : null;
+  }
+
   Future<bool> unlockWithPin(String pin) async {
     final rec = await _pinRecord();
     if (rec == null) return false;
+    // Locked out: don't even check.
+    if (await pinRetryIn() != null) return false;
     final parts = rec.split(':');
     final hash = await (await _kdf.deriveKeyFromPassword(
       password: pin,
@@ -1390,7 +1415,18 @@ mixin RealLedger {
     for (var i = 0; i < hash.length && i < want.length; i++) {
       diff |= hash[i] ^ want[i];
     }
-    return diff == 0;
+    if (diff == 0) {
+      await (db.delete(
+        db.settings,
+      )..where((s) => s.key.equals(_pinFailsKey))).go();
+      return true;
+    }
+    final f = await _pinFails();
+    await _putSetting(
+      _pinFailsKey,
+      '${f.fails + 1},${clockNow().toIso8601String()}',
+    );
+    return false;
   }
 
   /// The release feed arrives with signed APKs (SPEC §9).
