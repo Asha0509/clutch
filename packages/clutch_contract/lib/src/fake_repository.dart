@@ -8,8 +8,13 @@ import 'repository.dart';
 /// Illustrative data for designing the UI. NOT real bank terms.
 /// Every value here is made up to look realistic.
 class FakeClutchRepository with FakeLedger implements ClutchRepository {
-  FakeClutchRepository({DateTime? now})
+  FakeClutchRepository({DateTime? now, this.withPendingPayment = false})
     : _now = now ?? DateTime(2026, 12, 2, 19, 40);
+
+  /// Shows one "Did you pay?" item (Swiggy ₹560). Off by default so existing
+  /// screens and tests are unchanged; turn on in main_preview.dart.
+  @override
+  final bool withPendingPayment;
 
   final DateTime _now;
 

@@ -28,6 +28,7 @@ class Transaction {
     this.note,
     this.rewardsPaise = 0,
     this.savedPaise = 0,
+    this.methodLabel,
   });
 
   final String id;
@@ -61,6 +62,10 @@ class Transaction {
 
   /// Saved versus the default card (Clutch-initiated payments).
   final int savedPaise;
+
+  /// "HDFC Millennia ••1234", or "HDFC card ••5678 (not added)" for a card
+  /// seen only in SMS. Filled by the repository.
+  final String? methodLabel;
 
   /// Positive for spends, negative for refunds, reversals and credits.
   int get signedPaise =>
@@ -435,4 +440,143 @@ enum AlertTopic {
   autopayTomorrow,
   subscriptionPriceChange,
   paymentUnconfirmed,
+}
+
+// --- Contract v1.1: payment confirmation, cards found in SMS, missed
+// savings, checkout helper. Additive only.
+
+/// A bank SMS confirmed a payment Clutch started: "Paid with HDFC Millennia ·
+/// +₹125 saved".
+class PaymentConfirmation {
+  const PaymentConfirmation({
+    required this.transactionId,
+    required this.merchant,
+    required this.amountPaise,
+    required this.methodLabel,
+    required this.at,
+    this.savedPaise = 0,
+    this.followedSuggestion = true,
+  });
+
+  final String transactionId;
+  final String merchant;
+  final int amountPaise;
+
+  /// The card or account the bank says was used.
+  final String methodLabel;
+  final DateTime at;
+
+  /// Versus the default card, under the method actually used.
+  final int savedPaise;
+
+  /// False when the user paid with something other than the suggestion.
+  final bool followedSuggestion;
+}
+
+enum DetectedKind { card, account }
+
+/// A card or account seen in bank SMS that isn't in the wallet yet.
+class DetectedMethod {
+  const DetectedMethod({
+    required this.id,
+    required this.bank,
+    required this.last4,
+    required this.kind,
+    required this.transactionCount,
+    required this.spendPaise,
+    required this.lastSeen,
+    this.catalogueMatches = const [],
+  });
+
+  final String id;
+  final String bank;
+  final String last4;
+  final DetectedKind kind;
+  final int transactionCount;
+  final int spendPaise;
+  final DateTime lastSeen;
+
+  /// This bank's cards in the catalogue, to pick the variant from.
+  final List<CatalogueCardSummary> catalogueMatches;
+}
+
+/// One past payment where another of the user's methods would have earned more.
+class MissedSaving {
+  const MissedSaving({
+    required this.transaction,
+    required this.usedMethodLabel,
+    required this.bestMethodLabel,
+    required this.earnedPaise,
+    required this.bestPaise,
+    required this.reason,
+  });
+
+  final Transaction transaction;
+  final String usedMethodLabel;
+  final String bestMethodLabel;
+  final int earnedPaise;
+  final int bestPaise;
+
+  /// Short: "5% back on Amazon".
+  final String reason;
+
+  int get missedPaise => bestPaise - earnedPaise;
+}
+
+/// "Money left on the table": past spends replayed through the recommender.
+class MissedSavingsReport {
+  const MissedSavingsReport({
+    required this.from,
+    required this.to,
+    required this.transactionsChecked,
+    required this.earnedPaise,
+    required this.bestPaise,
+    this.items = const [],
+    this.byBestMethod = const {},
+  });
+
+  final DateTime from;
+  final DateTime to;
+  final int transactionsChecked;
+
+  /// What the user's choices earned, and what the best choice each time would have.
+  final int earnedPaise;
+  final int bestPaise;
+
+  /// Biggest misses first.
+  final List<MissedSaving> items;
+
+  /// Best method label → ₹ missed by not using it ("use Axis Ace at Swiggy").
+  final Map<String, int> byBestMethod;
+
+  int get missedPaise => bestPaise - earnedPaise;
+}
+
+/// A shopping app the checkout helper can watch.
+class CheckoutApp {
+  const CheckoutApp({
+    required this.packageName,
+    required this.label,
+    required this.enabled,
+  });
+
+  final String packageName;
+  final String label;
+  final bool enabled;
+}
+
+/// The opt-in checkout helper (an Accessibility service, behind a flag).
+class CheckoutHelperStatus {
+  const CheckoutHelperStatus({
+    this.available = false,
+    this.serviceOn = false,
+    this.apps = const [],
+  });
+
+  /// Feature flag: false hides the whole section.
+  final bool available;
+
+  /// The user switched it on in Android's Accessibility settings.
+  final bool serviceOn;
+  final List<CheckoutApp> apps;
 }

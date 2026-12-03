@@ -59,6 +59,29 @@ class UnparsedSms extends Table {
   DateTimeColumn get at => dateTime()();
 }
 
+/// Payments Clutch started, waiting for the bank SMS (SPEC §4.1).
+@DataClassName('PendingPaymentRow')
+class PendingPayments extends Table {
+  TextColumn get id => text()();
+  TextColumn get merchantName => text()();
+  TextColumn get category => text()();
+  TextColumn get upiId => text().nullable()();
+  TextColumn get mcc => text().nullable()();
+  BoolColumn get isPerson => boolean().withDefault(const Constant(false))();
+  IntColumn get amountPaise => integer()();
+  TextColumn get channel => text()();
+  BoolColumn get isInternational =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get suggestedMethodId => text()();
+  DateTimeColumn get startedAt => dateTime()();
+
+  /// "Did you pay?" already notified.
+  BoolColumn get notified => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Confirmed payments, with what Clutch suggested at the time.
 class Payments extends Table {
   TextColumn get id => text()();
@@ -183,13 +206,14 @@ class Settings extends Table {
     BenefitUses,
     SmsSeen,
     UnparsedSms,
+    PendingPayments,
   ],
 )
 class ClutchDb extends _$ClutchDb {
   ClutchDb([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'clutch'));
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -222,6 +246,7 @@ class ClutchDb extends _$ClutchDb {
         await m.createTable(smsSeen);
         await m.createTable(unparsedSms);
       }
+      if (from < 6) await m.createTable(pendingPayments);
     },
   );
 }

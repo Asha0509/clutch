@@ -41,10 +41,46 @@ mixin RealLedger {
     final rows = await (db.select(
       db.payments,
     )..orderBy([(p) => OrderingTerm.desc(p.at)])).get();
-    return rows.map(_txn).toList();
+    final w = await wallet();
+    final labels = <String, String>{};
+    return [
+      for (final r in rows)
+        _txn(r, labels[r.methodId] ??= methodLabel(r.methodId, w)),
+    ];
   }
 
-  static Transaction _txn(Payment p) => Transaction(
+  /// "HDFC Bank Millennia ••1234", "Savings · UPI", or for a card seen only
+  /// in SMS "HDFC Bank card ••5521 (not added)".
+  String methodLabel(String methodId, Wallet w) {
+    final card = w.card(methodId);
+    if (card != null) return '${card.label} ••${card.last4}';
+    if (methodId.startsWith('unknown:')) {
+      final d = _parseUnknown(methodId);
+      final what = d.kind == 'card' ? 'card' : 'account';
+      return '${bankForSender(d.code)} $what ••${d.last4} (not added)';
+    }
+    final i = methodId.lastIndexOf(':');
+    final acc = i < 0
+        ? null
+        : w.accounts.where((a) => a.id == methodId.substring(0, i)).firstOrNull;
+    if (acc == null) return methodId;
+    return switch (methodId.substring(i + 1)) {
+      'upi' => '${acc.label} · UPI',
+      'debit' => '${acc.label} · debit card',
+      _ => '${acc.label} · net banking',
+    };
+  }
+
+  static ({String kind, String code, String last4}) _parseUnknown(String id) {
+    final p = id.split(':'); // unknown:<kind>:<sender code>:<last4>
+    return (
+      kind: p.length > 1 ? p[1] : 'card',
+      code: p.length > 2 ? p[2] : '?',
+      last4: p.length > 3 ? p[3] : '?',
+    );
+  }
+
+  static Transaction _txn(Payment p, [String? label]) => Transaction(
     id: p.id,
     at: p.at,
     amountPaise: p.amountPaise,
@@ -62,6 +98,7 @@ mixin RealLedger {
     note: p.note,
     rewardsPaise: p.rewardsPaise,
     savedPaise: math.max(0, p.usedValuePaise - p.defaultValuePaise),
+    methodLabel: label,
   );
 
   static bool _matches(Transaction t, TransactionQuery q) {
@@ -687,7 +724,11 @@ mixin RealLedger {
           SmsKind.accountDebit ||
           SmsKind.mandateDebit:
         if (p.amountPaise == null) return;
-        final methodId = _methodFor(p, w, card);
+        final methodId = _methodFor(p, w, card, smsSenderCode(m.sender));
+        if (await _matchPending(p, methodId, w)) {
+          run.methods.add(methodId);
+          return;
+        }
         if (await _confirmsClutchPayment(p, methodId)) {
           run.methods.add(methodId);
           return;
@@ -721,10 +762,15 @@ mixin RealLedger {
   }
 
   /// Last 4 digits → the user's card, else an account (its debit card or the
-  /// account itself). Unknown → `unknown:last4` so it still shows.
-  static String _methodFor(ParsedSms p, Wallet w, UserCard? card) {
+  /// account itself). Unknown → `unknown:kind:SENDER:last4`, so it still shows
+  /// and can be adopted when the user adds that card or account.
+  static String _methodFor(ParsedSms p, Wallet w, UserCard? card, String code) {
     if (card != null) return card.id;
     final l4 = p.last4;
+    final isCard = switch (p.kind) {
+      SmsKind.cardSpend || SmsKind.cardRefund || SmsKind.reversal => true,
+      _ => false,
+    };
     for (final a in w.accounts) {
       if (l4 != null && a.debitLast4 == l4) return '${a.id}:debit';
       if (l4 != null && a.accountLast4 == l4) {
@@ -733,7 +779,106 @@ mixin RealLedger {
             : '${a.id}:netbanking';
       }
     }
-    return 'unknown:${l4 ?? p.bank ?? '?'}';
+    final kind = isCard
+        ? 'card'
+        : p.kind == SmsKind.upiDebit
+        ? 'upi'
+        : 'netbanking';
+    return 'unknown:$kind:$code:${l4 ?? '????'}';
+  }
+
+  /// After a card or account is added: its SMS transactions move to it, with
+  /// rewards re-estimated under its rules.
+  Future<void> adoptDetected() async {
+    final w = await wallet();
+    final rows = await (db.select(
+      db.payments,
+    )..where((p) => p.methodId.like('unknown:%'))).get();
+    for (final r in rows) {
+      final d = _parseUnknown(r.methodId);
+      String? to;
+      if (d.kind == 'card') {
+        to =
+            w.cards.where((c) => c.last4 == d.last4).firstOrNull?.id ??
+            w.accounts
+                .where((a) => a.debitLast4 == d.last4)
+                .map((a) => '${a.id}:debit')
+                .firstOrNull;
+      } else {
+        to = w.accounts
+            .where((a) => a.accountLast4 == d.last4)
+            .map((a) => '${a.id}:${d.kind}')
+            .firstOrNull;
+      }
+      if (to == null) continue;
+      final moved = _txn(r);
+      await (db.update(db.payments)..where((p) => p.id.equals(r.id))).write(
+        PaymentsCompanion(
+          methodId: Value(to),
+          rewardsPaise: Value(
+            await _rewardsFor(
+              Transaction(
+                id: moved.id,
+                at: moved.at,
+                amountPaise: moved.amountPaise,
+                merchant: moved.merchant,
+                category: moved.category,
+                methodId: to,
+                direction: moved.direction,
+                mcc: moved.mcc,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+  }
+
+  static const _dismissedKey = 'dismissed_detected';
+
+  Stream<List<DetectedMethod>> watchDetectedMethods() => _live(() async {
+    final dismissed = (await _setting(_dismissedKey) ?? '').split(',');
+    final rows = await (db.select(
+      db.payments,
+    )..where((p) => p.methodId.like('unknown:%'))).get();
+    final c = await catalogue.current();
+    final groups = <String, List<Payment>>{};
+    for (final r in rows) {
+      if (!dismissed.contains(r.methodId)) {
+        (groups[r.methodId] ??= []).add(r);
+      }
+    }
+    return [
+      for (final e in groups.entries)
+        () {
+          final d = _parseUnknown(e.key);
+          final bank = bankForSender(d.code, templates: c.smsTemplates);
+          return DetectedMethod(
+            id: e.key,
+            bank: bank,
+            last4: d.last4,
+            kind: d.kind == 'card' ? DetectedKind.card : DetectedKind.account,
+            transactionCount: e.value.length,
+            spendPaise: e.value
+                .where((r) => r.direction == 'spend')
+                .fold(0, (a, r) => a + r.amountPaise),
+            lastSeen: e.value
+                .map((r) => r.at)
+                .reduce((a, b) => a.isAfter(b) ? a : b),
+            catalogueMatches: d.kind != 'card'
+                ? const []
+                : [
+                    for (final card in c.cards)
+                      if (bankKey(card.bank) == bankKey(bank)) card.summary,
+                  ],
+          );
+        }(),
+    ]..sort((a, b) => b.spendPaise.compareTo(a.spendPaise));
+  });
+
+  Future<void> dismissDetectedMethod(String id) async {
+    final now = await _setting(_dismissedKey);
+    await _putSetting(_dismissedKey, now == null ? id : '$now,$id');
   }
 
   /// A payment Clutch started (same amount, within 10 min, not yet matched)
@@ -779,15 +924,210 @@ mixin RealLedger {
     String? password,
   }) async => 0;
 
-  // --- payment confirmation (SPEC week 3) ---
+  // --- payment confirmation (SPEC §4.1) ---
 
-  Stream<List<PendingPayment>> watchPendingPayments() => Stream.value(const []);
+  Future<String> recordClutchPayment(
+    Purchase purchase, {
+    required String methodId,
+  });
+
+  final _confirmations = StreamController<PaymentConfirmation>.broadcast();
+
+  Stream<PaymentConfirmation> watchConfirmations() => _confirmations.stream;
+
+  Future<String> startPayment(
+    Purchase purchase, {
+    required String suggestedMethodId,
+  }) async {
+    final now = clockNow();
+    final id = 'pending-${now.microsecondsSinceEpoch}';
+    final m = purchase.merchant;
+    await db
+        .into(db.pendingPayments)
+        .insert(
+          PendingPaymentsCompanion.insert(
+            id: id,
+            merchantName: m.name,
+            category: m.category.name,
+            upiId: Value(m.upiId),
+            mcc: Value(m.mcc),
+            isPerson: Value(m.isPerson),
+            amountPaise: purchase.amountPaise,
+            channel: purchase.channel.name,
+            isInternational: Value(purchase.isInternational),
+            suggestedMethodId: suggestedMethodId,
+            startedAt: now,
+          ),
+        );
+    return id;
+  }
+
+  static const askAfter = Duration(minutes: 10);
+  static const _forgetAfter = Duration(hours: 24);
+
+  /// Pending payments with no SMS after 10 minutes: "Did you pay?". Re-checked
+  /// every 30 s so one crosses the line without a DB change.
+  Stream<List<PendingPayment>> watchPendingPayments() {
+    late final StreamController<List<PendingPayment>> out;
+    final subs = <StreamSubscription<Object?>>[];
+    Future<void> push() async {
+      final v = await _overdue();
+      if (!out.isClosed) out.add(v);
+    }
+
+    out = StreamController(
+      onListen: () {
+        push();
+        subs
+          ..add(
+            db
+                .tableUpdates(TableUpdateQuery.onTable(db.pendingPayments))
+                .listen((_) => push()),
+          )
+          ..add(
+            Stream<void>.periodic(const Duration(seconds: 30))
+                .listen((_) => push()),
+          );
+      },
+      onCancel: () async {
+        for (final s in subs) {
+          await s.cancel();
+        }
+      },
+    );
+    return out.stream;
+  }
+
+  Future<List<PendingPayment>> _overdue() async {
+    final now = clockNow();
+    await (db.delete(db.pendingPayments)..where(
+          (x) => x.startedAt.isSmallerThanValue(now.subtract(_forgetAfter)),
+        ))
+        .go();
+    final rows =
+        await (db.select(db.pendingPayments)
+              ..where(
+                (x) =>
+                    x.startedAt.isSmallerOrEqualValue(now.subtract(askAfter)),
+              )
+              ..orderBy([(x) => OrderingTerm.desc(x.startedAt)]))
+            .get();
+    return rows.map(_pending).toList();
+  }
+
+  /// For the background "Did you pay?" notification: overdue and not yet
+  /// notified, marked as notified.
+  Future<List<PendingPayment>> takeOverduePayments() async {
+    final due = await _overdue();
+    final fresh = <PendingPayment>[];
+    for (final p in due) {
+      final n =
+          await (db.update(db.pendingPayments)
+                ..where((x) => x.id.equals(p.id) & x.notified.equals(false)))
+              .write(const PendingPaymentsCompanion(notified: Value(true)));
+      if (n > 0) fresh.add(p);
+    }
+    return fresh;
+  }
+
+  static PendingPayment _pending(PendingPaymentRow r) => PendingPayment(
+    id: r.id,
+    purchase: Purchase(
+      merchant: Merchant(
+        name: r.merchantName,
+        category: SpendCategory.values.byName(r.category),
+        upiId: r.upiId,
+        mcc: r.mcc,
+        isPerson: r.isPerson,
+        confidence: 1,
+      ),
+      amountPaise: r.amountPaise,
+      channel: PayChannel.values.byName(r.channel),
+      at: r.startedAt,
+      isInternational: r.isInternational,
+    ),
+    suggestedMethodId: r.suggestedMethodId,
+    startedAt: r.startedAt,
+  );
 
   Future<void> resolvePendingPayment(
     String id, {
     required bool paid,
     String? methodId,
-  }) async {}
+  }) async {
+    final row = await (db.select(
+      db.pendingPayments,
+    )..where((x) => x.id.equals(id))).getSingleOrNull();
+    if (row == null) return;
+    await (db.delete(db.pendingPayments)..where((x) => x.id.equals(id))).go();
+    if (!paid) return;
+    final p = _pending(row);
+    await recordClutchPayment(
+      p.purchase,
+      methodId: methodId ?? p.suggestedMethodId,
+    );
+  }
+
+  /// An SMS for a pending payment (same amount, from 2 min before the Pay
+  /// tap to 30 min after) records it under the method the bank names.
+  Future<bool> _matchPending(ParsedSms p, String smsMethodId, Wallet w) async {
+    if (p.amountPaise == null) return false;
+    final rows =
+        await (db.select(db.pendingPayments)..where(
+              (x) =>
+                  x.amountPaise.equals(p.amountPaise!) &
+                  x.startedAt.isBetweenValues(
+                    p.at.subtract(const Duration(minutes: 30)),
+                    p.at.add(const Duration(minutes: 2)),
+                  ),
+            ))
+            .get();
+    if (rows.isEmpty) return false;
+    rows.sort(
+      (a, b) => a.startedAt
+          .difference(p.at)
+          .abs()
+          .compareTo(b.startedAt.difference(p.at).abs()),
+    );
+    final row = rows.first;
+    final pending = _pending(row);
+    final methodId = smsMethodId.startsWith('unknown:')
+        ? row.suggestedMethodId
+        : smsMethodId;
+    final purchase = Purchase(
+      merchant: pending.purchase.merchant,
+      amountPaise: pending.purchase.amountPaise,
+      channel: pending.purchase.channel,
+      at: p.at,
+      isInternational: pending.purchase.isInternational,
+    );
+    await (db.delete(
+      db.pendingPayments,
+    )..where((x) => x.id.equals(row.id))).go();
+    final id = await recordClutchPayment(purchase, methodId: methodId);
+    await (db.update(db.payments)..where((x) => x.id.equals(id))).write(
+      PaymentsCompanion(
+        last4: Value(p.last4),
+        refNo: Value(p.refNo ?? 'sms'),
+        rawMerchant: Value(p.merchant),
+      ),
+    );
+    final saved = await (db.select(
+      db.payments,
+    )..where((x) => x.id.equals(id))).getSingle();
+    _confirmations.add(
+      PaymentConfirmation(
+        transactionId: id,
+        merchant: purchase.merchant.name,
+        amountPaise: purchase.amountPaise,
+        methodLabel: methodLabel(methodId, w),
+        at: p.at,
+        savedPaise: math.max(0, saved.usedValuePaise - saved.defaultValuePaise),
+        followedSuggestion: methodId == row.suggestedMethodId,
+      ),
+    );
+    return true;
+  }
 
   // --- app PIN: salted PBKDF2-SHA256, stored in settings ---
 

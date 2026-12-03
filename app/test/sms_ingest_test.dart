@@ -5,6 +5,7 @@ import 'package:clutch/data/db.dart';
 import 'package:clutch/data/platform/sms.dart';
 import 'package:clutch/data/real_repository.dart';
 import 'package:clutch_engine/clutch_engine.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -151,4 +152,118 @@ void main() {
       expect((t.id, t.last4, t.refNo), ('clutch-1', '1111', '99887766'));
     },
   );
+
+  Purchase swiggy(DateTime at) => Purchase(
+    merchant: const Merchant(
+      name: 'Swiggy',
+      category: SpendCategory.dining,
+      confidence: 0.95,
+    ),
+    amountPaise: rupees(560),
+    channel: PayChannel.upiQr,
+    at: at,
+  );
+
+  test('Pay tap → SMS confirms under the card the bank names', () async {
+    await repo.importSmsHistory().last;
+    final confirmed = repo.watchConfirmations().first;
+    await repo.startPayment(swiggy(_now), suggestedMethodId: 'cb');
+    inbox.msgs.add(
+      _sms(
+        'INR 560.00 was spent on card ending 1111 at PAYU*SWIGGY.',
+        _now.add(const Duration(minutes: 2)),
+      ),
+    );
+    await repo.syncSms();
+    final c = await confirmed;
+    expect(
+      (c.merchant, c.methodLabel, c.followedSuggestion),
+      ('Swiggy', 'Testbank Cashback ••1111', true),
+    );
+    final t =
+        (await repo.watchTransactions(const TransactionQuery()).first).single;
+    expect((t.source, t.last4, t.methodId), (TxnSource.clutch, '1111', 'cb'));
+    expect(await repo.watchPendingPayments().first, isEmpty);
+  });
+
+  test('no SMS in 10 min → "Did you pay?"; Yes records it once', () async {
+    await repo.startPayment(
+      swiggy(_now.subtract(const Duration(minutes: 11))),
+      suggestedMethodId: 'cb',
+    );
+    // startPayment stamps the clock, so move the pending row back 11 minutes.
+    await db
+        .update(db.pendingPayments)
+        .write(
+          PendingPaymentsCompanion(
+            startedAt: Value(_now.subtract(const Duration(minutes: 11))),
+          ),
+        );
+    final due = await repo.watchPendingPayments().first;
+    expect(due.single.purchase.merchant.name, 'Swiggy');
+    expect((await repo.takeOverduePayments()).length, 1);
+    expect(await repo.takeOverduePayments(), isEmpty); // notified once
+    await repo.resolvePendingPayment(due.single.id, paid: true);
+    expect(
+      (await repo.watchTransactions(const TransactionQuery()).first).length,
+      1,
+    );
+    expect(await repo.watchPendingPayments().first, isEmpty);
+  });
+
+  test('a card found in SMS moves to the wallet when added', () async {
+    inbox.msgs.add(
+      _sms(
+        'Rs.2,400.00 spent on your credit card XX2222 at AMAZON on 05-12-26.',
+        DateTime(2026, 12, 5, 13),
+        'VM-HDFCBK-S',
+      ),
+    );
+    await repo.importSmsHistory().last;
+    final found = (await repo.watchDetectedMethods().first).single;
+    expect(
+      (found.bank, found.last4, found.kind, found.transactionCount),
+      ('HDFC Bank', '2222', DetectedKind.card, 1),
+    );
+    var t =
+        (await repo.watchTransactions(const TransactionQuery()).first).single;
+    expect(t.methodLabel, 'HDFC Bank card ••2222 (not added)');
+
+    await repo.saveCard(
+      const UserCard(
+        id: 'new',
+        catalogueCardId: 'testbank-cashback',
+        bank: 'Testbank',
+        name: 'Cashback',
+        last4: '2222',
+        network: CardNetwork.visa,
+        billingDay: 1,
+        dueDay: 20,
+        anniversaryMonth: 1,
+      ),
+    );
+    t = (await repo.watchTransactions(const TransactionQuery()).first).single;
+    expect((t.methodId, t.rewardsPaise), ('new', rupees(120)));
+    expect(await repo.watchDetectedMethods().first, isEmpty);
+  });
+
+  test('money left on the table: Amazon on UPI vs the 5% card', () async {
+    await repo.addTransaction(
+      Transaction(
+        id: 'a',
+        at: DateTime(2026, 12, 5),
+        amountPaise: rupees(2400),
+        merchant: 'Amazon',
+        category: SpendCategory.electronics,
+        methodId: 'sav:upi',
+        source: TxnSource.sms,
+      ),
+    );
+    final r = await repo
+        .watchMissedSavings(DateTime(2026, 12), DateTime(2027))
+        .first;
+    expect(r.transactionsChecked, 1);
+    expect(r.items.single.bestMethodLabel, contains('Cashback'));
+    expect(r.missedPaise, greaterThanOrEqualTo(rupees(100)));
+  });
 }

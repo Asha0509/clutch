@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:clutch_engine/clutch_engine.dart';
 import 'package:clutch_engine/clutch_engine.dart' as engine show recommend;
 import 'package:drift/drift.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'catalogue_store.dart';
 import 'backup.dart';
@@ -194,7 +195,12 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   }
 
   @override
-  Future<void> confirmPayment(
+  Future<void> confirmPayment(Purchase purchase, {required String methodId}) =>
+      recordClutchPayment(purchase, methodId: methodId);
+
+  /// Records a Clutch payment with what was suggested; returns its id.
+  @override
+  Future<String> recordClutchPayment(
     Purchase purchase, {
     required String methodId,
   }) async {
@@ -249,13 +255,26 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
             extraDays: Value(extra > 0 ? extra : 0),
           ),
         );
+    await _pointsFor(card, c, s, id, purchase, methodId, t?.offer?.id);
+    return id;
+  }
+
+  Future<void> _pointsFor(
+    UserCard? card,
+    Catalogue c,
+    TrackerState s,
+    String id,
+    Purchase purchase,
+    String methodId,
+    String? offerId,
+  ) async {
     if (card != null) {
       final rules = c.card(card.catalogueCardId);
       final pay = ConfirmedPayment(
         id: id,
         purchase: purchase,
         methodId: methodId,
-        offerId: t?.offer?.id,
+        offerId: offerId,
       );
       if (rules != null && card.pointsBalance != null) {
         final pts = pointsEarned(pay, card, rules, s, c);
@@ -303,32 +322,35 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   }
 
   @override
-  Future<void> saveCard(UserCard card) => db.transaction(() async {
-    if (card.isDefault) {
+  Future<void> saveCard(UserCard card) async {
+    await db.transaction(() async {
+      if (card.isDefault) {
+        await db
+            .update(db.cards)
+            .write(const CardsCompanion(isDefault: Value(false)));
+      }
       await db
-          .update(db.cards)
-          .write(const CardsCompanion(isDefault: Value(false)));
-    }
-    await db
-        .into(db.cards)
-        .insertOnConflictUpdate(
-          CardsCompanion.insert(
-            id: card.id,
-            catalogueCardId: card.catalogueCardId,
-            bank: card.bank,
-            name: card.name,
-            last4: card.last4,
-            network: card.network.name,
-            billingDay: card.billingDay,
-            dueDay: card.dueDay,
-            anniversaryMonth: card.anniversaryMonth,
-            isDefault: Value(card.isDefault),
-            paysInFull: Value(card.paysInFull),
-            upiLinked: Value(card.upiLinked),
-            pointsBalance: Value(card.pointsBalance),
-          ),
-        );
-  });
+          .into(db.cards)
+          .insertOnConflictUpdate(
+            CardsCompanion.insert(
+              id: card.id,
+              catalogueCardId: card.catalogueCardId,
+              bank: card.bank,
+              name: card.name,
+              last4: card.last4,
+              network: card.network.name,
+              billingDay: card.billingDay,
+              dueDay: card.dueDay,
+              anniversaryMonth: card.anniversaryMonth,
+              isDefault: Value(card.isDefault),
+              paysInFull: Value(card.paysInFull),
+              upiLinked: Value(card.upiLinked),
+              pointsBalance: Value(card.pointsBalance),
+            ),
+          );
+    });
+    await adoptDetected(); // its SMS transactions move to it
+  }
 
   @override
   Future<void> removeCard(String cardId) =>
@@ -365,28 +387,31 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       db.select(db.accounts).watch().map((rows) => rows.map(_account).toList());
 
   @override
-  Future<void> saveAccount(BankAccount account) => db.transaction(() async {
-    if (account.isDefault) {
+  Future<void> saveAccount(BankAccount account) async {
+    await db.transaction(() async {
+      if (account.isDefault) {
+        await db
+            .update(db.accounts)
+            .write(const AccountsCompanion(isDefault: Value(false)));
+      }
       await db
-          .update(db.accounts)
-          .write(const AccountsCompanion(isDefault: Value(false)));
-    }
-    await db
-        .into(db.accounts)
-        .insertOnConflictUpdate(
-          AccountsCompanion.insert(
-            id: account.id,
-            bank: account.bank,
-            label: account.label,
-            hasDebitCard: Value(account.hasDebitCard),
-            upiEnabled: Value(account.upiEnabled),
-            isDefault: Value(account.isDefault),
-            accountLast4: Value(account.accountLast4),
-            debitLast4: Value(account.debitLast4),
-            debitNetwork: Value(account.debitNetwork?.name),
-          ),
-        );
-  });
+          .into(db.accounts)
+          .insertOnConflictUpdate(
+            AccountsCompanion.insert(
+              id: account.id,
+              bank: account.bank,
+              label: account.label,
+              hasDebitCard: Value(account.hasDebitCard),
+              upiEnabled: Value(account.upiEnabled),
+              isDefault: Value(account.isDefault),
+              accountLast4: Value(account.accountLast4),
+              debitLast4: Value(account.debitLast4),
+              debitNetwork: Value(account.debitNetwork?.name),
+            ),
+          );
+    });
+    await adoptDetected(); // its SMS transactions move to it
+  }
 
   @override
   Future<void> removeAccount(String accountId) =>
@@ -768,6 +793,100 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       await db.delete(t).go();
     }
   });
+
+  // --- money left on the table ---
+
+  /// Past spends replayed through the recommender: what the best of the
+  /// user's methods would have earned versus what was earned.
+  // ponytail: replays against today's caps and milestones, not those on the
+  // day; close enough for a monthly report, exact replay if users question it.
+  @override
+  Stream<MissedSavingsReport> watchMissedSavings(DateTime from, DateTime to) =>
+      _liveRepo(() async {
+        final w = await wallet();
+        final s = await tracker();
+        final c = await catalogue.current();
+        final txns = (await watchTransactions(
+          TransactionQuery(from: from, to: to, includeExcluded: false),
+        ).first).where((t) => t.direction == TxnDirection.spend).toList();
+        var earned = 0, best = 0, checked = 0;
+        final items = <MissedSaving>[];
+        final byBest = <String, int>{};
+        for (final t in txns) {
+          // Known stores replay as online; other card spends as a card tap.
+          // UPI to unknown payees is left out: often people or small shops
+          // that take no cards.
+          final known = findMerchant(c, name: t.merchant) != null;
+          final upi = t.methodId.endsWith(':upi');
+          if (upi && !known) continue;
+          final purchase = Purchase(
+            merchant: Merchant(
+              name: t.merchant,
+              category: t.category,
+              mcc: t.mcc,
+              confidence: 1,
+            ),
+            amountPaise: t.amountPaise,
+            channel: known ? PayChannel.online : PayChannel.cardTap,
+            at: t.at,
+          );
+          final r = engine.recommend(purchase, w, s, c, t.at);
+          checked++;
+          earned += t.rewardsPaise;
+          final top = max(r.best.valuePaise, t.rewardsPaise);
+          best += top;
+          if (r.best.methodId != t.methodId && top - t.rewardsPaise >= 100) {
+            items.add(
+              MissedSaving(
+                transaction: t,
+                usedMethodLabel: t.methodLabel ?? t.methodId,
+                bestMethodLabel: r.best.label,
+                earnedPaise: t.rewardsPaise,
+                bestPaise: top,
+                reason: r.best.reasonLines.firstOrNull ?? '',
+              ),
+            );
+            byBest[r.best.label] =
+                (byBest[r.best.label] ?? 0) + top - t.rewardsPaise;
+          }
+        }
+        items.sort((a, b) => b.missedPaise.compareTo(a.missedPaise));
+        return MissedSavingsReport(
+          from: from,
+          to: to,
+          transactionsChecked: checked,
+          earnedPaise: earned,
+          bestPaise: best,
+          items: items,
+          byBestMethod: byBest,
+        );
+      });
+
+  Stream<T> _liveRepo<T>(Future<T> Function() compute) async* {
+    yield await compute();
+    await for (final _ in db.tableUpdates(
+      TableUpdateQuery.onAllTables([db.payments, db.cards, db.accounts]),
+    )) {
+      yield await compute();
+    }
+  }
+
+  // --- updates and the checkout helper ---
+
+  @override
+  Future<void> openUpdate(UpdateInfo update) async {
+    await launchUrl(update.url, mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Stream<CheckoutHelperStatus> watchCheckoutHelper() =>
+      Stream.value(const CheckoutHelperStatus()); // flag off until it ships
+
+  @override
+  Future<void> setCheckoutApp(String packageName, bool enabled) async {}
+
+  @override
+  Future<void> openAccessibilitySettings() async {}
 
   @override
   Future<({String version, DateTime fetchedAt})> catalogueInfo() =>

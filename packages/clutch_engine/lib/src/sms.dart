@@ -66,6 +66,35 @@ String smsSenderCode(String address) {
   return parts[1];
 }
 
+// ponytail: sender codes as commonly seen; the team's real samples (and
+// catalogue templates, which win) correct this.
+const _senderBanks = {
+  'HDFCBK': 'HDFC Bank',
+  'ICICIB': 'ICICI Bank',
+  'ICICIT': 'ICICI Bank',
+  'SBICRD': 'SBI Card',
+  'SBIINB': 'SBI',
+  'AXISBK': 'Axis Bank',
+  'KOTAKB': 'Kotak Mahindra Bank',
+  'HSBCIN': 'HSBC',
+  'IDBIBK': 'IDBI Bank',
+  'INDUSB': 'IndusInd Bank',
+  'SCBANK': 'Standard Chartered',
+  'FEDBNK': 'Federal Bank',
+  'IDFCFB': 'IDFC FIRST Bank',
+  'YESBNK': 'YES Bank',
+  'AMEXIN': 'American Express',
+};
+
+/// The bank behind a sender code: catalogue templates first, then known
+/// codes, else the code itself.
+String bankForSender(String code, {List<SmsTemplate> templates = const []}) {
+  for (final t in templates) {
+    if (t.senders.contains(code)) return t.bank;
+  }
+  return _senderBanks[code] ?? code;
+}
+
 final _bankish = RegExp(r'BK|BNK|BANK|CRD|CARD|ICICI|HDFC|AXIS|KOTAK|HSBC|SBI');
 
 /// Bank sender IDs only: letters, not phone numbers, and bank-like.

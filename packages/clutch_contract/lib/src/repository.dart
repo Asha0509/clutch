@@ -118,6 +118,16 @@ abstract interface class ClutchRepository {
   Future<int> pickAndImportStatement({String? cardId, String? password});
 
   // Payment confirmation ("Did you pay?")
+  /// Call when the user taps Pay (or "I'll tap my card"), before
+  /// [openPayApp]. The bank SMS then confirms it; unmatched after 10 minutes
+  /// it shows up in [watchPendingPayments]. Returns the pending id.
+  Future<String> startPayment(
+    Purchase purchase, {
+    required String suggestedMethodId,
+  });
+
+  /// One event per SMS-confirmed payment, while the app is running.
+  Stream<PaymentConfirmation> watchConfirmations();
   Stream<List<PendingPayment>> watchPendingPayments();
   Future<void> resolvePendingPayment(
     String id, {
@@ -130,6 +140,22 @@ abstract interface class ClutchRepository {
   Future<void> setPin(String? pin);
   Future<bool> unlockWithPin(String pin);
   Future<UpdateInfo?> checkForUpdate();
+
+  /// Opens the release page to download [update].
+  Future<void> openUpdate(UpdateInfo update);
+
+  // Cards and accounts found in SMS (onboarding and Cards)
+  /// Saving a card or account with the same last 4 moves its transactions to it.
+  Stream<List<DetectedMethod>> watchDetectedMethods();
+  Future<void> dismissDetectedMethod(String id);
+
+  // Money left on the table
+  Stream<MissedSavingsReport> watchMissedSavings(DateTime from, DateTime to);
+
+  // Checkout helper (behind a flag)
+  Stream<CheckoutHelperStatus> watchCheckoutHelper();
+  Future<void> setCheckoutApp(String packageName, bool enabled);
+  Future<void> openAccessibilitySettings();
 
   // Data freshness, shown in Settings and on every suggestion
   Future<({String version, DateTime fetchedAt})> catalogueInfo();

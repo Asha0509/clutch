@@ -12,6 +12,7 @@ mixin FakeLedger {
   MilestoneStatus get fakeMilestone;
   List<BankChange> get fakeChanges;
   List<OfferSummary> get fakeOffers;
+  bool get withPendingPayment;
 
   static const _merchants = [
     ('Swiggy', SpendCategory.dining, 'c1', 480),
@@ -49,6 +50,7 @@ mixin FakeLedger {
             last4: _last4(m.$3),
             rewardsPaise: rupees((m.$4 * wobble * 0.015).round()),
             savedPaise: day % 5 == 0 ? rupees(40 + day % 30) : 0,
+            methodLabel: _label(m.$3),
           ),
         );
       }
@@ -461,7 +463,167 @@ mixin FakeLedger {
     String? password,
   }) async => 37;
 
-  Stream<List<PendingPayment>> watchPendingPayments() => Stream.value(const []);
+  /// One payment waiting for its SMS, so the "Did you pay?" sheet has data.
+  Stream<List<PendingPayment>> watchPendingPayments() => Stream.value([
+    if (withPendingPayment)
+      PendingPayment(
+        id: 'pending-1',
+        purchase: Purchase(
+          merchant: const Merchant(
+            name: 'Swiggy',
+            category: SpendCategory.dining,
+            confidence: 0.95,
+          ),
+          amountPaise: rupees(560),
+          channel: PayChannel.upiQr,
+          at: fakeNow.subtract(const Duration(minutes: 14)),
+        ),
+        suggestedMethodId: fakeCards.first.id,
+        startedAt: fakeNow.subtract(const Duration(minutes: 14)),
+      ),
+  ]);
+
+  Future<String> startPayment(
+    Purchase purchase, {
+    required String suggestedMethodId,
+  }) async => 'pending-1';
+
+  /// Fires once, a moment after subscribing, like a real SMS match.
+  Stream<PaymentConfirmation> watchConfirmations() => Stream.fromFuture(
+    Future.delayed(
+      const Duration(seconds: 3),
+      () => PaymentConfirmation(
+        transactionId: 't0',
+        merchant: 'Swiggy',
+        amountPaise: rupees(560),
+        methodLabel: _label(fakeCards.first.id),
+        at: fakeNow,
+        savedPaise: rupees(28),
+      ),
+    ),
+  );
+
+  Future<void> openUpdate(UpdateInfo update) async {}
+
+  Stream<List<DetectedMethod>> watchDetectedMethods() => Stream.value([
+    DetectedMethod(
+      id: 'unknown:HDFCBK:5521',
+      bank: 'HDFC Bank',
+      last4: '5521',
+      kind: DetectedKind.card,
+      transactionCount: 14,
+      spendPaise: rupees(23840),
+      lastSeen: fakeNow.subtract(const Duration(days: 2)),
+      catalogueMatches: const [
+        CatalogueCardSummary(
+          id: 'hdfc-millennia',
+          bank: 'HDFC Bank',
+          name: 'Millennia',
+          networks: [CardNetwork.visa, CardNetwork.mastercard],
+          annualFeePaise: 100000,
+        ),
+        CatalogueCardSummary(
+          id: 'hdfc-regalia-gold',
+          bank: 'HDFC Bank',
+          name: 'Regalia Gold',
+          networks: [CardNetwork.visa, CardNetwork.mastercard],
+          annualFeePaise: 250000,
+        ),
+      ],
+    ),
+    DetectedMethod(
+      id: 'unknown:KOTAKB:0042',
+      bank: 'Kotak Mahindra Bank',
+      last4: '0042',
+      kind: DetectedKind.account,
+      transactionCount: 6,
+      spendPaise: rupees(4120),
+      lastSeen: fakeNow.subtract(const Duration(days: 5)),
+    ),
+  ]);
+
+  Future<void> dismissDetectedMethod(String id) async {}
+
+  Stream<MissedSavingsReport> watchMissedSavings(DateTime from, DateTime to) {
+    final picks = _txns
+        .where((t) => !t.at.isBefore(from) && t.at.isBefore(to))
+        .where((t) => t.merchant == 'Swiggy' || t.merchant == 'Amazon')
+        .take(6)
+        .toList();
+    final items = [
+      for (final t in picks)
+        MissedSaving(
+          transaction: t,
+          usedMethodLabel: _label(t.methodId),
+          bestMethodLabel: t.merchant == 'Amazon'
+              ? 'Amazon Pay ICICI'
+              : 'Swiggy HDFC',
+          earnedPaise: t.rewardsPaise,
+          bestPaise: t.amountPaise * 5 ~/ 100,
+          reason: t.merchant == 'Amazon'
+              ? '5% back on Amazon for Prime members'
+              : '10% back on Swiggy',
+        ),
+    ]..sort((a, b) => b.missedPaise.compareTo(a.missedPaise));
+    final byBest = <String, int>{};
+    for (final i in items) {
+      byBest[i.bestMethodLabel] =
+          (byBest[i.bestMethodLabel] ?? 0) + i.missedPaise;
+    }
+    final checked = _txns
+        .where((t) => !t.at.isBefore(from) && t.at.isBefore(to))
+        .length;
+    final earned = items.fold(0, (a, i) => a + i.earnedPaise);
+    final missed = items.fold(0, (a, i) => a + i.missedPaise);
+    return Stream.value(
+      MissedSavingsReport(
+        from: from,
+        to: to,
+        transactionsChecked: checked,
+        earnedPaise: rupees(1240) + earned,
+        bestPaise: rupees(1240) + earned + missed,
+        items: items,
+        byBestMethod: byBest,
+      ),
+    );
+  }
+
+  Stream<CheckoutHelperStatus> watchCheckoutHelper() => Stream.value(
+    const CheckoutHelperStatus(
+      available: true,
+      apps: [
+        CheckoutApp(
+          packageName: 'in.amazon.mShop.android.shopping',
+          label: 'Amazon',
+          enabled: true,
+        ),
+        CheckoutApp(
+          packageName: 'com.flipkart.android',
+          label: 'Flipkart',
+          enabled: true,
+        ),
+        CheckoutApp(
+          packageName: 'in.swiggy.android',
+          label: 'Swiggy',
+          enabled: false,
+        ),
+        CheckoutApp(
+          packageName: 'com.application.zomato',
+          label: 'Zomato',
+          enabled: false,
+        ),
+        CheckoutApp(
+          packageName: 'com.myntra.android',
+          label: 'Myntra',
+          enabled: true,
+        ),
+      ],
+    ),
+  );
+
+  Future<void> setCheckoutApp(String packageName, bool enabled) async {}
+
+  Future<void> openAccessibilitySettings() async {}
 
   Future<void> resolvePendingPayment(
     String id, {

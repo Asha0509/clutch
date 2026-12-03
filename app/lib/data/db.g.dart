@@ -5394,6 +5394,733 @@ class UnparsedSmsCompanion extends UpdateCompanion<UnparsedSm> {
   }
 }
 
+class $PendingPaymentsTable extends PendingPayments
+    with TableInfo<$PendingPaymentsTable, PendingPaymentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PendingPaymentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _merchantNameMeta = const VerificationMeta(
+    'merchantName',
+  );
+  @override
+  late final GeneratedColumn<String> merchantName = GeneratedColumn<String>(
+    'merchant_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _upiIdMeta = const VerificationMeta('upiId');
+  @override
+  late final GeneratedColumn<String> upiId = GeneratedColumn<String>(
+    'upi_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mccMeta = const VerificationMeta('mcc');
+  @override
+  late final GeneratedColumn<String> mcc = GeneratedColumn<String>(
+    'mcc',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isPersonMeta = const VerificationMeta(
+    'isPerson',
+  );
+  @override
+  late final GeneratedColumn<bool> isPerson = GeneratedColumn<bool>(
+    'is_person',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_person" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _amountPaiseMeta = const VerificationMeta(
+    'amountPaise',
+  );
+  @override
+  late final GeneratedColumn<int> amountPaise = GeneratedColumn<int>(
+    'amount_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _channelMeta = const VerificationMeta(
+    'channel',
+  );
+  @override
+  late final GeneratedColumn<String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isInternationalMeta = const VerificationMeta(
+    'isInternational',
+  );
+  @override
+  late final GeneratedColumn<bool> isInternational = GeneratedColumn<bool>(
+    'is_international',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_international" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _suggestedMethodIdMeta = const VerificationMeta(
+    'suggestedMethodId',
+  );
+  @override
+  late final GeneratedColumn<String> suggestedMethodId =
+      GeneratedColumn<String>(
+        'suggested_method_id',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notifiedMeta = const VerificationMeta(
+    'notified',
+  );
+  @override
+  late final GeneratedColumn<bool> notified = GeneratedColumn<bool>(
+    'notified',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("notified" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    merchantName,
+    category,
+    upiId,
+    mcc,
+    isPerson,
+    amountPaise,
+    channel,
+    isInternational,
+    suggestedMethodId,
+    startedAt,
+    notified,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pending_payments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PendingPaymentRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('merchant_name')) {
+      context.handle(
+        _merchantNameMeta,
+        merchantName.isAcceptableOrUnknown(
+          data['merchant_name']!,
+          _merchantNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_merchantNameMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('upi_id')) {
+      context.handle(
+        _upiIdMeta,
+        upiId.isAcceptableOrUnknown(data['upi_id']!, _upiIdMeta),
+      );
+    }
+    if (data.containsKey('mcc')) {
+      context.handle(
+        _mccMeta,
+        mcc.isAcceptableOrUnknown(data['mcc']!, _mccMeta),
+      );
+    }
+    if (data.containsKey('is_person')) {
+      context.handle(
+        _isPersonMeta,
+        isPerson.isAcceptableOrUnknown(data['is_person']!, _isPersonMeta),
+      );
+    }
+    if (data.containsKey('amount_paise')) {
+      context.handle(
+        _amountPaiseMeta,
+        amountPaise.isAcceptableOrUnknown(
+          data['amount_paise']!,
+          _amountPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountPaiseMeta);
+    }
+    if (data.containsKey('channel')) {
+      context.handle(
+        _channelMeta,
+        channel.isAcceptableOrUnknown(data['channel']!, _channelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_channelMeta);
+    }
+    if (data.containsKey('is_international')) {
+      context.handle(
+        _isInternationalMeta,
+        isInternational.isAcceptableOrUnknown(
+          data['is_international']!,
+          _isInternationalMeta,
+        ),
+      );
+    }
+    if (data.containsKey('suggested_method_id')) {
+      context.handle(
+        _suggestedMethodIdMeta,
+        suggestedMethodId.isAcceptableOrUnknown(
+          data['suggested_method_id']!,
+          _suggestedMethodIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_suggestedMethodIdMeta);
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('notified')) {
+      context.handle(
+        _notifiedMeta,
+        notified.isAcceptableOrUnknown(data['notified']!, _notifiedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PendingPaymentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PendingPaymentRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      merchantName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}merchant_name'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      upiId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}upi_id'],
+      ),
+      mcc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mcc'],
+      ),
+      isPerson: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_person'],
+      )!,
+      amountPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_paise'],
+      )!,
+      channel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}channel'],
+      )!,
+      isInternational: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_international'],
+      )!,
+      suggestedMethodId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}suggested_method_id'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      )!,
+      notified: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}notified'],
+      )!,
+    );
+  }
+
+  @override
+  $PendingPaymentsTable createAlias(String alias) {
+    return $PendingPaymentsTable(attachedDatabase, alias);
+  }
+}
+
+class PendingPaymentRow extends DataClass
+    implements Insertable<PendingPaymentRow> {
+  final String id;
+  final String merchantName;
+  final String category;
+  final String? upiId;
+  final String? mcc;
+  final bool isPerson;
+  final int amountPaise;
+  final String channel;
+  final bool isInternational;
+  final String suggestedMethodId;
+  final DateTime startedAt;
+
+  /// "Did you pay?" already notified.
+  final bool notified;
+  const PendingPaymentRow({
+    required this.id,
+    required this.merchantName,
+    required this.category,
+    this.upiId,
+    this.mcc,
+    required this.isPerson,
+    required this.amountPaise,
+    required this.channel,
+    required this.isInternational,
+    required this.suggestedMethodId,
+    required this.startedAt,
+    required this.notified,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['merchant_name'] = Variable<String>(merchantName);
+    map['category'] = Variable<String>(category);
+    if (!nullToAbsent || upiId != null) {
+      map['upi_id'] = Variable<String>(upiId);
+    }
+    if (!nullToAbsent || mcc != null) {
+      map['mcc'] = Variable<String>(mcc);
+    }
+    map['is_person'] = Variable<bool>(isPerson);
+    map['amount_paise'] = Variable<int>(amountPaise);
+    map['channel'] = Variable<String>(channel);
+    map['is_international'] = Variable<bool>(isInternational);
+    map['suggested_method_id'] = Variable<String>(suggestedMethodId);
+    map['started_at'] = Variable<DateTime>(startedAt);
+    map['notified'] = Variable<bool>(notified);
+    return map;
+  }
+
+  PendingPaymentsCompanion toCompanion(bool nullToAbsent) {
+    return PendingPaymentsCompanion(
+      id: Value(id),
+      merchantName: Value(merchantName),
+      category: Value(category),
+      upiId: upiId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(upiId),
+      mcc: mcc == null && nullToAbsent ? const Value.absent() : Value(mcc),
+      isPerson: Value(isPerson),
+      amountPaise: Value(amountPaise),
+      channel: Value(channel),
+      isInternational: Value(isInternational),
+      suggestedMethodId: Value(suggestedMethodId),
+      startedAt: Value(startedAt),
+      notified: Value(notified),
+    );
+  }
+
+  factory PendingPaymentRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PendingPaymentRow(
+      id: serializer.fromJson<String>(json['id']),
+      merchantName: serializer.fromJson<String>(json['merchantName']),
+      category: serializer.fromJson<String>(json['category']),
+      upiId: serializer.fromJson<String?>(json['upiId']),
+      mcc: serializer.fromJson<String?>(json['mcc']),
+      isPerson: serializer.fromJson<bool>(json['isPerson']),
+      amountPaise: serializer.fromJson<int>(json['amountPaise']),
+      channel: serializer.fromJson<String>(json['channel']),
+      isInternational: serializer.fromJson<bool>(json['isInternational']),
+      suggestedMethodId: serializer.fromJson<String>(json['suggestedMethodId']),
+      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+      notified: serializer.fromJson<bool>(json['notified']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'merchantName': serializer.toJson<String>(merchantName),
+      'category': serializer.toJson<String>(category),
+      'upiId': serializer.toJson<String?>(upiId),
+      'mcc': serializer.toJson<String?>(mcc),
+      'isPerson': serializer.toJson<bool>(isPerson),
+      'amountPaise': serializer.toJson<int>(amountPaise),
+      'channel': serializer.toJson<String>(channel),
+      'isInternational': serializer.toJson<bool>(isInternational),
+      'suggestedMethodId': serializer.toJson<String>(suggestedMethodId),
+      'startedAt': serializer.toJson<DateTime>(startedAt),
+      'notified': serializer.toJson<bool>(notified),
+    };
+  }
+
+  PendingPaymentRow copyWith({
+    String? id,
+    String? merchantName,
+    String? category,
+    Value<String?> upiId = const Value.absent(),
+    Value<String?> mcc = const Value.absent(),
+    bool? isPerson,
+    int? amountPaise,
+    String? channel,
+    bool? isInternational,
+    String? suggestedMethodId,
+    DateTime? startedAt,
+    bool? notified,
+  }) => PendingPaymentRow(
+    id: id ?? this.id,
+    merchantName: merchantName ?? this.merchantName,
+    category: category ?? this.category,
+    upiId: upiId.present ? upiId.value : this.upiId,
+    mcc: mcc.present ? mcc.value : this.mcc,
+    isPerson: isPerson ?? this.isPerson,
+    amountPaise: amountPaise ?? this.amountPaise,
+    channel: channel ?? this.channel,
+    isInternational: isInternational ?? this.isInternational,
+    suggestedMethodId: suggestedMethodId ?? this.suggestedMethodId,
+    startedAt: startedAt ?? this.startedAt,
+    notified: notified ?? this.notified,
+  );
+  PendingPaymentRow copyWithCompanion(PendingPaymentsCompanion data) {
+    return PendingPaymentRow(
+      id: data.id.present ? data.id.value : this.id,
+      merchantName: data.merchantName.present
+          ? data.merchantName.value
+          : this.merchantName,
+      category: data.category.present ? data.category.value : this.category,
+      upiId: data.upiId.present ? data.upiId.value : this.upiId,
+      mcc: data.mcc.present ? data.mcc.value : this.mcc,
+      isPerson: data.isPerson.present ? data.isPerson.value : this.isPerson,
+      amountPaise: data.amountPaise.present
+          ? data.amountPaise.value
+          : this.amountPaise,
+      channel: data.channel.present ? data.channel.value : this.channel,
+      isInternational: data.isInternational.present
+          ? data.isInternational.value
+          : this.isInternational,
+      suggestedMethodId: data.suggestedMethodId.present
+          ? data.suggestedMethodId.value
+          : this.suggestedMethodId,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      notified: data.notified.present ? data.notified.value : this.notified,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingPaymentRow(')
+          ..write('id: $id, ')
+          ..write('merchantName: $merchantName, ')
+          ..write('category: $category, ')
+          ..write('upiId: $upiId, ')
+          ..write('mcc: $mcc, ')
+          ..write('isPerson: $isPerson, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('channel: $channel, ')
+          ..write('isInternational: $isInternational, ')
+          ..write('suggestedMethodId: $suggestedMethodId, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('notified: $notified')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    merchantName,
+    category,
+    upiId,
+    mcc,
+    isPerson,
+    amountPaise,
+    channel,
+    isInternational,
+    suggestedMethodId,
+    startedAt,
+    notified,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PendingPaymentRow &&
+          other.id == this.id &&
+          other.merchantName == this.merchantName &&
+          other.category == this.category &&
+          other.upiId == this.upiId &&
+          other.mcc == this.mcc &&
+          other.isPerson == this.isPerson &&
+          other.amountPaise == this.amountPaise &&
+          other.channel == this.channel &&
+          other.isInternational == this.isInternational &&
+          other.suggestedMethodId == this.suggestedMethodId &&
+          other.startedAt == this.startedAt &&
+          other.notified == this.notified);
+}
+
+class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
+  final Value<String> id;
+  final Value<String> merchantName;
+  final Value<String> category;
+  final Value<String?> upiId;
+  final Value<String?> mcc;
+  final Value<bool> isPerson;
+  final Value<int> amountPaise;
+  final Value<String> channel;
+  final Value<bool> isInternational;
+  final Value<String> suggestedMethodId;
+  final Value<DateTime> startedAt;
+  final Value<bool> notified;
+  final Value<int> rowid;
+  const PendingPaymentsCompanion({
+    this.id = const Value.absent(),
+    this.merchantName = const Value.absent(),
+    this.category = const Value.absent(),
+    this.upiId = const Value.absent(),
+    this.mcc = const Value.absent(),
+    this.isPerson = const Value.absent(),
+    this.amountPaise = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.isInternational = const Value.absent(),
+    this.suggestedMethodId = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.notified = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PendingPaymentsCompanion.insert({
+    required String id,
+    required String merchantName,
+    required String category,
+    this.upiId = const Value.absent(),
+    this.mcc = const Value.absent(),
+    this.isPerson = const Value.absent(),
+    required int amountPaise,
+    required String channel,
+    this.isInternational = const Value.absent(),
+    required String suggestedMethodId,
+    required DateTime startedAt,
+    this.notified = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       merchantName = Value(merchantName),
+       category = Value(category),
+       amountPaise = Value(amountPaise),
+       channel = Value(channel),
+       suggestedMethodId = Value(suggestedMethodId),
+       startedAt = Value(startedAt);
+  static Insertable<PendingPaymentRow> custom({
+    Expression<String>? id,
+    Expression<String>? merchantName,
+    Expression<String>? category,
+    Expression<String>? upiId,
+    Expression<String>? mcc,
+    Expression<bool>? isPerson,
+    Expression<int>? amountPaise,
+    Expression<String>? channel,
+    Expression<bool>? isInternational,
+    Expression<String>? suggestedMethodId,
+    Expression<DateTime>? startedAt,
+    Expression<bool>? notified,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (merchantName != null) 'merchant_name': merchantName,
+      if (category != null) 'category': category,
+      if (upiId != null) 'upi_id': upiId,
+      if (mcc != null) 'mcc': mcc,
+      if (isPerson != null) 'is_person': isPerson,
+      if (amountPaise != null) 'amount_paise': amountPaise,
+      if (channel != null) 'channel': channel,
+      if (isInternational != null) 'is_international': isInternational,
+      if (suggestedMethodId != null) 'suggested_method_id': suggestedMethodId,
+      if (startedAt != null) 'started_at': startedAt,
+      if (notified != null) 'notified': notified,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PendingPaymentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? merchantName,
+    Value<String>? category,
+    Value<String?>? upiId,
+    Value<String?>? mcc,
+    Value<bool>? isPerson,
+    Value<int>? amountPaise,
+    Value<String>? channel,
+    Value<bool>? isInternational,
+    Value<String>? suggestedMethodId,
+    Value<DateTime>? startedAt,
+    Value<bool>? notified,
+    Value<int>? rowid,
+  }) {
+    return PendingPaymentsCompanion(
+      id: id ?? this.id,
+      merchantName: merchantName ?? this.merchantName,
+      category: category ?? this.category,
+      upiId: upiId ?? this.upiId,
+      mcc: mcc ?? this.mcc,
+      isPerson: isPerson ?? this.isPerson,
+      amountPaise: amountPaise ?? this.amountPaise,
+      channel: channel ?? this.channel,
+      isInternational: isInternational ?? this.isInternational,
+      suggestedMethodId: suggestedMethodId ?? this.suggestedMethodId,
+      startedAt: startedAt ?? this.startedAt,
+      notified: notified ?? this.notified,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (merchantName.present) {
+      map['merchant_name'] = Variable<String>(merchantName.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (upiId.present) {
+      map['upi_id'] = Variable<String>(upiId.value);
+    }
+    if (mcc.present) {
+      map['mcc'] = Variable<String>(mcc.value);
+    }
+    if (isPerson.present) {
+      map['is_person'] = Variable<bool>(isPerson.value);
+    }
+    if (amountPaise.present) {
+      map['amount_paise'] = Variable<int>(amountPaise.value);
+    }
+    if (channel.present) {
+      map['channel'] = Variable<String>(channel.value);
+    }
+    if (isInternational.present) {
+      map['is_international'] = Variable<bool>(isInternational.value);
+    }
+    if (suggestedMethodId.present) {
+      map['suggested_method_id'] = Variable<String>(suggestedMethodId.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (notified.present) {
+      map['notified'] = Variable<bool>(notified.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingPaymentsCompanion(')
+          ..write('id: $id, ')
+          ..write('merchantName: $merchantName, ')
+          ..write('category: $category, ')
+          ..write('upiId: $upiId, ')
+          ..write('mcc: $mcc, ')
+          ..write('isPerson: $isPerson, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('channel: $channel, ')
+          ..write('isInternational: $isInternational, ')
+          ..write('suggestedMethodId: $suggestedMethodId, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('notified: $notified, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ClutchDb extends GeneratedDatabase {
   _$ClutchDb(QueryExecutor e) : super(e);
   $ClutchDbManager get managers => $ClutchDbManager(this);
@@ -5410,6 +6137,9 @@ abstract class _$ClutchDb extends GeneratedDatabase {
   late final $BenefitUsesTable benefitUses = $BenefitUsesTable(this);
   late final $SmsSeenTable smsSeen = $SmsSeenTable(this);
   late final $UnparsedSmsTable unparsedSms = $UnparsedSmsTable(this);
+  late final $PendingPaymentsTable pendingPayments = $PendingPaymentsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5427,6 +6157,7 @@ abstract class _$ClutchDb extends GeneratedDatabase {
     benefitUses,
     smsSeen,
     unparsedSms,
+    pendingPayments,
   ];
 }
 
@@ -8287,6 +9018,360 @@ typedef $$UnparsedSmsTableProcessedTableManager =
       UnparsedSm,
       PrefetchHooks Function()
     >;
+typedef $$PendingPaymentsTableCreateCompanionBuilder =
+    PendingPaymentsCompanion Function({
+      required String id,
+      required String merchantName,
+      required String category,
+      Value<String?> upiId,
+      Value<String?> mcc,
+      Value<bool> isPerson,
+      required int amountPaise,
+      required String channel,
+      Value<bool> isInternational,
+      required String suggestedMethodId,
+      required DateTime startedAt,
+      Value<bool> notified,
+      Value<int> rowid,
+    });
+typedef $$PendingPaymentsTableUpdateCompanionBuilder =
+    PendingPaymentsCompanion Function({
+      Value<String> id,
+      Value<String> merchantName,
+      Value<String> category,
+      Value<String?> upiId,
+      Value<String?> mcc,
+      Value<bool> isPerson,
+      Value<int> amountPaise,
+      Value<String> channel,
+      Value<bool> isInternational,
+      Value<String> suggestedMethodId,
+      Value<DateTime> startedAt,
+      Value<bool> notified,
+      Value<int> rowid,
+    });
+
+class $$PendingPaymentsTableFilterComposer
+    extends Composer<_$ClutchDb, $PendingPaymentsTable> {
+  $$PendingPaymentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get merchantName => $composableBuilder(
+    column: $table.merchantName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get upiId => $composableBuilder(
+    column: $table.upiId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mcc => $composableBuilder(
+    column: $table.mcc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPerson => $composableBuilder(
+    column: $table.isPerson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isInternational => $composableBuilder(
+    column: $table.isInternational,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get suggestedMethodId => $composableBuilder(
+    column: $table.suggestedMethodId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get notified => $composableBuilder(
+    column: $table.notified,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PendingPaymentsTableOrderingComposer
+    extends Composer<_$ClutchDb, $PendingPaymentsTable> {
+  $$PendingPaymentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get merchantName => $composableBuilder(
+    column: $table.merchantName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get upiId => $composableBuilder(
+    column: $table.upiId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mcc => $composableBuilder(
+    column: $table.mcc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPerson => $composableBuilder(
+    column: $table.isPerson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isInternational => $composableBuilder(
+    column: $table.isInternational,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get suggestedMethodId => $composableBuilder(
+    column: $table.suggestedMethodId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get notified => $composableBuilder(
+    column: $table.notified,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PendingPaymentsTableAnnotationComposer
+    extends Composer<_$ClutchDb, $PendingPaymentsTable> {
+  $$PendingPaymentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get merchantName => $composableBuilder(
+    column: $table.merchantName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get upiId =>
+      $composableBuilder(column: $table.upiId, builder: (column) => column);
+
+  GeneratedColumn<String> get mcc =>
+      $composableBuilder(column: $table.mcc, builder: (column) => column);
+
+  GeneratedColumn<bool> get isPerson =>
+      $composableBuilder(column: $table.isPerson, builder: (column) => column);
+
+  GeneratedColumn<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => column);
+
+  GeneratedColumn<bool> get isInternational => $composableBuilder(
+    column: $table.isInternational,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get suggestedMethodId => $composableBuilder(
+    column: $table.suggestedMethodId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get notified =>
+      $composableBuilder(column: $table.notified, builder: (column) => column);
+}
+
+class $$PendingPaymentsTableTableManager
+    extends
+        RootTableManager<
+          _$ClutchDb,
+          $PendingPaymentsTable,
+          PendingPaymentRow,
+          $$PendingPaymentsTableFilterComposer,
+          $$PendingPaymentsTableOrderingComposer,
+          $$PendingPaymentsTableAnnotationComposer,
+          $$PendingPaymentsTableCreateCompanionBuilder,
+          $$PendingPaymentsTableUpdateCompanionBuilder,
+          (
+            PendingPaymentRow,
+            BaseReferences<
+              _$ClutchDb,
+              $PendingPaymentsTable,
+              PendingPaymentRow
+            >,
+          ),
+          PendingPaymentRow,
+          PrefetchHooks Function()
+        > {
+  $$PendingPaymentsTableTableManager(_$ClutchDb db, $PendingPaymentsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PendingPaymentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PendingPaymentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PendingPaymentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> merchantName = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<String?> upiId = const Value.absent(),
+                Value<String?> mcc = const Value.absent(),
+                Value<bool> isPerson = const Value.absent(),
+                Value<int> amountPaise = const Value.absent(),
+                Value<String> channel = const Value.absent(),
+                Value<bool> isInternational = const Value.absent(),
+                Value<String> suggestedMethodId = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<bool> notified = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PendingPaymentsCompanion(
+                id: id,
+                merchantName: merchantName,
+                category: category,
+                upiId: upiId,
+                mcc: mcc,
+                isPerson: isPerson,
+                amountPaise: amountPaise,
+                channel: channel,
+                isInternational: isInternational,
+                suggestedMethodId: suggestedMethodId,
+                startedAt: startedAt,
+                notified: notified,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String merchantName,
+                required String category,
+                Value<String?> upiId = const Value.absent(),
+                Value<String?> mcc = const Value.absent(),
+                Value<bool> isPerson = const Value.absent(),
+                required int amountPaise,
+                required String channel,
+                Value<bool> isInternational = const Value.absent(),
+                required String suggestedMethodId,
+                required DateTime startedAt,
+                Value<bool> notified = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PendingPaymentsCompanion.insert(
+                id: id,
+                merchantName: merchantName,
+                category: category,
+                upiId: upiId,
+                mcc: mcc,
+                isPerson: isPerson,
+                amountPaise: amountPaise,
+                channel: channel,
+                isInternational: isInternational,
+                suggestedMethodId: suggestedMethodId,
+                startedAt: startedAt,
+                notified: notified,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PendingPaymentsTable, PendingPaymentRow>(table),
+                  BaseReferences<
+                    _$ClutchDb,
+                    $PendingPaymentsTable,
+                    PendingPaymentRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PendingPaymentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ClutchDb,
+      $PendingPaymentsTable,
+      PendingPaymentRow,
+      $$PendingPaymentsTableFilterComposer,
+      $$PendingPaymentsTableOrderingComposer,
+      $$PendingPaymentsTableAnnotationComposer,
+      $$PendingPaymentsTableCreateCompanionBuilder,
+      $$PendingPaymentsTableUpdateCompanionBuilder,
+      (
+        PendingPaymentRow,
+        BaseReferences<_$ClutchDb, $PendingPaymentsTable, PendingPaymentRow>,
+      ),
+      PendingPaymentRow,
+      PrefetchHooks Function()
+    >;
 
 class $ClutchDbManager {
   final _$ClutchDb _db;
@@ -8315,4 +9400,6 @@ class $ClutchDbManager {
       $$SmsSeenTableTableManager(_db, _db.smsSeen);
   $$UnparsedSmsTableTableManager get unparsedSms =>
       $$UnparsedSmsTableTableManager(_db, _db.unparsedSms);
+  $$PendingPaymentsTableTableManager get pendingPayments =>
+      $$PendingPaymentsTableTableManager(_db, _db.pendingPayments);
 }
