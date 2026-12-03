@@ -271,7 +271,7 @@ class _CardRow extends ConsumerWidget {
     final dueText = detail != null
         ? 'Due ${shortDate(detail.nextDueDate)}'
         : 'Due day ${card.dueDay}';
-    final isUnlisted = card.catalogueCardId.startsWith('unlisted:');
+    final isUnlisted = detail != null && !detail.rulesKnown;
     final meta = <String>[
       if (isUnlisted)
         'Rewards not in Clutch yet · Share debug report'
