@@ -11,14 +11,29 @@ import 'package:material_ui/material_ui.dart';
 import 'test_helpers.dart';
 
 class _PrivacyRepo extends FakeClutchRepository {
-  _PrivacyRepo({this.lockOn = false, this.unlockSucceeds = true})
-    : super(now: fixedTestNow);
+  _PrivacyRepo({
+    this.lockOn = false,
+    this.unlockSucceeds = true,
+    this.pinOn = false,
+    this.retryWait,
+  }) : super(now: fixedTestNow);
 
   bool lockOn;
   bool unlockSucceeds;
+  bool pinOn;
+  Duration? retryWait;
   int unlockCalls = 0;
   String? importedText;
   String? importedPass;
+
+  @override
+  Future<bool> hasPin() async => pinOn;
+
+  @override
+  Future<Duration?> pinRetryIn() async => retryWait;
+
+  @override
+  Future<bool> unlockWithPin(String pin) async => false;
 
   @override
   Future<bool> appLockEnabled() async => lockOn;
@@ -105,6 +120,37 @@ void main() {
     expect(find.text('Secret home'), findsOneWidget);
     expect(find.text('Clutch is locked'), findsNothing);
   });
+
+  testWidgets(
+    'AppLockGate shows PIN lockout countdown and keeps biometric key active',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+      final repo = _PrivacyRepo(
+        lockOn: false,
+        pinOn: true,
+        unlockSucceeds: true,
+        retryWait: const Duration(seconds: 30),
+      );
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: repo,
+          child: const AppLockGate(child: Scaffold(body: Text('Secret home'))),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Too many tries. Try again in 0:30'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Too many tries. Try again in 0:29'), findsOneWidget);
+
+      // Biometric key stays enabled as the way out.
+      await tester.tap(find.byTooltip('Use biometric / screen lock'));
+      await tester.pumpAndSettle();
+      expect(find.text('Secret home'), findsOneWidget);
+    },
+  );
 
   testWidgets('SettingsScreen toggles app lock via repository', (tester) async {
     await setViewport(tester, const Size(390, 844));

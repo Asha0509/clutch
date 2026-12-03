@@ -243,7 +243,7 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
                 ),
               ),
               const SizedBox(height: Space.lg),
-              if (card.catalogueCardId.startsWith('unlisted:')) ...[
+              if (!detail.rulesKnown) ...[
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     Space.screen,

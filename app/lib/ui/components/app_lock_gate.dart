@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,7 +35,11 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   bool _hasPin = false;
   bool _unlocking = false;
   String? _pinError;
+  Duration? _retryIn;
+  Timer? _retryTimer;
   DateTime? _pausedAt;
+
+  bool get _pinLockedOut => _retryIn != null && _retryIn! > Duration.zero;
 
   @override
   void initState() {
@@ -44,8 +50,47 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
 
   @override
   void dispose() {
+    _retryTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  void _startRetryCountdown(Duration? wait) {
+    _retryTimer?.cancel();
+    if (wait == null || wait <= Duration.zero) {
+      _retryIn = null;
+      return;
+    }
+    _retryIn = wait;
+    _retryTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      final next = (_retryIn ?? Duration.zero) - const Duration(seconds: 1);
+      if (next <= Duration.zero) {
+        timer.cancel();
+        setState(() {
+          _retryIn = null;
+          _pinError = null;
+        });
+      } else {
+        setState(() => _retryIn = next);
+      }
+    });
+  }
+
+  String _formatRetry(Duration d) {
+    final totalSeconds = d.inSeconds.clamp(0, 86400);
+    final hours = totalSeconds ~/ 3600;
+    final minutes = (totalSeconds % 3600) ~/ 60;
+    final seconds = totalSeconds % 60;
+    final ss = seconds.toString().padLeft(2, '0');
+    if (hours > 0) {
+      final mm = minutes.toString().padLeft(2, '0');
+      return '$hours:$mm:$ss';
+    }
+    return '$minutes:$ss';
   }
 
   @override
@@ -67,12 +112,15 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     final repo = ref.read(clutchRepositoryProvider);
     final enabled = await repo.appLockEnabled();
     final hasPin = await repo.hasPin();
+    final retryIn = hasPin ? await repo.pinRetryIn() : null;
     if (!mounted) return;
     if (!enabled && !hasPin) {
+      _retryTimer?.cancel();
       setState(() {
         _checking = false;
         _locked = false;
         _hasPin = false;
+        _retryIn = null;
       });
       return;
     }
@@ -82,6 +130,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
       _hasPin = hasPin;
       _pin = '';
       _pinError = null;
+      _startRetryCountdown(retryIn);
     });
     if (enabled) {
       await _attemptUnlock();
@@ -97,9 +146,11 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     try {
       final ok = await ref.read(clutchRepositoryProvider).unlock();
       if (!mounted) return;
+      if (ok) _retryTimer?.cancel();
       setState(() {
         _unlocking = false;
         _locked = !ok;
+        if (ok) _retryIn = null;
       });
     } catch (_) {
       if (!mounted) return;
@@ -111,7 +162,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   }
 
   void _appendDigit(String digit) {
-    if (_unlocking || _pin.length >= 6) return;
+    if (_unlocking || _pinLockedOut || _pin.length >= 6) return;
     HapticFeedback.lightImpact();
     setState(() {
       _pin += digit;
@@ -120,7 +171,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   }
 
   void _backspace() {
-    if (_unlocking || _pin.isEmpty) return;
+    if (_unlocking || _pinLockedOut || _pin.isEmpty) return;
     HapticFeedback.selectionClick();
     setState(() {
       _pin = _pin.substring(0, _pin.length - 1);
@@ -130,26 +181,32 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
 
   Future<void> _attemptPinUnlock() async {
     final pin = _pin.trim();
-    if (pin.length < 4 || _unlocking) return;
+    if (pin.length < 4 || _unlocking || _pinLockedOut) return;
     setState(() {
       _unlocking = true;
       _pinError = null;
     });
     try {
-      final ok = await ref.read(clutchRepositoryProvider).unlockWithPin(pin);
+      final repo = ref.read(clutchRepositoryProvider);
+      final ok = await repo.unlockWithPin(pin);
       if (!mounted) return;
       if (ok) {
+        _retryTimer?.cancel();
         setState(() {
           _pin = '';
+          _retryIn = null;
           _unlocking = false;
           _locked = false;
         });
       } else {
         HapticFeedback.vibrate();
+        final retryIn = await repo.pinRetryIn();
+        if (!mounted) return;
         setState(() {
           _pin = '';
           _unlocking = false;
-          _pinError = 'Incorrect PIN. Try again.';
+          _startRetryCountdown(retryIn);
+          _pinError = _pinLockedOut ? null : 'Incorrect PIN. Try again.';
         });
       }
     } catch (_) {
@@ -186,9 +243,21 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                   child: icon != null
                       ? Tooltip(
                           message: tooltip ?? label,
-                          child: Icon(icon, color: colors.ink),
+                          child: Icon(
+                            icon,
+                            color: onTap == null
+                                ? colors.inkTertiary
+                                : colors.ink,
+                          ),
                         )
-                      : Text(label, style: type.title),
+                      : Text(
+                          label,
+                          style: type.title.copyWith(
+                            color: onTap == null
+                                ? colors.inkTertiary
+                                : colors.ink,
+                          ),
+                        ),
                 ),
               ),
             ),
@@ -210,7 +279,9 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
               for (final d in row)
                 keyButton(
                   label: d,
-                  onTap: _unlocking ? null : () => _appendDigit(d),
+                  onTap: _unlocking || _pinLockedOut
+                      ? null
+                      : () => _appendDigit(d),
                 ),
             ],
           ),
@@ -224,13 +295,17 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
             ),
             keyButton(
               label: '0',
-              onTap: _unlocking ? null : () => _appendDigit('0'),
+              onTap: _unlocking || _pinLockedOut
+                  ? null
+                  : () => _appendDigit('0'),
             ),
             keyButton(
               label: '⌫',
               icon: ClutchIcons.arrowBack,
               tooltip: 'Backspace',
-              onTap: _unlocking || _pin.isEmpty ? null : _backspace,
+              onTap: _unlocking || _pinLockedOut || _pin.isEmpty
+                  ? null
+                  : _backspace,
             ),
           ],
         ),
@@ -297,7 +372,15 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                       ],
                     ],
                   ),
-                  if (_pinError != null) ...[
+                  if (_pinLockedOut) ...[
+                    const SizedBox(height: Space.tight),
+                    Center(
+                      child: Text(
+                        'Too many tries. Try again in ${_formatRetry(_retryIn!)}',
+                        style: type.caption.copyWith(color: colors.negative),
+                      ),
+                    ),
+                  ] else if (_pinError != null) ...[
                     const SizedBox(height: Space.tight),
                     Center(
                       child: Text(
@@ -312,7 +395,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton(
-                      onPressed: _unlocking || _pin.length < 4
+                      onPressed: _unlocking || _pinLockedOut || _pin.length < 4
                           ? null
                           : _attemptPinUnlock,
                       child: const Text('Unlock with PIN'),
