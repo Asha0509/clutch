@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
+import '../../components/brand_logo.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
 import '../wallet/add_account_sheet.dart';
@@ -146,10 +147,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       body: ListView(
         padding: const EdgeInsets.all(Space.screen),
         children: [
-          Text(
-            'Know which card saves the most before you pay.',
-            style: type.title,
-          ),
+          const ClutchBrandWordmark(height: 32),
+          const SizedBox(height: Space.item),
+          Text('Your cards owe you money. We collect.', style: type.title),
           const SizedBox(height: Space.item),
           const _ValueRow(
             icon: ClutchIcons.qrCodeScanner,
@@ -245,6 +245,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
           ),
           const Divider(),
+          if (cards.isNotEmpty) ...[
+            const SizedBox(height: Space.item),
+            _SampleSuggestionCard(cardsKey: cards.map((c) => c.id).join(',')),
+          ],
           const SizedBox(height: Space.item),
           Text('4. Connect bank SMS (optional)', style: type.section),
           const SizedBox(height: Space.xs),
@@ -384,6 +388,89 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             },
             child: const Text('Continue to Home'),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SampleSuggestionCard extends ConsumerStatefulWidget {
+  const _SampleSuggestionCard({required this.cardsKey});
+
+  final String cardsKey;
+
+  @override
+  ConsumerState<_SampleSuggestionCard> createState() =>
+      _SampleSuggestionCardState();
+}
+
+class _SampleSuggestionCardState extends ConsumerState<_SampleSuggestionCard> {
+  Recommendation? _recommendation;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(_load);
+  }
+
+  @override
+  void didUpdateWidget(covariant _SampleSuggestionCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.cardsKey != widget.cardsKey) {
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    final repo = ref.read(clutchRepositoryProvider);
+    final now = ref.read(clockProvider)();
+    final sample = Purchase(
+      amountPaise: rupees(1200),
+      merchant: const Merchant(name: 'Swiggy', category: SpendCategory.dining),
+      channel: PayChannel.online,
+      at: now,
+    );
+    try {
+      final rec = await repo.recommend(sample);
+      if (!mounted) return;
+      setState(() => _recommendation = rec);
+    } catch (_) {
+      // Ignore sample errors during onboarding.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rec = _recommendation;
+    if (rec == null) return const SizedBox.shrink();
+    final colors = context.colors;
+    final type = context.type;
+    final best = rec.best;
+    final gainText = best.savedVsDefaultPaise > 0
+        ? 'saves ${formatRupees(best.savedVsDefaultPaise)}'
+        : 'earns ${formatRupees(best.valuePaise)}';
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(Radii.surface),
+        border: Border.all(color: colors.hairline, width: Space.hairline),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(Space.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Example with your cards', style: type.micro),
+            const SizedBox(height: Space.xxs),
+            Text(
+              '₹1,200 at Swiggy → ${best.label} $gainText',
+              style: type.bodyStrong.copyWith(color: colors.positive),
+            ),
+            if (best.reasonLines.isNotEmpty) ...[
+              const SizedBox(height: Space.xxs),
+              Text(best.reasonLines.first, style: type.caption),
+            ],
+          ],
         ),
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:clutch_contract/clutch_contract.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,14 +8,31 @@ import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
 
 /// Alerts screen: slow leaks (bank changes, renewal fees, due dates, caps,
-/// expiring points) with direct action and dismiss support.
-class AlertsScreen extends ConsumerWidget {
+/// expiring points, autopays) with topic filter chips, direct action, and
+/// dismiss support.
+class AlertsScreen extends ConsumerStatefulWidget {
   const AlertsScreen({super.key, this.onNavigate});
 
   final ValueChanged<String>? onNavigate;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AlertsScreen> createState() => _AlertsScreenState();
+}
+
+class _AlertsScreenState extends ConsumerState<AlertsScreen> {
+  AlertKind? _selectedKind;
+
+  String _kindLabel(AlertKind kind) => switch (kind) {
+    AlertKind.dueDate => 'Bill due',
+    AlertKind.renewalFee => 'Renewal fee',
+    AlertKind.milestoneClose => 'Milestone',
+    AlertKind.pointsExpiring => 'Points',
+    AlertKind.bankChange => 'Policy change',
+    AlertKind.capNearlyUsed => 'Caps',
+  };
+
+  @override
+  Widget build(BuildContext context) {
     final alertsAsync = ref.watch(alertsProvider);
     final type = context.type;
 
@@ -36,42 +54,89 @@ class AlertsScreen extends ConsumerWidget {
               ),
             );
           }
-          return ListView.separated(
-            padding: const EdgeInsets.only(bottom: Space.xl),
-            itemCount: alerts.length,
-            separatorBuilder: (_, _) => const Divider(),
-            itemBuilder: (context, index) {
-              final alert = alerts[index];
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AlertRow.fromAlert(
-                    alert,
-                    onAction: () {
-                      if (onNavigate != null) {
-                        onNavigate!(alert.deepLink);
-                      } else {
-                        context.push(alert.deepLink);
-                      }
-                    },
+
+          final presentKinds = <AlertKind>{for (final a in alerts) a.kind};
+          final filtered = _selectedKind == null
+              ? alerts
+              : alerts.where((a) => a.kind == _selectedKind).toList();
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (presentKinds.length > 1) ...[
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(
+                    Space.screen,
+                    Space.tight,
+                    Space.screen,
+                    Space.item,
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      Space.screen + Space.md,
-                      0,
-                      Space.screen,
-                      Space.tight,
-                    ),
-                    child: TextButton(
-                      onPressed: () => ref
-                          .read(clutchRepositoryProvider)
-                          .dismissAlert(alert.id),
-                      child: const Text('Dismiss'),
-                    ),
+                  child: Row(
+                    children: [
+                      ChoiceChip(
+                        label: const Text('All'),
+                        selected: _selectedKind == null,
+                        onSelected: (_) => setState(() => _selectedKind = null),
+                      ),
+                      const SizedBox(width: Space.tight),
+                      for (final kind in presentKinds) ...[
+                        ChoiceChip(
+                          label: Text(_kindLabel(kind)),
+                          selected: _selectedKind == kind,
+                          onSelected: (_) => setState(
+                            () => _selectedKind = _selectedKind == kind
+                                ? null
+                                : kind,
+                          ),
+                        ),
+                        const SizedBox(width: Space.tight),
+                      ],
+                    ],
                   ),
-                ],
-              );
-            },
+                ),
+                const Divider(),
+              ],
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.only(bottom: Space.xl),
+                  itemCount: filtered.length,
+                  separatorBuilder: (_, _) => const Divider(),
+                  itemBuilder: (context, index) {
+                    final alert = filtered[index];
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AlertRow.fromAlert(
+                          alert,
+                          onAction: () {
+                            if (widget.onNavigate != null) {
+                              widget.onNavigate!(alert.deepLink);
+                            } else {
+                              context.push(alert.deepLink);
+                            }
+                          },
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            Space.screen + Space.md,
+                            0,
+                            Space.screen,
+                            Space.tight,
+                          ),
+                          child: TextButton(
+                            onPressed: () => ref
+                                .read(clutchRepositoryProvider)
+                                .dismissAlert(alert.id),
+                            child: const Text('Dismiss'),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ],
           );
         },
       ),

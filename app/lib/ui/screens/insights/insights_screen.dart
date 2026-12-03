@@ -137,7 +137,56 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                 return ListView(
                   padding: const EdgeInsets.only(bottom: Space.xl),
                   children: [
-                    if (missedReport != null) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        Space.screen,
+                        0,
+                        Space.screen,
+                        Space.md,
+                      ),
+                      child: Material(
+                        color: colors.surface,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(Radii.surface),
+                          side: BorderSide(
+                            color: colors.hairline,
+                            width: Space.hairline,
+                          ),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.all(Space.md),
+                          title: Text(
+                            missedReport != null
+                                ? 'Last month you left ${formatRupees(missedReport.missedPaise)} on the table'
+                                : 'Money left on the table',
+                            style: type.bodyStrong,
+                          ),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: Space.xxs),
+                            child: Text(
+                              missedReport != null
+                                  ? 'You earned ${formatRupees(missedReport.earnedPaise)} · best possible ${formatRupees(missedReport.bestPaise)} · ${missedReport.transactionsChecked} payments checked'
+                                  : 'See which past payments could have earned more',
+                              style: type.caption,
+                            ),
+                          ),
+                          trailing: Icon(
+                            ClutchIcons.chevronRight,
+                            size: Space.screen,
+                            color: colors.inkSecondary,
+                          ),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const MissedSavingsScreen(),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (summary.spendPaise == 0 &&
+                        feed.changes.isEmpty &&
+                        feed.advice.isEmpty) ...[
                       Padding(
                         padding: const EdgeInsets.fromLTRB(
                           Space.screen,
@@ -145,38 +194,46 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                           Space.screen,
                           Space.md,
                         ),
-                        child: Material(
-                          color: colors.surface,
-                          shape: RoundedRectangleBorder(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: colors.surface,
                             borderRadius: BorderRadius.circular(Radii.surface),
-                            side: BorderSide(
+                            border: Border.all(
                               color: colors.hairline,
                               width: Space.hairline,
                             ),
                           ),
-                          clipBehavior: Clip.antiAlias,
-                          child: ListTile(
-                            contentPadding: const EdgeInsets.all(Space.md),
-                            title: Text(
-                              'Last month you left ${formatRupees(missedReport.missedPaise)} on the table',
-                              style: type.bodyStrong,
-                            ),
-                            subtitle: Padding(
-                              padding: const EdgeInsets.only(top: Space.xxs),
-                              child: Text(
-                                'You earned ${formatRupees(missedReport.earnedPaise)} · best possible ${formatRupees(missedReport.bestPaise)} · ${missedReport.transactionsChecked} payments checked',
-                                style: type.caption,
-                              ),
-                            ),
-                            trailing: Icon(
-                              ClutchIcons.chevronRight,
-                              size: Space.screen,
-                              color: colors.inkSecondary,
-                            ),
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => const MissedSavingsScreen(),
-                              ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(Space.screen),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Allow SMS to see card insights',
+                                  style: type.bodyStrong,
+                                ),
+                                const SizedBox(height: Space.xs),
+                                Text(
+                                  'Import bank SMS or add a spend by hand so Clutch can spot missed savings, caps and card advice.',
+                                  style: type.caption,
+                                ),
+                                const SizedBox(height: Space.md),
+                                Wrap(
+                                  spacing: Space.tight,
+                                  runSpacing: Space.tight,
+                                  children: [
+                                    FilledButton(
+                                      onPressed: () => push(Routes.settings),
+                                      child: const Text('Allow bank SMS'),
+                                    ),
+                                    OutlinedButton(
+                                      onPressed: () =>
+                                          push(Routes.transactions),
+                                      child: const Text('Add a spend by hand'),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
                         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -9,8 +10,9 @@ import '../theme/clutch_theme.dart';
 /// tests), renders a quiet camera placeholder so previews and tests never need
 /// camera permissions or platform channels.
 ///
-/// Supports torch toggle ([MobileScannerController.toggleTorch]) and scanning a
-/// QR from a gallery image ([MobileScannerController.analyzeImage]) per SPEC §4.1.
+/// Supports torch toggle ([MobileScannerController.toggleTorch]), scanning a
+/// QR from a gallery image ([MobileScannerController.analyzeImage]), and a
+/// clean corner-bracket viewfinder reticle with haptic lock-on.
 class QrScannerView extends StatefulWidget {
   const QrScannerView({
     super.key,
@@ -29,8 +31,10 @@ class QrScannerView extends StatefulWidget {
   State<QrScannerView> createState() => _QrScannerViewState();
 }
 
-class _QrScannerViewState extends State<QrScannerView> {
+class _QrScannerViewState extends State<QrScannerView>
+    with SingleTickerProviderStateMixin {
   MobileScannerController? _controller;
+  AnimationController? _sweepController;
   bool _torchOn = false;
   bool _pickingImage = false;
 
@@ -41,16 +45,22 @@ class _QrScannerViewState extends State<QrScannerView> {
     super.initState();
     if (!_isStub) {
       _controller = MobileScannerController();
+      _sweepController = AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 2200),
+      )..repeat(reverse: true);
     }
   }
 
   @override
   void dispose() {
+    _sweepController?.dispose();
     _controller?.dispose();
     super.dispose();
   }
 
   Future<void> _toggleTorch() async {
+    HapticFeedback.selectionClick();
     final controller = _controller;
     if (controller == null) {
       setState(() => _torchOn = !_torchOn);
@@ -63,6 +73,11 @@ class _QrScannerViewState extends State<QrScannerView> {
     } catch (_) {
       // Device has no torch or camera not ready.
     }
+  }
+
+  void _emitDetected(String raw) {
+    HapticFeedback.mediumImpact();
+    widget.onDetect(raw);
   }
 
   Future<void> _scanFromGallery() async {
@@ -86,7 +101,7 @@ class _QrScannerViewState extends State<QrScannerView> {
         }
       }
       if (found != null) {
-        widget.onDetect(found);
+        _emitDetected(found);
       } else {
         widget.onNoQrInImage?.call();
       }
@@ -187,17 +202,116 @@ class _QrScannerViewState extends State<QrScannerView> {
               for (final barcode in capture.barcodes) {
                 final raw = barcode.rawValue;
                 if (raw != null && raw.isNotEmpty) {
-                  widget.onDetect(raw);
+                  _emitDetected(raw);
                   break;
                 }
               }
             },
           ),
+          if (_sweepController != null)
+            IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _sweepController!,
+                builder: (context, _) => CustomPaint(
+                  painter: _ScannerReticlePainter(
+                    progress: _sweepController!.value,
+                    accent: colors.brandOrange,
+                    frameColor: colors.onBrandOrange,
+                  ),
+                ),
+              ),
+            ),
           _buildControls(colors),
         ],
       ),
     );
   }
+}
+
+class _ScannerReticlePainter extends CustomPainter {
+  const _ScannerReticlePainter({
+    required this.progress,
+    required this.accent,
+    required this.frameColor,
+  });
+
+  final double progress;
+  final Color accent;
+  final Color frameColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final boxSide = (size.shortestSide * 0.62).clamp(160.0, 260.0);
+    final rect = Rect.fromCenter(
+      center: Offset(size.width / 2, size.height * 0.44),
+      width: boxSide,
+      height: boxSide,
+    );
+    const corner = 24.0;
+    const radius = 14.0;
+
+    final cornerPaint = Paint()
+      ..color = frameColor.withValues(alpha: 0.9)
+      ..strokeWidth = 3.0
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    // Draw four rounded corner brackets.
+    final path = Path()
+      // Top-left
+      ..moveTo(rect.left, rect.top + corner)
+      ..lineTo(rect.left, rect.top + radius)
+      ..quadraticBezierTo(rect.left, rect.top, rect.left + radius, rect.top)
+      ..lineTo(rect.left + corner, rect.top)
+      // Top-right
+      ..moveTo(rect.right - corner, rect.top)
+      ..lineTo(rect.right - radius, rect.top)
+      ..quadraticBezierTo(rect.right, rect.top, rect.right, rect.top + radius)
+      ..lineTo(rect.right, rect.top + corner)
+      // Bottom-right
+      ..moveTo(rect.right, rect.bottom - corner)
+      ..lineTo(rect.right, rect.bottom - radius)
+      ..quadraticBezierTo(
+        rect.right,
+        rect.bottom,
+        rect.right - radius,
+        rect.bottom,
+      )
+      ..lineTo(rect.right - corner, rect.bottom)
+      // Bottom-left
+      ..moveTo(rect.left + corner, rect.bottom)
+      ..lineTo(rect.left + radius, rect.bottom)
+      ..quadraticBezierTo(
+        rect.left,
+        rect.bottom,
+        rect.left,
+        rect.bottom - radius,
+      )
+      ..lineTo(rect.left, rect.bottom - corner);
+
+    canvas.drawPath(path, cornerPaint);
+
+    // Subtle animated scan sweep line inside the reticle.
+    final y = rect.top + 14 + (rect.height - 28) * progress;
+    final sweepPaint = Paint()
+      ..shader = LinearGradient(
+        colors: [
+          accent.withValues(alpha: 0),
+          accent.withValues(alpha: 0.85),
+          accent.withValues(alpha: 0),
+        ],
+      ).createShader(Rect.fromLTWH(rect.left + 8, y - 1, rect.width - 16, 2))
+      ..strokeWidth = 2.0;
+    canvas.drawLine(
+      Offset(rect.left + 10, y),
+      Offset(rect.right - 10, y),
+      sweepPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ScannerReticlePainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 class _ScannerPillButton extends StatelessWidget {

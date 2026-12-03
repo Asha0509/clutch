@@ -44,6 +44,8 @@ flutter:
   assets:
     # Catalogue shipped in the APK until the first fetch (make catalogue).
     - lib/data/seed/catalogue.json
+    # Official Clutch brand marks and tagline wordmarks (Issue #11).
+    - assets/brand/
 
   # Bundled, never downloaded at runtime. Licences sit next to the files.
   # Poppins and Inter: SIL OFL 1.1, from Google Fonts.

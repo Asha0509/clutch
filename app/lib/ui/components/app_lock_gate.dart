@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers.dart';
 import '../theme/clutch_theme.dart';
+import 'brand_logo.dart';
 
 /// Wraps the app root so nothing is shown until [ClutchRepository.unlock] or
 /// [ClutchRepository.unlockWithPin] succeeds whenever
@@ -25,7 +27,7 @@ class AppLockGate extends ConsumerStatefulWidget {
 
 class _AppLockGateState extends ConsumerState<AppLockGate>
     with WidgetsBindingObserver {
-  final TextEditingController _pinController = TextEditingController();
+  String _pin = '';
   bool _checking = true;
   bool _locked = false;
   bool _hasPin = false;
@@ -43,7 +45,6 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _pinController.dispose();
     super.dispose();
   }
 
@@ -79,6 +80,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
       _checking = false;
       _locked = true;
       _hasPin = hasPin;
+      _pin = '';
       _pinError = null;
     });
     if (enabled) {
@@ -108,9 +110,27 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     }
   }
 
+  void _appendDigit(String digit) {
+    if (_unlocking || _pin.length >= 6) return;
+    HapticFeedback.lightImpact();
+    setState(() {
+      _pin += digit;
+      _pinError = null;
+    });
+  }
+
+  void _backspace() {
+    if (_unlocking || _pin.isEmpty) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _pin = _pin.substring(0, _pin.length - 1);
+      _pinError = null;
+    });
+  }
+
   Future<void> _attemptPinUnlock() async {
-    final pin = _pinController.text.trim();
-    if (pin.isEmpty || _unlocking) return;
+    final pin = _pin.trim();
+    if (pin.length < 4 || _unlocking) return;
     setState(() {
       _unlocking = true;
       _pinError = null;
@@ -119,13 +139,15 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
       final ok = await ref.read(clutchRepositoryProvider).unlockWithPin(pin);
       if (!mounted) return;
       if (ok) {
-        _pinController.clear();
         setState(() {
+          _pin = '';
           _unlocking = false;
           _locked = false;
         });
       } else {
+        HapticFeedback.vibrate();
         setState(() {
+          _pin = '';
           _unlocking = false;
           _pinError = 'Incorrect PIN. Try again.';
         });
@@ -137,6 +159,83 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
         _pinError = 'Could not verify PIN. Try again.';
       });
     }
+  }
+
+  Widget _buildKeypad(ClutchColors colors, ClutchType type) {
+    Widget keyButton({
+      required String label,
+      VoidCallback? onTap,
+      IconData? icon,
+      String? tooltip,
+    }) {
+      return Expanded(
+        child: Padding(
+          padding: const EdgeInsets.all(Space.xs),
+          child: Material(
+            color: colors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(Radii.control),
+              side: BorderSide(color: colors.hairline, width: Space.hairline),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: SizedBox(
+                height: 56,
+                child: Center(
+                  child: icon != null
+                      ? Tooltip(
+                          message: tooltip ?? label,
+                          child: Icon(icon, color: colors.ink),
+                        )
+                      : Text(label, style: type.title),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final row in const [
+          ['1', '2', '3'],
+          ['4', '5', '6'],
+          ['7', '8', '9'],
+        ])
+          Row(
+            children: [
+              for (final d in row)
+                keyButton(
+                  label: d,
+                  onTap: _unlocking ? null : () => _appendDigit(d),
+                ),
+            ],
+          ),
+        Row(
+          children: [
+            keyButton(
+              label: 'Bio',
+              icon: ClutchIcons.lock,
+              tooltip: 'Use biometric / screen lock',
+              onTap: _unlocking ? null : _attemptUnlock,
+            ),
+            keyButton(
+              label: '0',
+              onTap: _unlocking ? null : () => _appendDigit('0'),
+            ),
+            keyButton(
+              label: '⌫',
+              icon: ClutchIcons.arrowBack,
+              tooltip: 'Backspace',
+              onTap: _unlocking || _pin.isEmpty ? null : _backspace,
+            ),
+          ],
+        ),
+      ],
+    );
   }
 
   @override
@@ -159,6 +258,8 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Spacer(),
+                const ClutchBrandWordmark(height: 36),
+                const SizedBox(height: Space.lg),
                 Text('Clutch is locked', style: type.title),
                 const SizedBox(height: Space.tight),
                 Text(
@@ -168,33 +269,53 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                   style: type.body.copyWith(color: colors.inkSecondary),
                 ),
                 if (_hasPin) ...[
-                  const SizedBox(height: Space.md),
-                  TextField(
-                    controller: _pinController,
-                    obscureText: true,
-                    keyboardType: TextInputType.number,
-                    maxLength: 6,
-                    decoration: InputDecoration(
-                      labelText: 'Clutch PIN',
-                      counterText: '',
-                      errorText: _pinError,
-                    ),
-                    onSubmitted: (_) => _attemptPinUnlock(),
+                  const SizedBox(height: Space.lg),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < 6; i++) ...[
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 140),
+                          width: i < _pin.length ? 14 : 12,
+                          height: i < _pin.length ? 14 : 12,
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: Space.tight,
+                          ),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: i < _pin.length
+                                ? colors.primary
+                                : Colors.transparent,
+                            border: Border.all(
+                              color: _pinError != null
+                                  ? colors.negative
+                                  : colors.inkSecondary,
+                              width: 1.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                  const SizedBox(height: Space.tight),
+                  if (_pinError != null) ...[
+                    const SizedBox(height: Space.tight),
+                    Center(
+                      child: Text(
+                        _pinError!,
+                        style: type.caption.copyWith(color: colors.negative),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: Space.md),
+                  _buildKeypad(colors, type),
+                  const SizedBox(height: Space.md),
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton(
-                      onPressed: _unlocking ? null : _attemptPinUnlock,
+                      onPressed: _unlocking || _pin.length < 4
+                          ? null
+                          : _attemptPinUnlock,
                       child: const Text('Unlock with PIN'),
-                    ),
-                  ),
-                  const SizedBox(height: Space.tight),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed: _unlocking ? null : _attemptUnlock,
-                      child: const Text('Use biometric / screen lock'),
                     ),
                   ),
                 ] else ...[
