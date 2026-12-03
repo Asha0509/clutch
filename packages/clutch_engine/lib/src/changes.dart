@@ -1,5 +1,6 @@
 import 'package:clutch_contract/clutch_contract.dart';
 
+import 'periods.dart';
 import 'score.dart';
 import 'tracker.dart';
 import 'types.dart';
@@ -38,6 +39,44 @@ List<BankChange> priceChanges(
           diffs: diffs,
           effectiveOn: after.generatedAt,
           source: newRules.source,
+          s: s,
+          w: w,
+          c: after,
+          now: now,
+        ),
+      );
+    }
+
+    // Dated versions: a new version starting within 30 days back or 60 ahead,
+    // unless the bank's announcement (a `changes` entry) already covers it.
+    for (final v in after.cards) {
+      final start = v.effectiveFrom;
+      if (v.id != newRules.id || start == null) continue;
+      final days = daysBetween(dateOnly(now), start);
+      if (days < -30 || days > 60) continue;
+      if (after.changes.any(
+        (ch) => ch.cardId == v.id && dateOnly(ch.effective) == start,
+      )) {
+        continue;
+      }
+      final prior = after.card(
+        v.id,
+        at: start.subtract(const Duration(days: 1)),
+      );
+      if (prior == null || identical(prior, v)) continue;
+      final vDiffs = ruleDiffs(prior, v);
+      if (vDiffs.isEmpty) continue;
+      out.add(
+        _price(
+          id: '${v.id}-${start.toIso8601String().substring(0, 10)}',
+          card: card,
+          oldRules: prior,
+          newRules: v,
+          headline:
+              '${card.label}: new rules from ${start.day}/${start.month}/${start.year}',
+          diffs: vDiffs,
+          effectiveOn: start,
+          source: v.source,
           s: s,
           w: w,
           c: after,

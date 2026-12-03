@@ -284,11 +284,13 @@ int capUsed(
 /// Spend on [card] in [range] before [now], leaving out [excludedMccs].
 /// The user's top spend categories on [card] this period, counting [p], when
 /// one of the card's rules depends on them (and its qualifying minimums are
-/// met so far). Empty otherwise.
+/// met). Empty otherwise.
 ///
-/// ponytail: month-to-date ranking; the bank ranks at month end, so early in
-/// the month this under-promises. Categories are Clutch's, not the bank's
-/// (OneCard doesn't publish its MCC → category list).
+/// The bank ranks at period end, so this ranks a projection: spend so far
+/// this period plus last period's spend scaled to the days left. Early in the
+/// month it follows the user's usual pattern; at month end it is the actuals.
+/// Categories are Clutch's, not the bank's (OneCard doesn't publish its MCC →
+/// category list).
 Set<SpendCategory> topCategoriesFor(
   CatalogueCard rules,
   UserCard card,
@@ -304,11 +306,23 @@ Set<SpendCategory> topCategoriesFor(
   final range = tc.period == SurchargePeriod.calendarMonth
       ? calendarMonth(now)
       : statementCycle(now, card.billingDay);
+  final last = tc.period == SurchargePeriod.calendarMonth
+      ? calendarMonth(range.start.subtract(const Duration(days: 1)))
+      : statementCycle(
+          range.start.subtract(const Duration(days: 1)),
+          card.billingDay,
+        );
+  final daysLeft = daysBetween(now, range.end).clamp(0, range.days);
   final byCat = <SpendCategory, int>{p.merchant.category: p.amountPaise};
   for (final pay in s.forMethod(card.id)) {
-    if (!range.contains(pay.at) || !pay.at.isBefore(now)) continue;
+    if (!pay.at.isBefore(now)) continue;
     final cat = pay.purchase.merchant.category;
-    byCat[cat] = (byCat[cat] ?? 0) + pay.purchase.amountPaise;
+    final amount = pay.purchase.amountPaise;
+    if (range.contains(pay.at)) {
+      byCat[cat] = (byCat[cat] ?? 0) + amount;
+    } else if (last.contains(pay.at)) {
+      byCat[cat] = (byCat[cat] ?? 0) + amount * daysLeft ~/ last.days;
+    }
   }
   final qualifying = byCat.values
       .where((v) => v >= (tc.minPerCategoryPaise ?? 0))

@@ -56,6 +56,27 @@ void main() {
     );
     expect(await run(f, "PRAGMA key = 'k2'", 'SELECT x FROM t'), [42]);
   });
+
+  test(
+    'delete-all key rotation: new key opens, old key no longer does',
+    () async {
+      final f = File('${dir.path}/c.sqlite');
+      await run(f, "PRAGMA key = 'old'", 'CREATE TABLE t(x)');
+      final db = NativeDatabase(
+        f,
+        setup: (d) => d
+          ..execute("PRAGMA key = 'old'")
+          ..execute("PRAGMA rekey = 'new'"),
+      );
+      await db.ensureOpen(_User());
+      await db.close();
+      expect(await run(f, "PRAGMA key = 'new'", 'SELECT count(*) FROM t'), [0]);
+      expect(
+        run(f, "PRAGMA key = 'old'", 'SELECT count(*) FROM sqlite_master'),
+        throwsA(anything),
+      );
+    },
+  );
 }
 
 class _User extends QueryExecutorUser {

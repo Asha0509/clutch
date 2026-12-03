@@ -235,7 +235,32 @@ class Settings extends Table {
   ],
 )
 class ClutchDb extends _$ClutchDb {
-  ClutchDb(super.e);
+  ClutchDb(super.e, {this.encrypted = false});
+
+  /// Opened by [open] (encrypted file), not an in-memory test database.
+  final bool encrypted;
+
+  static String _newKey() {
+    final r = Random.secure();
+    return List.generate(
+      32,
+      (_) => r.nextInt(256),
+    ).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  }
+
+  /// Delete-all (SPEC §8): re-encrypts the now-empty database under a fresh
+  /// key. The old key is kept as `db_key_prev` until the swap is done, so a
+  /// crash in between still opens (see [open]).
+  Future<void> rotateKey() async {
+    if (!encrypted) return;
+    const store = FlutterSecureStorage();
+    final old = await store.read(key: 'db_key');
+    final next = _newKey();
+    if (old != null) await store.write(key: 'db_key_prev', value: old);
+    await store.write(key: 'db_key', value: next);
+    await customStatement("PRAGMA rekey = '$next'");
+    await store.delete(key: 'db_key_prev');
+  }
 
   /// The app's database, encrypted (SQLite3MultipleCiphers) with a random key
   /// kept in Android Keystore-backed storage. A database from before
@@ -244,13 +269,10 @@ class ClutchDb extends _$ClutchDb {
     const store = FlutterSecureStorage();
     var key = await store.read(key: 'db_key');
     if (key == null) {
-      final r = Random.secure();
-      key = List.generate(
-        32,
-        (_) => r.nextInt(256),
-      ).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+      key = _newKey();
       await store.write(key: 'db_key', value: key);
     }
+    final prev = await store.read(key: 'db_key_prev');
     final dir = await getApplicationDocumentsDirectory();
     final path = '${dir.path}/clutch.sqlite';
     final plain = await _isPlaintext(path);
@@ -261,13 +283,24 @@ class ClutchDb extends _$ClutchDb {
         native: DriftNativeOptions(
           databasePath: () async => path,
           setup: (db) {
-            db.execute("PRAGMA ${plain ? 'rekey' : 'key'} = '$k'");
-            db.select(
-              'SELECT count(*) FROM sqlite_master',
-            ); // wrong key fails here
+            if (plain) {
+              db.execute("PRAGMA rekey = '$k'");
+              return;
+            }
+            db.execute("PRAGMA key = '$k'");
+            try {
+              db.select('SELECT count(*) FROM sqlite_master');
+            } on Object {
+              // A key rotation was cut short: open with the old key, finish it.
+              if (prev == null) rethrow;
+              db.execute("PRAGMA key = '$prev'");
+              db.select('SELECT count(*) FROM sqlite_master');
+              db.execute("PRAGMA rekey = '$k'");
+            }
           },
         ),
       ),
+      encrypted: true,
     );
   }
 

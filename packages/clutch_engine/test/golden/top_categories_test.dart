@@ -79,12 +79,45 @@ void main() {
     expect(termsFor(card, buy(800, croma), s: two, c: c).rewards, rupees(4));
   });
 
-  test('last month does not count', () {
+  test('on the last day, last month no longer counts', () {
+    // 31 Dec: no days left, so November's pattern weighs nothing.
     final old = history([
       paid(5000, grocer, 't2', DateTime(2026, 11, 2)),
       paid(3000, croma, 't2', DateTime(2026, 11, 4)),
       paid(800, swiggy, 't2', DateTime(2026, 11, 6)),
     ]);
-    expect(termsFor(card, buy(1000, swiggy), s: old, c: c).rewards, rupees(5));
+    final at = DateTime(2026, 12, 31, 20);
+    expect(
+      termsFor(
+        card,
+        buy(1000, swiggy, at: at),
+        s: old,
+        c: c,
+        at: at,
+      ).rewards,
+      rupees(5),
+    );
+  });
+
+  test('early in the month, last month predicts the ranking', () {
+    // 2 Dec, nothing spent yet this month. November: grocery ₹5,000,
+    // dining ₹3,000, electronics ₹800 → projected ≈ 29/31 of that → dining
+    // stays top 2 and 3 categories clear ₹750.
+    final nov = history([
+      paid(5000, grocer, 't2', DateTime(2026, 11, 2)),
+      paid(3000, swiggy, 't2', DateTime(2026, 11, 4)),
+      paid(900, croma, 't2', DateTime(2026, 11, 6)),
+    ]);
+    final at = DateTime(2026, 12, 2, 10);
+    expect(
+      termsFor(
+        card,
+        buy(1000, swiggy, at: at),
+        s: nov,
+        c: c,
+        at: at,
+      ).rewards,
+      rupees(25),
+    );
   });
 }

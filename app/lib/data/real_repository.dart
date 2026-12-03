@@ -834,25 +834,28 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
 
   /// Keeps the cached catalogue: it is public data, not the user's.
   @override
-  Future<void> deleteAllData() => db.transaction(() async {
-    for (final t in <TableInfo<Table, dynamic>>[
-      db.cards,
-      db.accounts,
-      db.payments,
-      db.suggestions,
-      db.merchantOverrides,
-      db.seenAlerts,
-      db.statements,
-      db.benefitUses,
-      db.settings,
-      db.smsSeen,
-      db.unparsedSms,
-      db.pendingPayments,
-      db.autopays,
-    ]) {
-      await db.delete(t).go();
-    }
-  });
+  Future<void> deleteAllData() async {
+    await db.transaction(() async {
+      for (final t in <TableInfo<Table, dynamic>>[
+        db.cards,
+        db.accounts,
+        db.payments,
+        db.suggestions,
+        db.merchantOverrides,
+        db.seenAlerts,
+        db.statements,
+        db.benefitUses,
+        db.settings,
+        db.smsSeen,
+        db.unparsedSms,
+        db.pendingPayments,
+        db.autopays,
+      ]) {
+        await db.delete(t).go();
+      }
+    });
+    await db.rotateKey(); // SPEC §8: delete-all also replaces the key
+  }
 
   // --- money left on the table ---
 
