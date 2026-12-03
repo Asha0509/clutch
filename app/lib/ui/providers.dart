@@ -1,15 +1,45 @@
+import 'dart:async';
+
 import 'package:clutch_contract/clutch_contract.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// User-selected app theme mode. Defaults to [ThemeMode.light] (warm paper,
-/// highest legibility in bright Indian retail/checkout lighting); users can
-/// switch to Dark or System in Settings → Appearance.
+/// highest legibility in bright Indian retail/checkout lighting); reads and
+/// persists the Settings → Appearance choice through [ClutchRepository].
 class ThemeModeNotifier extends Notifier<ThemeMode> {
-  @override
-  ThemeMode build() => ThemeMode.light;
+  int _generation = 0;
 
-  void set(ThemeMode mode) => state = mode;
+  @override
+  ThemeMode build() {
+    final repo = ref.watch(clutchRepositoryProvider);
+    final gen = ++_generation;
+    var disposed = false;
+    ref.onDispose(() => disposed = true);
+    unawaited(_load(repo, gen, () => disposed));
+    return ThemeMode.light;
+  }
+
+  Future<void> _load(
+    ClutchRepository repo,
+    int gen,
+    bool Function() isDisposed,
+  ) async {
+    try {
+      final saved = await repo.themeMode();
+      if (isDisposed() || _generation != gen) return;
+      state = ThemeMode.values.byName(saved.name);
+    } catch (_) {
+      // Fall back to default light theme if loading fails.
+    }
+  }
+
+  Future<void> set(ThemeMode mode) async {
+    _generation++;
+    state = mode;
+    final repo = ref.read(clutchRepositoryProvider);
+    await repo.setThemeMode(AppThemeMode.values.byName(mode.name));
+  }
 }
 
 final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(

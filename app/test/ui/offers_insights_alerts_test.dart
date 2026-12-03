@@ -188,6 +188,37 @@ void main() {
     expect(repo.deletedAll, isTrue);
   });
 
+  testWidgets('SettingsScreen persists theme choice and restores on relaunch', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    final repo = FakeClutchRepository(now: fixedTestNow);
+    expect(await repo.themeMode(), AppThemeMode.light);
+
+    await tester.pumpWidget(
+      buildTestApp(repository: repo, child: const SettingsScreen()),
+    );
+    await tester.pumpAndSettle();
+
+    // Switch Appearance to Dark.
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(await repo.themeMode(), AppThemeMode.dark);
+
+    // Cold relaunch with a fresh ProviderScope backed by the same repository.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(
+      buildTestApp(repository: repo, child: const SettingsScreen()),
+    );
+    await tester.pumpAndSettle();
+
+    final segmented = tester.widget<SegmentedButton<ThemeMode>>(
+      find.byType(SegmentedButton<ThemeMode>),
+    );
+    expect(segmented.selected, {ThemeMode.dark});
+  });
+
   testWidgets('OnboardingScreen renders carousel, 3 setup steps and finishes', (
     tester,
   ) async {
