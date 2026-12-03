@@ -86,7 +86,12 @@ Iterable<Method> _methods(Purchase p, Wallet w, Catalogue c) sync* {
       yield Method.account(a, MethodKind.upiFromAccount);
     }
     if (a.hasDebitCard && p.channel != PayChannel.upiQr) {
-      yield Method.account(a, MethodKind.debitCard);
+      final rules = a.debitCatalogueId == null
+          ? null
+          : c.card(a.debitCatalogueId!);
+      yield rules == null
+          ? Method.account(a, MethodKind.debitCard)
+          : Method.debit(a, rules);
     }
     if (online) yield Method.account(a, MethodKind.netBanking);
   }

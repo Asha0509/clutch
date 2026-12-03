@@ -20,6 +20,27 @@ class Method {
       rules = null,
       id = accountMethodId(account, kind);
 
+  /// A debit card with catalogue rules: scored like a card (fees, forex,
+  /// points, caps), tracked under its method id, never "days to pay".
+  Method.debit(BankAccount this.account, CatalogueCard this.rules)
+    : kind = MethodKind.debitCard,
+      id = accountMethodId(account, MethodKind.debitCard),
+      card = UserCard(
+        id: accountMethodId(account, MethodKind.debitCard),
+        catalogueCardId: rules.id,
+        bank: account.bank,
+        name: rules.name,
+        last4: account.debitLast4 ?? '',
+        network:
+            account.debitNetwork ??
+            rules.networks.firstOrNull ??
+            CardNetwork.visa,
+        billingDay: 1, // ponytail: calendar-month periods for debit caps
+        dueDay: 1,
+        anniversaryMonth: 1,
+        paysInFull: false,
+      );
+
   final String id;
   final MethodKind kind;
   final UserCard? card;
@@ -597,7 +618,7 @@ int surchargeFee(Surcharge sc, int amount, {int priorInPeriodPaise = 0}) {
   } else if (sc.minTxnPaise != null && amount < sc.minTxnPaise!) {
     return 0;
   }
-  final fee = sc.flatPaise ?? base * sc.rateBp ~/ 10000;
+  final fee = max(sc.flatPaise ?? base * sc.rateBp ~/ 10000, sc.minPaise ?? 0);
   return sc.maxPaise == null ? fee : min(fee, sc.maxPaise!);
 }
 

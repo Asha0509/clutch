@@ -28,7 +28,13 @@ abstract interface class ClutchRepository {
 
   // Cards
   Stream<List<UserCard>> watchCards();
+
+  /// Credit cards only.
   Future<List<CatalogueCardSummary>> searchCatalogue(String query);
+
+  /// The bank's debit cards in the catalogue, for the add-account sheet
+  /// (sets [BankAccount.debitCatalogueId]). Empty when none are listed.
+  Future<List<CatalogueCardSummary>> debitCardsFor(String bank);
   Future<void> saveCard(UserCard card);
   Future<void> removeCard(String cardId);
   Future<List<MilestoneStatus>> milestones(String cardId);

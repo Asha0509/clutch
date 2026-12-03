@@ -343,7 +343,18 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     final c = await catalogue.current();
     return [
       for (final card in c.cards)
-        if (q.isEmpty || card.label.toLowerCase().contains(q)) card.summary,
+        if (!card.isDebit &&
+            (q.isEmpty || card.label.toLowerCase().contains(q)))
+          card.summary,
+    ];
+  }
+
+  @override
+  Future<List<CatalogueCardSummary>> debitCardsFor(String bank) async {
+    final c = await catalogue.current();
+    return [
+      for (final card in c.cards)
+        if (card.isDebit && bankKey(card.bank) == bankKey(bank)) card.summary,
     ];
   }
 
@@ -433,6 +444,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
               accountLast4: Value(account.accountLast4),
               debitLast4: Value(account.debitLast4),
               debitNetwork: Value(account.debitNetwork?.name),
+              debitCatalogueId: Value(account.debitCatalogueId),
             ),
           );
     });
@@ -1103,6 +1115,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     debitNetwork: r.debitNetwork == null
         ? null
         : CardNetwork.values.byName(r.debitNetwork!),
+    debitCatalogueId: r.debitCatalogueId,
   );
 
   static ConfirmedPayment _payment(Payment r) => ConfirmedPayment(

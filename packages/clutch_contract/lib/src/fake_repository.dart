@@ -285,6 +285,18 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
       Stream.value(List.unmodifiable(_cards));
 
   @override
+  Future<List<CatalogueCardSummary>> debitCardsFor(String bank) async => [
+    if (bank.toLowerCase().contains('icici'))
+      const CatalogueCardSummary(
+        id: 'icici-platinum-debit',
+        bank: 'ICICI Bank',
+        name: 'Platinum Debit Card',
+        networks: [CardNetwork.visa],
+        annualFeePaise: 30000,
+      ),
+  ];
+
+  @override
   Future<List<CatalogueCardSummary>> searchCatalogue(String query) async =>
       const [
             CatalogueCardSummary(

@@ -132,6 +132,16 @@ The Quick Settings tile and "Share → Clutch" open the app at `/stores?q=<store
 
 "Share → Clutch" on a statement PDF opens `/settings?statement=shared`. When that query parameter is present, open the existing statement-import sheet straight away (card picker + password field). Its import button calls `pickAndImportStatement(...)` as today; the repository uses the shared file instead of the picker.
 
+## Task 12: Pick the debit card when adding an account
+**Files:** the add-account sheet (onboarding and Settings → Cards & accounts), card detail for accounts if you show one
+
+Data: `debitCardsFor(bank)` returns that bank's debit cards from the catalogue (`CatalogueCardSummary`). `BankAccount.debitCatalogueId` stores the choice. The fake returns one for ICICI ("Platinum Debit Card").
+
+1. When "Has a debit card" is on and `debitCardsFor(bank)` isn't empty, show **"Which debit card?"** with those options, plus "Not listed" (which leaves `debitCatalogueId` null).
+2. Save with `saveAccount(account with debitCatalogueId: picked.id)`.
+3. In the Cards tab, debit cards show their name ("ICICI Bank Platinum Debit Card ••1234") when `debitCatalogueId` is set.
+4. Don't show debit cards in Add card search: `searchCatalogue` now returns credit cards only.
+
 ---
 
 ## Done checklist (for the PR description)
@@ -146,4 +156,5 @@ The Quick Settings tile and "Share → Clutch" open the app at `/stores?q=<store
 - [ ] 9 store/amount query params
 - [ ] 10 benefit "Used it" and unlock hint
 - [ ] 11 shared PDF opens the statement import
+- [ ] 12 debit card picker on add account
 - [ ] `make check` green, pushed to `ui/main`

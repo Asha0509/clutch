@@ -294,6 +294,7 @@ class Surcharge {
     this.source,
     this.flatPaise,
     this.maxPaise,
+    this.minPaise,
     this.periodThresholdPaise,
     this.thresholdPeriod = SurchargePeriod.statementCycle,
     this.basis = SurchargeBasis.all,
@@ -315,6 +316,9 @@ class Surcharge {
   /// Most the fee can be (e.g. capped at ₹3,000).
   final int? maxPaise;
 
+  /// Least the fee can be ("2.5% or ₹10, whichever is higher").
+  final int? minPaise;
+
   /// Applies once spend on these codes in [thresholdPeriod] passes this.
   final int? periodThresholdPaise;
   final SurchargePeriod thresholdPeriod;
@@ -330,6 +334,7 @@ class Surcharge {
     source: _source(j['source']),
     flatPaise: _paise(j['flat_inr']),
     maxPaise: _paise(j['max_inr']),
+    minPaise: _paise(j['min_inr']),
     periodThresholdPaise: _paise(j['period_threshold_inr']),
     thresholdPeriod: j['threshold_period'] == null
         ? SurchargePeriod.statementCycle
@@ -390,12 +395,16 @@ class CatalogueCard {
     this.forexMarkupBp,
     this.roundsRewardsDownToRupee = false,
     this.minCycleSpendPaise,
+    this.isDebit = false,
   });
 
   final String id;
   final String bank;
   final String name;
   final List<CardNetwork> networks;
+
+  /// `kind: debit`: belongs to a bank account, not offered as a credit card.
+  final bool isDebit;
   final FeeRule fee;
   final List<EarnRule> earn;
   final List<RewardCap> caps;
@@ -463,6 +472,7 @@ class CatalogueCard {
     forexMarkupBp: _bp(j['forex_markup_pct']),
     roundsRewardsDownToRupee: j['reward_rounding'] == 'rupee_down',
     minCycleSpendPaise: _paise(j['min_cycle_spend_inr']),
+    isDebit: j['kind'] == 'debit',
     source: SourceRef.fromJson(j['source'] as Map<String, dynamic>),
   );
 }

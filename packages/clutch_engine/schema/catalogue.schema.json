@@ -149,6 +149,7 @@
         "mccs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/mcc" } },
         "pct": { "type": "number", "minimum": 0, "maximum": 100 },
         "flat_inr": { "$ref": "#/$defs/inr", "description": "Flat fee per payment instead of a percentage." },
+        "min_inr": { "$ref": "#/$defs/inr", "description": "At least this much per payment (\"2.5% or ₹10, whichever is higher\")." },
         "max_inr": { "$ref": "#/$defs/inr", "description": "Most the fee can be." },
         "period_threshold_inr": { "$ref": "#/$defs/inr", "description": "Fee starts once spend on these codes in the period passes this." },
         "threshold_period": { "enum": ["statement_cycle", "calendar_month"] },
@@ -177,7 +178,8 @@
             "source": { "$ref": "#/$defs/source" }
           }
         },
-        "earn": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/earn" } },
+        "kind": { "enum": ["credit", "debit"], "default": "credit", "description": "Debit cards hang off a bank account (BankAccount.debitCatalogueId)." },
+        "earn": { "type": "array", "items": { "$ref": "#/$defs/earn" }, "description": "Empty only for cards with no rewards (some debit cards)." },
         "caps": { "type": "array", "items": { "$ref": "#/$defs/cap" } },
         "min_txn_inr": { "$ref": "#/$defs/inr" },
         "reward_excluded_mcc": { "type": "array", "items": { "$ref": "#/$defs/mcc" } },

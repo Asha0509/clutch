@@ -37,6 +37,9 @@ class Accounts extends Table {
   TextColumn get debitLast4 => text().nullable()();
   TextColumn get debitNetwork => text().nullable()();
 
+  // v7: the debit card's catalogue entry.
+  TextColumn get debitCatalogueId => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -213,7 +216,7 @@ class ClutchDb extends _$ClutchDb {
   ClutchDb([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'clutch'));
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -247,6 +250,7 @@ class ClutchDb extends _$ClutchDb {
         await m.createTable(unparsedSms);
       }
       if (from < 6) await m.createTable(pendingPayments);
+      if (from < 7) await m.addColumn(accounts, accounts.debitCatalogueId);
     },
   );
 }

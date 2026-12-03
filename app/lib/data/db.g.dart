@@ -884,6 +884,17 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _debitCatalogueIdMeta = const VerificationMeta(
+    'debitCatalogueId',
+  );
+  @override
+  late final GeneratedColumn<String> debitCatalogueId = GeneratedColumn<String>(
+    'debit_catalogue_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -895,6 +906,7 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
     accountLast4,
     debitLast4,
     debitNetwork,
+    debitCatalogueId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -974,6 +986,15 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
         ),
       );
     }
+    if (data.containsKey('debit_catalogue_id')) {
+      context.handle(
+        _debitCatalogueIdMeta,
+        debitCatalogueId.isAcceptableOrUnknown(
+          data['debit_catalogue_id']!,
+          _debitCatalogueIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1019,6 +1040,10 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
         DriftSqlType.string,
         data['${effectivePrefix}debit_network'],
       ),
+      debitCatalogueId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}debit_catalogue_id'],
+      ),
     );
   }
 
@@ -1038,6 +1063,7 @@ class Account extends DataClass implements Insertable<Account> {
   final String? accountLast4;
   final String? debitLast4;
   final String? debitNetwork;
+  final String? debitCatalogueId;
   const Account({
     required this.id,
     required this.bank,
@@ -1048,6 +1074,7 @@ class Account extends DataClass implements Insertable<Account> {
     this.accountLast4,
     this.debitLast4,
     this.debitNetwork,
+    this.debitCatalogueId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1066,6 +1093,9 @@ class Account extends DataClass implements Insertable<Account> {
     }
     if (!nullToAbsent || debitNetwork != null) {
       map['debit_network'] = Variable<String>(debitNetwork);
+    }
+    if (!nullToAbsent || debitCatalogueId != null) {
+      map['debit_catalogue_id'] = Variable<String>(debitCatalogueId);
     }
     return map;
   }
@@ -1087,6 +1117,9 @@ class Account extends DataClass implements Insertable<Account> {
       debitNetwork: debitNetwork == null && nullToAbsent
           ? const Value.absent()
           : Value(debitNetwork),
+      debitCatalogueId: debitCatalogueId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(debitCatalogueId),
     );
   }
 
@@ -1105,6 +1138,7 @@ class Account extends DataClass implements Insertable<Account> {
       accountLast4: serializer.fromJson<String?>(json['accountLast4']),
       debitLast4: serializer.fromJson<String?>(json['debitLast4']),
       debitNetwork: serializer.fromJson<String?>(json['debitNetwork']),
+      debitCatalogueId: serializer.fromJson<String?>(json['debitCatalogueId']),
     );
   }
   @override
@@ -1120,6 +1154,7 @@ class Account extends DataClass implements Insertable<Account> {
       'accountLast4': serializer.toJson<String?>(accountLast4),
       'debitLast4': serializer.toJson<String?>(debitLast4),
       'debitNetwork': serializer.toJson<String?>(debitNetwork),
+      'debitCatalogueId': serializer.toJson<String?>(debitCatalogueId),
     };
   }
 
@@ -1133,6 +1168,7 @@ class Account extends DataClass implements Insertable<Account> {
     Value<String?> accountLast4 = const Value.absent(),
     Value<String?> debitLast4 = const Value.absent(),
     Value<String?> debitNetwork = const Value.absent(),
+    Value<String?> debitCatalogueId = const Value.absent(),
   }) => Account(
     id: id ?? this.id,
     bank: bank ?? this.bank,
@@ -1143,6 +1179,9 @@ class Account extends DataClass implements Insertable<Account> {
     accountLast4: accountLast4.present ? accountLast4.value : this.accountLast4,
     debitLast4: debitLast4.present ? debitLast4.value : this.debitLast4,
     debitNetwork: debitNetwork.present ? debitNetwork.value : this.debitNetwork,
+    debitCatalogueId: debitCatalogueId.present
+        ? debitCatalogueId.value
+        : this.debitCatalogueId,
   );
   Account copyWithCompanion(AccountsCompanion data) {
     return Account(
@@ -1165,6 +1204,9 @@ class Account extends DataClass implements Insertable<Account> {
       debitNetwork: data.debitNetwork.present
           ? data.debitNetwork.value
           : this.debitNetwork,
+      debitCatalogueId: data.debitCatalogueId.present
+          ? data.debitCatalogueId.value
+          : this.debitCatalogueId,
     );
   }
 
@@ -1179,7 +1221,8 @@ class Account extends DataClass implements Insertable<Account> {
           ..write('isDefault: $isDefault, ')
           ..write('accountLast4: $accountLast4, ')
           ..write('debitLast4: $debitLast4, ')
-          ..write('debitNetwork: $debitNetwork')
+          ..write('debitNetwork: $debitNetwork, ')
+          ..write('debitCatalogueId: $debitCatalogueId')
           ..write(')'))
         .toString();
   }
@@ -1195,6 +1238,7 @@ class Account extends DataClass implements Insertable<Account> {
     accountLast4,
     debitLast4,
     debitNetwork,
+    debitCatalogueId,
   );
   @override
   bool operator ==(Object other) =>
@@ -1208,7 +1252,8 @@ class Account extends DataClass implements Insertable<Account> {
           other.isDefault == this.isDefault &&
           other.accountLast4 == this.accountLast4 &&
           other.debitLast4 == this.debitLast4 &&
-          other.debitNetwork == this.debitNetwork);
+          other.debitNetwork == this.debitNetwork &&
+          other.debitCatalogueId == this.debitCatalogueId);
 }
 
 class AccountsCompanion extends UpdateCompanion<Account> {
@@ -1221,6 +1266,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
   final Value<String?> accountLast4;
   final Value<String?> debitLast4;
   final Value<String?> debitNetwork;
+  final Value<String?> debitCatalogueId;
   final Value<int> rowid;
   const AccountsCompanion({
     this.id = const Value.absent(),
@@ -1232,6 +1278,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     this.accountLast4 = const Value.absent(),
     this.debitLast4 = const Value.absent(),
     this.debitNetwork = const Value.absent(),
+    this.debitCatalogueId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AccountsCompanion.insert({
@@ -1244,6 +1291,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     this.accountLast4 = const Value.absent(),
     this.debitLast4 = const Value.absent(),
     this.debitNetwork = const Value.absent(),
+    this.debitCatalogueId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        bank = Value(bank),
@@ -1258,6 +1306,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     Expression<String>? accountLast4,
     Expression<String>? debitLast4,
     Expression<String>? debitNetwork,
+    Expression<String>? debitCatalogueId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1270,6 +1319,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
       if (accountLast4 != null) 'account_last4': accountLast4,
       if (debitLast4 != null) 'debit_last4': debitLast4,
       if (debitNetwork != null) 'debit_network': debitNetwork,
+      if (debitCatalogueId != null) 'debit_catalogue_id': debitCatalogueId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1284,6 +1334,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     Value<String?>? accountLast4,
     Value<String?>? debitLast4,
     Value<String?>? debitNetwork,
+    Value<String?>? debitCatalogueId,
     Value<int>? rowid,
   }) {
     return AccountsCompanion(
@@ -1296,6 +1347,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
       accountLast4: accountLast4 ?? this.accountLast4,
       debitLast4: debitLast4 ?? this.debitLast4,
       debitNetwork: debitNetwork ?? this.debitNetwork,
+      debitCatalogueId: debitCatalogueId ?? this.debitCatalogueId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1330,6 +1382,9 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     if (debitNetwork.present) {
       map['debit_network'] = Variable<String>(debitNetwork.value);
     }
+    if (debitCatalogueId.present) {
+      map['debit_catalogue_id'] = Variable<String>(debitCatalogueId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1348,6 +1403,7 @@ class AccountsCompanion extends UpdateCompanion<Account> {
           ..write('accountLast4: $accountLast4, ')
           ..write('debitLast4: $debitLast4, ')
           ..write('debitNetwork: $debitNetwork, ')
+          ..write('debitCatalogueId: $debitCatalogueId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6527,6 +6583,7 @@ typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
   Value<String?> accountLast4,
   Value<String?> debitLast4,
   Value<String?> debitNetwork,
+  Value<String?> debitCatalogueId,
   Value<int> rowid,
 });
 typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
@@ -6539,6 +6596,7 @@ typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
   Value<String?> accountLast4,
   Value<String?> debitLast4,
   Value<String?> debitNetwork,
+  Value<String?> debitCatalogueId,
   Value<int> rowid,
 });
 
@@ -6593,6 +6651,11 @@ class $$AccountsTableFilterComposer
 
   ColumnFilters<String> get debitNetwork => $composableBuilder(
     column: $table.debitNetwork,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get debitCatalogueId => $composableBuilder(
+    column: $table.debitCatalogueId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6650,6 +6713,11 @@ class $$AccountsTableOrderingComposer
     column: $table.debitNetwork,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get debitCatalogueId => $composableBuilder(
+    column: $table.debitCatalogueId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AccountsTableAnnotationComposer
@@ -6697,6 +6765,11 @@ class $$AccountsTableAnnotationComposer
     column: $table.debitNetwork,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get debitCatalogueId => $composableBuilder(
+    column: $table.debitCatalogueId,
+    builder: (column) => column,
+  );
 }
 
 class $$AccountsTableTableManager
@@ -6736,6 +6809,7 @@ class $$AccountsTableTableManager
                 Value<String?> accountLast4 = const Value.absent(),
                 Value<String?> debitLast4 = const Value.absent(),
                 Value<String?> debitNetwork = const Value.absent(),
+                Value<String?> debitCatalogueId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AccountsCompanion(
                 id: id,
@@ -6747,6 +6821,7 @@ class $$AccountsTableTableManager
                 accountLast4: accountLast4,
                 debitLast4: debitLast4,
                 debitNetwork: debitNetwork,
+                debitCatalogueId: debitCatalogueId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6760,6 +6835,7 @@ class $$AccountsTableTableManager
                 Value<String?> accountLast4 = const Value.absent(),
                 Value<String?> debitLast4 = const Value.absent(),
                 Value<String?> debitNetwork = const Value.absent(),
+                Value<String?> debitCatalogueId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AccountsCompanion.insert(
                 id: id,
@@ -6771,6 +6847,7 @@ class $$AccountsTableTableManager
                 accountLast4: accountLast4,
                 debitLast4: debitLast4,
                 debitNetwork: debitNetwork,
+                debitCatalogueId: debitCatalogueId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

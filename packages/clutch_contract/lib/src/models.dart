@@ -89,6 +89,7 @@ class BankAccount {
     this.accountLast4,
     this.debitLast4,
     this.debitNetwork,
+    this.debitCatalogueId,
   });
 
   final String id;
@@ -104,6 +105,10 @@ class BankAccount {
   final String? accountLast4;
   final String? debitLast4;
   final CardNetwork? debitNetwork;
+
+  /// The debit card's catalogue entry (`kind: debit`), from
+  /// [ClutchRepository.debitCardsFor]. Null: scored as a plain debit card.
+  final String? debitCatalogueId;
 }
 
 /// A card as listed in the catalogue, for the Add card search.
