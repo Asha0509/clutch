@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../providers.dart';
 import '../theme/clutch_theme.dart';
 
-/// Wraps the app root so nothing is shown until [ClutchRepository.unlock]
-/// succeeds whenever [ClutchRepository.appLockEnabled] is true — on cold start
-/// and whenever the app returns from the background after [relockAfter].
+/// Wraps the app root so nothing is shown until [ClutchRepository.unlock] or
+/// [ClutchRepository.unlockWithPin] succeeds whenever
+/// [ClutchRepository.appLockEnabled] or [ClutchRepository.hasPin] is true —
+/// on cold start and whenever the app returns from the background after
+/// [relockAfter].
 class AppLockGate extends ConsumerStatefulWidget {
   const AppLockGate({
     super.key,
@@ -23,9 +25,12 @@ class AppLockGate extends ConsumerStatefulWidget {
 
 class _AppLockGateState extends ConsumerState<AppLockGate>
     with WidgetsBindingObserver {
+  final TextEditingController _pinController = TextEditingController();
   bool _checking = true;
   bool _locked = false;
+  bool _hasPin = false;
   bool _unlocking = false;
+  String? _pinError;
   DateTime? _pausedAt;
 
   @override
@@ -38,6 +43,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _pinController.dispose();
     super.dispose();
   }
 
@@ -59,24 +65,33 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   Future<void> _checkAndPrompt() async {
     final repo = ref.read(clutchRepositoryProvider);
     final enabled = await repo.appLockEnabled();
+    final hasPin = await repo.hasPin();
     if (!mounted) return;
-    if (!enabled) {
+    if (!enabled && !hasPin) {
       setState(() {
         _checking = false;
         _locked = false;
+        _hasPin = false;
       });
       return;
     }
     setState(() {
       _checking = false;
       _locked = true;
+      _hasPin = hasPin;
+      _pinError = null;
     });
-    await _attemptUnlock();
+    if (enabled) {
+      await _attemptUnlock();
+    }
   }
 
   Future<void> _attemptUnlock() async {
     if (_unlocking) return;
-    setState(() => _unlocking = true);
+    setState(() {
+      _unlocking = true;
+      _pinError = null;
+    });
     try {
       final ok = await ref.read(clutchRepositoryProvider).unlock();
       if (!mounted) return;
@@ -89,6 +104,37 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
       setState(() {
         _unlocking = false;
         _locked = true;
+      });
+    }
+  }
+
+  Future<void> _attemptPinUnlock() async {
+    final pin = _pinController.text.trim();
+    if (pin.isEmpty || _unlocking) return;
+    setState(() {
+      _unlocking = true;
+      _pinError = null;
+    });
+    try {
+      final ok = await ref.read(clutchRepositoryProvider).unlockWithPin(pin);
+      if (!mounted) return;
+      if (ok) {
+        _pinController.clear();
+        setState(() {
+          _unlocking = false;
+          _locked = false;
+        });
+      } else {
+        setState(() {
+          _unlocking = false;
+          _pinError = 'Incorrect PIN. Try again.';
+        });
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _unlocking = false;
+        _pinError = 'Could not verify PIN. Try again.';
       });
     }
   }
@@ -116,26 +162,60 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                 Text('Clutch is locked', style: type.title),
                 const SizedBox(height: Space.tight),
                 Text(
-                  'Unlock with your fingerprint, face, or screen lock to view your cards and spend.',
+                  _hasPin
+                      ? 'Enter your Clutch PIN or use your phone screen lock.'
+                      : 'Unlock with your fingerprint, face, or screen lock to view your cards and spend.',
                   style: type.body.copyWith(color: colors.inkSecondary),
                 ),
-                const SizedBox(height: Space.lg),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: _unlocking ? null : _attemptUnlock,
-                    child: _unlocking
-                        ? SizedBox(
-                            width: Space.screen,
-                            height: Space.screen,
-                            child: CircularProgressIndicator(
-                              strokeWidth: Space.xxs,
-                              color: colors.onPrimary,
-                            ),
-                          )
-                        : const Text('Unlock Clutch'),
+                if (_hasPin) ...[
+                  const SizedBox(height: Space.md),
+                  TextField(
+                    controller: _pinController,
+                    obscureText: true,
+                    keyboardType: TextInputType.number,
+                    maxLength: 6,
+                    decoration: InputDecoration(
+                      labelText: 'Clutch PIN',
+                      counterText: '',
+                      errorText: _pinError,
+                    ),
+                    onSubmitted: (_) => _attemptPinUnlock(),
                   ),
-                ),
+                  const SizedBox(height: Space.tight),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: _unlocking ? null : _attemptPinUnlock,
+                      child: const Text('Unlock with PIN'),
+                    ),
+                  ),
+                  const SizedBox(height: Space.tight),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: _unlocking ? null : _attemptUnlock,
+                      child: const Text('Use biometric / screen lock'),
+                    ),
+                  ),
+                ] else ...[
+                  const SizedBox(height: Space.lg),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: _unlocking ? null : _attemptUnlock,
+                      child: _unlocking
+                          ? SizedBox(
+                              width: Space.screen,
+                              height: Space.screen,
+                              child: CircularProgressIndicator(
+                                strokeWidth: Space.xxs,
+                                color: colors.onPrimary,
+                              ),
+                            )
+                          : const Text('Unlock Clutch'),
+                    ),
+                  ),
+                ],
                 const Spacer(),
               ],
             ),

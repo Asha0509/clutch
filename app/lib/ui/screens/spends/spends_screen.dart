@@ -1,0 +1,545 @@
+import 'package:clutch_contract/clutch_contract.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../components/clutch_nav_bar.dart';
+import '../../components/components.dart';
+import '../../format.dart';
+import '../../providers.dart';
+import '../../theme/clutch_theme.dart';
+
+enum _SpendsPeriod { month, quarter, year, custom }
+
+/// SPEC §5 Spends dashboard powered by [ClutchRepository.watchSpends],
+/// [ClutchRepository.watchSubscriptions], and [ClutchRepository.watchAutopays].
+class SpendsScreen extends ConsumerStatefulWidget {
+  const SpendsScreen({super.key, this.onNavigate});
+
+  final ValueChanged<String>? onNavigate;
+
+  @override
+  ConsumerState<SpendsScreen> createState() => _SpendsScreenState();
+}
+
+class _SpendsScreenState extends ConsumerState<SpendsScreen> {
+  _SpendsPeriod _period = _SpendsPeriod.month;
+  DateTimeRange? _customRange;
+
+  void _push(String location) {
+    if (widget.onNavigate != null) {
+      widget.onNavigate!(location);
+      return;
+    }
+    context.push(location);
+  }
+
+  ({DateTime from, DateTime to, DateTime prevFrom, DateTime prevTo}) _ranges(
+    DateTime now,
+  ) {
+    final end = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    return switch (_period) {
+      _SpendsPeriod.month => (
+        from: DateTime(now.year, now.month, 1),
+        to: end,
+        prevFrom: DateTime(now.year, now.month - 1, 1),
+        prevTo: DateTime(now.year, now.month, 0, 23, 59, 59),
+      ),
+      _SpendsPeriod.quarter => (
+        from: DateTime(now.year, now.month - 2, 1),
+        to: end,
+        prevFrom: DateTime(now.year, now.month - 5, 1),
+        prevTo: DateTime(now.year, now.month - 2, 0, 23, 59, 59),
+      ),
+      _SpendsPeriod.year => (
+        from: DateTime(now.year, 1, 1),
+        to: end,
+        prevFrom: DateTime(now.year - 1, 1, 1),
+        prevTo: DateTime(now.year - 1, 12, 31, 23, 59, 59),
+      ),
+      _SpendsPeriod.custom => () {
+        final range =
+            _customRange ??
+            DateTimeRange(
+              start: end.subtract(const Duration(days: 30)),
+              end: end,
+            );
+        final span = range.end.difference(range.start);
+        return (
+          from: range.start,
+          to: range.end,
+          prevFrom: range.start.subtract(span),
+          prevTo: range.start,
+        );
+      }(),
+    };
+  }
+
+  Future<void> _pickCustomRange(DateTime now) async {
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(now.year - 3),
+      lastDate: now,
+      initialDateRange:
+          _customRange ??
+          DateTimeRange(
+            start: now.subtract(const Duration(days: 30)),
+            end: now,
+          ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _customRange = picked;
+      _period = _SpendsPeriod.custom;
+    });
+  }
+
+  String _categoryLabel(SpendCategory category) {
+    final raw = category.name;
+    return raw[0].toUpperCase() + raw.substring(1);
+  }
+
+  String _cadenceLabel(Cadence c) => switch (c) {
+    Cadence.weekly => 'Weekly',
+    Cadence.monthly => 'Monthly',
+    Cadence.quarterly => 'Quarterly',
+    Cadence.yearly => 'Yearly',
+  };
+
+  String _monthLabel(DateTime m) {
+    const names = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${names[m.month - 1]} ${m.year}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final type = context.type;
+    final now = ref.watch(clockProvider)();
+    final ranges = _ranges(now);
+    final spendsAsync = ref.watch(
+      spendsProvider((from: ranges.from, to: ranges.to)),
+    );
+    final prevSpends = ref
+        .watch(spendsProvider((from: ranges.prevFrom, to: ranges.prevTo)))
+        .value;
+    final subscriptions =
+        ref.watch(subscriptionsProvider).value ?? const <Subscription>[];
+    final autopays = ref.watch(autopaysProvider).value ?? const <Autopay>[];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Spends'),
+        actions: [
+          TextButton(
+            onPressed: () => _push('/transactions'),
+            child: const Text('Transactions'),
+          ),
+        ],
+      ),
+      body: spendsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => Center(
+          child: OutlinedButton(
+            onPressed: () => ref.invalidate(
+              spendsProvider((from: ranges.from, to: ranges.to)),
+            ),
+            child: const Text('Try again'),
+          ),
+        ),
+        data: (summary) {
+          final categories = summary.byCategory.entries.toList()
+            ..sort((a, b) => b.value.compareTo(a.value));
+          final methods = summary.byMethod.entries.toList()
+            ..sort((a, b) => b.value.compareTo(a.value));
+
+          return ListView(
+            padding: const EdgeInsets.only(top: Space.tight, bottom: Space.xl),
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+                child: Wrap(
+                  spacing: Space.tight,
+                  runSpacing: Space.tight,
+                  children: [
+                    for (final p in const [
+                      (_SpendsPeriod.month, 'Month'),
+                      (_SpendsPeriod.quarter, 'Quarter'),
+                      (_SpendsPeriod.year, 'Year'),
+                    ])
+                      ChoiceChip(
+                        label: Text(p.$2),
+                        selected: _period == p.$1,
+                        onSelected: (_) => setState(() => _period = p.$1),
+                      ),
+                    ChoiceChip(
+                      label: Text(
+                        _period == _SpendsPeriod.custom && _customRange != null
+                            ? '${shortDate(_customRange!.start)} – ${shortDate(_customRange!.end)}'
+                            : 'Custom',
+                      ),
+                      selected: _period == _SpendsPeriod.custom,
+                      onSelected: (_) => _pickCustomRange(now),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Space.md),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(Radii.surface),
+                    border: Border.all(
+                      color: colors.hairline,
+                      width: Space.hairline,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(Space.screen),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Total spend', style: type.caption),
+                        const SizedBox(height: Space.xxs),
+                        Money(
+                          summary.totalPaise,
+                          role: MoneyRole.hero,
+                          tone: MoneyTone.neutral,
+                          textAlign: TextAlign.start,
+                        ),
+                        if (prevSpends != null) ...[
+                          const SizedBox(height: Space.xs),
+                          Text(
+                            'Previous period: ${formatRupees(prevSpends.totalPaise)}',
+                            style: type.caption,
+                          ),
+                        ],
+                        const SizedBox(height: Space.md),
+                        const Divider(),
+                        const SizedBox(height: Space.tight),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _SpendsMetric(
+                                label: 'Refunds',
+                                amountPaise: summary.refundsPaise,
+                                tone: MoneyTone.positive,
+                              ),
+                            ),
+                            Expanded(
+                              child: _SpendsMetric(
+                                label: 'Cash withdrawals',
+                                amountPaise: summary.cashWithdrawalsPaise,
+                                tone: MoneyTone.neutral,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (categories.isNotEmpty) ...[
+                const SizedBox(height: Space.section),
+                _SectionHeader(title: 'By category'),
+                const Divider(),
+                for (final entry in categories) ...[
+                  _AmountListRow(
+                    title: _categoryLabel(entry.key),
+                    amountPaise: entry.value,
+                  ),
+                  const Divider(),
+                ],
+              ],
+              if (methods.isNotEmpty) ...[
+                const SizedBox(height: Space.section),
+                _SectionHeader(title: 'By card (credit & debit)'),
+                const Divider(),
+                for (final entry in methods) ...[
+                  _AmountListRow(title: entry.key, amountPaise: entry.value),
+                  const Divider(),
+                ],
+              ],
+              if (summary.byMonth.isNotEmpty) ...[
+                const SizedBox(height: Space.section),
+                _SectionHeader(title: 'Month by month'),
+                const Divider(),
+                for (final m in summary.byMonth) ...[
+                  _AmountListRow(
+                    title: _monthLabel(m.month),
+                    amountPaise: m.totalPaise,
+                  ),
+                  const Divider(),
+                ],
+              ],
+              if (summary.highest.isNotEmpty) ...[
+                const SizedBox(height: Space.section),
+                _SectionHeader(title: 'Highest expenses'),
+                const Divider(),
+                for (final tx in summary.highest.take(3)) ...[
+                  _AmountListRow(
+                    title: tx.merchant,
+                    subtitle:
+                        '${_categoryLabel(tx.category)} · ${shortDate(tx.at)}',
+                    amountPaise: tx.amountPaise,
+                  ),
+                  const Divider(),
+                ],
+              ],
+              if (summary.lowest.isNotEmpty) ...[
+                const SizedBox(height: Space.section),
+                _SectionHeader(title: 'Lowest expenses'),
+                const Divider(),
+                for (final tx in summary.lowest.take(3)) ...[
+                  _AmountListRow(
+                    title: tx.merchant,
+                    subtitle:
+                        '${_categoryLabel(tx.category)} · ${shortDate(tx.at)}',
+                    amountPaise: tx.amountPaise,
+                  ),
+                  const Divider(),
+                ],
+              ],
+              if (summary.topMerchants.isNotEmpty) ...[
+                const SizedBox(height: Space.section),
+                _SectionHeader(title: 'Top merchants'),
+                const Divider(),
+                for (final m in summary.topMerchants.take(5)) ...[
+                  _AmountListRow(
+                    title: m.merchant,
+                    subtitle:
+                        '${m.count} ${m.count == 1 ? 'payment' : 'payments'}',
+                    amountPaise: m.totalPaise,
+                  ),
+                  const Divider(),
+                ],
+              ],
+              const SizedBox(height: Space.section),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+                child: Row(
+                  children: [
+                    Expanded(child: Text('Subscriptions', style: type.section)),
+                    if (summary.subscriptionsYearlyPaise > 0)
+                      Text(
+                        '${formatRupees(summary.subscriptionsYearlyPaise)}/yr',
+                        style: type.caption,
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Space.tight),
+              if (subscriptions.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+                  child: Text(
+                    'No recurring subscriptions detected yet.',
+                    style: type.caption,
+                  ),
+                )
+              else ...[
+                const Divider(),
+                for (final sub in subscriptions) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Space.screen,
+                      vertical: Space.item,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(sub.merchant, style: type.bodyStrong),
+                            ),
+                            Money(sub.amountPaise, role: MoneyRole.bodyStrong),
+                          ],
+                        ),
+                        const SizedBox(height: Space.xxs),
+                        Text(
+                          '${_cadenceLabel(sub.cadence)} · Next ${shortDate(sub.nextChargeOn)} · ${formatRupees(sub.yearlyCostPaise)}/yr',
+                          style: type.caption,
+                        ),
+                        if (sub.cancelTip != null) ...[
+                          const SizedBox(height: Space.xxs),
+                          Text(
+                            sub.cancelTip!,
+                            style: type.caption.copyWith(color: colors.ink),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const Divider(),
+                ],
+              ],
+              const SizedBox(height: Space.section),
+              _SectionHeader(title: 'Autopays & mandates'),
+              if (autopays.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+                  child: Text(
+                    'No active bank e-mandates detected yet.',
+                    style: type.caption,
+                  ),
+                )
+              else ...[
+                const Divider(),
+                for (final ap in autopays) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Space.screen,
+                      vertical: Space.item,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(ap.payee, style: type.bodyStrong),
+                              const SizedBox(height: Space.xxs),
+                              Text(
+                                [
+                                  ap.status.name[0].toUpperCase() +
+                                      ap.status.name.substring(1),
+                                  if (ap.cadence != null)
+                                    _cadenceLabel(ap.cadence!),
+                                  if (ap.nextDebitOn != null)
+                                    'Next ${shortDate(ap.nextDebitOn!)}',
+                                ].join(' · '),
+                                style: type.caption,
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (ap.maxAmountPaise != null)
+                          Text(
+                            'Up to ${formatRupees(ap.maxAmountPaise!)}',
+                            style: type.caption.copyWith(color: colors.ink),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const Divider(),
+                ],
+              ],
+            ],
+          );
+        },
+      ),
+      bottomNavigationBar: ClutchNavBar(
+        currentIndex: 1,
+        onSelect: widget.onNavigate == null
+            ? null
+            : (index) => widget.onNavigate!(ClutchNavBar.routes[index]),
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Space.screen,
+        0,
+        Space.screen,
+        Space.tight,
+      ),
+      child: Text(title, style: context.type.section),
+    );
+  }
+}
+
+class _SpendsMetric extends StatelessWidget {
+  const _SpendsMetric({
+    required this.label,
+    required this.amountPaise,
+    required this.tone,
+  });
+
+  final String label;
+  final int amountPaise;
+  final MoneyTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: context.type.caption),
+        const SizedBox(height: Space.xxs),
+        Money(
+          amountPaise,
+          role: MoneyRole.bodyStrong,
+          tone: tone,
+          textAlign: TextAlign.start,
+        ),
+      ],
+    );
+  }
+}
+
+class _AmountListRow extends StatelessWidget {
+  const _AmountListRow({
+    required this.title,
+    required this.amountPaise,
+    this.subtitle,
+  });
+
+  final String title;
+  final String? subtitle;
+  final int amountPaise;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.type;
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.screen,
+        vertical: Space.item,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: type.bodyStrong),
+                if (subtitle != null) ...[
+                  const SizedBox(height: Space.xxs),
+                  Text(subtitle!, style: type.caption),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: Space.md),
+          Money(amountPaise, role: MoneyRole.bodyStrong),
+        ],
+      ),
+    );
+  }
+}

@@ -1,15 +1,18 @@
 import 'package:clutch_contract/clutch_contract.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../components/clutch_nav_bar.dart';
 import '../../components/components.dart';
+import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
 
-/// Insights screen: savings, missed savings, at-risk value, and spend
-/// breakdown by category and card.
+/// SPEC §5 Insights screen powered by [ClutchRepository.watchInsightsFeed]:
+/// policy changes, bank tie-ups & offers ranked by your 90-day spend,
+/// clearly labelled [CardAdvice], and card check-up (₹ at risk).
 class InsightsScreen extends ConsumerStatefulWidget {
   const InsightsScreen({super.key, this.onNavigate});
 
@@ -28,16 +31,20 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     Period.year => 'Year',
   };
 
-  String _categoryLabel(SpendCategory c) {
-    final raw = c.name;
-    return raw[0].toUpperCase() + raw.substring(1);
-  }
-
   @override
   Widget build(BuildContext context) {
     final summaryAsync = ref.watch(insightsProvider(_period));
+    final feed = ref.watch(insightsFeedProvider).value ?? const InsightsFeed();
     final colors = context.colors;
     final type = context.type;
+
+    void push(String location, {Object? extra}) {
+      if (widget.onNavigate != null) {
+        widget.onNavigate!(location);
+        return;
+      }
+      context.push(location, extra: extra);
+    }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Insights')),
@@ -114,6 +121,10 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               data: (summary) {
                 final ratePct = (summary.effectiveRewardRate * 100)
                     .toStringAsFixed(1);
+                final atRisk = feed.atRiskPaise > 0
+                    ? feed.atRiskPaise
+                    : summary.atRiskPaise;
+
                 return ListView(
                   padding: const EdgeInsets.only(bottom: Space.xl),
                   children: [
@@ -155,16 +166,6 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                 children: [
                                   Expanded(
                                     child: _StatCell(
-                                      label: 'Spend',
-                                      child: Money(
-                                        summary.spendPaise,
-                                        role: MoneyRole.bodyStrong,
-                                        textAlign: TextAlign.start,
-                                      ),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: _StatCell(
                                       label: 'Rewards ($ratePct%)',
                                       child: Money(
                                         summary.rewardsPaise,
@@ -174,31 +175,13 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                       ),
                                     ),
                                   ),
-                                ],
-                              ),
-                              const SizedBox(height: Space.item),
-                              Row(
-                                children: [
                                   Expanded(
                                     child: _StatCell(
-                                      label: 'Missed',
+                                      label: 'Card check-up (at risk)',
                                       child: Money(
-                                        summary.missedPaise,
+                                        atRisk,
                                         role: MoneyRole.bodyStrong,
-                                        tone: summary.missedPaise > 0
-                                            ? MoneyTone.negative
-                                            : MoneyTone.neutral,
-                                        textAlign: TextAlign.start,
-                                      ),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: _StatCell(
-                                      label: 'At risk',
-                                      child: Money(
-                                        summary.atRiskPaise,
-                                        role: MoneyRole.bodyStrong,
-                                        tone: summary.atRiskPaise > 0
+                                        tone: atRisk > 0
                                             ? MoneyTone.negative
                                             : MoneyTone.neutral,
                                         textAlign: TextAlign.start,
@@ -212,59 +195,142 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                         ),
                       ),
                     ),
-                    if (summary.byCategory.isNotEmpty) ...[
+                    if (feed.changes.isNotEmpty) ...[
                       const SizedBox(height: Space.section),
                       Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: Space.screen,
                         ),
-                        child: Text('By category', style: type.section),
+                        child: Text('Policy changes', style: type.section),
                       ),
                       const SizedBox(height: Space.tight),
                       const Divider(),
-                      for (final entry in summary.byCategory.entries) ...[
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
+                      for (final change in feed.changes) ...[
+                        ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
                             horizontal: Space.screen,
-                            vertical: Space.item,
                           ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  _categoryLabel(entry.key),
-                                  style: type.body,
-                                ),
-                              ),
-                              Money(entry.value, role: MoneyRole.bodyStrong),
-                            ],
+                          title: Text(change.headline, style: type.bodyStrong),
+                          subtitle: Text(
+                            '${change.cardLabel} · Effective ${shortDate(change.effectiveOn)} · ${formatRupees(change.impactPaisePerYear)}/yr',
+                            style: type.caption,
                           ),
+                          trailing: Icon(
+                            ClutchIcons.chevronRight,
+                            size: Space.screen,
+                            color: colors.inkSecondary,
+                          ),
+                          onTap: () => push(Routes.bankChange(change.id)),
                         ),
                         const Divider(),
                       ],
                     ],
-                    if (summary.byCard.isNotEmpty) ...[
+                    const SizedBox(height: Space.section),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Space.screen,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Bank tie-ups & discounts',
+                              style: type.section,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => push(Routes.offers),
+                            child: const Text('All offers'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (feed.offers.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Space.screen,
+                        ),
+                        child: Text(
+                          'Active merchant discounts for your cards will appear here.',
+                          style: type.caption,
+                        ),
+                      )
+                    else ...[
+                      const Divider(),
+                      for (final offer in feed.offers) ...[
+                        ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: Space.screen,
+                          ),
+                          title: Text(offer.merchant, style: type.bodyStrong),
+                          subtitle: Text(
+                            [
+                              offer.headline,
+                              if (offer.yourSpendPaise > 0)
+                                'You spent ${formatRupees(offer.yourSpendPaise)} here',
+                              'Until ${shortDate(offer.validTo)}',
+                            ].join(' · '),
+                            style: type.caption,
+                          ),
+                          trailing: Icon(
+                            ClutchIcons.chevronRight,
+                            size: Space.screen,
+                            color: colors.inkSecondary,
+                          ),
+                          onTap: () =>
+                              push(Routes.offer(offer.id), extra: offer),
+                        ),
+                        const Divider(),
+                      ],
+                    ],
+                    if (feed.advice.isNotEmpty) ...[
                       const SizedBox(height: Space.section),
                       Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: Space.screen,
                         ),
-                        child: Text('By card', style: type.section),
+                        child: Text('Recommendations', style: type.section),
                       ),
                       const SizedBox(height: Space.tight),
                       const Divider(),
-                      for (final entry in summary.byCard.entries) ...[
+                      for (final item in feed.advice) ...[
                         Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: Space.screen,
                             vertical: Space.item,
                           ),
-                          child: Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(
-                                child: Text(entry.key, style: type.bodyStrong),
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: Space.tight,
+                                      vertical: Space.xxs,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: colors.surfaceMuted,
+                                      borderRadius: BorderRadius.circular(
+                                        Radii.xs,
+                                      ),
+                                    ),
+                                    child: Text('Advice', style: type.micro),
+                                  ),
+                                  const Spacer(),
+                                  if (item.savesPaisePerYear != null)
+                                    Text(
+                                      '+${formatRupees(item.savesPaisePerYear!)}/yr',
+                                      style: type.bodyStrong.copyWith(
+                                        color: colors.positive,
+                                      ),
+                                    ),
+                                ],
                               ),
-                              Money(entry.value, role: MoneyRole.bodyStrong),
+                              const SizedBox(height: Space.xs),
+                              Text(item.title, style: type.bodyStrong),
+                              const SizedBox(height: Space.xxs),
+                              Text(item.detail, style: type.caption),
                             ],
                           ),
                         ),
@@ -279,18 +345,10 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         ],
       ),
       bottomNavigationBar: ClutchNavBar(
-        currentIndex: 3,
+        currentIndex: 4,
         onSelect: widget.onNavigate == null
             ? null
-            : (index) {
-                const routes = [
-                  Routes.home,
-                  Routes.offers,
-                  Routes.wallet,
-                  Routes.insights,
-                ];
-                widget.onNavigate!(routes[index]);
-              },
+            : (index) => widget.onNavigate!(ClutchNavBar.routes[index]),
       ),
     );
   }

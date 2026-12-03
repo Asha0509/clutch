@@ -67,7 +67,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final type = context.type;
-    final showSamples = kIsWeb || widget.useStubCamera;
+    final repo = ref.watch(clutchRepositoryProvider);
+    final showSamples = repo.isDemo || kIsWeb || widget.useStubCamera;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Scan UPI QR')),

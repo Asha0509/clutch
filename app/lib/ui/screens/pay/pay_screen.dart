@@ -787,19 +787,20 @@ class _MerchantPickerSheetState extends State<_MerchantPickerSheet> {
               ),
               const Divider(),
             ],
-            ListTile(
-              leading: const Icon(ClutchIcons.person),
-              title: const Text('Ravi Kumar'),
-              subtitle: const Text('Personal UPI · ravi.k@okaxis'),
-              onTap: () => Navigator.of(context).pop(
-                const Merchant(
-                  name: 'Ravi Kumar',
-                  category: SpendCategory.other,
-                  upiId: 'ravi.k@okaxis',
-                  isPerson: true,
+            if (widget.repository.isDemo)
+              ListTile(
+                leading: const Icon(ClutchIcons.person),
+                title: const Text('Ravi Kumar'),
+                subtitle: const Text('Personal UPI · ravi.k@okaxis'),
+                onTap: () => Navigator.of(context).pop(
+                  const Merchant(
+                    name: 'Ravi Kumar',
+                    category: SpendCategory.other,
+                    upiId: 'ravi.k@okaxis',
+                    isPerson: true,
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),

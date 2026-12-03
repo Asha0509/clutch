@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../components/clutch_nav_bar.dart';
+import '../../components/components.dart';
+import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
 import 'add_account_sheet.dart';
@@ -45,7 +47,7 @@ class WalletScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Wallet'),
+        title: const Text('Cards'),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: Space.tight),
@@ -119,7 +121,12 @@ class WalletScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: Space.screen),
             child: Row(
               children: [
-                Expanded(child: Text('Bank accounts', style: type.section)),
+                Expanded(
+                  child: Text(
+                    'Debit cards & bank accounts',
+                    style: type.section,
+                  ),
+                ),
                 TextButton(
                   onPressed: () => _openAddAccount(context, ref),
                   child: const Text('Add account'),
@@ -174,45 +181,46 @@ class WalletScreen extends ConsumerWidget {
         ],
       ),
       bottomNavigationBar: ClutchNavBar(
-        currentIndex: 2,
+        currentIndex: 3,
         onSelect: onNavigate == null
             ? null
-            : (index) {
-                const routes = [
-                  Routes.home,
-                  Routes.offers,
-                  Routes.wallet,
-                  Routes.insights,
-                ];
-                onNavigate!(routes[index]);
-              },
+            : (index) => onNavigate!(ClutchNavBar.routes[index]),
       ),
     );
   }
 
   String _accountCapabilities(BankAccount account) {
     final parts = <String>[
+      if (account.accountLast4 != null) 'A/c · ${account.accountLast4}',
+      if (account.hasDebitCard)
+        account.debitLast4 != null
+            ? 'Debit · ${account.debitLast4}'
+            : 'Debit card',
       if (account.upiEnabled) 'UPI',
-      if (account.hasDebitCard) 'Debit card',
       'Net banking',
     ];
     return parts.join(' · ');
   }
 }
 
-class _CardRow extends StatelessWidget {
+class _CardRow extends ConsumerWidget {
   const _CardRow({required this.card, required this.onTap});
 
   final UserCard card;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final type = context.type;
+    final detail = ref.watch(cardDetailProvider(card.id)).value;
+    final dueText = detail != null
+        ? 'Due ${shortDate(detail.nextDueDate)}'
+        : 'Due day ${card.dueDay}';
     final meta = <String>[
-      'Due day ${card.dueDay}',
+      dueText,
       if (card.network == CardNetwork.rupay && card.upiLinked) 'UPI linked',
+      if (card.isDefault) 'Default',
     ].join(' · ');
 
     return InkWell(
@@ -256,8 +264,8 @@ class _CardRow extends StatelessWidget {
                   ],
                 ),
               ),
-              if (card.isDefault) ...[
-                Text('Default', style: type.micro.copyWith(color: colors.ink)),
+              if (detail?.duePaise != null) ...[
+                Money(detail!.duePaise!, role: MoneyRole.bodyStrong),
                 const SizedBox(width: Space.tight),
               ],
               Icon(

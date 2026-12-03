@@ -18,6 +18,8 @@ import 'ui/screens/onboarding/onboarding_screen.dart';
 import 'ui/screens/pay/pay_screen.dart';
 import 'ui/screens/scan/scan_screen.dart';
 import 'ui/screens/settings/settings_screen.dart';
+import 'ui/screens/spends/spends_screen.dart';
+import 'ui/screens/spends/transactions_screen.dart';
 import 'ui/screens/stores/store_search_screen.dart';
 import 'ui/screens/wallet/wallet_screen.dart';
 import 'ui/theme/clutch_theme.dart';
@@ -78,6 +80,15 @@ class _ClutchPreviewAppState extends State<ClutchPreviewApp> {
       GoRoute(
         path: Routes.home,
         builder: (context, state) => const HomeScreen(),
+      ),
+      // TODO(issue #6): Replace literals with Routes.spends / Routes.transactions.
+      GoRoute(
+        path: '/spends',
+        builder: (context, state) => const SpendsScreen(),
+      ),
+      GoRoute(
+        path: '/transactions',
+        builder: (context, state) => const TransactionsScreen(),
       ),
       GoRoute(
         path: Routes.scan,

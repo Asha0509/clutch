@@ -192,18 +192,10 @@ class _OffersScreenState extends ConsumerState<OffersScreen> {
         ],
       ),
       bottomNavigationBar: ClutchNavBar(
-        currentIndex: 1,
+        currentIndex: 4,
         onSelect: widget.onNavigate == null
             ? null
-            : (index) {
-                const routes = [
-                  Routes.home,
-                  Routes.offers,
-                  Routes.wallet,
-                  Routes.insights,
-                ];
-                widget.onNavigate!(routes[index]);
-              },
+            : (index) => widget.onNavigate!(ClutchNavBar.routes[index]),
       ),
     );
   }

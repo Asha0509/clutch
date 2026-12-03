@@ -5,6 +5,8 @@ import 'package:clutch/ui/screens/offers/offer_detail_screen.dart';
 import 'package:clutch/ui/screens/offers/offers_screen.dart';
 import 'package:clutch/ui/screens/onboarding/onboarding_screen.dart';
 import 'package:clutch/ui/screens/settings/settings_screen.dart';
+import 'package:clutch/ui/screens/spends/spends_screen.dart';
+import 'package:clutch/ui/screens/spends/transactions_screen.dart';
 import 'package:clutch_contract/clutch_contract.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,11 +73,38 @@ void main() {
 
     expect(find.text('Saved over default card'), findsOneWidget);
     expect(find.text('₹1,240'), findsOneWidget);
-    expect(find.text('By category'), findsOneWidget);
+    expect(find.text('Policy changes'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Bank tie-ups & discounts'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Bank tie-ups & discounts'), findsOneWidget);
 
     await tester.tap(find.text('Quarter'));
     await tester.pumpAndSettle();
     expect(find.text('Saved over default card'), findsOneWidget);
+  });
+
+  testWidgets('SpendsScreen and TransactionsScreen render SPEC §5 views', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    String? navigated;
+    await tester.pumpWidget(
+      buildTestApp(child: SpendsScreen(onNavigate: (l) => navigated = l)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Total spend'), findsOneWidget);
+    expect(find.text('By category'), findsOneWidget);
+    await tester.tap(find.text('Transactions'));
+    expect(navigated, '/transactions');
+
+    await tester.pumpWidget(buildTestApp(child: const TransactionsScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text('Transactions'), findsOneWidget);
+    expect(find.text('All cards'), findsOneWidget);
   });
 
   testWidgets('AlertsScreen dismisses alert via repository', (tester) async {
@@ -123,13 +152,28 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.textContaining('2026.12.02-1'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('2026.12.02-1'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Share my pilot stats'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Share my pilot stats'));
     await tester.pumpAndSettle();
     expect(find.text('Copy stats to share'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('Delete all data'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Delete all data'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete everything'));
@@ -146,8 +190,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('1. Add your credit cards'), findsOneWidget);
-    expect(find.text('2. Add a bank account'), findsOneWidget);
+    expect(find.text('2. Add your credit cards'), findsOneWidget);
+    expect(find.text('3. Add a bank account'), findsOneWidget);
     await tester.tap(find.text('Continue to Home'));
     expect(finished, isTrue);
   });
