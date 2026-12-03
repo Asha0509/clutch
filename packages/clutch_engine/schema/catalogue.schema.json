@@ -123,6 +123,22 @@
         "source": { "$ref": "#/$defs/source" }
       }
     },
+    "benefit": {
+      "type": "object",
+      "required": ["id", "kind", "title", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "enum": ["lounge", "insurance", "movies", "dining", "golf", "other"] },
+        "title": { "type": "string", "description": "Short, e.g. '2 domestic lounge visits a quarter'." },
+        "detail": { "type": "string" },
+        "count": { "type": "integer", "minimum": 1, "description": "Uses per period. Absent = not counted (e.g. insurance)." },
+        "period": { "enum": ["statement_cycle", "calendar_month", "quarter", "year", "fee_year"] },
+        "value_inr": { "$ref": "#/$defs/inr", "description": "Rupee value the bank states (cover, discount cap)." },
+        "unlock_spend_inr": { "$ref": "#/$defs/inr", "description": "Spend in the previous period that unlocks it, as the bank defines." },
+        "source": { "$ref": "#/$defs/source" }
+      }
+    },
     "surcharge": {
       "type": "object",
       "required": ["mccs", "label"],
@@ -180,6 +196,7 @@
           }
         },
         "milestones": { "type": "array", "items": { "$ref": "#/$defs/milestone" } },
+        "benefits": { "type": "array", "items": { "$ref": "#/$defs/benefit" } },
         "point_value_inr": {
           "type": "object",
           "description": "₹ per point by redemption route, e.g. {\"statement_credit\": 0.25}. Absent for cashback cards.",

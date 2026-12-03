@@ -1,6 +1,6 @@
 {
- "version": "2026.12.02-1",
- "generated_at": "2026-12-02T09:23:10Z",
+ "version": "2026.12.03-3",
+ "generated_at": "2026-12-03T05:47:23Z",
  "mcc_categories": {
   "3000": "travel",
   "4011": "travel",
@@ -3531,6 +3531,154 @@
    ]
   },
   {
+   "id": "hsbc-visa-platinum",
+   "bank": "HSBC",
+   "name": "Visa Platinum",
+   "networks": [
+    "visa"
+   ],
+   "fee": {
+    "annual_inr": 0,
+    "joining_inr": 0,
+    "source": {
+     "url": "https://www.hsbc.bank.in/credit-cards/products/visa-platinum/",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "default": true
+     },
+     "label": "2 points per ₹150 spent",
+     "points": 2,
+     "per_inr": 150,
+     "source": {
+      "url": "https://www.hsbc.bank.in/content/dam/hsbc/in/documents/platinum-ser-guide.pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "4900",
+    "9311",
+    "6513",
+    "6051",
+    "4829",
+    "5944",
+    "5094",
+    "6300",
+    "5960",
+    "5541",
+    "5983",
+    "5172",
+    "5542",
+    "5552",
+    "6011",
+    "6012",
+    "6010",
+    "6540",
+    "9223",
+    "9399",
+    "8299",
+    "8220",
+    "8211",
+    "8241",
+    "8244",
+    "8249",
+    "9222",
+    "9402",
+    "9211"
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "label": "1% fee on rent",
+     "source": {
+      "url": "https://www.hsbc.bank.in/content/dam/hsbc/in/documents/platinum_mostimp_tnc.pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 400,
+    "max_txn_inr": 4000,
+    "max_per_cycle_inr": 250,
+    "source": {
+     "url": "https://www.hsbc.bank.in/content/dam/hsbc/in/documents/platinum-ser-guide.pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "benefits": [
+    {
+     "id": "lost-card-cover",
+     "kind": "insurance",
+     "title": "Lost card cover up to ₹3,00,000",
+     "detail": "Covers misuse from 24 hours before to 7 days after you report the card lost. Insurer: ICICI Lombard. Primary cardholder only.",
+     "value_inr": 300000,
+     "source": {
+      "url": "https://www.hsbc.bank.in/content/dam/hsbc/in/documents/platinum-ser-guide.pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "times-prime",
+     "kind": "other",
+     "title": "Free 12-month Times Prime membership",
+     "detail": "Visa Signature perk; Visa may change it.",
+     "source": {
+      "url": "https://www.hsbc.bank.in/credit-cards/products/visa-platinum/",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "mmt-seat-selection",
+     "kind": "other",
+     "title": "Free seat selection twice a year on MakeMyTrip domestic flights",
+     "detail": "Visa Signature perk; Visa may change it.",
+     "count": 2,
+     "period": "year",
+     "source": {
+      "url": "https://www.hsbc.bank.in/credit-cards/products/visa-platinum/",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "mmt-hotel-cashback",
+     "kind": "other",
+     "title": "15% MakeMyTrip wallet cashback on India hotels",
+     "detail": "Book with promo code VISASIGNATURE; credited to MakeMyTrip 'My Cash'. Visa Signature perk; Visa may change it.",
+     "source": {
+      "url": "https://www.hsbc.bank.in/credit-cards/products/visa-platinum/",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "forex_markup_pct": 3.5,
+   "source": {
+    "url": "https://www.hsbc.bank.in/credit-cards/products/visa-platinum/",
+    "verified_at": "2026-12-03"
+   },
+   "sources": [
+    {
+     "url": "https://www.hsbc.bank.in/content/dam/hsbc/in/documents/platinum-ser-guide.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.hsbc.bank.in/content/dam/hsbc/in/documents/platinum_mostimp_tnc.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.hsbc.bank.in/content/dam/hsbc/in/documents/credit-card-key-fact-statement.pdf",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
    "id": "icici-amazonpay",
    "bank": "ICICI Bank",
    "name": "Amazon Pay",
@@ -3766,7 +3914,8 @@
      "verified_at": "2026-11-30"
     }
    ],
-   "reward_rounding": "rupee_down"
+   "reward_rounding": "rupee_down",
+   "benefits": []
   },
   {
    "id": "icici-coral",
@@ -4153,6 +4302,210 @@
     {
      "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/rupay-credit-card",
      "verified_at": "2026-12-01"
+    }
+   ]
+  },
+  {
+   "id": "idbi-winnings-rupay-select",
+   "bank": "IDBI Bank",
+   "name": "Winnings RuPay Select",
+   "networks": [
+    "rupay"
+   ],
+   "fee": {
+    "annual_inr": 899,
+    "joining_inr": 0,
+    "waiver_spend_inr": 90000,
+    "source": {
+     "url": "https://www.idbi.bank.in/winnings-credit-card.aspx",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "4814",
+       "4816",
+       "4899",
+       "4900"
+      ]
+     },
+     "label": "10% cashback on utility bills, up to ₹100 a month",
+     "rate_pct": 10,
+     "cap_id": "utility",
+     "source": {
+      "url": "https://www.idbi.bank.in/pdf/MITC-CC.PDF",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "5812",
+       "5814"
+      ]
+     },
+     "label": "5% cashback on dining, up to ₹50 a month",
+     "rate_pct": 5,
+     "cap_id": "dining",
+     "source": {
+      "url": "https://www.idbi.bank.in/pdf/MITC-CC.PDF",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "2 Delight Points per ₹100 on other spends",
+     "points": 2,
+     "per_inr": 100,
+     "source": {
+      "url": "https://www.idbi.bank.in/winnings-credit-card.aspx",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "caps": [
+    {
+     "id": "utility",
+     "period": "calendar_month",
+     "limit_inr": 100,
+     "source": {
+      "url": "https://www.idbi.bank.in/pdf/MITC-CC.PDF",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "dining",
+     "period": "calendar_month",
+     "limit_inr": 50,
+     "source": {
+      "url": "https://www.idbi.bank.in/pdf/MITC-CC.PDF",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "6010",
+    "6011",
+    "6211",
+    "6300",
+    "6381",
+    "9211",
+    "9222",
+    "9311",
+    "9399",
+    "9405",
+    "4112",
+    "5960",
+    "5541",
+    "5542",
+    "5172",
+    "5983"
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 400,
+    "max_txn_inr": 4000,
+    "max_per_cycle_inr": 400,
+    "source": {
+     "url": "https://www.idbi.bank.in/winnings-credit-card.aspx",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "milestones": [
+    {
+     "id": "annual-1l",
+     "spend_inr": 100000,
+     "period": "year",
+     "label": "1,000 bonus Delight Points on ₹1 lakh net annual spend",
+     "source": {
+      "url": "https://www.idbi.bank.in/winnings-credit-card.aspx",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "annual-2l",
+     "spend_inr": 200000,
+     "period": "year",
+     "label": "1,500 bonus Delight Points on ₹2 lakh net annual spend",
+     "source": {
+      "url": "https://www.idbi.bank.in/winnings-credit-card.aspx",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "benefits": [
+    {
+     "id": "lounge-domestic",
+     "kind": "lounge",
+     "title": "2 domestic airport lounge visits a quarter",
+     "detail": "Via RuPay at participating lounges in India. Quarters run 15 Jan–15 Apr, 15 Apr–15 Jul, 15 Jul–15 Oct, 15 Oct–15 Jan.",
+     "count": 2,
+     "period": "quarter",
+     "source": {
+      "url": "https://www.idbi.bank.in/winnings-credit-card.aspx",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "lounge-international",
+     "kind": "lounge",
+     "title": "2 international airport lounge visits every half year",
+     "detail": "Via RuPay at participating lounges outside India, 2 per calendar half year.",
+     "source": {
+      "url": "https://www.idbi.bank.in/winnings-credit-card.aspx",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "pa-death",
+     "kind": "insurance",
+     "title": "₹10 lakh accidental death cover",
+     "detail": "Age 18–70; card must have one successful transaction in the 90 days before the incident.",
+     "value_inr": 1000000,
+     "source": {
+      "url": "https://www.idbi.bank.in/winnings-credit-card.aspx",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "pa-disability",
+     "kind": "insurance",
+     "title": "₹10 lakh permanent disability cover",
+     "detail": "Accident only. Age 18–70; card must have one successful transaction in the 90 days before the incident.",
+     "value_inr": 1000000,
+     "source": {
+      "url": "https://www.idbi.bank.in/winnings-credit-card.aspx",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "lost-card",
+     "kind": "insurance",
+     "title": "Zero lost card liability",
+     "detail": "Fraudulent transactions after you report the card lost are covered by the bank.",
+     "source": {
+      "url": "https://www.idbi.bank.in/winnings-credit-card.aspx",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "forex_markup_pct": 3.5,
+   "source": {
+    "url": "https://www.idbi.bank.in/winnings-credit-card.aspx",
+    "verified_at": "2026-12-03"
+   },
+   "sources": [
+    {
+     "url": "https://www.idbi.bank.in/pdf/MITC-CC.PDF",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.idbi.bank.in/credit-card-faq.aspx",
+     "verified_at": "2026-12-03"
     }
    ]
   },
@@ -6146,6 +6499,289 @@
    ]
   },
   {
+   "id": "indusind-legend",
+   "bank": "IndusInd Bank",
+   "name": "Legend",
+   "networks": [
+    "visa"
+   ],
+   "fee": {
+    "joining_inr": 5000,
+    "annual_inr": 0,
+    "source": {
+     "url": "https://www.indusind.bank.in/content/dam/indusind-corporate/credit-cards/MITC_Premium.pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "4900",
+       "6300",
+       "5960",
+       "9211",
+       "9222",
+       "9311",
+       "9399",
+       "9402",
+       "8211",
+       "8220",
+       "8241",
+       "8244",
+       "8249",
+       "8299",
+       "6513"
+      ]
+     },
+     "label": "0.7 points per ₹100 on utilities, insurance, government, education and rent",
+     "points": 0.7,
+     "per_inr": 100,
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/revision-indusInd-bank-credit-card-rewards-program.html",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "mccs": [
+       "4814"
+      ]
+     },
+     "label": "1 point per ₹100 on telecom, any day",
+     "points": 1,
+     "per_inr": 100,
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/cards/credit-card/legend-credit-card.html",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "days_of_week": [
+       6,
+       7
+      ]
+     },
+     "label": "2 points per ₹100 on Saturday and Sunday",
+     "points": 2,
+     "per_inr": 100,
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/cards/credit-card/legend-credit-card.html",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "1 point per ₹100 on weekdays",
+     "points": 1,
+     "per_inr": 100,
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/cards/credit-card/legend-credit-card.html",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "5541",
+    "5542",
+    "5983"
+   ],
+   "milestone_excluded_mcc": [
+    "5541",
+    "5542",
+    "5983",
+    "4900",
+    "6300",
+    "5960",
+    "8211",
+    "8220",
+    "8241",
+    "8244",
+    "8249",
+    "8299",
+    "4814",
+    "9211",
+    "9222",
+    "9311",
+    "9399",
+    "9402"
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "label": "1% fee on rent paid through apps",
+     "source": {
+      "url": "https://www.indusind.bank.in/content/dam/indusind-corporate/credit-cards/MITC_Premium.pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "source": {
+     "url": "https://www.indusind.bank.in/in/en/personal/tnc-petrol-surcharge-waiver.html",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "milestones": [
+    {
+     "id": "year-5l",
+     "spend_inr": 500000,
+     "period": "fee_year",
+     "value_inr": null,
+     "label": "3,000 bonus points on ₹5 lakh spend in a card year",
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/tnc-signature-legend-bonus-rewards-on-spends.html",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "benefits": [
+    {
+     "id": "bms-bogo",
+     "kind": "movies",
+     "title": "1 free movie ticket a month on BookMyShow",
+     "detail": "Buy one get one; free ticket capped at ₹200. Book 2+ tickets.",
+     "count": 1,
+     "period": "calendar_month",
+     "value_inr": 200,
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/cards/credit-card/legend-credit-card.html",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "lost-baggage",
+     "kind": "insurance",
+     "title": "Lost baggage cover up to ₹1 lakh",
+     "value_inr": 100000,
+     "detail": "Overseas travel only; tickets must be booked on the card and the bank told 48 hours before travel.",
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/cards/credit-card/legend-credit-card.html",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "delayed-baggage",
+     "kind": "insurance",
+     "title": "Delayed baggage cover up to ₹25,000",
+     "value_inr": 25000,
+     "detail": "Overseas travel only; tickets must be booked on the card and the bank told 48 hours before travel.",
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/cards/credit-card/legend-credit-card.html",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "lost-passport",
+     "kind": "insurance",
+     "title": "Lost passport cover up to ₹50,000",
+     "value_inr": 50000,
+     "detail": "Overseas travel only; tickets must be booked on the card and the bank told 48 hours before travel.",
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/cards/credit-card/legend-credit-card.html",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "lost-ticket",
+     "kind": "insurance",
+     "title": "Lost ticket cover up to ₹25,000",
+     "value_inr": 25000,
+     "detail": "Overseas travel only; tickets must be booked on the card and the bank told 48 hours before travel.",
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/cards/credit-card/legend-credit-card.html",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "missed-connection",
+     "kind": "insurance",
+     "title": "Missed connection cover up to ₹25,000",
+     "value_inr": 25000,
+     "detail": "Overseas travel only; tickets must be booked on the card and the bank told 48 hours before travel.",
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/cards/credit-card/legend-credit-card.html",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "total-protect",
+     "kind": "insurance",
+     "title": "Lost card and counterfeit fraud cover up to your credit limit",
+     "detail": "Covers misuse up to 48 hours before you report the loss.",
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/cards/credit-card/legend-credit-card.html",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "concierge",
+     "kind": "other",
+     "title": "24x7 concierge",
+     "detail": "Travel, hotel and gift bookings.",
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/cards/credit-card/legend-credit-card.html",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "auto-assist",
+     "kind": "other",
+     "title": "Roadside Auto Assist",
+     "detail": "Towing and emergency fuel (up to 5 litres) in Mumbai, Delhi, Bangalore, Pune, Chennai and Kolkata.",
+     "source": {
+      "url": "https://www.indusind.bank.in/in/en/personal/cards/credit-card/legend-credit-card.html",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "point_value_inr": {
+    "statement_credit": 0.5
+   },
+   "forex_markup_pct": 1.8,
+   "source": {
+    "url": "https://www.indusind.bank.in/in/en/personal/cards/credit-card/legend-credit-card.html",
+    "verified_at": "2026-12-03"
+   },
+   "sources": [
+    {
+     "url": "https://www.indusind.bank.in/content/dam/indusind-corporate/credit-cards/MITC_Premium.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.indusind.bank.in/in/en/personal/revision-indusInd-bank-credit-card-rewards-program.html",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.indusind.bank.in/in/en/personal/tnc-signature-legend-bonus-rewards-on-spends.html",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.indusind.bank.in/in/en/personal/tnc-petrol-surcharge-waiver.html",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.indusind.bank.in/in/en/personal/cash-credit-legend.html",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.indusind.bank.in/in/en/personal/tnc-signatureLegend-BMS.html",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.indusind.bank.in/in/en/personal/tnc-travelinsurance.html",
+     "verified_at": "2026-12-03"
+    }
+   ]
+  },
+  {
    "id": "indusind-platinum-rupay",
    "bank": "IndusInd Bank",
    "name": "Platinum RuPay",
@@ -6405,7 +7041,9 @@
    "id": "kotak-league-platinum",
    "bank": "Kotak Mahindra Bank",
    "name": "League Platinum",
-   "networks": [],
+   "networks": [
+    "rupay"
+   ],
    "fee": {
     "annual_inr": 499,
     "joining_inr": 499,
@@ -6646,6 +7284,46 @@
     {
      "url": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/league-platinum-card/league-platinum-card-faqs.html",
      "verified_at": "2026-12-01"
+    },
+    {
+     "url": "https://www.kotak.bank.in/en/stories-in-focus/cards/credit-cards/best-credit-cards-india-2025.html",
+     "verified_at": "2026-12-03"
+    }
+   ],
+   "benefits": [
+    {
+     "id": "pvr-tickets",
+     "kind": "movies",
+     "title": "Up to 8 free PVR tickets a year",
+     "detail": "Spend ₹1,25,000 every 6 months and get 4 free PVR tickets or 10,000 reward points. Not available in cities without a PVR.",
+     "count": 8,
+     "period": "year",
+     "source": {
+      "url": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/league-platinum-card.html",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "fraud-cover",
+     "kind": "insurance",
+     "title": "Lost or stolen card fraud cover",
+     "detail": "The bank doesn't state the cover amount.",
+     "source": {
+      "url": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/league-platinum-card.html",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "railway-surcharge-waiver",
+     "kind": "other",
+     "title": "Railway surcharge waiver up to ₹500 a year",
+     "detail": "1.8% waiver on irctc.co.in and 2.5% at Indian Railways booking counters, up to ₹500 per card anniversary year.",
+     "value_inr": 500,
+     "period": "fee_year",
+     "source": {
+      "url": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/league-platinum-card/league-platinum-card-faqs.html",
+      "verified_at": "2026-12-03"
+     }
     }
    ]
   },
@@ -7513,6 +8191,164 @@
     {
      "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
      "verified_at": "2026-11-30"
+    }
+   ]
+  },
+  {
+   "id": "sc-rewards",
+   "bank": "Standard Chartered",
+   "name": "Rewards Credit Card",
+   "networks": [
+    "visa",
+    "mastercard"
+   ],
+   "fee": {
+    "annual_inr": 1000,
+    "joining_inr": 0,
+    "waiver_spend_inr": 150000,
+    "source": {
+     "url": "https://av.sc.bank.in/content/docs/in-rewards-most-important-terms-and-conditions.pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "earn": [
+    {
+     "match": {
+      "mccs": [
+       "9211",
+       "9222",
+       "9311",
+       "9399",
+       "9402",
+       "6300",
+       "5960"
+      ]
+     },
+     "label": "1 point per ₹150 on government and insurance payments",
+     "points": 1,
+     "per_inr": 150,
+     "source": {
+      "url": "https://av.sc.bank.in/content/docs/in-rewardscard-product-terms-and-conditions.pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "match": {
+      "default": true
+     },
+     "label": "4 points per ₹150 on other spends",
+     "points": 4,
+     "per_inr": 150,
+     "source": {
+      "url": "https://av.sc.bank.in/content/docs/in-rewardscard-product-terms-and-conditions.pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "reward_excluded_mcc": [
+    "5541",
+    "5542",
+    "5983",
+    "6010",
+    "6011",
+    "6012",
+    "6051"
+   ],
+   "milestone_excluded_mcc": [
+    "9211",
+    "9222",
+    "9311",
+    "9399",
+    "9402",
+    "6300",
+    "5960",
+    "5541",
+    "5542",
+    "5983"
+   ],
+   "surcharges": [
+    {
+     "mccs": [
+      "6513"
+     ],
+     "pct": 1,
+     "label": "1% fee on rent payments",
+     "source": {
+      "url": "https://av.sc.bank.in/content/docs/in-rewards-most-important-terms-and-conditions.pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "fuel_waiver": {
+    "pct": 1,
+    "min_txn_inr": 400,
+    "max_txn_inr": 2000,
+    "max_per_cycle_inr": 400,
+    "source": {
+     "url": "https://av.sc.bank.in/content/docs/in-rewardscard-product-terms-and-conditions.pdf",
+     "verified_at": "2026-12-03"
+    }
+   },
+   "milestones": [
+    {
+     "id": "bonus-20k",
+     "spend_inr": 20000,
+     "period": "statement_cycle",
+     "value_inr": null,
+     "label": "Spend over ₹20,000 in a cycle: extra 4 points per ₹150 above it (max 2,000 points)",
+     "source": {
+      "url": "https://av.sc.bank.in/content/docs/in-rewardscard-product-terms-and-conditions.pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "benefits": [
+    {
+     "id": "domestic-lounge",
+     "kind": "lounge",
+     "title": "1 domestic airport lounge visit a quarter",
+     "detail": "Per calendar quarter; primary and add-on cardholders each get it. Card swipe of ₹2 (Visa) or ₹25 hold (Mastercard) at entry.",
+     "count": 1,
+     "period": "quarter",
+     "source": {
+      "url": "https://av.sc.bank.in/content/docs/in-rewardscard-product-terms-and-conditions.pdf",
+      "verified_at": "2026-12-03"
+     }
+    },
+    {
+     "id": "renewal-fee-points",
+     "kind": "other",
+     "title": "4,000 points when you pay the renewal fee",
+     "detail": "Only if the fee was not reversed for ₹1,50,000 spend; credited within 60 days of the fee.",
+     "count": 1,
+     "period": "fee_year",
+     "source": {
+      "url": "https://av.sc.bank.in/content/docs/in-rewards-most-important-terms-and-conditions.pdf",
+      "verified_at": "2026-12-03"
+     }
+    }
+   ],
+   "point_value_inr": {
+    "catalogue": 0.25,
+    "statement_credit": 0.2
+   },
+   "forex_markup_pct": 3.5,
+   "source": {
+    "url": "https://www.sc.bank.in/credit-cards/rewards-credit-card/",
+    "verified_at": "2026-12-03"
+   },
+   "sources": [
+    {
+     "url": "https://av.sc.bank.in/content/docs/in-rewardscard-product-terms-and-conditions.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://av.sc.bank.in/content/docs/in-rewards-most-important-terms-and-conditions.pdf",
+     "verified_at": "2026-12-03"
+    },
+    {
+     "url": "https://www.sc.bank.in/credit-cards/tariffs-and-charges/",
+     "verified_at": "2026-12-03"
     }
    ]
   },

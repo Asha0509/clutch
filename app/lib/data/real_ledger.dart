@@ -361,6 +361,7 @@ mixin RealLedger {
       pointsValuePaise: points == null || rules == null
           ? null
           : points * pointValue(rules),
+      benefits: await _benefits(card, rules, all, now),
       feeDueOn: feeYear(now, card.anniversaryMonth).end,
       annualFeePaise: rules?.fee.annualPaise,
       changes: [
@@ -370,8 +371,99 @@ mixin RealLedger {
     );
   });
 
-  /// Benefits arrive with catalogue benefits (SPEC §7).
-  Future<void> logBenefitUse(String benefitId) async {}
+  Future<void> logBenefitUse(String benefitId) => db
+      .into(db.benefitUses)
+      .insert(
+        BenefitUsesCompanion.insert(benefitId: benefitId, at: clockNow()),
+      );
+
+  /// Catalogue benefits minus the user's check-ins this period.
+  Future<List<Benefit>> _benefits(
+    UserCard card,
+    CatalogueCard? rules,
+    List<Transaction> all,
+    DateTime now,
+  ) async {
+    if (rules == null || rules.benefits.isEmpty) return const [];
+    final uses = await db.select(db.benefitUses).get();
+    final since = now.subtract(const Duration(days: 90));
+    final recent = all.where(
+      (t) =>
+          !t.excluded &&
+          t.direction == TxnDirection.spend &&
+          t.at.isAfter(since),
+    );
+    final total = recent.fold(0, (a, t) => a + t.amountPaise);
+    double share(SpendCategory c) => total == 0
+        ? 0
+        : recent
+                  .where((t) => t.category == c)
+                  .fold(0, (a, t) => a + t.amountPaise) /
+              total;
+    int cardSpend(DateRange r) => all
+        .where((t) => t.methodId == card.id && !t.excluded && r.contains(t.at))
+        .fold(0, (a, t) => a + t.signedPaise);
+
+    return [
+      for (final b in rules.benefits)
+        () {
+          final id = '${card.id}:${b.id}';
+          final range = b.period == null
+              ? null
+              : milestoneRange(b.period!, now, card);
+          final used = uses
+              .where(
+                (u) =>
+                    u.benefitId == id &&
+                    (range == null || range.contains(u.at)),
+              )
+              .length;
+          final unlocked =
+              b.unlockSpendPaise == null ||
+              range == null ||
+              cardSpend(
+                    milestoneRange(
+                      b.period!,
+                      range.start.subtract(const Duration(days: 1)),
+                      card,
+                    ),
+                  ) >=
+                  b.unlockSpendPaise!;
+          final left = b.count == null ? 0 : b.count! - used;
+          return Benefit(
+            id: id,
+            cardId: card.id,
+            kind: switch (b.kind) {
+              'lounge' => BenefitKind.lounge,
+              'insurance' => BenefitKind.insurance,
+              'movies' => BenefitKind.movies,
+              'dining' => BenefitKind.dining,
+              'golf' => BenefitKind.golf,
+              _ => BenefitKind.other,
+            },
+            title: b.title,
+            detail: unlocked || b.unlockSpendPaise == null
+                ? b.detail
+                : 'Unlocks after ₹${b.unlockSpendPaise! ~/ 100} spend in the previous period',
+            entitlementCount: b.count,
+            used: used,
+            valuePaise: b.valuePaise,
+            resetsOn: range?.lastDay,
+            claimSoon:
+                unlocked &&
+                left > 0 &&
+                range != null &&
+                range.end.difference(now).inDays <= 30,
+            affinity: switch (b.kind) {
+              'lounge' => share(SpendCategory.travel),
+              'movies' => share(SpendCategory.entertainment),
+              'dining' => share(SpendCategory.dining),
+              _ => 0,
+            },
+          );
+        }(),
+    ];
+  }
 
   // --- insights ---
 

@@ -89,6 +89,13 @@ class Statements extends Table {
   Set<Column> get primaryKey => {cardId, statementDate};
 }
 
+/// "I used it" check-ins for card benefits (id = `cardId:benefitId`).
+class BenefitUses extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get benefitId => text()();
+  DateTimeColumn get at => dateTime()();
+}
+
 /// Every suggestion shown, for pilot stats (checks a week, follow rate).
 class Suggestions extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -150,13 +157,14 @@ class Settings extends Table {
     SeenAlerts,
     Settings,
     Statements,
+    BenefitUses,
   ],
 )
 class ClutchDb extends _$ClutchDb {
   ClutchDb([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'clutch'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -177,6 +185,7 @@ class ClutchDb extends _$ClutchDb {
         }
         await m.createTable(statements);
       }
+      if (from < 4) await m.createTable(benefitUses);
     },
   );
 }

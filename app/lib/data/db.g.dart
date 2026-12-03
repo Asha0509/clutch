@@ -4535,6 +4535,251 @@ class StatementsCompanion extends UpdateCompanion<StatementRow> {
   }
 }
 
+class $BenefitUsesTable extends BenefitUses
+    with TableInfo<$BenefitUsesTable, BenefitUse> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BenefitUsesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _benefitIdMeta = const VerificationMeta(
+    'benefitId',
+  );
+  @override
+  late final GeneratedColumn<String> benefitId = GeneratedColumn<String>(
+    'benefit_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, benefitId, at];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'benefit_uses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BenefitUse> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('benefit_id')) {
+      context.handle(
+        _benefitIdMeta,
+        benefitId.isAcceptableOrUnknown(data['benefit_id']!, _benefitIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_benefitIdMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BenefitUse map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BenefitUse(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      benefitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}benefit_id'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+    );
+  }
+
+  @override
+  $BenefitUsesTable createAlias(String alias) {
+    return $BenefitUsesTable(attachedDatabase, alias);
+  }
+}
+
+class BenefitUse extends DataClass implements Insertable<BenefitUse> {
+  final int id;
+  final String benefitId;
+  final DateTime at;
+  const BenefitUse({
+    required this.id,
+    required this.benefitId,
+    required this.at,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['benefit_id'] = Variable<String>(benefitId);
+    map['at'] = Variable<DateTime>(at);
+    return map;
+  }
+
+  BenefitUsesCompanion toCompanion(bool nullToAbsent) {
+    return BenefitUsesCompanion(
+      id: Value(id),
+      benefitId: Value(benefitId),
+      at: Value(at),
+    );
+  }
+
+  factory BenefitUse.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BenefitUse(
+      id: serializer.fromJson<int>(json['id']),
+      benefitId: serializer.fromJson<String>(json['benefitId']),
+      at: serializer.fromJson<DateTime>(json['at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'benefitId': serializer.toJson<String>(benefitId),
+      'at': serializer.toJson<DateTime>(at),
+    };
+  }
+
+  BenefitUse copyWith({int? id, String? benefitId, DateTime? at}) => BenefitUse(
+    id: id ?? this.id,
+    benefitId: benefitId ?? this.benefitId,
+    at: at ?? this.at,
+  );
+  BenefitUse copyWithCompanion(BenefitUsesCompanion data) {
+    return BenefitUse(
+      id: data.id.present ? data.id.value : this.id,
+      benefitId: data.benefitId.present ? data.benefitId.value : this.benefitId,
+      at: data.at.present ? data.at.value : this.at,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BenefitUse(')
+          ..write('id: $id, ')
+          ..write('benefitId: $benefitId, ')
+          ..write('at: $at')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, benefitId, at);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BenefitUse &&
+          other.id == this.id &&
+          other.benefitId == this.benefitId &&
+          other.at == this.at);
+}
+
+class BenefitUsesCompanion extends UpdateCompanion<BenefitUse> {
+  final Value<int> id;
+  final Value<String> benefitId;
+  final Value<DateTime> at;
+  const BenefitUsesCompanion({
+    this.id = const Value.absent(),
+    this.benefitId = const Value.absent(),
+    this.at = const Value.absent(),
+  });
+  BenefitUsesCompanion.insert({
+    this.id = const Value.absent(),
+    required String benefitId,
+    required DateTime at,
+  }) : benefitId = Value(benefitId),
+       at = Value(at);
+  static Insertable<BenefitUse> custom({
+    Expression<int>? id,
+    Expression<String>? benefitId,
+    Expression<DateTime>? at,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (benefitId != null) 'benefit_id': benefitId,
+      if (at != null) 'at': at,
+    });
+  }
+
+  BenefitUsesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? benefitId,
+    Value<DateTime>? at,
+  }) {
+    return BenefitUsesCompanion(
+      id: id ?? this.id,
+      benefitId: benefitId ?? this.benefitId,
+      at: at ?? this.at,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (benefitId.present) {
+      map['benefit_id'] = Variable<String>(benefitId.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BenefitUsesCompanion(')
+          ..write('id: $id, ')
+          ..write('benefitId: $benefitId, ')
+          ..write('at: $at')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ClutchDb extends GeneratedDatabase {
   _$ClutchDb(QueryExecutor e) : super(e);
   $ClutchDbManager get managers => $ClutchDbManager(this);
@@ -4548,6 +4793,7 @@ abstract class _$ClutchDb extends GeneratedDatabase {
   late final $SeenAlertsTable seenAlerts = $SeenAlertsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   late final $StatementsTable statements = $StatementsTable(this);
+  late final $BenefitUsesTable benefitUses = $BenefitUsesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4562,6 +4808,7 @@ abstract class _$ClutchDb extends GeneratedDatabase {
     seenAlerts,
     settings,
     statements,
+    benefitUses,
   ];
 }
 
@@ -6905,6 +7152,163 @@ typedef $$StatementsTableProcessedTableManager =
       StatementRow,
       PrefetchHooks Function()
     >;
+typedef $$BenefitUsesTableCreateCompanionBuilder =
+    BenefitUsesCompanion Function({
+      Value<int> id,
+      required String benefitId,
+      required DateTime at,
+    });
+typedef $$BenefitUsesTableUpdateCompanionBuilder =
+    BenefitUsesCompanion Function({
+      Value<int> id,
+      Value<String> benefitId,
+      Value<DateTime> at,
+    });
+
+class $$BenefitUsesTableFilterComposer
+    extends Composer<_$ClutchDb, $BenefitUsesTable> {
+  $$BenefitUsesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get benefitId => $composableBuilder(
+    column: $table.benefitId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$BenefitUsesTableOrderingComposer
+    extends Composer<_$ClutchDb, $BenefitUsesTable> {
+  $$BenefitUsesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get benefitId => $composableBuilder(
+    column: $table.benefitId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BenefitUsesTableAnnotationComposer
+    extends Composer<_$ClutchDb, $BenefitUsesTable> {
+  $$BenefitUsesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get benefitId =>
+      $composableBuilder(column: $table.benefitId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+}
+
+class $$BenefitUsesTableTableManager
+    extends
+        RootTableManager<
+          _$ClutchDb,
+          $BenefitUsesTable,
+          BenefitUse,
+          $$BenefitUsesTableFilterComposer,
+          $$BenefitUsesTableOrderingComposer,
+          $$BenefitUsesTableAnnotationComposer,
+          $$BenefitUsesTableCreateCompanionBuilder,
+          $$BenefitUsesTableUpdateCompanionBuilder,
+          (
+            BenefitUse,
+            BaseReferences<_$ClutchDb, $BenefitUsesTable, BenefitUse>,
+          ),
+          BenefitUse,
+          PrefetchHooks Function()
+        > {
+  $$BenefitUsesTableTableManager(_$ClutchDb db, $BenefitUsesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BenefitUsesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BenefitUsesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BenefitUsesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> benefitId = const Value.absent(),
+            Value<DateTime> at = const Value.absent(),
+          }) => BenefitUsesCompanion(id: id, benefitId: benefitId, at: at),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String benefitId,
+                required DateTime at,
+              }) => BenefitUsesCompanion.insert(
+                id: id,
+                benefitId: benefitId,
+                at: at,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BenefitUsesTable, BenefitUse>(table),
+                  BaseReferences<_$ClutchDb, $BenefitUsesTable, BenefitUse>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BenefitUsesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ClutchDb,
+      $BenefitUsesTable,
+      BenefitUse,
+      $$BenefitUsesTableFilterComposer,
+      $$BenefitUsesTableOrderingComposer,
+      $$BenefitUsesTableAnnotationComposer,
+      $$BenefitUsesTableCreateCompanionBuilder,
+      $$BenefitUsesTableUpdateCompanionBuilder,
+      (BenefitUse, BaseReferences<_$ClutchDb, $BenefitUsesTable, BenefitUse>),
+      BenefitUse,
+      PrefetchHooks Function()
+    >;
 
 class $ClutchDbManager {
   final _$ClutchDb _db;
@@ -6927,4 +7331,6 @@ class $ClutchDbManager {
       $$SettingsTableTableManager(_db, _db.settings);
   $$StatementsTableTableManager get statements =>
       $$StatementsTableTableManager(_db, _db.statements);
+  $$BenefitUsesTableTableManager get benefitUses =>
+      $$BenefitUsesTableTableManager(_db, _db.benefitUses);
 }

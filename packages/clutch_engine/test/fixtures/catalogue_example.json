@@ -36,6 +36,7 @@
       "milestone_excluded_mcc": ["6513", "6540", "5541", "5542"],
       "surcharges": [{ "mccs": ["6513"], "pct": 1, "label": "1% fee on rent" }],
       "milestones": [{ "id": "q", "spend_inr": 150000, "period": "quarter", "value_inr": 1000, "label": "₹1,000 voucher" }],
+      "benefits": [{ "id": "lounge", "kind": "lounge", "title": "2 lounge visits a quarter", "count": 2, "period": "quarter" , "source": { "url": "https://example.com/testbank", "verified_at": "2026-12-03" } }],
       "forex_markup_pct": 3.5,
       "source": { "url": "https://example.com/testbank-cashback", "verified_at": "2026-11-28" }
     },

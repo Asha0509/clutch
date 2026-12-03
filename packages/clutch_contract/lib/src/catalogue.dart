@@ -217,6 +217,51 @@ class Milestone {
   );
 }
 
+/// A benefit a card holds (lounge visits, insurance cover…), from the catalogue.
+class CardBenefit {
+  const CardBenefit({
+    required this.id,
+    required this.kind,
+    required this.title,
+    this.detail,
+    this.count,
+    this.period,
+    this.valuePaise,
+    this.unlockSpendPaise,
+    this.source,
+  });
+
+  final String id;
+
+  /// lounge | insurance | movies | dining | golf | other.
+  final String kind;
+  final String title;
+  final String? detail;
+
+  /// Uses per [period]. Null = not counted (e.g. insurance cover).
+  final int? count;
+  final MilestonePeriod? period;
+  final int? valuePaise;
+
+  /// Spend in the previous period that unlocks it.
+  final int? unlockSpendPaise;
+  final SourceRef? source;
+
+  factory CardBenefit.fromJson(Map<String, dynamic> j) => CardBenefit(
+    id: j['id'] as String,
+    kind: j['kind'] as String,
+    title: j['title'] as String,
+    detail: j['detail'] as String?,
+    count: j['count'] as int?,
+    period: j['period'] == null
+        ? null
+        : _enum(MilestonePeriod.values, j['period']),
+    valuePaise: _paise(j['value_inr']),
+    unlockSpendPaise: _paise(j['unlock_spend_inr']),
+    source: _source(j['source']),
+  );
+}
+
 /// Fees exclude GST, as banks quote them.
 class FeeRule {
   const FeeRule({
@@ -340,6 +385,7 @@ class CatalogueCard {
     this.surcharges = const [],
     this.fuelWaiver,
     this.milestones = const [],
+    this.benefits = const [],
     this.pointValuePaise = const {},
     this.forexMarkupBp,
     this.roundsRewardsDownToRupee = false,
@@ -361,6 +407,7 @@ class CatalogueCard {
   final List<Surcharge> surcharges;
   final FuelWaiver? fuelWaiver;
   final List<Milestone> milestones;
+  final List<CardBenefit> benefits;
 
   /// ₹ value of one point by redemption route, e.g. {'statement_credit': 25}.
   /// Empty for cashback cards.
@@ -406,6 +453,7 @@ class CatalogueCard {
         ? null
         : FuelWaiver.fromJson(j['fuel_waiver'] as Map<String, dynamic>),
     milestones: _list(j['milestones'], Milestone.fromJson),
+    benefits: _list(j['benefits'], CardBenefit.fromJson),
     pointValuePaise: {
       for (final e
           in ((j['point_value_inr'] as Map<String, dynamic>?) ?? const {})

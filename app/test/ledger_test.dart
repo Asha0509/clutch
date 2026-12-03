@@ -213,6 +213,20 @@ void main() {
   });
 
   test(
+    'benefits: check-ins count this quarter; claim soon near reset',
+    () async {
+      // 11 Dec: the quarter resets 31 Dec, so 2 unused visits are "claim soon".
+      var b = (await repo.watchCardDetail('cb').first).benefits.single;
+      expect((b.id, b.remaining, b.claimSoon), ('cb:lounge', 2, true));
+      expect(b.resetsOn, DateTime(2026, 12, 31));
+      await repo.logBenefitUse('cb:lounge');
+      await repo.logBenefitUse('cb:lounge');
+      b = (await repo.watchCardDetail('cb').first).benefits.single;
+      expect((b.used, b.remaining, b.claimSoon), (2, 0, false));
+    },
+  );
+
+  test(
     'insights: offers ranked by your spend there; announced change',
     () async {
       await repo.addTransaction(_t('c', 18000, 'Croma', DateTime(2026, 12, 1)));
