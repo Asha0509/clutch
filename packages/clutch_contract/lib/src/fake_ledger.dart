@@ -458,6 +458,8 @@ mixin FakeLedger {
       'VM-HDFCBK: Rs.XXXX debited from a/c **XXXX on XX-XX-XX to VPA XXXX@XXXX\n'
       'AX-SBICRD: Your Card XXXX statement is ready. Total due Rs.XXXX';
 
+  Future<bool> openStore(String storeName) async => true;
+
   Future<void> addSubscription(Subscription s) async {}
 
   Future<void> removeSubscription(String id) async {}

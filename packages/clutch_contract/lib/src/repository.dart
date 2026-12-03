@@ -17,6 +17,10 @@ abstract interface class ClutchRepository {
   // Pay moment
   Future<Merchant> resolveScan(String rawQr);
   Future<List<Merchant>> searchStores(String query);
+
+  /// "Open Amazon" after the suggestion (SPEC §4.2): opens the store's app
+  /// (or site). False for stores Clutch has no link for: hide the button.
+  Future<bool> openStore(String storeName);
   Future<Recommendation> recommend(Purchase purchase);
   Future<void> confirmPayment(Purchase purchase, {required String methodId});
   Future<void> setMerchantCategory(Merchant merchant, SpendCategory category);

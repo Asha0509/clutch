@@ -329,6 +329,46 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   @override
   Future<String?> pickImage() => entry.pickImage();
 
+  /// Store websites. Android hands these links to the store's app when it's
+  /// installed (verified app links), else they open in the browser.
+  static const storeLinks = {
+    'amazon': 'https://www.amazon.in/',
+    'flipkart': 'https://www.flipkart.com/',
+    'swiggy': 'https://www.swiggy.com/',
+    'zomato': 'https://www.zomato.com/',
+    'myntra': 'https://www.myntra.com/',
+    'ajio': 'https://www.ajio.com/',
+    'nykaa': 'https://www.nykaa.com/',
+    'bigbasket': 'https://www.bigbasket.com/',
+    'blinkit': 'https://blinkit.com/',
+    'zepto': 'https://www.zeptonow.com/',
+    'makemytrip': 'https://www.makemytrip.com/',
+    'bookmyshow': 'https://in.bookmyshow.com/',
+  };
+
+  /// The link for a store name ("Amazon", "amazon.in", "Swiggy Instamart").
+  static String? storeLink(String name) {
+    final n = name.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
+    for (final e in storeLinks.entries) {
+      if (n.startsWith(e.key)) return e.value;
+    }
+    return null;
+  }
+
+  @override
+  Future<bool> openStore(String storeName) async {
+    final link = storeLink(storeName);
+    if (link == null) return false;
+    try {
+      return await launchUrl(
+        Uri.parse(link),
+        mode: LaunchMode.externalApplication,
+      );
+    } on Object {
+      return false;
+    }
+  }
+
   /// Tries with the amount first; some UPI apps reject an unsigned merchant
   /// intent that carries one, so retry with the payee only.
   @override
