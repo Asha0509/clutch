@@ -454,6 +454,12 @@ mixin FakeLedger {
     }
   }
 
+  Future<String> debugReport() async =>
+      'Clutch 0.1.1 · Android 14 · catalogue 2026.12.01-1\n'
+      'Cards: HDFC Millennia, Axis Ace, RBL Bank Other card (not in Clutch)\n'
+      'SMS: granted · 214 read · 3 unparsed\n'
+      'Recent errors: none';
+
   Future<String> unparsedSmsReport() async =>
       'VM-HDFCBK: Rs.XXXX debited from a/c **XXXX on XX-XX-XX to VPA XXXX@XXXX\n'
       'AX-SBICRD: Your Card XXXX statement is ready. Total due Rs.XXXX';

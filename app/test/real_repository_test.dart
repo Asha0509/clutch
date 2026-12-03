@@ -1,10 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:clutch/data/backup.dart';
 import 'package:clutch/data/catalogue_store.dart';
 import 'package:clutch/data/db.dart';
+import 'package:clutch/data/platform/error_log.dart';
 import 'package:clutch/data/real_repository.dart';
 import 'package:clutch_engine/clutch_engine.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -220,6 +223,76 @@ void main() {
     expect(await r.takeWeeklyReminder(), isTrue);
   });
 
+  test('weekly note with no spends is the add-your-spends nudge', () async {
+    final note = await RealClutchRepository(
+      db,
+      CatalogueStore(db, loadSeed: () async => _fixture),
+      clock: () => DateTime(2026, 12, 13, 0, 5),
+    ).takeWeeklyNote();
+    expect(note!.link, '/pay');
+  });
+
+  test('weekly note prices last week', () async {
+    await repo.confirmPayment(croma(10000), methodId: 'flat');
+    final note = await RealClutchRepository(
+      db,
+      CatalogueStore(db, loadSeed: () async => _fixture),
+      clock: () => DateTime(2026, 12, 13, 0, 5),
+    ).takeWeeklyNote();
+    expect(note!.link, '/insights');
+    expect(note.title, startsWith('This week: ₹'));
+    expect(note.body, startsWith('You missed ₹'));
+  });
+
+  test(
+    'backup reminder: Saturdays, monthly, not after a recent backup',
+    () async {
+      var now = DateTime(2026, 12, 12, 0, 5); // Saturday
+      final r = RealClutchRepository(
+        db,
+        CatalogueStore(db, loadSeed: () async => _fixture),
+        clock: () => now,
+      );
+      expect(await r.takeBackupReminder(), isTrue);
+      expect(await r.takeBackupReminder(), isFalse); // once this month
+      now = DateTime(2027, 1, 2, 0, 5); // Saturday, new month
+      await r.exportBackup('p');
+      expect(await r.takeBackupReminder(), isFalse); // just backed up
+      now = DateTime(2027, 2, 6, 0, 5); // 35 days later
+      expect(await r.takeBackupReminder(), isTrue);
+    },
+  );
+
+  test('debug report: products and unlisted cards, no numbers', () async {
+    await repo.saveCard(
+      UserCard(
+        id: 'other',
+        catalogueCardId: '${RealClutchRepository.unlistedCardPrefix}rbl bank',
+        bank: 'RBL Bank',
+        name: 'Other card (rules not in Clutch yet)',
+        last4: '9876',
+        network: CardNetwork.visa,
+        billingDay: 5,
+        dueDay: 25,
+        anniversaryMonth: 1,
+      ),
+    );
+    await repo.confirmPayment(croma(4321), methodId: 'cb');
+    final r = await repo.debugReport();
+    expect(r, contains('RBL Bank Other card'));
+    expect(r, contains('not in the catalogue'));
+    expect(r, isNot(contains('9876')));
+    expect(r, isNot(contains('4321')));
+    expect(r, contains('Recent errors: none'));
+  });
+
+  test('error log redaction', () {
+    expect(
+      ErrorLog.redact('paid 12500 to shop@okaxis card 4111'),
+      'paid ### to <id> card ###',
+    );
+  });
+
   test('app lock turns on only after a successful unlock', () async {
     var ok = false;
     final r = RealClutchRepository(
@@ -257,6 +330,54 @@ void main() {
       expect(ins.spendPaise, rupees(20000));
     },
   );
+
+  test('backup keeps statements, PIN, settings and SMS de-dup', () async {
+    await repo.confirmPayment(croma(500), methodId: 'cb');
+    await repo.setPin('2468');
+    await db.into(db.smsSeen).insert(SmsSeenCompanion.insert(hash: 'h1'));
+    await db
+        .into(db.statements)
+        .insert(
+          StatementsCompanion.insert(
+            cardId: 'cb',
+            statementDate: DateTime(2026, 11, 5),
+            dueDate: DateTime(2026, 11, 25),
+            totalDuePaise: rupees(500),
+            pointsBalance: const Value(1210),
+          ),
+        );
+    final backup = await repo.exportBackup('pass');
+
+    await repo.deleteAllData();
+    await repo.importBackup(backup, 'pass');
+    expect(await repo.watchCards().first, hasLength(2));
+    expect(await repo.hasPin(), isTrue);
+    expect(await db.select(db.smsSeen).get(), hasLength(1));
+    final st = await db.select(db.statements).getSingle();
+    expect(st.pointsBalance, 1210);
+    expect(st.statementDate, DateTime(2026, 11, 5));
+  });
+
+  test('a 0.1.0 backup (version 1) still restores', () async {
+    await repo.confirmPayment(croma(700), methodId: 'cb');
+    final v1 = await encryptBackup(
+      jsonEncode({
+        'version': 1,
+        'cards': [for (final r in await db.select(db.cards).get()) r.toJson()],
+        'accounts': const [],
+        'payments': [
+          for (final r in await db.select(db.payments).get()) r.toJson(),
+        ],
+        'overrides': const [],
+      }),
+      'old',
+    );
+    await repo.deleteAllData();
+    await repo.importBackup(v1, 'old');
+    expect(await repo.watchCards().first, hasLength(2));
+    final ins = await repo.watchInsights(Period.month).first;
+    expect(ins.spendPaise, rupees(700));
+  });
 
   test('catalogue info comes from the seed until a fetch', () async {
     final info = await repo.catalogueInfo();

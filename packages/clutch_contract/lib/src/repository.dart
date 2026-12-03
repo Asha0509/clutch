@@ -129,6 +129,11 @@ abstract interface class ClutchRepository {
   /// Unparsed bank SMS with digits masked, for the user to share.
   Future<String> unparsedSmsReport();
 
+  /// A redacted report to share when something goes wrong: app and Android
+  /// version, catalogue version, card products (no numbers), cards the
+  /// catalogue lacks, SMS status and recent errors. No amounts, no last 4.
+  Future<String> debugReport();
+
   /// Opens the system file picker for a statement PDF. Returns the number of
   /// transactions added; throws [FormatException] on a wrong password.
   Future<int> pickAndImportStatement({String? cardId, String? password});

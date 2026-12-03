@@ -14,6 +14,7 @@ import 'db.dart';
 import 'real_ledger.dart';
 import 'platform/app_lock.dart';
 import 'platform/entry.dart';
+import 'platform/error_log.dart';
 import 'platform/sms.dart';
 import 'platform/upi_handoff.dart';
 
@@ -650,7 +651,59 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   Future<bool> takeWeeklyReminder() async {
     final now = _clock();
     if (now.weekday != DateTime.sunday) return false;
-    final id = 'weekly-${dateOnly(now).toIso8601String().substring(0, 10)}';
+    return _takeOnce(
+      'weekly-${dateOnly(now).toIso8601String().substring(0, 10)}',
+    );
+  }
+
+  /// Sunday's note: last 7 days' rewards earned and missed. Falls back to
+  /// the "add your card spends" nudge when nothing was spent.
+  Future<({String title, String body, String link})?> takeWeeklyNote() async {
+    if (!await takeWeeklyReminder()) return null;
+    final now = _clock();
+    final r = await watchMissedSavings(
+      now.subtract(const Duration(days: 7)),
+      now,
+    ).first;
+    if (r.transactionsChecked == 0) {
+      return (
+        title: 'Any other card spends this week?',
+        body: 'Add them so your caps and milestones stay right.',
+        link: '/pay',
+      );
+    }
+    final missed = r.bestPaise - r.earnedPaise;
+    final top = r.byBestMethod.entries.fold<MapEntry<String, int>?>(
+      null,
+      (a, e) => a == null || e.value > a.value ? e : a,
+    );
+    return (
+      title: 'This week: ${formatRupees(r.earnedPaise)} earned on your cards',
+      body: missed > 0 && top != null
+          ? 'You missed ${formatRupees(missed)}. '
+                'Most of it by not using ${top.key}.'
+          : 'Every payment went on your best option.',
+      link: '/insights',
+    );
+  }
+
+  /// Once a month (on a Saturday, away from Sunday's note) while there is no
+  /// backup from the last 30 days: the data lives only on this phone.
+  Future<bool> takeBackupReminder() async {
+    final now = _clock();
+    if (now.weekday != DateTime.saturday) return false;
+    if ((await watchCards().first).isEmpty) return false;
+    final last = (await (db.select(
+      db.settings,
+    )..where((s) => s.key.equals(lastBackupKey))).getSingleOrNull())?.value;
+    if (last != null &&
+        now.difference(DateTime.parse(last)) < const Duration(days: 30)) {
+      return false;
+    }
+    return _takeOnce('backup-${now.year}-${now.month}');
+  }
+
+  Future<bool> _takeOnce(String id) async {
     final seen = await (db.select(
       db.seenAlerts,
     )..where((a) => a.id.equals(id))).getSingleOrNull();
@@ -855,52 +908,135 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   @override
   Future<bool> unlock() => _unlockDevice('Unlock Clutch');
 
+  @override
+  Future<String> debugReport() async {
+    final c = await catalogue.current();
+    final ds = await watchDataSources().first;
+    String? appVersion;
+    try {
+      appVersion = await entry.version();
+    } on Object {
+      appVersion = null; // no platform channel (tests)
+    }
+    final cards = [
+      for (final card in await watchCards().first)
+        c.card(card.catalogueCardId) == null
+            ? '${card.bank} ${card.name} (not in the catalogue: '
+                  '${card.catalogueCardId})'
+            : '${card.bank} ${card.name}',
+    ];
+    final errors = await ErrorLog.recent();
+    return [
+      'Clutch ${appVersion ?? '?'} · ${Platform.operatingSystem} '
+          '${ErrorLog.redact(Platform.operatingSystemVersion)} · '
+          'catalogue ${ds.catalogueVersion ?? '?'}',
+      'Cards: ${cards.isEmpty ? 'none' : cards.join(', ')}',
+      'SMS: ${ds.sms.name} · ${ds.importedCount} read · '
+          '${ds.unparsedCount} unparsed · '
+          '${ds.statementImports} statements imported',
+      if (errors.isEmpty)
+        'Recent errors: none'
+      else ...[
+        'Recent errors (newest last):',
+        ...errors.skip(errors.length > 15 ? errors.length - 15 : 0),
+      ],
+    ].join('\n');
+  }
+
+  /// Everything the user entered or Clutch learned. Not the public catalogue
+  /// or short-lived queues (pending payments, unparsed SMS).
+  List<TableInfo<Table, dynamic>> get _backedUp => [
+    db.cards,
+    db.accounts,
+    db.payments,
+    db.statements,
+    db.benefitUses,
+    db.suggestions,
+    db.merchantOverrides,
+    db.autopays,
+    db.smsSeen, // without it, re-importing SMS after a restore double-counts
+    db.seenAlerts,
+    db.settings,
+  ];
+
   /// The user's own data only: the catalogue is public and re-downloads.
   @override
   Future<String> exportBackup(String passphrase) async {
-    final json = jsonEncode({
-      'version': 1,
-      'cards': [for (final r in await db.select(db.cards).get()) r.toJson()],
-      'accounts': [
-        for (final r in await db.select(db.accounts).get()) r.toJson(),
-      ],
-      'payments': [
-        for (final r in await db.select(db.payments).get()) r.toJson(),
-      ],
-      'overrides': [
-        for (final r in await db.select(db.merchantOverrides).get()) r.toJson(),
-      ],
-    });
-    return encryptBackup(json, passphrase);
+    await db
+        .into(db.settings)
+        .insertOnConflictUpdate(
+          SettingsCompanion.insert(
+            key: lastBackupKey,
+            value: _clock().toIso8601String(),
+          ),
+        );
+    final tables = <String, List<Map<String, Object?>>>{};
+    for (final t in _backedUp) {
+      final rows = await db
+          .customSelect('SELECT * FROM "${t.actualTableName}"')
+          .get();
+      tables[t.actualTableName] = [for (final r in rows) r.data];
+    }
+    return encryptBackup(
+      jsonEncode({'version': 2, 'tables': tables}),
+      passphrase,
+    );
   }
+
+  static const lastBackupKey = 'last_backup_at';
 
   @override
   Future<void> importBackup(String backup, String passphrase) async {
     final j = jsonDecode(
       await decryptBackup(backup, passphrase),
     ) as Map<String, dynamic>;
+    final tables = j['version'] == 1
+        ? _v1Tables(j)
+        : (j['tables'] as Map).cast<String, dynamic>();
+    await db.transaction(() async {
+      for (final t in _backedUp) {
+        await db.delete(t).go();
+        for (final r in (tables[t.actualTableName] as List?) ?? const []) {
+          // columns a newer or older schema doesn't have are skipped
+          final row = {
+            for (final e in (r as Map).cast<String, Object?>().entries)
+              if (t.columnsByName.containsKey(e.key)) e.key: e.value,
+          };
+          if (row.isEmpty) continue;
+          await db.customInsert(
+            'INSERT INTO "${t.actualTableName}" '
+            '(${row.keys.map((k) => '"$k"').join(', ')}) '
+            'VALUES (${List.filled(row.length, '?').join(', ')})',
+            variables: [for (final v in row.values) Variable<Object>(v)],
+          );
+        }
+      }
+    });
+  }
+
+  /// Version 1 backups (0.1.0) held four tables as drift JSON; turn them into
+  /// rows by round-tripping through the data classes.
+  Map<String, dynamic> _v1Tables(Map<String, dynamic> j) {
     List<Map<String, dynamic>> rows(String k) =>
         ((j[k] as List?) ?? const []).cast<Map<String, dynamic>>();
-    final cards = rows('cards').map(Card.fromJson).toList();
-    final accounts = rows('accounts').map(Account.fromJson).toList();
-    final payments = rows('payments').map(Payment.fromJson).toList();
-    final overrides = rows('overrides').map(MerchantOverride.fromJson).toList();
-    await db.transaction(() async {
-      for (final t in <TableInfo<Table, dynamic>>[
-        db.cards,
-        db.accounts,
-        db.payments,
-        db.merchantOverrides,
-      ]) {
-        await db.delete(t).go();
-      }
-      await db.batch((b) {
-        b.insertAll(db.cards, cards);
-        b.insertAll(db.accounts, accounts);
-        b.insertAll(db.payments, payments);
-        b.insertAll(db.merchantOverrides, overrides);
-      });
-    });
+    Map<String, Object?> sql(Insertable<dynamic> d) => {
+      for (final e in d.toColumns(false).entries)
+        e.key: (e.value as Variable).value,
+    };
+    return {
+      db.cards.actualTableName: rows('cards')
+          .map((r) => sql(Card.fromJson(r)))
+          .toList(),
+      db.accounts.actualTableName: rows('accounts')
+          .map((r) => sql(Account.fromJson(r)))
+          .toList(),
+      db.payments.actualTableName: rows('payments')
+          .map((r) => sql(Payment.fromJson(r)))
+          .toList(),
+      db.merchantOverrides.actualTableName: rows('overrides')
+          .map((r) => sql(MerchantOverride.fromJson(r)))
+          .toList(),
+    };
   }
 
   /// Keeps the cached catalogue: it is public data, not the user's.
