@@ -335,8 +335,68 @@ mixin RealLedger {
     },
   );
 
-  Stream<List<Subscription>> watchSubscriptions() =>
-      _live(() async => detectSubscriptions(await _all(), clockNow()));
+  Stream<List<Subscription>> watchSubscriptions() => _live(() async {
+    final hidden = ((jsonDecode(await _setting('subs_hidden') ?? '[]') as List)
+        .cast<String>()
+        .toSet());
+    final manual = (jsonDecode(await _setting('subs_manual') ?? '[]') as List)
+        .cast<Map<String, dynamic>>();
+    return [
+      for (final s in detectSubscriptions(await _all(), clockNow()))
+        if (!hidden.contains(s.id)) s,
+      for (final m in manual)
+        Subscription(
+          id: m['id'] as String,
+          merchant: m['merchant'] as String,
+          amountPaise: m['amountPaise'] as int,
+          cadence: Cadence.values.byName(m['cadence'] as String),
+          nextChargeOn: _nextOn(
+            DateTime.parse(m['nextChargeOn'] as String),
+            Cadence.values.byName(m['cadence'] as String),
+            clockNow(),
+          ),
+          methodId: m['methodId'] as String,
+          category: SpendCategory.values.byName(m['category'] as String),
+        ),
+    ];
+  });
+
+  /// Rolls a manual subscription's charge date forward past today.
+  static DateTime _nextOn(DateTime d, Cadence c, DateTime now) {
+    var next = d;
+    while (next.isBefore(dateOnly(now))) {
+      next = _after(next, c);
+    }
+    return next;
+  }
+
+  Future<void> addSubscription(Subscription s) async {
+    final manual = (jsonDecode(await _setting('subs_manual') ?? '[]') as List)
+      ..removeWhere((m) => (m as Map)['id'] == s.id)
+      ..add({
+        'id': s.id,
+        'merchant': s.merchant,
+        'amountPaise': s.amountPaise,
+        'cadence': s.cadence.name,
+        'nextChargeOn': dateOnly(s.nextChargeOn).toIso8601String(),
+        'methodId': s.methodId,
+        'category': s.category.name,
+      });
+    await _putSetting('subs_manual', jsonEncode(manual));
+  }
+
+  Future<void> removeSubscription(String id) async {
+    final manual = (jsonDecode(await _setting('subs_manual') ?? '[]') as List);
+    final before = manual.length;
+    manual.removeWhere((m) => (m as Map)['id'] == id);
+    if (manual.length != before) {
+      await _putSetting('subs_manual', jsonEncode(manual));
+      return;
+    }
+    final hidden = (jsonDecode(await _setting('subs_hidden') ?? '[]') as List)
+      ..add(id);
+    await _putSetting('subs_hidden', jsonEncode(hidden));
+  }
 
   /// From mandate SMS: registrations, pre-debit notices and debits.
   Stream<List<Autopay>> watchAutopays() => _live(() async {

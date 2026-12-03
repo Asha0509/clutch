@@ -38,6 +38,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var app: MethodChannel? = null
     private var launch: Map<String, String>? = null
     private var picking: MethodChannel.Result? = null
+    private var pickingAs = "statement.pdf"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,8 +57,18 @@ class MainActivity : FlutterFragmentActivity() {
                     "pickPdf" -> {
                         if (picking != null) return@setMethodCallHandler result.error("busy", null, null)
                         picking = result
+                        pickingAs = "statement.pdf"
                         startActivityForResult(
                             Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/pdf"),
+                            43,
+                        )
+                    }
+                    "pickImage" -> {
+                        if (picking != null) return@setMethodCallHandler result.error("busy", null, null)
+                        picking = result
+                        pickingAs = "scan.jpg"
+                        startActivityForResult(
+                            Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),
                             43,
                         )
                     }
@@ -112,13 +123,6 @@ class MainActivity : FlutterFragmentActivity() {
                 when (call.method) {
                     "status" -> result.success(status())
                     "request" -> request(result)
-                    "inbox" -> {
-                        val since = (call.argument<Number>("since") ?: 0).toLong()
-                        Thread { // off the UI thread: 180 days can be thousands of rows
-                            val rows = try { inbox(since) } catch (e: SecurityException) { emptyList() }
-                            runOnUiThread { result.success(rows) }
-                        }.start()
-                    }
                     "openSettings" -> {
                         startActivity(
                             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
@@ -140,7 +144,7 @@ class MainActivity : FlutterFragmentActivity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != 43) return
         val uri = data?.data
-        picking?.success(if (resultCode == RESULT_OK && uri != null) copyToCache(uri) else null)
+        picking?.success(if (resultCode == RESULT_OK && uri != null) copyToCache(uri, pickingAs) else null)
         picking = null
     }
 
@@ -174,8 +178,8 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     /** Statements stay in the app's private cache, never on shared storage. */
-    private fun copyToCache(uri: Uri): String? = try {
-        val out = File(cacheDir, "statement.pdf")
+    private fun copyToCache(uri: Uri, name: String = "statement.pdf"): String? = try {
+        val out = File(cacheDir, name)
         contentResolver.openInputStream(uri)?.use { input -> out.outputStream().use { input.copyTo(it) } }
         out.path
     } catch (e: Exception) {
@@ -235,22 +239,4 @@ class MainActivity : FlutterFragmentActivity() {
         pending = null
     }
 
-    /** Messages from letter sender IDs (banks use DLT headers like VM-HDFCBK), oldest first. */
-    private fun inbox(since: Long): List<Map<String, Any>> {
-        val out = ArrayList<Map<String, Any>>()
-        contentResolver.query(
-            Telephony.Sms.Inbox.CONTENT_URI,
-            arrayOf(Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE),
-            "${Telephony.Sms.DATE} >= ?",
-            arrayOf(since.toString()),
-            "${Telephony.Sms.DATE} ASC",
-        )?.use { c ->
-            while (c.moveToNext()) {
-                val sender = c.getString(0) ?: continue
-                if (sender.none { it.isLetter() }) continue // people, not banks
-                out.add(mapOf("sender" to sender, "body" to (c.getString(1) ?: ""), "at" to c.getLong(2)))
-            }
-        }
-        return out
-    }
 }

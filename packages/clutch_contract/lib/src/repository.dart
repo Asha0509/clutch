@@ -96,6 +96,12 @@ abstract interface class ClutchRepository {
   // Spends, subscriptions, autopays
   Stream<SpendsSummary> watchSpends(DateTime from, DateTime to);
   Stream<List<Subscription>> watchSubscriptions();
+
+  /// A subscription entered by hand (SPEC §3.3), shown with the detected ones.
+  Future<void> addSubscription(Subscription s);
+
+  /// Removes a manual subscription, or hides a detected one that isn't one.
+  Future<void> removeSubscription(String id);
   Stream<List<Autopay>> watchAutopays();
 
   // Card detail and benefits
@@ -122,6 +128,11 @@ abstract interface class ClutchRepository {
   /// Opens the system file picker for a statement PDF. Returns the number of
   /// transactions added; throws [FormatException] on a wrong password.
   Future<int> pickAndImportStatement({String? cardId, String? password});
+
+  /// Scan from gallery: opens the system image picker, returns a local file
+  /// path for the scanner to read (e.g. `MobileScannerController.analyzeImage`),
+  /// or null if the user cancelled.
+  Future<String?> pickImage();
 
   // Payment confirmation ("Did you pay?")
   /// Call when the user taps Pay (or "I'll tap my card"), before

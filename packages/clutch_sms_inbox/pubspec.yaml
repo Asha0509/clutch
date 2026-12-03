@@ -1,0 +1,19 @@
+name: clutch_sms_inbox
+description: Reads bank SMS from the inbox. A plugin (not a MainActivity channel) so WorkManager's background engine can use it too.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: clutchapp.smsinbox
+        pluginClass: SmsInboxPlugin

@@ -44,6 +44,13 @@ Future<void> runBackgroundTask(
 ) async {
   final now = DateTime.now();
   await notifier.init();
+  // Read SMS that arrived while the app was closed first, so a payment the
+  // bank already confirmed doesn't get a "Did you pay?".
+  try {
+    await repo.syncSms();
+  } on Object {
+    // no SMS access: fall through to the manual "Did you pay?"
+  }
   for (final p in await repo.takeOverduePayments()) {
     await notifier.showDidYouPay(p);
   }

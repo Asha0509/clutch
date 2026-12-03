@@ -30,6 +30,9 @@ class AppEntry {
 
   /// A statement PDF copied into the app's private cache, or null.
   Future<String?> pickPdf() => _call<String>('pickPdf');
+
+  /// An image copied into the app's private cache (scan from gallery), or null.
+  Future<String?> pickImage() => _call<String>('pickImage');
   Future<String?> version() => _call<String>('version');
 
   /// The PDF's text. Throws [FormatException] on a wrong or missing password,

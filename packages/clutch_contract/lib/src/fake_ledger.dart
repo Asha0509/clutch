@@ -458,10 +458,16 @@ mixin FakeLedger {
       'VM-HDFCBK: Rs.XXXX debited from a/c **XXXX on XX-XX-XX to VPA XXXX@XXXX\n'
       'AX-SBICRD: Your Card XXXX statement is ready. Total due Rs.XXXX';
 
+  Future<void> addSubscription(Subscription s) async {}
+
+  Future<void> removeSubscription(String id) async {}
+
   Future<int> pickAndImportStatement({
     String? cardId,
     String? password,
   }) async => 37;
+
+  Future<String?> pickImage() async => null;
 
   /// One payment waiting for its SMS, so the "Did you pay?" sheet has data.
   Stream<List<PendingPayment>> watchPendingPayments() => Stream.value([

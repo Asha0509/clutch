@@ -11,6 +11,8 @@ dependencies:
     path: ../packages/clutch_contract
   clutch_engine:
     path: ../packages/clutch_engine
+  clutch_sms_inbox:
+    path: ../packages/clutch_sms_inbox
   cryptography: ^2.9.0
   drift: ^2.35.4
   drift_flutter: ^0.3.1

@@ -326,6 +326,9 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
             ),
           );
 
+  @override
+  Future<String?> pickImage() => entry.pickImage();
+
   /// Tries with the amount first; some UPI apps reject an unsigned merchant
   /// intent that carries one, so retry with the payee only.
   @override

@@ -258,4 +258,29 @@ void main() {
       expect(ds.catalogueVersion, '2026.12.01-1');
     },
   );
+
+  test(
+    'subscriptions entered by hand: listed, rolled forward, removable',
+    () async {
+      await repo.addSubscription(
+        Subscription(
+          id: 'manual-gym',
+          merchant: 'Cult.fit',
+          amountPaise: rupees(999),
+          cadence: Cadence.monthly,
+          nextChargeOn: DateTime(2026, 11, 5), // already past on 11 Dec
+          methodId: 'cb',
+          category: SpendCategory.other,
+        ),
+      );
+      var subs = await repo.watchSubscriptions().first;
+      final gym = subs.singleWhere((s) => s.id == 'manual-gym');
+      expect(gym.nextChargeOn, DateTime(2027, 1, 5));
+      expect(gym.yearlyCostPaise, rupees(999) * 12);
+
+      await repo.removeSubscription('manual-gym');
+      subs = await repo.watchSubscriptions().first;
+      expect(subs.where((s) => s.id == 'manual-gym'), isEmpty);
+    },
+  );
 }

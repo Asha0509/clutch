@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clutch_engine/clutch_engine.dart';
+import 'package:clutch_sms_inbox/clutch_sms_inbox.dart';
 import 'package:flutter/services.dart';
 
 class RawSms {
@@ -26,7 +27,12 @@ class SmsSource {
   /// A bank SMS just arrived (while the app process is alive).
   Stream<void> get arrivals => _arrived.stream;
 
-  Future<SmsAccess> status() async => _access(await _call<String>('status'));
+  Future<SmsAccess> status() async {
+    final s = await _call<String>('status');
+    if (s != null) return _access(s);
+    // No Activity (WorkManager's background engine): ask the plugin.
+    return await smsReadGranted() == true ? SmsAccess.granted : _access(null);
+  }
 
   /// Shows the system dialog when Android allows it.
   Future<SmsAccess> request() async => _access(await _call<String>('request'));
@@ -34,13 +40,14 @@ class SmsSource {
   /// Messages from letter sender IDs (never phone numbers) since [since],
   /// oldest first.
   Future<List<RawSms>> inbox(DateTime since) async {
-    final rows =
-        await _call<List<Object?>>('inbox', {
-          'since': since.millisecondsSinceEpoch,
-        }) ??
-        const [];
+    final List<Map<Object?, Object?>> rows;
+    try {
+      rows = await readSmsInbox(since);
+    } on Object {
+      return const []; // no platform side: web preview, tests
+    }
     return [
-      for (final r in rows.cast<Map<Object?, Object?>>())
+      for (final r in rows)
         RawSms(
           r['sender']! as String,
           r['body']! as String,

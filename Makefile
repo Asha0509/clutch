@@ -9,6 +9,7 @@ format:
 
 analyze:
 	@for p in $(PKGS); do (cd $$p && dart pub get >/dev/null && dart analyze --fatal-infos) || exit 1; done
+	cd packages/clutch_sms_inbox && flutter pub get >/dev/null && flutter analyze --fatal-infos
 	cd app && flutter pub get >/dev/null && flutter analyze
 
 test:
