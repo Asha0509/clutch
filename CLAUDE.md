@@ -1,6 +1,7 @@
 @AGENTS.md
 @docs/SPEC.md
 @docs/PLAN.md
+@docs/session.md
 
 # Claude Code: your role
 
