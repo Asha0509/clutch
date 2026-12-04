@@ -1,0 +1,113 @@
+# Clutch: session handoff (read this first in a new terminal)
+
+Last updated: 2026-12-04. Covers the build from the first beta to v0.1.5 and the catalogue offers round.
+The source of truth stays `docs/SPEC.md` (what to build) and `AGENTS.md` (who owns what). This file is
+the "where are we and how do things actually work" layer on top.
+
+## 1. State right now
+
+- **Latest app: v0.1.5** (versionCode 2006), published on
+  https://github.com/Asha0509/clutch-releases/releases (arm64 + armv7 APKs, signed `CN=Clutch, O=Clutch, C=IN`).
+- **Team review is out.** Building is paused until the team reports back. Next work = fix what they hit.
+- `main` and `origin/ui/main` are fully merged. No open GitHub issues.
+- Catalogue (`clutch-data` repo) published at version `2026.12.04-*`: 69 cards, 28 offers.
+
+## 2. Release history (all on 2026-12-03)
+
+| Version | What shipped |
+|---|---|
+| 0.1.0 | First beta APK |
+| 0.1.1 | Fixes from first review; UI tasks of contract v1.1 (issue #9) |
+| 0.1.2 | "Other card" for cards not in the catalogue, backup v2 (all tables), weekly note + monthly backup reminder, debug report + redacted error log, PIN lockout (5 tries then 30 s doubling to 1 h), one pilot "check" per payment, `rulesKnown`, launcher icon + splash assets (issue #14) |
+| 0.1.3 | "Paid with … saved" shown by the background job (+2/+5 min SMS re-checks after Pay), card conditions (ICICI Amazon Pay Prime switch, issue #15), payment-count milestones (Amex "4 × ₹1,500"), `surcharges[].strictly_above`, catalogue loader skips records an old app can't read |
+| 0.1.4 | Antigravity's polish: launch splash with tagline, light default + Appearance setting, 3-frame onboarding, redesigned screens, savings count-up + share card, pull-to-refresh. Contract: `themeMode()/setThemeMode()` |
+| 0.1.5 | Theme choice persisted (issue #16) |
+
+## 3. Repos and layout
+
+- `clutch/` (this repo, branch `main`): app + packages. Claude Code owns `packages/**`, `app/lib/data/**`,
+  `app/lib/app/**`, `app/lib/main.dart`, `app/android/**` (except widget layouts), `pipeline/**`,
+  `categoriser/**`, `Makefile`, `docs/**`.
+- `../clutch-ui` (git worktree, branch `ui/main`): Antigravity's UI. Never edit `app/lib/ui/**`,
+  `app/assets/**`, `main_preview.dart`, `design/**`. Need UI work → `gh issue create --label ui`.
+- `../clutch-data` (public repo): catalogue source (`catalogue/cards/*.json`, `catalogue/offers/*.json`,
+  `merchants.json`), `schema/` (copy of the engine's), `snapshots/` (crawled source text), `crawler/`,
+  `tools/` (`build_catalogue.py`, `validate_numbers.py`, `import_manual.py`), `catalogue/GAPS.md`.
+  GitHub Actions crawls daily and publishes `catalogue.json`; phones fetch it every 6 h and on open.
+- `Asha0509/clutch-releases` (public): APK releases + the in-app update feed.
+
+Key code:
+- Contract: `packages/clutch_contract/lib/src/` (`models.dart`, `catalogue.dart`, `ledger.dart`,
+  `repository.dart`, fakes in `fake_repository.dart` / `fake_ledger.dart`).
+  `FakeLedger` is a mixin that does NOT implement `ClutchRepository`: new repository methods go in
+  `FakeClutchRepository`, or `@override` fails analysis.
+- Engine (pure Dart): `packages/clutch_engine/lib/src/` (`score.dart`, `tracker.dart`, `alerts.dart`,
+  `changes.dart`, `recommend.dart`, `recurring.dart`, `sms.dart`, `upi.dart`). Golden tests in
+  `test/golden/`, one file per behaviour. Schema: `packages/clutch_engine/schema/catalogue.schema.json`
+  (copy to clutch-data `schema/` after changes).
+- Data: `app/lib/data/` (`real_repository.dart`, `real_ledger.dart`, `db.dart` = drift **schema v9**,
+  `platform/` = background, notifications, sms, upi_handoff, widget_data, error_log, app_lock).
+  Settings live in the `settings` key/value table (e.g. `theme_mode`, `last_backup_at`, `pin_fails`).
+
+## 4. How to do things (the commands that actually work here)
+
+Everything is slow because the repo is on `/mnt/c`. Don't edit files while `make check` or a build runs.
+
+- **Check:** `make check` (format + analyze + tests, ~13–20 min). `make sync-ui` = merge `origin/ui/main` + check.
+  - `flutter analyze` on the app sometimes **hangs** (its worker exits, the parent sits idle) and, if killed,
+    `make` treats it as a pass. Watch for "Analyzing app..." with no CPU. Fallback: `cd app && dart analyze --fatal-infos`,
+    or the Dart MCP tool `analyze_files` on `file:///mnt/c/users/ashaj/code/clutch/app` (worked in ~2 min).
+- **Drift codegen** after `db.dart` changes: `cd app && dart run build_runner build --delete-conflicting-outputs`.
+- **Release** (no PRs; push straight to main after the check passes):
+  1. Bump `version:` in `app/pubspec.yaml` (`0.1.N+M`; versionCode becomes 2000+M), commit, push.
+  2. Build on Windows Flutter: temporarily set `flutter.sdk=C:\\dev\\flutter` in `app/android/local.properties`
+     (back it up first), run
+     `cmd.exe /c "cd /d C:\users\ashaj\code\clutch\app && C:\dev\flutter\bin\flutter.bat build apk --release --split-per-abi"`,
+     then restore `local.properties` and run `flutter pub get` on Linux (otherwise package resolution breaks).
+  3. Verify: `D:\Android\Sdk\build-tools\36.0.0\apksigner.bat verify --print-certs <apk>` (expect `CN=Clutch`)
+     and `aapt2.exe dump badging <apk>` (versionName/versionCode).
+  4. Publish: `gh release create vX --draft`, upload each APK with `timeout 300 gh release upload … --clobber`
+     in a retry loop, and only after **both** assets show the exact local byte size run
+     `gh release edit vX --draft=false --latest --target main`. GitHub uploads stall often (each APK took 1–4 tries).
+- **Keystore:** kept offline, `key.properties` is gitignored. Never commit either.
+- **Catalogue change** (in `../clutch-data`):
+  1. Edit JSON (keep existing formatting: cards/offers `indent=2`, `merchants.json` and `snapshots/state.json` `indent=1`).
+  2. `uv run python crawler/crawl.py --hosts <host>` to snapshot new source URLs (crawlable hosts only).
+  3. `python tools/build_catalogue.py` then `python tools/validate_numbers.py` (now checks every record when
+     given no files; **before 2026-12-04 the no-arg form silently checked nothing**). The only known failure is
+     `yes-kiwi` (its PDFs were never captured).
+  4. Commit, `git pull --rebase` (the daily crawl bot pushes often; on conflicts in `snapshots/state.json`
+     take origin's and add your new keys), push. CI `validate` + `publish` run on push.
+  - For the engine to read a new field, ship the app first; an old app may choke on new fields
+    (0.1.3+ skips unreadable records; 0.1.2 and older crash).
+
+## 5. Rules we settled on (beyond AGENTS.md)
+
+- Facts only from the bank's own page/PDF, every number with `source.url` + `verified_at`; can't verify → leave
+  out and note in `catalogue/GAPS.md`. Never guess. Offers whose value depends on product or tier
+  (Apple "up to ₹15,000", CKC, Goibibo per booking type) are skipped, not approximated.
+- Never send card numbers, last 4 digits or holder names to any external service.
+- Bank sites: use the user's own Chrome (Claude in Chrome) at a human pace; don't bypass bot protection,
+  don't sign in (OTP/login walls = stop), don't accept site terms, ask before downloading files.
+- Records/Obsidian: light version (one record per phase, not per commit).
+- After every Antigravity push: review that it touches only UI files, imports no platform plugins, and computes
+  no money; then `make sync-ui`.
+
+## 6. Open items (nothing blocking)
+
+1. **Amex MRCC "4 payments of ₹1,500+ → 1,000 points" catalogue entry**: ready (engine supports it since 0.1.3).
+   Publish only once nobody is on 0.1.2. Entry and source are in `docs/gaps-and-next-steps.md` §1.3.
+2. **Offers**: HDFC (SmartBuy needs OTP sign-in), IDFC credit (poshvine site doesn't load), YES (PDF T&Cs, mostly
+   November-only), AU not started. Details in `clutch-data/catalogue/GAPS.md` "Offers round 2".
+3. **YES Kiwi**: capture its 3 PDFs (KFS, MITC, Klick guide) so `validate_numbers.py` can check it.
+4. **Blocked on people** (`docs/gaps-and-next-steps.md` §3): Axis Flipkart quarter start, Axis Ace via Google Pay,
+   AU/Novio drafts, IDBI point value, SMS templates for several banks (need redacted real SMS), and everything only a
+   real phone shows (SMS permission + restricted settings, UPI apps, checkout helper).
+5. Small: onboarding sample suggestion counts as one pilot "check" (deliberately left).
+
+## 7. Next session: start here
+
+1. Read `AGENTS.md`, `docs/SPEC.md`, this file, then `docs/gaps-and-next-steps.md`.
+2. `git fetch` in `clutch/` and `clutch-data/`; check `git log main..origin/ui/main` and `gh issue list`.
+3. Collect the team's review notes and turn them into fixes (engine/data here, UI → `ui` issues).
+4. Ask whether everyone is on ≥0.1.3; if yes, publish the Amex count milestone (open item 1).
