@@ -852,6 +852,13 @@ class _ExportBackupSheetState extends State<_ExportBackupSheet> {
       setState(() => _error = 'Enter a passphrase to encrypt this backup.');
       return;
     }
+    if (p1.length < 8) {
+      setState(
+        () => _error =
+            'Use at least 8 characters. A longer phrase (3–4 words) is safer.',
+      );
+      return;
+    }
     if (p1 != p2) {
       setState(() => _error = 'Passphrases do not match.');
       return;
@@ -866,6 +873,13 @@ class _ExportBackupSheetState extends State<_ExportBackupSheet> {
       setState(() {
         _working = false;
         _backupText = text;
+      });
+    } on ArgumentError {
+      if (!mounted) return;
+      setState(() {
+        _working = false;
+        _error =
+            'Use at least 8 characters. A longer phrase (3–4 words) is safer.';
       });
     } catch (_) {
       if (!mounted) return;
@@ -922,7 +936,10 @@ class _ExportBackupSheetState extends State<_ExportBackupSheet> {
               TextField(
                 controller: _pass1,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'Passphrase'),
+                decoration: const InputDecoration(
+                  labelText: 'Passphrase',
+                  helperText: 'At least 8 characters (3–4 words is safer).',
+                ),
               ),
               const SizedBox(height: Space.item),
               TextField(
