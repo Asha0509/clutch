@@ -66,36 +66,71 @@ Do not say "only app that…" for the first three.
 
 **Where Clutch is behind:** not on Play Store, no iOS, no redemption/travel booking, no bill payment, no users.
 
-## 4. Business model (decided 2026-12-07: no card commissions)
+## 4. Business model (researched 2026-12-07; replaces the earlier version and its 5% assumption)
 
-**Rule:** Clutch takes no money from banks or card issuers: no referral commissions, no sponsored offers. Users pay.
-This is what makes "we find the points your bank didn't give you" believable.
+**Conclusion: a premium yearly membership for people with 3+ cards and high spending, sold on total rupees gained, with a
+refund guarantee. Test at ₹999/year. No commissions for now. Do not rely on mass-market subscriptions.**
 
-**What it costs.** Per 1,000 active users a year, all inputs are *assumptions to test*, not data (3% take a new card at
-₹1,500 each; 5% buy Pro; 15% store fee):
+### 4.1 Evidence
+- **Few Indian users pay.** Median app in India/South-East Asia: 0.7% of installs pay within 35 days (another cut of the same
+  report: 1.4%); top quarter of apps: above 1.9%. Median yearly price there on Google Play: $14.64. Only ~28% of yearly
+  subscriptions are still active after a year (all regions). Source: RevenueCat 2026; not finance- or India-only.
+- **A small group pays well.** PointsFly: ₹399/month or ₹2,999/year, full refund if tracked value stays under ₹14,995
+  (conditions apply); claims 8,000+ users, paying number unknown. SaveSage sells Pro / Elite (human expert) / Private.
+- **The funded rival does not live on subscriptions alone, as far as we can see.** SaveSage also offers loans, insurance,
+  gift cards and bill payment. Its split is not public. Claimed $1.1M run rate (Sept 2025); a company-data site shows FY25 revenue of ₹26 lakh.
+- **"No commissions" is not unique.** Zenidhi says: no affiliate money, no referral fees, no bank arrangement; free now, flat fee later.
+- **Missed points alone look too small to sell.** They happen (TechnoFino threads for HDFC, SBI Card, RBL), but the one
+  measured case found was 229 points over four months. One forum case proves little, but it argues against building the price on it.
+- **Success fees are awkward.** Rocket Money (35-60% of savings) moved bill negotiation into a flat membership on 2026-11-02.
+- **The target group exists:** 5.2 crore cardholders, 22% with three or more cards = ~1.1 crore people (TransUnion CIBIL, March 2026).
 
-| | Per 1,000 users a year |
-|---|---|
-| Card commissions given up | ~₹45,000 |
-| Pro at ₹499/year | ~₹21,200 |
-| Pro at ₹999/year | ~₹42,500 |
+### 4.2 The numbers
+After 18% GST (once registered) and a 15% store fee. ₹ lakh in year one per **1 lakh installs**:
 
-So at ₹499 we'd earn about half as much; at ₹999 about the same, if 5% still buy. ₹1 crore a year after store fees needs
-~23,600 payers at ₹499, or ~11,800 at ₹999 (2.4 lakh users at 5%).
+| Yearly price | We keep per payer | 0.7% pay | 1.9% pay | 3% pay | Payers for ₹1 crore |
+|---|---|---|---|---|---|
+| ₹499 | ₹359 | 2.5 | 6.8 | 10.8 | 27,800 |
+| ₹999 | ₹720 | 5.0 | 13.7 | 21.6 | 13,900 |
+| ₹2,999 | ₹2,160 | 15.1 | 41.0 | 64.8 | 4,600 |
 
-**Pricing to test: pay after proof.** Free: suggestions, tracking, alerts. Clutch also checks statements for free and
-shows how much the bank missed. Pro unlocks which payments were short and the ready-to-send claim. Nothing missed = no
-reason to pay, so the price is always set against money found.
-Later, if users ask: family plan; a plan for freelancers and small businesses with several cards.
+Card commissions for comparison: ~₹9 lakh per 1 lakh installs if 20% stay active, 3% of those take a card, ₹1,500 each
+(all three are guesses). Same order of size as ₹999 membership, so giving them up is a real cost but not obviously fatal.
 
-**Not doing:** commissions, sponsored offers, lending, selling user data. Licensing the shared earned-here map would need
-contributors' explicit consent and must not be assumed as income.
+### 4.3 Models compared
 
-**Biggest risks:** (1) banks may rarely miss points, which would leave little to sell; (2) Zenidhi checks statements for free.
+| Model | Verdict | Why |
+|---|---|---|
+| Cheap mass subscription (₹499 or less) | No | Needs ~15 lakh installs for ₹1 crore even at top-quarter conversion |
+| **Premium membership, ₹999+** | **Main** | Fits a small group with much to gain; funds trust |
+| Pay to see missed points | One feature, not the model | Amounts may be small and irregular |
+| Share of money recovered | No | Hard to prove and collect; Clutch never moves money |
+| Card commissions | Held back (fallback) | Real income; bends advice, and depends on banks |
+| Loans, insurance, ads | No | Conflicts with the product; needs scale and partners |
+| Payments (Paytm-style) | No | Thin margin, sponsor bank, huge volume |
+| Plan for small-business owners | Test by interview | High card spend, can expense it; no evidence yet |
+| Licensing the rules engine to other apps | Later | Needs more cards and dated rules. Never to card issuers without disclosing it |
 
-**Decide from the beta:** ₹ missed per tester per year, and how many would pay ₹499 / ₹999. If the typical amount missed is
-below the price, subscription alone won't work and the model must change **before** public launch. Adding commissions
-after promising none would cost more trust than never promising.
+### 4.4 The offer
+- **Free:** add cards, best card before paying, spends, due dates. Daily habit, and the reason to share.
+- **Clutch Plus, ₹999/year:** plan to reach milestones and fee waivers, keep/downgrade/close advice before each renewal, bank
+  changes priced for you, statement check with ready-to-send claims, and a yearly "what Clutch gained you" report.
+- **Guarantee:** refund if Clutch doesn't show at least ₹3,000 of gains in the year. Count only gains that can be checked
+  (fee waived, milestone reached, points credited, extra points versus the usual card), never "could have saved".
+- Raise towards ₹1,499-2,999 only if measured gains support it.
+
+### 4.5 Test before building any payment feature
+The team can't answer this: it is 1-5 people and they want Clutch to win. Find **30 strangers** with 3+ cards (TechnoFino, Reddit),
+show each their own gains report, then ask for ₹999, refundable. Suggested pass marks (our judgement, not benchmarks):
+- typical checkable gain is at least ₹3,000 a year; **and**
+- at least 6 of 30 actually pay (saying "I would" doesn't count).
+
+Pass: build Plus. Gains high but few pay: try the business-owner plan, or disclosed commissions with ranking that ignores them.
+Gains low: the problem is the product's value, and no revenue model fixes that. **Announce no "never commissions" promise before this.**
+
+### 4.6 What this means for funding
+Membership alone can make a good small business; by itself it is a hard venture pitch. Investors will ask what comes second.
+The honest answer today is "licensing or business owners, untested".
 
 ## 5. Moat (rewritten 2026-12-07)
 
@@ -142,7 +177,7 @@ so it may be personal data: share only business IDs. Main DPDP duties reportedly
 | Edge | Why hard for them | Weak point |
 |---|---|---|
 | **Earned-here map** for shop QRs (section 5) | Needs time and real payments; email never contains the QR | UPI apps see every QR and could build it; they lack other banks' statements |
-| **On the user's side against banks:** find points the bank didn't credit, prepare the claim, say "close this card" | Awkward for anyone paid by banks (CRED has a bank co-branded card). They *could*, but it costs them | Holds only while we take no bank money (section 4). SaveSage's and Zenidhi's income is unknown |
+| **On the user's side against banks:** find points the bank didn't credit, prepare the claim, say "close this card" | Awkward for anyone paid by banks (CRED has a bank co-branded card). They *could*, but it costs them | **Zenidhi already takes no bank money**, so this separates us from CRED-type apps, not from Zenidhi |
 | **Dated history of bank terms** | Past days can't be collected later | Short so far, and public |
 
 **Gaps in Clutch that block this:**
@@ -170,9 +205,15 @@ Already in place: each scanned payment keeps the shop's UPI ID, merchant code (i
 2. 30-user pilot with the PLAN.md pass marks; measure ₹ saved per user and willingness to pay.
 3. Accuracy screen (predicted vs statement); publish per-card accuracy.
 4. Devaluation-alert content engine + 2 community posts per week.
-5. Decide Pro pricing from pilot data (section 4). No referral links.
+5. Run the 30-stranger payment test (section 4.5) before building payments. No referral links for now.
 
 ### Sources
+- Subscription benchmarks: https://www.revenuecat.com/state-of-subscription-apps
+- PointsFly prices: https://pointsfly.ai/pricing ; SaveSage: https://savesage.club/ ; SaveSage FY25: https://www.thecompanycheck.com/company/savesage-solutions-private-limited/U66190HR2023PTC115950
+- Cardholders: https://www.grabon.in/indulge/finance/credit-card-statistics/
+- Missed points: https://technofino.in/community/threads/hdfc-bank-complaint-%E2%80%93-need-suggestions-on-next-steps.38119/
+- Rocket Money fee change: https://help.rocketmoney.com/en/articles/2217739-how-much-does-rocket-money-cost
+- Play fees in India: https://support.google.com/googleplay/android-developer/answer/13306652
 - Play SMS policy: https://support.google.com/googleplay/android-developer/answer/10208820
 - Play Accessibility policy: https://support.google.com/googleplay/android-developer/answer/10964491
 - AA FIU eligibility: https://unacores.github.io/unaport-docs/fiu_onboarding , https://docs.setu.co/data/account-aggregator/licenses-and-go-live/go-live
