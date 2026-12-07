@@ -3,6 +3,7 @@ cd $HOME/clutch-deck; node deck.js || exit 1
 B=$(ls -d ~/.cache/ms-playwright/chromium_headless_shell-1254/*/chrome-headless-shell | head -1)
 $B --no-sandbox --allow-file-access-from-files --no-pdf-header-footer --virtual-time-budget=4000 --print-to-pdf=out/Clutch-pitch-deck.pdf file://$PWD/deck.html 2>&1 | tail -1
 .venv/bin/python fit.py
+.venv/bin/python animate.py || exit 1
 .venv/bin/python - <<'P'
 import pymupdf
 from PIL import Image

@@ -7,6 +7,7 @@ const slide=(dark,title,notes)=>{cur={dark,els:[],title,notes};slides.push(cur);
 const R=(x,y,w,h,fill,o={})=>cur.els.push({k:'r',x,y,w,h,fill,...o});
 const T=(x,y,w,h,t,o={})=>cur.els.push({k:'t',x,y,w,h,t:Array.isArray(t)?t:[{t}],size:14,color:C.ink,...o});
 const I=(x,y,w,h,src,alt)=>cur.els.push({k:'i',x,y,w,h,src:'img/'+src,alt});
+const D=(x,y,d,pct,c,bg,alt,o={})=>cur.els.push({k:'d',x,y,w:d,h:d,pct,c,bg,alt,...o});
 const PH=824/1822, phone=(n,x,y,h,alt)=>I(x,y,h*PH,h,`phone_${n}.png`,alt);
 const foot=(t)=>{T(.7,6.98,10.9,.28,slides.length+(t?'   |   '+t:''),{size:10,color:C.ink3,valign:'middle'});I(11.75,6.93,1.0,1.0*510/1704,'logo_horizontal.png','Clutch logo')};
 
@@ -31,10 +32,10 @@ R(1,2.14,.16,.16,C.navy);T(1.24,2.07,1.3,.3,'At Amazon',{size:12,color:C.ink2,va
 R(2.5,2.14,.16,.16,C.orange);T(2.74,2.07,1.4,.3,'At Flipkart',{size:12,color:C.ink2,valign:'middle'});
 [['ICICI Amazon Pay',250,50],['Axis Flipkart',50,250],['Axis ACE',75,75]].forEach(([n,a,f],i)=>{const y=2.62+i*1.17;
   T(1,y,1.95,.84,n,{size:14,bold:1,valign:'middle'});
-  [[a,C.navy],[f,C.orange]].forEach(([v,c],j)=>{const w=v/250*3.2;R(3,y+j*.43,w,.36,c,{radius:.05});T(3.1+w,y+j*.43,.8,.36,'₹'+v,{size:14,bold:1,valign:'middle'})})});
+  [[a,C.navy],[f,C.orange]].forEach(([v,c],j)=>{const w=v/250*3.2;R(3,y+j*.43,w,.36,c,{radius:.05,an:['left',i]});T(3.1+w,y+j*.43,.8,.36,'₹'+v,{size:14,bold:1,valign:'middle',an:['fade',i]})})});
 T(1,6.08,6.1,.42,'Amazon Pay rate is for Prime members. Before monthly or quarterly caps.',{size:11,color:C.ink3,valign:'middle'});
 T(7.8,1.5,2.3,.75,'5.2 crore',{size:34,head:1,color:C.ink});T(7.8,2.2,2.3,.6,'people in India hold a credit card',{size:14,color:C.ink2});
-T(10.5,1.5,2.3,.75,'22%',{size:34,head:1,color:C.ink});T(10.5,2.2,2.3,.6,'of them hold three or more',{size:14,color:C.ink2});
+D(10.15,1.46,1.34,22,C.orange,C.hair,'22% of cardholders hold three or more cards',{an:['fade',3]});T(10.15,1.46,1.34,1.34,'22%',{size:16,head:1,align:'center',valign:'middle'});T(11.6,1.62,1.1,1.02,'of them hold three or more',{size:13,color:C.ink2,valign:'middle'});
 R(7.8,3.05,4.9,1.55,C.navy,{radius:.16});T(8.05,3.17,4.4,.3,'Where it started',{size:13,bold:1,color:C.orange});
 T(8.05,3.48,4.45,1.05,'In a mall queue, I heard shoppers say how much easier life would be if an app told them which card to use. I asked them, and a few others, about it. That became Clutch.',{size:13,color:C.white,valign:'top'});
 [['Too many rules, and they keep moving','Rates, caps, exclusions and fee waivers differ by card, and major banks changed rewards again in 2026.'],
@@ -110,27 +111,32 @@ R(.95,2.03,11.5,.03,C.onNavy2);
 R(.7,4.55,5.85,2.1,C.navy2,{radius:.16});T(.98,4.7,5.3,.34,'How the Women Startup Program can help',{size:15,bold:1,color:C.orange});
 T(.98,5.1,5.35,1.45,[{t:'Reach and interview the right first customers',bullet:1},{t:'Challenge our pricing and business model',bullet:1},{t:'Guide us on data protection and financial rules',bullet:1},{t:'Learn alongside other women founders',bullet:1}],{size:13,color:C.white,valign:'top',gap:3});
 R(6.85,4.55,5.85,2.1,C.navy2,{radius:.16});T(7.13,4.7,5.3,.34,'Where funding would go',{size:15,bold:1,color:C.orange});
-[['Product and card data',35],['Customer validation',30],['Legal and security',20],['Early marketing',15]].forEach(([a,v],i)=>{const y=5.12+i*.36;T(7.13,y,2.1,.3,a,{size:13,color:C.white,valign:'middle'});R(9.3,y+.06,v/35*2.4,.18,C.teal,{radius:.04});T(9.4+v/35*2.4,y,.7,.3,v+'%',{size:13,bold:1,color:C.white,valign:'middle'})});
+[['Product and card data',35],['Customer validation',30],['Legal and security',20],['Early marketing',15]].forEach(([a,v],i)=>{const y=5.12+i*.36;T(7.13,y,2.1,.3,a,{size:13,color:C.white,valign:'middle'});R(9.3,y+.06,v/35*2.4,.18,C.teal,{radius:.04,an:['left',i]});T(9.4+v/35*2.4,y,.7,.3,v+'%',{size:13,bold:1,color:C.white,valign:'middle'})});
 T(.7,6.98,10,.28,'Plans beyond 2027 depend on what each stage proves.',{size:10,color:C.onNavy2,valign:'middle'});
 
 // ================================================================== Appendix
 
 // 8 ---------------------------------------------------------------- Market proof
 slide(false,'More cards, more spending and more rules to track','Cards and spending are growing, more people hold three or more cards, and banks keep changing the rules. The 71 percent comes from a competitor\'s survey of its own users, so it shows a direction and not the whole country.');tag('Appendix: market proof','Is it more than one queue?');
-[['12.67 crore','credit cards in India, up 11% in a year','RBI data, October 2026'],['₹2.45 lakh crore','spent on credit cards in one month, up 14.4% in a year','RBI data, October 2026'],['12% to 22%','rise in people holding three or more cards, over ten years','TransUnion CIBIL, 2026'],['71%','rarely or never track their reward points*','SaveSage survey, 2025']].forEach(([n,l,s],i)=>{const x=.7+i*3.05,on=i==0;R(x,1.5,2.85,1.95,on?C.navy:C.white,{radius:.16,line:on?null:C.hair});T(x+.2,1.62,2.55,.6,n,{size:21,head:1,color:on?C.orange:C.ink,valign:'middle'});T(x+.2,2.24,2.5,.75,l,{size:13,color:on?C.white:C.ink2,valign:'top'});T(x+.2,3.06,2.5,.26,s,{size:10,color:on?C.onNavy2:C.ink3,valign:'middle'})});
-T(.7,3.72,8,.34,'In the news',{size:16,bold:1});
-[['Rules keep changing','SBI Card adds a 1% fee on transport payments above ₹30,000 and on fuel above ₹50,000 a cycle, from 1 December.','Free Press Journal, 30 Nov 2026','https://www.freepressjournal.in/business/credit-card-rules-change-in-december-sbi-adds-fees-as-rbl-restores-rewards'],
+const GREY='B9C0CD';
+[['12.67 crore','credit cards in India, up 11% in a year','RBI data, October',[['2025',11.41,'11.41 cr'],['2026',12.67,'12.67 cr']]],['₹2.45 lakh crore','spent in one month, up 14.4% in a year','RBI data, October',[['2025',2.14,'₹2.14 L cr'],['2026',2.45,'₹2.45 L cr']]],['12% to 22%','share holding three or more cards, over ten years','TransUnion CIBIL, 2026',[['Then',12,'12%'],['Now',22,'22%']]],['71%','rarely or never track their reward points*','SaveSage survey, 2025',null]].forEach(([n,l,src,d],i)=>{const x=.7+i*3.05;R(x,1.5,2.85,2.75,C.white,{radius:.16,line:C.hair});T(x+.2,1.6,2.55,.5,n,{size:21,head:1,valign:'middle'});T(x+.2,2.1,2.5,.5,l,{size:12,color:C.ink2,valign:'top'});
+ if(d){const m=d[1][1];d.forEach(([yr,v,lab],j)=>{const y=2.86+j*.46,w=v/m*1.1;T(x+.2,y,.46,.3,yr,{size:11,color:C.ink2,valign:'middle'});R(x+.68,y+.03,w,.24,j?C.orange:GREY,{radius:.04,an:['left',i]});T(x+.75+w,y,.95,.3,lab,{size:11,bold:j==1,color:C.ink,valign:'middle',an:['fade',i]})})}else D(x+.82,2.64,1.22,71,C.orange,C.hair,'71% rarely or never track their reward points',{an:['fade',i]});
+ T(x+.2,3.92,2.5,.24,src,{size:10,color:C.ink3,valign:'middle'})});
+T(.7,4.4,8,.32,'In the news',{size:16,bold:1});
+[['Rules keep changing','SBI Card adds a 1% fee on transport payments above ₹30,000 and fuel above ₹50,000 a cycle.','Free Press Journal, 30 Nov 2026','https://www.freepressjournal.in/business/credit-card-rules-change-in-december-sbi-adds-fees-as-rbl-restores-rewards'],
  ['Cards keep growing','India added 14 lakh credit cards in October 2026 alone.','MediaNama, 30 Nov 2026','https://www.medianama.com/2026/11/223-india-1-40m-credit-cards-october-2026/'],
  ['More people hold them','Cardholders grew from 1.4 crore to 5.2 crore in ten years.','Business Today, 8 Jul 2026','https://www.businesstoday.in/personal-finance/banking/story/after-8-3-times-surge-in-outstanding-balances-is-credit-card-growth-now-plateauing-heres-what-a-new-report-shows-541790-2026-07-08'],
- ['Investors back the category','SaveSage, a card rewards app, raised $1 million and reported over 2 lakh users.','CIOL, 31 Oct 2025','https://www.ciol.com/funding-acquistion-merger/savesage-raises-1-million-to-expand-ai-driven-credit-card-rewards-platform-10609251']].forEach(([h,b,s,u],i)=>{const x=.7+(i%2)*6.1,y=4.13+Math.floor(i/2)*1.28;R(x,y,5.9,1.16,C.muted,{radius:.12});R(x,y+.16,.06,.84,C.orange);T(x+.25,y+.1,5.5,.27,h,{size:13,bold:1});T(x+.25,y+.38,5.5,.46,b,{size:12,color:C.ink2,valign:'top'});T(x+.25,y+.87,5.5,.22,[{t:s,link:u}],{size:10,color:C.ink3,valign:'middle'})});
+ ['Investors see it too','SaveSage, a card rewards app, raised $1 million and reported over 2 lakh users.','CIOL, 31 Oct 2025','https://www.ciol.com/funding-acquistion-merger/savesage-raises-1-million-to-expand-ai-driven-credit-card-rewards-platform-10609251']].forEach(([h,b,src,u],i)=>{const x=.7+i*3.05,y=4.8;R(x,y,2.85,1.8,C.muted,{radius:.12});T(x+.2,y+.1,2.5,.27,h,{size:13,bold:1});T(x+.2,y+.4,2.5,1.08,b,{size:12,color:C.ink2,valign:'top'});T(x+.2,y+1.49,2.5,.22,[{t:src,link:u}],{size:10,color:C.ink3,valign:'middle'})});
 foot('*5,000 people from SaveSage\'s own user base in nine cities, so not a sample of all cardholders.');
 
 // 9 ---------------------------------------------------------------- TAM SAM SOM
 slide(false,'How we sized the market, step by step','We count people first, then multiply by our yearly price of 599 rupees. TAM and SAM are ceilings: they assume everybody pays. The SOM is what our base case reaches in year three.');tag('Appendix: market size','How many people are in that queue?');
-R(.7,1.5,5.1,5.1,C.navy,{radius:2.55});R(1.45,2.95,3.6,3.6,C.orange,{radius:1.8});R(2.4,4.75,1.7,1.7,C.white,{radius:.85});
-T(1.7,1.78,3.1,.28,'TAM',{size:13,bold:1,color:C.onNavy2,align:'center'});T(1.5,2.06,3.5,.5,'₹3,115 crore',{size:24,head:1,color:C.white,align:'center',valign:'middle'});
-T(1.9,3.4,2.7,.28,'SAM',{size:13,bold:1,color:C.navy,align:'center'});T(1.7,3.68,3.1,.5,'₹630 crore',{size:24,head:1,color:C.navy,align:'center',valign:'middle'});
-T(2.5,5.18,1.5,.25,'SOM, year 3',{size:11,bold:1,color:C.ink2,align:'center'});T(2.45,5.44,1.6,.42,'₹23 lakh',{size:17,head:1,align:'center',valign:'middle'});
+R(.7,1.5,5.1,5.1,C.navy,{radius:2.55,an:['fade',0]});
+T(1.7,1.78,3.1,.28,'TAM',{size:13,bold:1,color:C.onNavy2,align:'center',an:['fade',0]});T(1.5,2.06,3.5,.5,'₹3,115 crore',{size:24,head:1,color:C.white,align:'center',valign:'middle',an:['fade',0]});
+R(1.45,2.95,3.6,3.6,C.orange,{radius:1.8,an:['fade',1]});
+T(1.9,3.4,2.7,.28,'SAM',{size:13,bold:1,color:C.navy,align:'center',an:['fade',1]});T(1.7,3.68,3.1,.5,'₹630 crore',{size:24,head:1,color:C.navy,align:'center',valign:'middle',an:['fade',1]});
+R(2.4,4.75,1.7,1.7,C.white,{radius:.85,an:['fade',2]});
+T(2.5,5.18,1.5,.25,'SOM, year 3',{size:11,bold:1,color:C.ink2,align:'center',an:['fade',2]});T(2.45,5.44,1.6,.42,'₹23 lakh',{size:17,head:1,align:'center',valign:'middle',an:['fade',2]});
 [['TAM: everyone with a credit card','5.2 crore people × ₹599 a year','Cardholders: TransUnion CIBIL, March 2026',C.navy],['SAM: the people we can serve first','5.2 crore × 22% with 3+ cards × 92% on Android = 1.05 crore people × ₹599','Android share of phones in India: StatCounter',C.orange],['SOM: what we could win in year 3','2 lakh installs × 1.9% who pay = 3,800 new paying users × ₹599','Installs are our assumption. 1.9% is where the top quarter of apps in India and South-East Asia starts: RevenueCat, 2026',C.teal]].forEach(([h,b,s,c],i)=>{const y=1.5+i*1.3;R(6.4,y,6.3,1.18,C.white,{radius:.12,line:C.hair});R(6.4,y+.14,.07,.9,c);T(6.7,y+.09,5.8,.28,h,{size:14,bold:1});T(6.7,y+.38,5.9,.3,b,{size:11,color:C.ink,valign:'middle'});T(6.7,y+.7,5.8,.42,s,{size:10,color:C.ink3,valign:'top'})});
 R(6.4,5.45,6.3,1.15,C.muted,{radius:.12});T(6.7,5.55,5.8,.28,'Why start small?',{size:14,bold:1});T(6.7,5.84,5.8,.68,'People with three or more cards have the most rules to juggle. We earn their trust first, then widen to everyone with a card.',{size:13,color:C.ink2,valign:'top'});
 foot('Circles are not to scale. TAM and SAM assume everyone pays, so they are ceilings, not forecasts.');
@@ -150,11 +156,15 @@ const base=proj(1,.019),low=proj(.25,.007),high=proj(2.5,.03),rs=v=>{const l=v*5
 console.log('PROJ',[low,base,high].map(a=>a.map(v=>ppl(v)+' '+rs(v)).join(' | ')).join('\n     '));
 slide(false,'One simple revenue line: people who pay for Clutch Plus','Revenue is installs, times the share who pay, times 599 rupees, plus renewals. These are projections from stated assumptions. We have no revenue today, and the paid test is what will replace these assumptions with facts.');tag('Appendix: revenue model and projection','What it could earn');
 T(.7,1.5,4.2,.34,'What we keep from ₹599 a year',{size:16,bold:1});
-[['Customer pays','₹599',C.navy,3.9],['GST, 18%','₹91',C.ink3,.59],['App store fee, 15%','₹76',C.ink3,.5],['We keep','₹431',C.teal,2.81]].forEach(([a,b,c,w],i)=>{const y=1.98+i*.6;T(.7,y,2.6,.26,a,{size:12,bold:i==0||i==3,color:C.ink2,valign:'middle'});T(3.3,y,1.3,.26,b,{size:13,bold:1,align:'right',valign:'middle'});R(.7,y+.29,w,.14,c,{radius:.04})});
+[['Customer pays','₹599',C.navy,3.9,0],['GST, 18%','₹91',GREY,.59,3.31],['App store fee, 15%','₹76',GREY,.5,2.81],['We keep','₹431',C.teal,2.81,0]].forEach(([a,b,c,w,off],i)=>{const y=1.98+i*.6;T(.7,y,2.6,.26,a,{size:12,bold:i==0||i==3,color:C.ink2,valign:'middle'});T(3.3,y,1.3,.26,b,{size:13,bold:1,align:'right',valign:'middle'});R(.7+off,y+.29,w,.16,c,{radius:.04,an:['left',i]})});
 R(.7,4.55,3.95,2.05,C.muted,{radius:.14});T(.92,4.66,3.5,.28,'What we assume',{size:14,bold:1});
 T(.92,4.97,3.6,1.58,[{t:'Installs a year: 1,000, then 20,000, 2 lakh, 5 lakh, 10 lakh',bullet:1},{t:'1.9% of new installs pay',bullet:1},{t:'28% of payers renew each year',bullet:1},{t:'Everyone on the yearly plan',bullet:1}],{size:12,color:C.ink2,valign:'top',gap:3});
 R(5.05,1.5,7.65,3.3,C.white,{radius:.16,line:C.hair});T(5.3,1.62,7,.32,'Projected yearly sales, base case',{size:15,bold:1});
-base.forEach((v,i)=>{const x=5.4+i*1.45,h=Math.max(.03,v/base[4]*1.7);R(x+.2,4.02-h,.85,h,i==4?C.orange:C.navy,{});T(x-.08,4.02-h-.31,1.41,.28,rs(v),{size:12,bold:1,align:'center',valign:'middle'});T(x-.08,4.07,1.41,.26,String(2027+i),{size:12,bold:1,align:'center',valign:'middle'});T(x-.08,4.32,1.41,.26,ppl(v)+' paying',{size:10,color:C.ink3,align:'center',valign:'middle'})});
+R(9.35,1.71,.16,.16,C.navy);T(9.58,1.64,1.35,.3,'New customers',{size:11,color:C.ink2,valign:'middle'});R(11.15,1.71,.16,.16,C.orange);T(11.38,1.64,1.1,.3,'Renewals',{size:11,color:C.ink2,valign:'middle'});
+base.forEach((v,i)=>{const x=5.4+i*1.45,ren=i?base[i-1]*.28:0,k=1.58/base[4],hr=ren*k,hn=Math.max(.03,(v-ren)*k),vis=hr>.04,top=4.02-hn-(vis?hr+.02:0);
+ R(x+.27,4.02-hn,.7,hn,C.navy,{an:['up',4+i]});if(vis)R(x+.27,top,.7,hr,C.orange,{an:['up',4+i]});
+ T(x-.08,top-.31,1.41,.28,rs(v),{size:i==4?15:12,bold:1,align:'center',valign:'middle',an:['fade',4+i]});T(x-.08,4.07,1.41,.26,String(2027+i),{size:12,bold:1,align:'center',valign:'middle'});T(x-.08,4.32,1.41,.26,ppl(v)+' paying',{size:10,color:C.ink3,align:'center',valign:'middle'})});
+R(5.35,4.02,7.1,.012,GREY);
 R(5.05,5.0,7.65,.4,C.navy,{radius:.07});['Case','Installs in 2029','Share who pay','Sales, 2029','Sales, 2031'].forEach((h,i)=>T(5.25+i*1.5,5.0,1.45,.4,h,{size:11,bold:1,color:C.white,valign:'middle'}));
 [['Low','50,000','0.7%',low],['Base','2 lakh','1.9%',base],['High','5 lakh','3%',high]].forEach(([a,b,c,d],i)=>{const y=5.42+i*.39;if(i==1)R(5.05,y,7.65,.38,C.greenBg,{radius:.05});[a,b,c,rs(d[2]),rs(d[4])].forEach((v,j)=>T(5.25+j*1.5,y,1.45,.38,v,{size:12,bold:j==0||i==1,color:j==0||i==1?C.ink:C.ink2,valign:'middle'}))});
 foot('Projections, not results: no revenue yet. Sales include GST and store fees; running costs not included. Pay and renewal rates: RevenueCat 2026; 3% is ours.');
@@ -165,7 +175,7 @@ slide(false,'Go to market: start with card fans, grow by being useful','We do no
  T(x+.2,1.62,2.45,.42,h,{size:20,head:1,color:i==0?C.orange:C.ink,valign:'middle'});T(x+.2,2.04,2.45,.26,s,{size:12,color:c2,valign:'middle'});
  [['Who',w],['How',k],['Pass mark',g]].forEach(([a,b],j)=>T(x+.2,2.42+j*.94,2.5,.92,[{t:a,bold:1,color:c1,br:1},{t:b}],{size:12,color:c2,valign:'top'}))});
 T(.7,5.42,8,.3,'The loop that brings people in',{size:15,bold:1});
-['A bank changes a rule','We post what it costs in rupees','Card users check their own cards','They share the result or invite a friend'].forEach((t,i)=>{const x=.7+i*3.05;R(x,5.82,2.65,.78,i==0?C.orange:C.muted,{radius:.12});T(x+.12,5.82,2.41,.78,t,{size:12,bold:1,color:C.ink,align:'center',valign:'middle'});if(i<3)T(x+2.65,5.82,.4,.78,'→',{size:18,bold:1,color:C.ink3,align:'center',valign:'middle'})});
+['A bank changes a rule','We post what it costs in rupees','Card users check their own cards','They share the result or invite a friend'].forEach((t,i)=>{const x=.7+i*3.05;R(x,5.82,2.65,.78,i==0?C.orange:C.muted,{radius:.12,an:['fade',i]});T(x+.12,5.82,2.41,.78,t,{size:12,bold:1,color:C.ink,align:'center',valign:'middle',an:['fade',i]});if(i<3)T(x+2.65,5.82,.4,.78,'→',{size:18,bold:1,color:C.ink3,align:'center',valign:'middle',an:['left',i]})});
 foot('Plan, not results. Pass marks are our own targets.');
 
 // 13 --------------------------------------------------------------- Competitors
@@ -188,11 +198,13 @@ section{position:relative;width:13.333in;height:7.5in;overflow:hidden;break-afte
 .t{display:flex;flex-direction:column;font-family:Inter;line-height:1.28}.h{font-family:Poppins;font-weight:600;line-height:1.15}h1{font-weight:600}</style>`+slides.map((s,n)=>`<section style="background:#${s.dark?C.navy:C.paper}">`+s.els.map((e,i)=>{const b=`left:${e.x}in;top:${e.y}in;width:${e.w}in;height:${e.h}in;`;
   if(e.k=='r')return`<div style="${b}background:#${e.fill};${e.radius?`border-radius:${e.radius}in;`:''}${e.line?`border:1px solid #${e.line}`:''}"></div>`;
   if(e.k=='i')return`<img style="${b}" src="${e.src}" alt="${esc(e.alt)}">`;
+  if(e.k=='d'){const q=2*Math.PI*40;return`<svg style="${b}" viewBox="0 0 100 100" role="img" aria-label="${esc(e.alt)}"><circle cx=50 cy=50 r=40 fill=none stroke="#${e.bg}" stroke-width=16 /><circle cx=50 cy=50 r=40 fill=none stroke="#${e.c}" stroke-width=16 stroke-dasharray="${q*e.pct/100} ${q}" transform="rotate(-90 50 50)" /></svg>`}
   const ps=[[]];e.t.forEach((r,j)=>{ps.at(-1).push(r);if((r.br||r.bullet)&&j<e.t.length-1)ps.push([])});
   const inner=ps.map((p,j)=>`<div style="${p[0].bullet?`padding-left:.2in;position:relative;`:''}${e.gap&&j<ps.length-1?`margin-bottom:${e.gap}pt`:''}">${p[0].bullet?'<span style="position:absolute;left:0">•</span>':''}${p.map(r=>`<span style="${r.bold?'font-weight:600;':''}${r.color?`color:#${r.color}`:''}">${r.link?`<a href="${r.link}" style="color:inherit">${esc(r.t)}</a>`:esc(r.t)}</span>`).join('')}</div>`).join('');
   const tag=e.isTitle?'h1':'div';
   return`<${tag} class="t ${e.head?'h':''}" data-s="${n+1}" style="${b}font-size:${e.size}pt;color:#${e.color};text-align:${e.align||'left'};justify-content:${e.valign=='middle'?'center':'flex-start'};${e.bold?'font-weight:600':''}">${inner}</${tag}>`}).join('')+'</section>').join('');
 fs.writeFileSync('deck.html',html);
+fs.writeFileSync('anim.json',JSON.stringify(slides.map(s=>s.els.map(e=>({k:e.k,an:e.an||null})))));
 
 // ------------------------------------------------------------------ PPTX
 (async()=>{const p=new P();p.layout='LAYOUT_WIDE';p.title='Clutch pitch deck';p.theme={headFontFace:'Poppins',bodyFontFace:'Inter'};
@@ -200,6 +212,7 @@ for(const [n,bg] of [['LIGHT',C.paper],['DARK',C.navy]])p.defineSlideMaster({tit
 for(const s of slides){const sl=p.addSlide({masterName:s.dark?'DARK':'LIGHT'});if(s.notes)sl.addNotes(s.notes);let k=0;
  for(const e of s.els){const b={x:e.x,y:e.y,w:e.w,h:e.h};k++;
   if(e.k=='r')sl.addShape(e.radius?'roundRect':'rect',{...b,fill:{color:e.fill},line:e.line?{color:e.line,width:.75}:undefined,rectRadius:e.radius||undefined,objectName:'Shape '+k});
+  else if(e.k=='d')sl.addChart(p.charts.DOUGHNUT,[{name:e.alt,labels:['Yes','Rest'],values:[e.pct,100-e.pct]}],{...b,holeSize:66,chartColors:[e.c,e.bg],showLegend:false,showTitle:false,showLabel:false,showValue:false,showPercent:false,showLeaderLines:false,dataBorder:{pt:0,color:e.bg},altText:e.alt,layout:{x:.02,y:.02,w:.96,h:.96}});
   else if(e.k=='i')sl.addImage({...b,path:e.src,altText:e.alt,objectName:e.alt});
   else if(e.isTitle)sl.addText(e.t[0].t,{placeholder:'title',...b,fontSize:e.size,bold:true,color:e.color,margin:0,align:'left',valign:'top'});
   else sl.addText(e.t.map((r,j)=>({text:r.t,options:{bold:!!(r.bold||e.bold||e.head),color:r.color||e.color,...(r.link?{hyperlink:{url:r.link}}:{}),...(r.bullet?{bullet:{indent:12},paraSpaceAfter:e.gap||0}:{}),breakLine:!!((r.br||r.bullet)&&j<e.t.length-1)}})),{...b,isTextBox:true,margin:0,fontSize:e.size,...(e.head?{fontFace:'Poppins'}:{}),align:e.align||'left',valign:e.valign||'top',objectName:'Text '+k});
