@@ -30,14 +30,16 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final PageController _introController = PageController();
   final TextEditingController _pinController = TextEditingController();
+  final TextEditingController _pinConfirmController = TextEditingController();
 
-  // 0..2 = 3-frame intro carousel, 3..5 = 3-step setup flow.
+  // 0 = 3-frame intro carousel, 1..3 = 3-step setup flow (SMS -> Wallet -> Security).
   int _phase = 0;
   int _introPage = 0;
 
   bool _lockEnabled = false;
   bool _hasPin = false;
   bool _lockBusy = false;
+  String? _pinError;
   SmsAccess _smsAccess = SmsAccess.notAsked;
   bool _manualMode = false;
   bool _skippedDetected = false;
@@ -45,7 +47,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   StreamSubscription<ImportProgress>? _importSub;
 
   bool get _inIntro => _phase == 0;
-  int get _setupStep => _phase - 1; // 0 = Wallet, 1 = SMS, 2 = Security
+  int get _setupStep => _phase - 1; // 0 = SMS, 1 = Wallet, 2 = Security
 
   @override
   void initState() {
@@ -58,6 +60,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     _importSub?.cancel();
     _introController.dispose();
     _pinController.dispose();
+    _pinConfirmController.dispose();
     super.dispose();
   }
 
@@ -86,11 +89,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Future<void> _savePin() async {
     final pin = _pinController.text.trim();
-    if (pin.length < 4) return;
+    final confirm = _pinConfirmController.text.trim();
+    if (!RegExp(r'^\d{4,6}$').hasMatch(pin)) {
+      setState(() => _pinError = 'Enter a 4–6 digit PIN.');
+      return;
+    }
+    if (pin != confirm) {
+      setState(() => _pinError = 'PINs do not match. Re-enter both fields.');
+      return;
+    }
     await ref.read(clutchRepositoryProvider).setPin(pin);
     if (!mounted) return;
     _pinController.clear();
-    setState(() => _hasPin = true);
+    _pinConfirmController.clear();
+    setState(() {
+      _hasPin = true;
+      _pinError = null;
+    });
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Clutch PIN saved.')));
   }
@@ -144,6 +159,134 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     }
   }
 
+  Future<void> _importStatementPdf(List<UserCard> cards) async {
+    final passwordController = TextEditingController();
+    String? selectedCardId = cards.isEmpty ? null : cards.first.id;
+    String? error;
+    var busy = false;
+
+    final count = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheetState) => SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              Space.screen,
+              Space.xs,
+              Space.screen,
+              Space.lg + MediaQuery.viewInsetsOf(context).bottom,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Import statement PDF',
+                        style: context.type.title,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: busy
+                          ? null
+                          : () => Navigator.of(context).maybePop(),
+                      tooltip: 'Close',
+                      icon: const Icon(ClutchIcons.close),
+                    ),
+                  ],
+                ),
+                if (cards.isNotEmpty) ...[
+                  const SizedBox(height: Space.item),
+                  DropdownButtonFormField<String>(
+                    initialValue: selectedCardId,
+                    decoration: const InputDecoration(labelText: 'Card'),
+                    items: [
+                      for (final c in cards)
+                        DropdownMenuItem(value: c.id, child: Text(c.label)),
+                    ],
+                    onChanged: busy
+                        ? null
+                        : (v) => setSheetState(() => selectedCardId = v),
+                  ),
+                ],
+                const SizedBox(height: Space.item),
+                TextField(
+                  controller: passwordController,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: 'PDF password (if protected)',
+                    errorText: error,
+                  ),
+                ),
+                const SizedBox(height: Space.md),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: busy
+                        ? null
+                        : () async {
+                            setSheetState(() {
+                              busy = true;
+                              error = null;
+                            });
+                            try {
+                              final added = await ref
+                                  .read(clutchRepositoryProvider)
+                                  .pickAndImportStatement(
+                                    cardId: selectedCardId,
+                                    password:
+                                        passwordController.text.trim().isEmpty
+                                        ? null
+                                        : passwordController.text.trim(),
+                                  );
+                              if (context.mounted) {
+                                Navigator.of(context).pop(added);
+                              }
+                            } on FormatException {
+                              setSheetState(() {
+                                busy = false;
+                                error = 'Wrong PDF password. Try again.';
+                              });
+                            } on StateError catch (e) {
+                              setSheetState(() {
+                                busy = false;
+                                error = e.message;
+                              });
+                            } catch (_) {
+                              setSheetState(() {
+                                busy = false;
+                                error = 'Could not read this statement PDF. Try another file.';
+                              });
+                            }
+                          },
+                    child: const Text('Choose statement PDF'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    passwordController.dispose();
+    if (count != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            count == 0
+                ? 'Statement checked — no new transactions found.'
+                : 'Imported $count transactions from statement.',
+          ),
+        ),
+      );
+    }
+  }
+
   void _finish() {
     if (widget.onFinish != null) {
       widget.onFinish!();
@@ -170,6 +313,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final accounts = ref.watch(accountsProvider).value ?? const <BankAccount>[];
     final detected =
         ref.watch(detectedMethodsProvider).value ?? const <DetectedMethod>[];
+    final isLite = ref.watch(isLiteBuildProvider).value ?? false;
     final colors = context.colors;
     final type = context.type;
 
@@ -200,21 +344,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 child: PageView(
                   controller: _introController,
                   onPageChanged: (i) => setState(() => _introPage = i),
-                  children: const [
-                    _IntroFrame(
+                  children: [
+                    const _IntroFrame(
                       preview: _PayPreviewVisual(),
                       title: 'Your cards owe you money. We collect.',
                       subtitle: 'Before you pay, Clutch tells you which card or UPI option saves the most — with the exact ₹ working.',
                     ),
-                    _IntroFrame(
+                    const _IntroFrame(
                       preview: _LeakPreviewVisual(),
                       title: 'Catch slow leaks early.',
                       subtitle: 'Automatic tracking for monthly caps, milestones, renewal fees, expiring points and silent bank devaluations.',
                     ),
                     _IntroFrame(
-                      preview: _PrivacyPreviewVisual(),
+                      preview: const _PrivacyPreviewVisual(),
                       title: 'Everything stays on your phone.',
-                      subtitle: 'Encrypted on-device storage with zero bank logins, zero full card numbers, and raw SMS discarded immediately.',
+                      subtitle: isLite
+                          ? 'Encrypted on-device storage with zero bank logins, zero full card numbers, and no SMS permissions.'
+                          : 'Encrypted on-device storage with zero bank logins, zero full card numbers, and raw SMS discarded immediately.',
                     ),
                   ],
                 ),
@@ -263,13 +409,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       );
     }
 
-    // Phase 2: Clean 3-step guided setup.
-    final stepTitles = const [
-      'Add your wallet',
-      'Connect bank SMS',
-      'Protect your data',
-    ];
-    final progress = (_setupStep + 1) / 3;
+    // Phase 2: Guided setup — Lite skips SMS (2 steps: Wallet -> Security);
+    // full APK runs 3 steps (SMS -> Wallet -> Security).
+    final stepTitles = isLite
+        ? const ['Add your wallet', 'Protect your data']
+        : const ['Connect bank SMS', 'Add your wallet', 'Protect your data'];
+    final totalSteps = stepTitles.length;
+    final stepIndex = _setupStep.clamp(0, totalSteps - 1);
+    final isLastStep = stepIndex >= totalSteps - 1;
+    final progress = (stepIndex + 1) / totalSteps;
 
     return Scaffold(
       body: SafeArea(
@@ -294,7 +442,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Step ${_setupStep + 1} of 3 · ${stepTitles[_setupStep]}',
+                          'Step ${stepIndex + 1} of $totalSteps · ${stepTitles[stepIndex]}',
                           style: type.caption,
                         ),
                         const SizedBox(height: Space.xs),
@@ -321,12 +469,29 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
                 child: KeyedSubtree(
-                  key: ValueKey(_setupStep),
-                  child: switch (_setupStep) {
-                    0 => _buildWalletStep(cards, accounts, colors, type),
-                    1 => _buildSmsStep(cards, detected, colors, type),
-                    _ => _buildSecurityStep(cards, colors, type),
-                  },
+                  key: ValueKey('$isLite-$stepIndex'),
+                  child: isLite
+                      ? switch (stepIndex) {
+                          0 => _buildWalletStep(
+                            cards,
+                            accounts,
+                            colors,
+                            type,
+                            isLite: true,
+                          ),
+                          _ => _buildSecurityStep(cards, colors, type),
+                        }
+                      : switch (stepIndex) {
+                          0 => _buildSmsStep(cards, detected, colors, type),
+                          1 => _buildWalletStep(
+                            cards,
+                            accounts,
+                            colors,
+                            type,
+                            isLite: false,
+                          ),
+                          _ => _buildSecurityStep(cards, colors, type),
+                        },
                 ),
               ),
             ),
@@ -346,13 +511,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 child: FilledButton(
                   onPressed: () {
                     HapticFeedback.selectionClick();
-                    if (_setupStep < 2) {
-                      setState(() => _phase += 1);
+                    if (!isLastStep) {
+                      setState(() => _phase = stepIndex + 2);
                     } else {
                       _finish();
                     }
                   },
-                  child: Text(_setupStep < 2 ? 'Continue' : 'Continue to Home'),
+                  child: Text(isLastStep ? 'Continue to Home' : 'Continue'),
                 ),
               ),
             ),
@@ -366,18 +531,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     List<UserCard> cards,
     List<BankAccount> accounts,
     ClutchColors colors,
-    ClutchType type,
-  ) {
+    ClutchType type, {
+    required bool isLite,
+  }) {
     return ListView(
       padding: const EdgeInsets.all(Space.screen),
       children: [
         Text('Which cards do you use?', style: type.title),
         const SizedBox(height: Space.xs),
         Text(
-          'Add just the card names and last 4 digits — never card numbers, CVV, or PIN.',
+          isLite
+              ? 'Add your cards and import statement PDFs to track spends and caps — never card numbers, CVV, or PIN.'
+              : 'Used only to match bank SMS and label your cards — never card numbers, CVV, or PIN.',
           style: type.body.copyWith(color: colors.inkSecondary),
         ),
         const SizedBox(height: Space.lg),
+        if (cards.isNotEmpty) ...[
+          _SampleSuggestionCard(cardsKey: cards.map((c) => c.id).join(',')),
+          const SizedBox(height: Space.lg),
+        ],
         Material(
           color: colors.surface,
           shape: RoundedRectangleBorder(
@@ -391,7 +563,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 title: const Text('Add credit cards'),
                 subtitle: Text(
                   cards.isEmpty
-                      ? 'Pick from 30+ verified Indian cards'
+                      ? 'Pick from verified Indian cards'
                       : '${cards.length} added',
                 ),
                 trailing: const Icon(ClutchIcons.chevronRight),
@@ -415,6 +587,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   onSave: ref.read(clutchRepositoryProvider).saveAccount,
                 ),
               ),
+              if (isLite) ...[
+                const Divider(indent: Space.md, endIndent: Space.md),
+                ListTile(
+                  title: const Text('Import statement PDF'),
+                  subtitle: const Text(
+                    'Optional · backfill spends and caps from a bank statement',
+                  ),
+                  trailing: const Icon(ClutchIcons.chevronRight),
+                  onTap: () => _importStatementPdf(cards),
+                ),
+              ],
             ],
           ),
         ),
@@ -450,10 +633,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return ListView(
       padding: const EdgeInsets.all(Space.screen),
       children: [
-        if (cards.isNotEmpty) ...[
-          _SampleSuggestionCard(cardsKey: cards.map((c) => c.id).join(',')),
-          const SizedBox(height: Space.lg),
-        ],
         Text('Auto-track spends from bank SMS', style: type.title),
         const SizedBox(height: Space.xs),
         Text(
@@ -585,18 +764,45 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
                 const Divider(),
                 const SizedBox(height: Space.tight),
+                TextField(
+                  controller: _pinController,
+                  obscureText: true,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(6),
+                  ],
+                  maxLength: 6,
+                  onChanged: (_) {
+                    if (_pinError != null) setState(() => _pinError = null);
+                  },
+                  decoration: InputDecoration(
+                    labelText: _hasPin
+                        ? 'Change app PIN (PIN active)'
+                        : 'Set 4–6 digit app PIN (optional)',
+                    counterText: '',
+                  ),
+                ),
+                const SizedBox(height: Space.tight),
                 Row(
                   children: [
                     Expanded(
                       child: TextField(
-                        controller: _pinController,
+                        controller: _pinConfirmController,
                         obscureText: true,
                         keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(6),
+                        ],
                         maxLength: 6,
-                        decoration: InputDecoration(
-                          labelText: _hasPin
-                              ? 'Change app PIN (PIN active)'
-                              : 'Set 4–6 digit app PIN (optional)',
+                        onChanged: (_) {
+                          if (_pinError != null) {
+                            setState(() => _pinError = null);
+                          }
+                        },
+                        decoration: const InputDecoration(
+                          labelText: 'Confirm app PIN',
                           counterText: '',
                         ),
                       ),
@@ -608,6 +814,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                   ],
                 ),
+                if (_pinError != null) ...[
+                  const SizedBox(height: Space.xs),
+                  Text(
+                    _pinError!,
+                    style: type.caption.copyWith(color: colors.negative),
+                  ),
+                ],
               ],
             ),
           ),

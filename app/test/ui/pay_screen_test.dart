@@ -367,7 +367,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Paid with HDFC Millennia'));
+        await tester.tap(find.text('Already paid? Record it now'));
         await tester.pumpAndSettle();
 
         await expectLater(

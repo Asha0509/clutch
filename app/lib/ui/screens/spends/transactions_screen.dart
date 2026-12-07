@@ -39,11 +39,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
   TransactionQuery _currentQuery() {
     final q = _searchController.text.trim();
+    final range = _dateRange;
     return TransactionQuery(
       methodIds: _selectedMethodId == null ? const [] : [_selectedMethodId!],
       categories: _selectedCategory == null ? const [] : [_selectedCategory!],
-      from: _dateRange?.start,
-      to: _dateRange?.end,
+      from: range == null
+          ? null
+          : DateTime(range.start.year, range.start.month, range.start.day),
+      to: range == null
+          ? null
+          : DateTime(range.end.year, range.end.month, range.end.day + 1),
       minPaise: _minPaise,
       text: q.isEmpty ? null : q,
     );
@@ -76,7 +81,10 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     );
   }
 
-  Future<void> _openAddSheet(List<UserCard> cards) async {
+  Future<void> _openAddSheet(
+    List<UserCard> cards,
+    List<BankAccount> accounts,
+  ) async {
     final repo = ref.read(clutchRepositoryProvider);
     final now = ref.read(clockProvider)();
     await showModalBottomSheet<void>(
@@ -85,6 +93,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       useSafeArea: true,
       builder: (context) => _AddTransactionSheet(
         cards: cards,
+        accounts: accounts,
         now: now,
         onAdd: repo.addTransaction,
       ),
@@ -97,6 +106,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final type = context.type;
     final repo = ref.watch(clutchRepositoryProvider);
     final cards = ref.watch(cardsProvider).value ?? const <UserCard>[];
+    final accounts = ref.watch(accountsProvider).value ?? const <BankAccount>[];
     final detected =
         ref.watch(detectedMethodsProvider).value ?? const <DetectedMethod>[];
     final cardNames = {for (final c in cards) c.id: c.label};
@@ -106,7 +116,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         title: const Text('Transactions'),
         actions: [
           TextButton(
-            onPressed: () => _openAddSheet(cards),
+            onPressed: () => _openAddSheet(cards, accounts),
             child: const Text('Add'),
           ),
         ],
@@ -177,12 +187,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   ),
                 ),
                 const SizedBox(width: Space.tight),
-                for (final cat in const [
-                  SpendCategory.dining,
-                  SpendCategory.grocery,
-                  SpendCategory.travel,
-                  SpendCategory.electronics,
-                ]) ...[
+                for (final cat in SpendCategory.values) ...[
                   FilterChip(
                     label: Text(_categoryLabel(cat)),
                     selected: _selectedCategory == cat,
@@ -388,14 +393,15 @@ class _EditTransactionSheetState extends State<_EditTransactionSheet> {
         .toList();
     final partsPaise = <int>[];
     for (final raw in rawParts) {
-      final parsed = int.tryParse(raw);
+      final parsed = double.tryParse(raw);
       if (parsed == null || parsed <= 0) {
         setState(
-          () => _error = 'Enter comma-separated whole rupees, e.g. 600, 400.',
+          () =>
+              _error = 'Enter comma-separated rupee amounts, e.g. 600, 400.50.',
         );
         return;
       }
-      partsPaise.add(rupees(parsed));
+      partsPaise.add((parsed * 100).round());
     }
     setState(() {
       _saving = true;
@@ -510,6 +516,26 @@ class _EditTransactionSheetState extends State<_EditTransactionSheet> {
                   onPressed: _saving
                       ? null
                       : () async {
+                          final ok = await showDialog<bool>(
+                            context: context,
+                            builder: (ctx) => AlertDialog(
+                              title: const Text('Delete transaction?'),
+                              content: Text(
+                                'Remove ${t.merchant} (${formatRupees(t.amountPaise)}) from your history?',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.of(ctx).pop(false),
+                                  child: const Text('Cancel'),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.of(ctx).pop(true),
+                                  child: const Text('Delete'),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (ok != true || !context.mounted) return;
                           await widget.onDelete();
                           if (context.mounted) Navigator.of(context).pop();
                         },
@@ -533,11 +559,13 @@ class _EditTransactionSheetState extends State<_EditTransactionSheet> {
 class _AddTransactionSheet extends StatefulWidget {
   const _AddTransactionSheet({
     required this.cards,
+    required this.accounts,
     required this.now,
     required this.onAdd,
   });
 
   final List<UserCard> cards;
+  final List<BankAccount> accounts;
   final DateTime now;
   final Future<void> Function(Transaction t) onAdd;
 
@@ -550,10 +578,23 @@ class _AddTransactionSheetState extends State<_AddTransactionSheet> {
   final _amount = TextEditingController();
   final _note = TextEditingController();
   SpendCategory _category = SpendCategory.dining;
-  late String _methodId = widget.cards.isNotEmpty
-      ? widget.cards.first.id
-      : 'manual';
+  TxnDirection _direction = TxnDirection.spend;
+  late DateTime _at = widget.now;
+  late String _methodId = _methodOptions.isEmpty
+      ? 'manual'
+      : _methodOptions.first.id;
+  bool _saving = false;
   String? _error;
+
+  List<({String id, String label})> get _methodOptions => [
+    for (final c in widget.cards) (id: c.id, label: c.label),
+    for (final a in widget.accounts) ...[
+      if (a.upiEnabled) (id: '${a.id}:upi', label: '${a.label} · UPI'),
+      if (a.hasDebitCard)
+        (id: '${a.id}:debit', label: '${a.label} · debit card'),
+      (id: '${a.id}:netbanking', label: '${a.label} · net banking'),
+    ],
+  ];
 
   @override
   void dispose() {
@@ -563,31 +604,66 @@ class _AddTransactionSheetState extends State<_AddTransactionSheet> {
     super.dispose();
   }
 
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _at,
+      firstDate: DateTime(widget.now.year - 3),
+      lastDate: widget.now,
+    );
+    if (picked != null && mounted) {
+      setState(
+        () => _at = DateTime(
+          picked.year,
+          picked.month,
+          picked.day,
+          _at.hour,
+          _at.minute,
+        ),
+      );
+    }
+  }
+
   Future<void> _submit() async {
+    if (_saving) return;
     final name = _merchant.text.trim();
-    final amt = int.tryParse(_amount.text.trim());
+    final amt = double.tryParse(_amount.text.trim());
     if (name.isEmpty || amt == null || amt <= 0) {
       setState(() => _error = 'Enter a merchant name and amount in rupees.');
       return;
     }
-    await widget.onAdd(
-      Transaction(
-        id: 'manual-${widget.now.millisecondsSinceEpoch}',
-        at: widget.now,
-        amountPaise: rupees(amt),
-        merchant: name,
-        category: _category,
-        methodId: _methodId,
-        note: _note.text.trim().isEmpty ? null : _note.text.trim(),
-      ),
-    );
-    if (!mounted) return;
-    Navigator.of(context).pop();
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await widget.onAdd(
+        Transaction(
+          id: 'manual-${DateTime.now().microsecondsSinceEpoch}',
+          at: _at,
+          amountPaise: (amt * 100).round(),
+          merchant: name,
+          category: _category,
+          methodId: _methodId,
+          direction: _direction,
+          note: _note.text.trim().isEmpty ? null : _note.text.trim(),
+        ),
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = 'Could not save transaction. Try again.';
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final type = context.type;
+    final methods = _methodOptions;
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
@@ -612,6 +688,18 @@ class _AddTransactionSheetState extends State<_AddTransactionSheet> {
               ],
             ),
             const SizedBox(height: Space.item),
+            SegmentedButton<TxnDirection>(
+              segments: const [
+                ButtonSegment(value: TxnDirection.spend, label: Text('Spend')),
+                ButtonSegment(
+                  value: TxnDirection.refund,
+                  label: Text('Refund'),
+                ),
+              ],
+              selected: {_direction},
+              onSelectionChanged: (s) => setState(() => _direction = s.first),
+            ),
+            const SizedBox(height: Space.item),
             TextField(
               controller: _merchant,
               decoration: const InputDecoration(labelText: 'Merchant'),
@@ -619,10 +707,21 @@ class _AddTransactionSheetState extends State<_AddTransactionSheet> {
             const SizedBox(height: Space.item),
             TextField(
               controller: _amount,
-              keyboardType: TextInputType.number,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: const InputDecoration(labelText: 'Amount (₹)'),
             ),
-            const SizedBox(height: Space.item),
+            const SizedBox(height: Space.tight),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Date'),
+              subtitle: Text(shortDate(_at)),
+              trailing: TextButton(
+                onPressed: _pickDate,
+                child: const Text('Change'),
+              ),
+            ),
             DropdownButtonFormField<SpendCategory>(
               initialValue: _category,
               decoration: const InputDecoration(labelText: 'Category'),
@@ -637,14 +736,16 @@ class _AddTransactionSheetState extends State<_AddTransactionSheet> {
                 if (v != null) setState(() => _category = v);
               },
             ),
-            if (widget.cards.isNotEmpty) ...[
+            if (methods.isNotEmpty) ...[
               const SizedBox(height: Space.item),
               DropdownButtonFormField<String>(
-                initialValue: _methodId,
-                decoration: const InputDecoration(labelText: 'Card'),
+                initialValue: methods.any((m) => m.id == _methodId)
+                    ? _methodId
+                    : methods.first.id,
+                decoration: const InputDecoration(labelText: 'Paid with'),
                 items: [
-                  for (final c in widget.cards)
-                    DropdownMenuItem(value: c.id, child: Text(c.label)),
+                  for (final m in methods)
+                    DropdownMenuItem(value: m.id, child: Text(m.label)),
                 ],
                 onChanged: (v) {
                   if (v != null) setState(() => _methodId = v);
@@ -667,7 +768,7 @@ class _AddTransactionSheetState extends State<_AddTransactionSheet> {
             SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: _submit,
+                onPressed: _saving ? null : _submit,
                 child: const Text('Save transaction'),
               ),
             ),

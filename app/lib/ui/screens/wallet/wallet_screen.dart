@@ -49,6 +49,7 @@ class WalletScreen extends ConsumerWidget {
     final sources = ref.watch(dataSourcesProvider).value;
     final colors = context.colors;
     final type = context.type;
+    final isLite = ref.watch(isLiteBuildProvider).value ?? false;
 
     return Scaffold(
       appBar: AppBar(
@@ -175,13 +176,15 @@ class WalletScreen extends ConsumerWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                'Allow bank SMS or import a statement PDF to see due amounts.',
+                                isLite
+                                    ? 'Import a statement PDF to see due amounts.'
+                                    : 'Allow bank SMS or import a statement PDF to see due amounts.',
                                 style: type.caption,
                               ),
                             ),
                             TextButton(
                               onPressed: () => _push(context, Routes.settings),
-                              child: const Text('Allow SMS'),
+                              child: Text(isLite ? 'Import PDF' : 'Allow SMS'),
                             ),
                           ],
                         ),
@@ -236,6 +239,15 @@ class WalletScreen extends ConsumerWidget {
                       _AccountRow(
                         account: account,
                         fallbackCapabilities: _accountCapabilities(account),
+                        onTap: () {
+                          final repo = ref.read(clutchRepositoryProvider);
+                          showAddAccountSheet(
+                            context,
+                            initialAccount: account,
+                            onSave: repo.saveAccount,
+                            onDelete: () => repo.removeAccount(account.id),
+                          );
+                        },
                       ),
                   ],
                 );
@@ -361,9 +373,9 @@ class _MiniCardBadge extends StatelessWidget {
     final accent = BankAccents.of(bank);
     final colors = context.colors;
     return Container(
-      width: 48,
-      height: 32,
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      width: 52,
+      height: 34,
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
       decoration: BoxDecoration(
         color: accent.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(Radii.xs),
@@ -378,7 +390,7 @@ class _MiniCardBadge extends StatelessWidget {
         children: [
           Container(
             width: 10,
-            height: 7,
+            height: 6,
             decoration: BoxDecoration(
               color: colors.brandOrange.withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(2),
@@ -388,8 +400,10 @@ class _MiniCardBadge extends StatelessWidget {
             alignment: AlignmentDirectional.bottomEnd,
             child: Text(
               _networkShort,
+              maxLines: 1,
+              overflow: TextOverflow.fade,
+              softWrap: false,
               style: context.type.micro.copyWith(
-                fontSize: 8.5,
                 fontWeight: FontWeight.w600,
                 color: colors.ink,
                 height: 1.0,
@@ -406,17 +420,21 @@ class _AccountRow extends ConsumerWidget {
   const _AccountRow({
     required this.account,
     required this.fallbackCapabilities,
+    required this.onTap,
   });
 
   final BankAccount account;
   final String fallbackCapabilities;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
     final type = context.type;
     final debitId = account.debitCatalogueId;
     if (debitId == null) {
       return ListTile(
+        onTap: onTap,
         leading: Container(
           width: Space.accentBar,
           height: Space.lg,
@@ -427,7 +445,20 @@ class _AccountRow extends ConsumerWidget {
         ),
         title: Text(account.label),
         subtitle: Text(fallbackCapabilities),
-        trailing: account.isDefault ? Text('Default', style: type.micro) : null,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (account.isDefault) ...[
+              Text('Default', style: type.micro),
+              const SizedBox(width: Space.tight),
+            ],
+            Icon(
+              ClutchIcons.chevronRight,
+              size: Space.screen,
+              color: colors.inkSecondary,
+            ),
+          ],
+        ),
       );
     }
 
@@ -440,6 +471,7 @@ class _AccountRow extends ConsumerWidget {
             ? '${match.bank} ${match.name}${account.debitLast4 != null ? ' ••${account.debitLast4}' : ''}'
             : account.label;
         return ListTile(
+          onTap: onTap,
           leading: Container(
             width: Space.accentBar,
             height: Space.lg,
@@ -454,9 +486,20 @@ class _AccountRow extends ConsumerWidget {
                 ? '${account.label} · $fallbackCapabilities'
                 : fallbackCapabilities,
           ),
-          trailing: account.isDefault
-              ? Text('Default', style: type.micro)
-              : null,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (account.isDefault) ...[
+                Text('Default', style: type.micro),
+                const SizedBox(width: Space.tight),
+              ],
+              Icon(
+                ClutchIcons.chevronRight,
+                size: Space.screen,
+                color: colors.inkSecondary,
+              ),
+            ],
+          ),
         );
       },
     );

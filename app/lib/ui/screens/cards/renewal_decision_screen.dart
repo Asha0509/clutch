@@ -3,8 +3,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../components/components.dart';
+import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
+
+const _fullMonths = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+String _monthName(int month) => _fullMonths[(month - 1).clamp(0, 11)];
 
 /// Renewal decision screen: shows a card's renewal/waiver progress from the
 /// repository and plain, non-salesy options (keep, waive, or close).
@@ -48,9 +66,20 @@ class _RenewalDecisionScreenState extends ConsumerState<RenewalDecisionScreen> {
   Widget build(BuildContext context) {
     final cards = ref.watch(cardsProvider).value ?? const <UserCard>[];
     final card = cards.where((c) => c.id == widget.cardId).firstOrNull;
+    final detail = ref.watch(cardDetailProvider(widget.cardId)).value;
     final now = ref.watch(clockProvider)();
     final colors = context.colors;
     final type = context.type;
+    final annualFeePaise = detail?.annualFeePaise;
+    final feeDueOn = detail?.feeDueOn;
+    final hasFee = annualFeePaise != null && annualFeePaise > 0;
+    final renewalSentence = [
+      if (hasFee) 'Annual fee ${formatRupees(annualFeePaise)}',
+      if (feeDueOn != null)
+        '${hasFee ? 'due' : 'Due'} ${shortDate(feeDueOn)}'
+      else if (card != null)
+        '${hasFee ? 'renews' : 'Renews'} in ${_monthName(card.anniversaryMonth)}',
+    ].join(' · ');
 
     return Scaffold(
       appBar: AppBar(title: const Text('Renewal decision')),
@@ -95,7 +124,7 @@ class _RenewalDecisionScreenState extends ConsumerState<RenewalDecisionScreen> {
                       ),
                       const SizedBox(height: Space.tight),
                       Text(
-                        'Renews in month ${card.anniversaryMonth}. Review your waiver progress before the fee posts.',
+                        '${renewalSentence.isNotEmpty ? '$renewalSentence. ' : ''}Review your waiver progress before the fee posts.',
                         style: type.body.copyWith(color: colors.inkSecondary),
                       ),
                     ],

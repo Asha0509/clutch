@@ -137,8 +137,8 @@ class _SavingsShareSheet extends StatelessWidget {
                         Container(
                           width: 8,
                           height: 8,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF2EC4B6),
+                          decoration: BoxDecoration(
+                            color: ClutchColors.light.brandTeal,
                             shape: BoxShape.circle,
                           ),
                         ),

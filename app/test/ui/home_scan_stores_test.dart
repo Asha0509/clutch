@@ -1,3 +1,4 @@
+import 'package:clutch/ui/components/qr_scanner_view.dart';
 import 'package:clutch/ui/screens/home/home_screen.dart';
 import 'package:clutch/ui/screens/scan/scan_screen.dart';
 import 'package:clutch/ui/screens/stores/store_search_screen.dart';
@@ -114,6 +115,30 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(resolved?.name, 'Croma');
+  });
+
+  testWidgets('ScanScreen rejects non-UPI QR codes with an error message', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    Merchant? resolved;
+    await tester.pumpWidget(
+      buildTestApp(
+        child: ScanScreen(
+          useStubCamera: true,
+          onResolved: (m) => resolved = m,
+          onSearchStore: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final scanner = tester.widget<QrScannerView>(find.byType(QrScannerView));
+    scanner.onDetect('https://example.com/menu');
+    await tester.pumpAndSettle();
+
+    expect(resolved, isNull);
+    expect(find.textContaining('not a UPI payment QR code'), findsOneWidget);
   });
 
   testWidgets('StoreSearchScreen filters and supports custom store name', (

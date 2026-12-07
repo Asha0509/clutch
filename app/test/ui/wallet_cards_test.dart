@@ -14,6 +14,7 @@ class _RecordingRepo extends FakeClutchRepository {
 
   UserCard? savedCard;
   BankAccount? savedAccount;
+  String? removedAccountId;
 
   @override
   Future<List<CatalogueCardSummary>> searchCatalogue(String query) async {
@@ -38,6 +39,11 @@ class _RecordingRepo extends FakeClutchRepository {
   @override
   Future<void> saveAccount(BankAccount account) async {
     savedAccount = account;
+  }
+
+  @override
+  Future<void> removeAccount(String accountId) async {
+    removedAccountId = accountId;
   }
 }
 
@@ -225,6 +231,103 @@ void main() {
       expect(find.textContaining('2 of 4 payments of ₹1,500+'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'AddCardScreen blocks duplicate same-bank last4 and confirms dummy digits',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+      final repo = _RecordingRepo();
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: repo,
+          child: AddCardScreen(onSaved: (_) {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('HDFC Millennia'));
+      await tester.pumpAndSettle();
+
+      // HDFC 4321 already exists in FakeClutchRepository.
+      await tester.enterText(find.byType(TextField), '4321');
+      await tester.tap(find.text('Save HDFC Millennia'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('A HDFC card ending in 4321 is already in your wallet.'),
+        findsOneWidget,
+      );
+      expect(repo.savedCard, isNull);
+
+      // Placeholder digits require a second confirmation tap.
+      await tester.enterText(find.byType(TextField), '1234');
+      await tester.tap(find.text('Save HDFC Millennia'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Are you sure your card ends in 1234? Tap Save again to confirm.',
+        ),
+        findsOneWidget,
+      );
+      expect(repo.savedCard, isNull);
+
+      await tester.tap(find.text('Save HDFC Millennia'));
+      await tester.pumpAndSettle();
+      expect(repo.savedCard?.last4, '1234');
+    },
+  );
+
+  testWidgets('CardDetailScreen opens edit sheet and saves changes', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    final repo = _RecordingRepo();
+    await tester.pumpWidget(
+      buildTestApp(
+        repository: repo,
+        child: CardDetailScreen(cardId: 'c1', onNavigate: (_) {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Edit card'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit card'), findsOneWidget);
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+
+    expect(repo.savedCard?.id, 'c1');
+  });
+
+  testWidgets('WalletScreen opens account edit sheet and removes account', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    final repo = _RecordingRepo();
+    await tester.pumpWidget(
+      buildTestApp(
+        repository: repo,
+        child: WalletScreen(onNavigate: (_) {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('HDFC Savings'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('HDFC Savings'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit bank account'), findsOneWidget);
+    await tester.tap(find.text('Remove account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+
+    expect(repo.removedAccountId, 'b1');
+  });
 
   for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
     testWidgets('WalletScreen golden 390x844_${mode.name}', tags: ['golden'], (

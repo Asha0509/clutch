@@ -1,4 +1,5 @@
 import 'package:clutch_contract/clutch_contract.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +10,8 @@ import '../../theme/clutch_theme.dart';
 Future<BankAccount?> showAddAccountSheet(
   BuildContext context, {
   required Future<void> Function(BankAccount account) onSave,
+  Future<void> Function()? onDelete,
+  BankAccount? initialAccount,
   String? initialBank,
   String? initialAccountLast4,
   String? initialDebitLast4,
@@ -19,6 +22,8 @@ Future<BankAccount?> showAddAccountSheet(
     useSafeArea: true,
     builder: (context) => AddAccountSheet(
       onSave: onSave,
+      onDelete: onDelete,
+      initialAccount: initialAccount,
       initialBank: initialBank,
       initialAccountLast4: initialAccountLast4,
       initialDebitLast4: initialDebitLast4,
@@ -26,19 +31,23 @@ Future<BankAccount?> showAddAccountSheet(
   );
 }
 
-/// Adds a [BankAccount] (UPI from account, debit card, net banking).
+/// Adds or edits a [BankAccount] (UPI from account, debit card, net banking).
 /// Never asks for an account number; optionally records last 4 digits and
 /// picks the bank's debit card variant from [ClutchRepository.debitCardsFor].
 class AddAccountSheet extends ConsumerStatefulWidget {
   const AddAccountSheet({
     super.key,
     required this.onSave,
+    this.onDelete,
+    this.initialAccount,
     this.initialBank,
     this.initialAccountLast4,
     this.initialDebitLast4,
   });
 
   final Future<void> Function(BankAccount account) onSave;
+  final Future<void> Function()? onDelete;
+  final BankAccount? initialAccount;
   final String? initialBank;
   final String? initialAccountLast4;
   final String? initialDebitLast4;
@@ -74,12 +83,21 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
   @override
   void initState() {
     super.initState();
-    _bank = _matchBank(widget.initialBank) ?? 'HDFC';
-    _label = TextEditingController(text: '$_bank Savings');
+    final existing = widget.initialAccount;
+    _bank = _matchBank(existing?.bank ?? widget.initialBank) ?? 'HDFC';
+    _label = TextEditingController(text: existing?.label ?? '$_bank Savings');
     _accountLast4 = TextEditingController(
-      text: widget.initialAccountLast4 ?? '',
+      text: existing?.accountLast4 ?? widget.initialAccountLast4 ?? '',
     );
-    _debitLast4 = TextEditingController(text: widget.initialDebitLast4 ?? '');
+    _debitLast4 = TextEditingController(
+      text: existing?.debitLast4 ?? widget.initialDebitLast4 ?? '',
+    );
+    if (existing != null) {
+      _upiEnabled = existing.upiEnabled;
+      _hasDebitCard = existing.hasDebitCard;
+      _debitNetwork = existing.debitNetwork ?? CardNetwork.visa;
+      _debitCatalogueId = existing.debitCatalogueId;
+    }
     Future.microtask(() => _loadDebitOptions(_bank));
   }
 
@@ -111,8 +129,36 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
 
   String? _cleanLast4(String raw) {
     final digits = raw.replaceAll(RegExp(r'\D'), '');
-    if (digits.isEmpty) return null;
-    return digits.length <= 4 ? digits : digits.substring(digits.length - 4);
+    return digits.isEmpty ? null : digits;
+  }
+
+  Future<void> _delete() async {
+    final onDelete = widget.onDelete;
+    if (onDelete == null || _saving) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Remove ${_label.text.trim()}?'),
+        content: const Text(
+          'Clutch will stop comparing UPI, debit card and net banking for this account.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _saving = true);
+    await onDelete();
+    if (!mounted) return;
+    Navigator.of(context).pop();
   }
 
   Future<void> _submit() async {
@@ -137,12 +183,16 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
       _saving = true;
       _error = null;
     });
+    final existing = widget.initialAccount;
     final account = BankAccount(
-      id: 'acct-${_bank.toLowerCase().replaceAll(' ', '-')}-${text.hashCode}',
+      id:
+          existing?.id ??
+          'acct-${_bank.toLowerCase().replaceAll(' ', '-')}-${text.hashCode}',
       bank: _bank,
       label: text,
       hasDebitCard: _hasDebitCard,
       upiEnabled: _upiEnabled,
+      isDefault: existing?.isDefault ?? false,
       accountLast4: acctLast4,
       debitLast4: debLast4,
       debitNetwork: _hasDebitCard ? _debitNetwork : null,
@@ -189,7 +239,14 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
           children: [
             Row(
               children: [
-                Expanded(child: Text('Add bank account', style: type.title)),
+                Expanded(
+                  child: Text(
+                    widget.initialAccount == null
+                        ? 'Add bank account'
+                        : 'Edit bank account',
+                    style: type.title,
+                  ),
+                ),
                 IconButton(
                   onPressed: _saving
                       ? null
@@ -233,6 +290,10 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
             TextField(
               controller: _accountLast4,
               keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(4),
+              ],
               maxLength: 4,
               decoration: const InputDecoration(
                 labelText: 'Account last 4 digits (optional)',
@@ -282,6 +343,10 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
               TextField(
                 controller: _debitLast4,
                 keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(4),
+                ],
                 maxLength: 4,
                 decoration: const InputDecoration(
                   labelText: 'Debit card last 4 digits (optional)',
@@ -322,9 +387,23 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
               width: double.infinity,
               child: FilledButton(
                 onPressed: _saving ? null : _submit,
-                child: const Text('Save account'),
+                child: Text(
+                  widget.initialAccount == null
+                      ? 'Save account'
+                      : 'Save changes',
+                ),
               ),
             ),
+            if (widget.initialAccount != null && widget.onDelete != null) ...[
+              const SizedBox(height: Space.tight),
+              Center(
+                child: TextButton(
+                  onPressed: _saving ? null : _delete,
+                  style: TextButton.styleFrom(foregroundColor: colors.negative),
+                  child: const Text('Remove account'),
+                ),
+              ),
+            ],
           ],
         ),
       ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clutch_contract/clutch_contract.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,6 +46,13 @@ class _PayScreenState extends ConsumerState<PayScreen> {
   bool _storeLinkUnavailable = false;
   String? _error;
   int _requestId = 0;
+  Timer? _amountDebounce;
+
+  @override
+  void dispose() {
+    _amountDebounce?.cancel();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -223,6 +232,11 @@ class _PayScreenState extends ConsumerState<PayScreen> {
     if (!mounted) return;
     if (!opened) {
       setState(() => _storeLinkUnavailable = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('No direct store link for ${merchant.name} yet.'),
+        ),
+      );
       return;
     }
     if (purchase != null && rec != null && !_paymentStarted) {
@@ -332,7 +346,10 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                   _amountPaise = paise;
                   _paymentStarted = false;
                 });
-                _loadRecommendation();
+                _amountDebounce?.cancel();
+                _amountDebounce = Timer(Motion.fast, () {
+                  if (mounted) _loadRecommendation();
+                });
               },
             ),
           ),
@@ -604,7 +621,9 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                   onPressed: canConfirm ? _startCardTapPayment : null,
                   child: Text(
                     canConfirm
-                        ? "I'll tap my card (${rec.best.label})"
+                        ? _channel == PayChannel.online
+                              ? "I'll pay online (${rec.best.label})"
+                              : "I'll tap my card (${rec.best.label})"
                         : merchant == null
                         ? 'Choose a store to continue'
                         : 'Enter amount to continue',

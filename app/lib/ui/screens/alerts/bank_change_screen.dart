@@ -91,13 +91,23 @@ class _BankChangeScreenState extends ConsumerState<BankChangeScreen> {
                             style: type.caption,
                           ),
                           const SizedBox(height: Space.tight),
-                          Money(
-                            -change.impactPaisePerYear.abs(),
-                            role: MoneyRole.hero,
-                            tone: MoneyTone.negative,
-                            suffix: 'a year',
-                            textAlign: TextAlign.start,
-                          ),
+                          if (change.impactPaisePerYear >= 0)
+                            Money(
+                              -change.impactPaisePerYear,
+                              role: MoneyRole.hero,
+                              tone: MoneyTone.negative,
+                              suffix: 'a year',
+                              textAlign: TextAlign.start,
+                            )
+                          else
+                            Money(
+                              change.impactPaisePerYear.abs(),
+                              role: MoneyRole.hero,
+                              tone: MoneyTone.positive,
+                              signed: true,
+                              suffix: 'a year',
+                              textAlign: TextAlign.start,
+                            ),
                           const SizedBox(height: Space.item),
                           Text(change.headline, style: type.bodyStrong),
                           const SizedBox(height: Space.xs),

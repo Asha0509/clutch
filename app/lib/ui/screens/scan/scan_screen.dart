@@ -33,6 +33,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   Future<void> _handleRawQr(String raw) async {
     if (_resolving) return;
+    if (!raw.trim().toLowerCase().startsWith('upi://pay')) {
+      setState(() {
+        _error = "That's not a UPI payment QR code. Scan a UPI QR or search the store.";
+      });
+      return;
+    }
     setState(() {
       _resolving = true;
       _error = null;

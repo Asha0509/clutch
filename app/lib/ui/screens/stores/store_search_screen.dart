@@ -64,7 +64,13 @@ class _StoreSearchScreenState extends ConsumerState<StoreSearchScreen> {
       });
       if (_autoSelectExact) {
         _autoSelectExact = false;
-        if (items.length == 1) {
+        final trimmed = query.trim().toLowerCase();
+        final exact = items
+            .where((m) => m.name.toLowerCase() == trimmed)
+            .firstOrNull;
+        if (exact != null) {
+          _pick(exact);
+        } else if (items.length == 1) {
           _pick(items.first);
         }
       }
@@ -94,7 +100,7 @@ class _StoreSearchScreenState extends ConsumerState<StoreSearchScreen> {
       widget.onSelected!(resolved);
       return;
     }
-    context.go(Routes.pay, extra: resolved);
+    context.go('${Routes.pay}?channel=online', extra: resolved);
   }
 
   String _categoryLabel(SpendCategory category) {

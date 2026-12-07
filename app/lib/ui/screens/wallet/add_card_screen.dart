@@ -45,7 +45,57 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
   int _dueDay = 5;
   int _anniversaryMonth = 1;
   bool _saving = false;
+  bool _confirmedDummy = false;
   String? _error;
+
+  static const _dummyLast4 = {
+    '0000',
+    '1111',
+    '2222',
+    '3333',
+    '4444',
+    '5555',
+    '6666',
+    '7777',
+    '8888',
+    '9999',
+    '1234',
+  };
+
+  static String _bankNorm(String bank) => bank
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^a-z0-9 ]'), ' ')
+      .split(RegExp(r'\s+'))
+      .where(
+        (w) =>
+            w.isNotEmpty &&
+            !const {'bank', 'card', 'cards', 'ltd', 'limited'}.contains(w),
+      )
+      .join(' ');
+
+  int _smsMatchCount(String bank, String last4) {
+    if (last4.length != 4) return 0;
+    final bk = _bankNorm(bank);
+    final detected =
+        ref.read(detectedMethodsProvider).value ?? const <DetectedMethod>[];
+    for (final d in detected) {
+      if (d.kind == DetectedKind.card &&
+          d.last4 == last4 &&
+          _bankNorm(d.bank) == bk) {
+        return d.transactionCount;
+      }
+    }
+    final txns =
+        ref.read(recentTransactionsProvider).value ?? const <Transaction>[];
+    return txns
+        .where(
+          (t) =>
+              (t.source == TxnSource.sms || t.source == TxnSource.statement) &&
+              t.last4 == last4 &&
+              (t.methodLabel == null || _bankNorm(t.methodLabel!).contains(bk)),
+        )
+        .length;
+  }
 
   @override
   void initState() {
@@ -90,6 +140,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
       _network = available.first;
       _upiLinked = false;
       _conditionsOff.clear();
+      _confirmedDummy = false;
       _error = null;
     });
   }
@@ -100,6 +151,30 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
     final digits = _last4.text.replaceAll(RegExp(r'[^0-9]'), '');
     if (digits.length != 4) {
       setState(() => _error = 'Enter the last 4 digits on your card.');
+      return;
+    }
+    final List<UserCard> existingCards =
+        ref.read(cardsProvider).value ??
+        await ref.read(clutchRepositoryProvider).watchCards().first;
+    if (!mounted) return;
+    final duplicate = existingCards.any(
+      (c) => _bankNorm(c.bank) == _bankNorm(selected.bank) && c.last4 == digits,
+    );
+    if (duplicate) {
+      setState(
+        () => _error =
+            'A ${selected.bank} card ending in $digits is already in your wallet.',
+      );
+      return;
+    }
+    if (_dummyLast4.contains(digits) &&
+        _smsMatchCount(selected.bank, digits) == 0 &&
+        !_confirmedDummy) {
+      setState(() {
+        _confirmedDummy = true;
+        _error =
+            'Are you sure your card ends in $digits? Tap Save again to confirm.';
+      });
       return;
     }
     setState(() {
@@ -130,6 +205,12 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
       } else {
         Navigator.of(context).pop(card);
       }
+    } on StateError catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = e.message;
+      });
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -156,6 +237,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(cardsProvider);
     final colors = context.colors;
     final type = context.type;
     final selected = _selected;
@@ -364,7 +446,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
                       style: type.title,
                     ),
                     Text(
-                      'Never enter full card number, CVV, or PIN.',
+                      'Used only to match bank SMS and label your card. Clutch never asks for full card numbers, CVV, or PIN.',
                       style: type.caption,
                     ),
                   ],
@@ -382,11 +464,52 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
               FilteringTextInputFormatter.digitsOnly,
               LengthLimitingTextInputFormatter(4),
             ],
+            onChanged: (_) => setState(() {
+              _confirmedDummy = false;
+              _error = null;
+            }),
             decoration: const InputDecoration(
               labelText: 'Last 4 digits',
               hintText: '4321',
             ),
           ),
+        ),
+        Builder(
+          builder: (context) {
+            final digits = _last4.text.replaceAll(RegExp(r'[^0-9]'), '');
+            if (digits.length != 4) return const SizedBox.shrink();
+            final smsStatus = ref.watch(dataSourcesProvider).value?.sms;
+            final matches = _smsMatchCount(selected.bank, digits);
+            if (matches > 0) {
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.screen,
+                  Space.tight,
+                  Space.screen,
+                  0,
+                ),
+                child: Text(
+                  'Matched $matches ${selected.bank} SMS ending ••$digits',
+                  style: type.caption.copyWith(color: colors.positive),
+                ),
+              );
+            }
+            if (smsStatus == SmsAccess.granted) {
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.screen,
+                  Space.tight,
+                  Space.screen,
+                  0,
+                ),
+                child: Text(
+                  'Not seen in your ${selected.bank} SMS yet — double-check these 4 digits if you already use this card.',
+                  style: type.caption.copyWith(color: colors.warning),
+                ),
+              );
+            }
+            return const SizedBox.shrink();
+          },
         ),
         if (showNetworkPicker) ...[
           const SizedBox(height: Space.lg),

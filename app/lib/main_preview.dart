@@ -103,12 +103,16 @@ class _ClutchPreviewAppState extends State<ClutchPreviewApp> {
           final extra = state.extra is Merchant
               ? state.extra! as Merchant
               : null;
+          final channelParam = state.uri.queryParameters['channel'];
+          final initialChannel = extra?.upiId != null
+              ? PayChannel.upiQr
+              : channelParam == 'online'
+              ? PayChannel.online
+              : PayChannel.cardTap;
           return PayScreen(
             initialMerchant: extra ?? _previewMerchant,
             initialAmountPaise: extra?.qrAmountPaise ?? rupees(24999),
-            initialChannel: extra?.upiId != null
-                ? PayChannel.upiQr
-                : PayChannel.cardTap,
+            initialChannel: initialChannel,
             onOpenGallery: () => context.go('/gallery'),
           );
         },

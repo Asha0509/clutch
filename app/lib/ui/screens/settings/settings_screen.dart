@@ -20,8 +20,10 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _appLock = false;
+  bool _hasPin = false;
   bool _loadingLock = true;
   bool _togglingLock = false;
+  bool _importingSms = false;
   bool _handledSharedStatement = false;
   bool _showHelperRestrictedHelp = false;
 
@@ -49,15 +51,63 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Future<void> _loadAppLock() async {
     try {
-      final enabled = await ref.read(clutchRepositoryProvider).appLockEnabled();
+      final repo = ref.read(clutchRepositoryProvider);
+      final enabled = await repo.appLockEnabled();
+      final hasPin = await repo.hasPin();
       if (!mounted) return;
       setState(() {
         _appLock = enabled;
+        _hasPin = hasPin;
         _loadingLock = false;
       });
     } catch (_) {
       if (!mounted) return;
       setState(() => _loadingLock = false);
+    }
+  }
+
+  Future<void> _showPinSettings() async {
+    final repo = ref.read(clutchRepositoryProvider);
+    final changed = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => _PinManageSheet(
+        hasPin: _hasPin,
+        onVerify: repo.unlockWithPin,
+        onSavePin: repo.setPin,
+      ),
+    );
+    if (changed == true && mounted) {
+      await _loadAppLock();
+    }
+  }
+
+  Future<void> _importBankSms() async {
+    if (_importingSms) return;
+    setState(() => _importingSms = true);
+    try {
+      final repo = ref.read(clutchRepositoryProvider);
+      final access = await repo.requestSmsAccess();
+      if (access == SmsAccess.restricted) {
+        await repo.openRestrictedSettings();
+      } else if (access == SmsAccess.granted) {
+        ImportProgress? last;
+        await for (final p in repo.importSmsHistory()) {
+          last = p;
+        }
+        if (mounted && last != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Scanned ${last.scanned} SMS · imported ${last.transactions} transactions.',
+              ),
+            ),
+          );
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _importingSms = false);
     }
   }
 
@@ -247,6 +297,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final passwordController = TextEditingController();
     String? selectedCardId = cards.isNotEmpty ? cards.first.id : null;
     String? error;
+    var busy = false;
     final count = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
@@ -274,7 +325,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                     ),
                     IconButton(
-                      onPressed: () => Navigator.of(context).maybePop(),
+                      onPressed: busy
+                          ? null
+                          : () => Navigator.of(context).maybePop(),
                       tooltip: 'Close',
                       icon: const Icon(ClutchIcons.close),
                     ),
@@ -289,7 +342,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       for (final c in cards)
                         DropdownMenuItem(value: c.id, child: Text(c.label)),
                     ],
-                    onChanged: (v) => setSheetState(() => selectedCardId = v),
+                    onChanged: busy
+                        ? null
+                        : (v) => setSheetState(() => selectedCardId = v),
                   ),
                 ],
                 const SizedBox(height: Space.item),
@@ -305,23 +360,43 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed: () async {
-                      try {
-                        final added = await ref
-                            .read(clutchRepositoryProvider)
-                            .pickAndImportStatement(
-                              cardId: selectedCardId,
-                              password: passwordController.text.trim().isEmpty
-                                  ? null
-                                  : passwordController.text.trim(),
-                            );
-                        if (context.mounted) Navigator.of(context).pop(added);
-                      } on FormatException {
-                        setSheetState(
-                          () => error = 'Wrong PDF password. Try again.',
-                        );
-                      }
-                    },
+                    onPressed: busy
+                        ? null
+                        : () async {
+                            setSheetState(() {
+                              busy = true;
+                              error = null;
+                            });
+                            try {
+                              final added = await ref
+                                  .read(clutchRepositoryProvider)
+                                  .pickAndImportStatement(
+                                    cardId: selectedCardId,
+                                    password:
+                                        passwordController.text.trim().isEmpty
+                                        ? null
+                                        : passwordController.text.trim(),
+                                  );
+                              if (context.mounted) {
+                                Navigator.of(context).pop(added);
+                              }
+                            } on FormatException {
+                              setSheetState(() {
+                                busy = false;
+                                error = 'Wrong PDF password. Try again.';
+                              });
+                            } on StateError catch (e) {
+                              setSheetState(() {
+                                busy = false;
+                                error = e.message;
+                              });
+                            } catch (_) {
+                              setSheetState(() {
+                                busy = false;
+                                error = 'Could not read this statement PDF. Try another file.';
+                              });
+                            }
+                          },
                     child: const Text('Choose statement PDF'),
                   ),
                 ),
@@ -428,6 +503,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final infoAsync = ref.watch(catalogueInfoProvider);
+    final appVersion = ref.watch(appVersionProvider).value;
+    final isLite = ref.watch(isLiteBuildProvider).value ?? false;
     final sources =
         ref.watch(dataSourcesProvider).value ?? const DataSourceStatus();
     final helper =
@@ -485,6 +562,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const Divider(),
           ListTile(
+            title: const Text('App PIN'),
+            subtitle: Text(
+              _hasPin
+                  ? 'PIN active · tap to change or remove'
+                  : 'Set a 4–6 digit PIN to lock Clutch',
+            ),
+            trailing: Icon(
+              ClutchIcons.chevronRight,
+              size: Space.screen,
+              color: colors.inkSecondary,
+            ),
+            onTap: _loadingLock ? null : _showPinSettings,
+          ),
+          const Divider(),
+          ListTile(
             title: const Text('Export encrypted backup'),
             subtitle: const Text(
               'Copy an encrypted text backup protected by your passphrase',
@@ -519,21 +611,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const Divider(),
           ListTile(
             title: const Text('Bank SMS import'),
-            subtitle: Text(smsLabel),
-            trailing: Icon(
-              ClutchIcons.chevronRight,
-              size: Space.screen,
-              color: colors.inkSecondary,
+            subtitle: Text(
+              isLite
+                  ? 'Not in this version (Lite). Install the full APK for automatic tracking'
+                  : (_importingSms ? 'Scanning bank SMS…' : smsLabel),
             ),
-            onTap: () async {
-              final repo = ref.read(clutchRepositoryProvider);
-              final access = await repo.requestSmsAccess();
-              if (access == SmsAccess.restricted) {
-                await repo.openRestrictedSettings();
-              } else if (access == SmsAccess.granted) {
-                await repo.importSmsHistory().drain<void>();
-              }
-            },
+            trailing: isLite
+                ? null
+                : _importingSms
+                ? const SizedBox(
+                    width: Space.screen,
+                    height: Space.screen,
+                    child: CircularProgressIndicator(strokeWidth: Space.xxs),
+                  )
+                : Icon(
+                    ClutchIcons.chevronRight,
+                    size: Space.screen,
+                    color: colors.inkSecondary,
+                  ),
+            onTap: isLite || _importingSms ? null : _importBankSms,
           ),
           const Divider(),
           ListTile(
@@ -551,19 +647,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onTap: _showImportStatement,
           ),
           const Divider(),
-          ListTile(
-            title: const Text('Unparsed SMS report'),
-            subtitle: Text(
-              '${sources.unparsedCount} unparsed bank SMS · tap to review and copy',
+          if (!isLite) ...[
+            ListTile(
+              title: const Text('Unparsed SMS report'),
+              subtitle: Text(
+                '${sources.unparsedCount} unparsed bank SMS · tap to review and copy',
+              ),
+              trailing: Icon(
+                ClutchIcons.chevronRight,
+                size: Space.screen,
+                color: colors.inkSecondary,
+              ),
+              onTap: _showUnparsedReport,
             ),
-            trailing: Icon(
-              ClutchIcons.chevronRight,
-              size: Space.screen,
-              color: colors.inkSecondary,
-            ),
-            onTap: _showUnparsedReport,
-          ),
-          const Divider(),
+            const Divider(),
+          ],
           ListTile(
             title: const Text('Share debug report'),
             subtitle: const Text(
@@ -577,7 +675,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onTap: _showDebugReport,
           ),
           const Divider(),
-          if (helper.available) ...[
+          if (!isLite && helper.available) ...[
             const SizedBox(height: Space.section),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Space.screen),
@@ -693,7 +791,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const SizedBox(height: Space.item),
                 const ClutchBrandTagline(height: 52),
                 const SizedBox(height: Space.tight),
-                Text('Version 0.1.1', style: type.caption),
+                Text(
+                  '${appVersion != null && appVersion.isNotEmpty ? 'Version $appVersion' : 'Version 0.1.5'}${isLite ? ' (Lite)' : ''}',
+                  style: type.caption,
+                ),
+                if (isLite) ...[
+                  const SizedBox(height: Space.xxs),
+                  Text(
+                    'Lite build — manual tracking & statement PDF import without SMS or Accessibility permissions.',
+                    style: type.caption,
+                  ),
+                ],
                 const SizedBox(height: Space.tight),
                 Text(
                   'Clutch never moves money, and never asks for full card numbers, CVV, PIN, or bank logins. Your data stays on this device.',
@@ -1038,6 +1146,229 @@ class _ImportBackupSheetState extends State<_ImportBackupSheet> {
                     : const Text('Import backup'),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PinManageSheet extends StatefulWidget {
+  const _PinManageSheet({
+    required this.hasPin,
+    required this.onVerify,
+    required this.onSavePin,
+  });
+
+  final bool hasPin;
+  final Future<bool> Function(String pin) onVerify;
+  final Future<void> Function(String? pin) onSavePin;
+
+  @override
+  State<_PinManageSheet> createState() => _PinManageSheetState();
+}
+
+class _PinManageSheetState extends State<_PinManageSheet> {
+  final TextEditingController _current = TextEditingController();
+  final TextEditingController _next = TextEditingController();
+  final TextEditingController _confirm = TextEditingController();
+  bool _working = false;
+  String? _error;
+
+  bool _validPin(String pin) =>
+      pin.length >= 4 && pin.length <= 6 && RegExp(r'^\d+$').hasMatch(pin);
+
+  Future<void> _save() async {
+    final current = _current.text.trim();
+    final next = _next.text.trim();
+    final confirm = _confirm.text.trim();
+
+    if (widget.hasPin) {
+      if (!_validPin(current)) {
+        setState(() => _error = 'Enter your current 4–6 digit PIN.');
+        return;
+      }
+    }
+    if (!_validPin(next)) {
+      setState(() => _error = 'Choose a 4–6 digit PIN.');
+      return;
+    }
+    if (next != confirm) {
+      setState(() => _error = 'New PINs do not match.');
+      return;
+    }
+
+    setState(() {
+      _working = true;
+      _error = null;
+    });
+    try {
+      if (widget.hasPin) {
+        final ok = await widget.onVerify(current);
+        if (!mounted) return;
+        if (!ok) {
+          setState(() {
+            _working = false;
+            _error = 'Current PIN is incorrect.';
+          });
+          return;
+        }
+      }
+      await widget.onSavePin(next);
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _working = false;
+        _error = 'Could not update PIN. Try again.';
+      });
+    }
+  }
+
+  Future<void> _remove() async {
+    final current = _current.text.trim();
+    if (!_validPin(current)) {
+      setState(() => _error = 'Enter your current PIN to remove it.');
+      return;
+    }
+    setState(() {
+      _working = true;
+      _error = null;
+    });
+    try {
+      final ok = await widget.onVerify(current);
+      if (!mounted) return;
+      if (!ok) {
+        setState(() {
+          _working = false;
+          _error = 'Current PIN is incorrect.';
+        });
+        return;
+      }
+      await widget.onSavePin(null);
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _working = false;
+        _error = 'Could not remove PIN. Try again.';
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _current.dispose();
+    _next.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final type = context.type;
+    final formatters = [
+      FilteringTextInputFormatter.digitsOnly,
+      LengthLimitingTextInputFormatter(6),
+    ];
+
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          Space.screen,
+          Space.xs,
+          Space.screen,
+          MediaQuery.of(context).viewInsets.bottom + Space.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.hasPin ? 'Change or remove PIN' : 'Set an app PIN',
+                    style: type.title,
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  tooltip: 'Close',
+                  icon: const Icon(ClutchIcons.close),
+                ),
+              ],
+            ),
+            Text(
+              'Used as a fallback when biometrics are unavailable.',
+              style: type.caption,
+            ),
+            const SizedBox(height: Space.md),
+            if (widget.hasPin) ...[
+              TextField(
+                controller: _current,
+                keyboardType: TextInputType.number,
+                obscureText: true,
+                inputFormatters: formatters,
+                decoration: const InputDecoration(labelText: 'Current PIN'),
+              ),
+              const SizedBox(height: Space.item),
+            ],
+            TextField(
+              controller: _next,
+              keyboardType: TextInputType.number,
+              obscureText: true,
+              inputFormatters: formatters,
+              decoration: const InputDecoration(
+                labelText: 'New PIN (4–6 digits)',
+              ),
+            ),
+            const SizedBox(height: Space.item),
+            TextField(
+              controller: _confirm,
+              keyboardType: TextInputType.number,
+              obscureText: true,
+              inputFormatters: formatters,
+              decoration: const InputDecoration(labelText: 'Confirm new PIN'),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: Space.tight),
+              Text(
+                _error!,
+                style: type.caption.copyWith(color: colors.negative),
+              ),
+            ],
+            const SizedBox(height: Space.lg),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: _working ? null : _save,
+                child: _working
+                    ? SizedBox(
+                        width: Space.screen,
+                        height: Space.screen,
+                        child: CircularProgressIndicator(
+                          strokeWidth: Space.xxs,
+                          color: colors.onPrimary,
+                        ),
+                      )
+                    : Text(widget.hasPin ? 'Update PIN' : 'Save PIN'),
+              ),
+            ),
+            if (widget.hasPin) ...[
+              const SizedBox(height: Space.tight),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: _working ? null : _remove,
+                  child: const Text('Remove PIN'),
+                ),
+              ),
+            ],
           ],
         ),
       ),

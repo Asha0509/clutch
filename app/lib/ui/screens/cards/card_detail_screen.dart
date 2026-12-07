@@ -29,6 +29,15 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
     await ref.read(clutchRepositoryProvider).saveCard(updated);
   }
 
+  Future<void> _openEditCard(UserCard card) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => _EditCardSheet(card: card, onSave: _updateCard),
+    );
+  }
+
   Future<void> _logBenefit(Benefit b) async {
     await ref.read(clutchRepositoryProvider).logBenefitUse(b.id);
     if (!mounted) return;
@@ -85,8 +94,20 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
     final colors = context.colors;
     final type = context.type;
 
+    final loadedCard = detailAsync.value?.card;
+
     return Scaffold(
-      appBar: AppBar(title: Text(detailAsync.value?.card.label ?? 'Card')),
+      appBar: AppBar(
+        title: Text(loadedCard?.label ?? 'Card'),
+        actions: [
+          if (loadedCard != null)
+            IconButton(
+              onPressed: () => _openEditCard(loadedCard),
+              tooltip: 'Edit card',
+              icon: const Icon(ClutchIcons.edit),
+            ),
+        ],
+      ),
       body: detailAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => Padding(
@@ -101,11 +122,15 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
           final claimSoon = detail.claimSoon;
           final useMost = detail.useMost;
 
-          const heroBg = Color(0xFF15213D);
-          const heroInk = Color(0xFFFFFFFF);
-          const heroMuted = Color(0xFFA9B7D0);
-          const heroPositive = Color(0xFF34D399);
-          const heroBorder = Color(0x24FFFFFF);
+          final heroBg = ClutchColors.light.primary;
+          final heroInk = ClutchColors.light.onPrimary;
+          final heroMuted = ClutchColors.light.onPrimary.withValues(
+            alpha: 0.72,
+          );
+          final heroPositive = ClutchColors.dark.positive;
+          final heroBorder = ClutchColors.light.onPrimary.withValues(
+            alpha: 0.14,
+          );
 
           return RefreshIndicator(
             onRefresh: () async {
@@ -245,7 +270,7 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
                               detail.statementPoints != null ||
                               detail.pointsValuePaise != null) ...[
                             const SizedBox(height: Space.md),
-                            const Divider(color: heroBorder, height: 1),
+                            Divider(color: heroBorder, height: 1),
                             const SizedBox(height: Space.tight),
                             Row(
                               children: [
@@ -564,7 +589,9 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
                         ListTile(
                           title: Text(change.headline, style: type.bodyStrong),
                           subtitle: Text(
-                            'Effective ${shortDate(change.effectiveOn)} · ${formatRupees(change.impactPaisePerYear)}/yr',
+                            change.impactPaisePerYear >= 0
+                                ? 'Effective ${shortDate(change.effectiveOn)} · Costs ${formatRupees(change.impactPaisePerYear)}/yr'
+                                : 'Effective ${shortDate(change.effectiveOn)} · Saves ${formatRupees(change.impactPaisePerYear.abs())}/yr',
                             style: type.caption,
                           ),
                           trailing: Icon(
@@ -676,7 +703,9 @@ class _BenefitRow extends StatelessWidget {
               ],
             ),
           ),
-          if (benefit.entitlementCount != null && (benefit.remaining ?? 0) > 0)
+          if (!locked &&
+              benefit.entitlementCount != null &&
+              (benefit.remaining ?? 0) > 0)
             TextButton(onPressed: onLogUse, child: const Text('Used it')),
         ],
       ),
@@ -717,6 +746,246 @@ class _MetaPair extends StatelessWidget {
               : type.bodyStrong,
         ),
       ],
+    );
+  }
+}
+
+class _EditCardSheet extends StatefulWidget {
+  const _EditCardSheet({required this.card, required this.onSave});
+
+  final UserCard card;
+  final Future<void> Function(UserCard updated) onSave;
+
+  @override
+  State<_EditCardSheet> createState() => _EditCardSheetState();
+}
+
+class _EditCardSheetState extends State<_EditCardSheet> {
+  static const _months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  late final TextEditingController _last4 = TextEditingController(
+    text: widget.card.last4,
+  );
+  late final TextEditingController _points = TextEditingController(
+    text: widget.card.pointsBalance?.toString() ?? '',
+  );
+  late CardNetwork _network = widget.card.network;
+  late bool _paysInFull = widget.card.paysInFull;
+  late int _billingDay = widget.card.billingDay.clamp(1, 28);
+  late int _dueDay = widget.card.dueDay.clamp(1, 28);
+  late int _anniversaryMonth = widget.card.anniversaryMonth.clamp(1, 12);
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _last4.dispose();
+    _points.dispose();
+    super.dispose();
+  }
+
+  String _networkLabel(CardNetwork n) => switch (n) {
+    CardNetwork.visa => 'Visa',
+    CardNetwork.mastercard => 'Mastercard',
+    CardNetwork.rupay => 'RuPay',
+    CardNetwork.amex => 'Amex',
+    CardNetwork.diners => 'Diners',
+  };
+
+  Future<void> _submit() async {
+    final digits = _last4.text.replaceAll(RegExp(r'\D'), '');
+    if (digits.length != 4) {
+      setState(() => _error = 'Enter the last 4 digits on your card.');
+      return;
+    }
+    final ptsText = _points.text.trim();
+    final pts = ptsText.isEmpty ? null : int.tryParse(ptsText);
+    if (ptsText.isNotEmpty && (pts == null || pts < 0)) {
+      setState(() => _error = 'Points balance must be a whole number.');
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    final c = widget.card;
+    try {
+      await widget.onSave(
+        UserCard(
+          id: c.id,
+          catalogueCardId: c.catalogueCardId,
+          bank: c.bank,
+          name: c.name,
+          last4: digits,
+          network: _network,
+          billingDay: _billingDay,
+          dueDay: _dueDay,
+          anniversaryMonth: _anniversaryMonth,
+          isDefault: c.isDefault,
+          paysInFull: _paysInFull,
+          pointsBalance: pts,
+          upiLinked: _network == CardNetwork.rupay && c.upiLinked,
+          conditionsOff: c.conditionsOff,
+        ),
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+    } on StateError catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = e.message;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = 'Could not update card. Try again.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.type;
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          Space.screen,
+          Space.xs,
+          Space.screen,
+          MediaQuery.of(context).viewInsets.bottom + Space.lg,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text('Edit card', style: type.title)),
+                IconButton(
+                  onPressed: _saving
+                      ? null
+                      : () => Navigator.of(context).maybePop(),
+                  tooltip: 'Close',
+                  icon: const Icon(ClutchIcons.close),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.item),
+            TextField(
+              controller: _last4,
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(4),
+              ],
+              decoration: const InputDecoration(labelText: 'Last 4 digits'),
+            ),
+            const SizedBox(height: Space.item),
+            DropdownButtonFormField<CardNetwork>(
+              initialValue: _network,
+              decoration: const InputDecoration(labelText: 'Card network'),
+              items: [
+                for (final n in CardNetwork.values)
+                  DropdownMenuItem(value: n, child: Text(_networkLabel(n))),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _network = v);
+              },
+            ),
+            const SizedBox(height: Space.item),
+            TextField(
+              controller: _points,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: const InputDecoration(
+                labelText: 'Reward points balance (optional)',
+                hintText: 'Leave blank if cashback card',
+              ),
+            ),
+            const SizedBox(height: Space.tight),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Pay statement in full each month'),
+              value: _paysInFull,
+              onChanged: (v) => setState(() => _paysInFull = v),
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<int>(
+                    initialValue: _billingDay,
+                    decoration: const InputDecoration(labelText: 'Billing day'),
+                    items: [
+                      for (var d = 1; d <= 28; d++)
+                        DropdownMenuItem(value: d, child: Text('$d')),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) setState(() => _billingDay = v);
+                    },
+                  ),
+                ),
+                const SizedBox(width: Space.item),
+                Expanded(
+                  child: DropdownButtonFormField<int>(
+                    initialValue: _dueDay,
+                    decoration: const InputDecoration(labelText: 'Due day'),
+                    items: [
+                      for (var d = 1; d <= 28; d++)
+                        DropdownMenuItem(value: d, child: Text('$d')),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) setState(() => _dueDay = v);
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.item),
+            DropdownButtonFormField<int>(
+              initialValue: _anniversaryMonth,
+              decoration: const InputDecoration(labelText: 'Renewal month'),
+              items: [
+                for (var i = 0; i < _months.length; i++)
+                  DropdownMenuItem(value: i + 1, child: Text(_months[i])),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _anniversaryMonth = v);
+              },
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: Space.tight),
+              Text(
+                _error!,
+                style: type.caption.copyWith(color: context.colors.negative),
+              ),
+            ],
+            const SizedBox(height: Space.md),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: _saving ? null : _submit,
+                child: const Text('Save changes'),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

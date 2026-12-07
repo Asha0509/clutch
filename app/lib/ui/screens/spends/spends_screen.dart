@@ -39,42 +39,82 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
   ({DateTime from, DateTime to, DateTime prevFrom, DateTime prevTo}) _ranges(
     DateTime now,
   ) {
-    final end = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    final end = DateTime(now.year, now.month, now.day + 1);
+    final qStartMonth = (now.month - 1) ~/ 3 * 3 + 1;
     return switch (_period) {
       _SpendsPeriod.month => (
         from: DateTime(now.year, now.month, 1),
         to: end,
         prevFrom: DateTime(now.year, now.month - 1, 1),
-        prevTo: DateTime(now.year, now.month, 0, 23, 59, 59),
+        prevTo: DateTime(now.year, now.month, 1),
       ),
       _SpendsPeriod.quarter => (
-        from: DateTime(now.year, now.month - 2, 1),
+        from: DateTime(now.year, qStartMonth, 1),
         to: end,
-        prevFrom: DateTime(now.year, now.month - 5, 1),
-        prevTo: DateTime(now.year, now.month - 2, 0, 23, 59, 59),
+        prevFrom: DateTime(now.year, qStartMonth - 3, 1),
+        prevTo: DateTime(now.year, qStartMonth, 1),
       ),
       _SpendsPeriod.year => (
         from: DateTime(now.year, 1, 1),
         to: end,
         prevFrom: DateTime(now.year - 1, 1, 1),
-        prevTo: DateTime(now.year - 1, 12, 31, 23, 59, 59),
+        prevTo: DateTime(now.year, 1, 1),
       ),
       _SpendsPeriod.custom => () {
         final range =
             _customRange ??
             DateTimeRange(
-              start: end.subtract(const Duration(days: 30)),
-              end: end,
+              start: DateTime(
+                now.year,
+                now.month,
+                now.day,
+              ).subtract(const Duration(days: 30)),
+              end: DateTime(now.year, now.month, now.day),
             );
-        final span = range.end.difference(range.start);
+        final start = DateTime(
+          range.start.year,
+          range.start.month,
+          range.start.day,
+        );
+        final exclusiveEnd = DateTime(
+          range.end.year,
+          range.end.month,
+          range.end.day + 1,
+        );
+        final span = exclusiveEnd.difference(start);
         return (
-          from: range.start,
-          to: range.end,
-          prevFrom: range.start.subtract(span),
-          prevTo: range.start,
+          from: start,
+          to: exclusiveEnd,
+          prevFrom: start.subtract(span),
+          prevTo: start,
         );
       }(),
     };
+  }
+
+  Future<void> _openAddSubscription(DateTime now) async {
+    final cards = ref.read(cardsProvider).value ?? const <UserCard>[];
+    final accounts = ref.read(accountsProvider).value ?? const <BankAccount>[];
+    final repo = ref.read(clutchRepositoryProvider);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => _AddSubscriptionSheet(
+        cards: cards,
+        accounts: accounts,
+        now: now,
+        onAdd: repo.addSubscription,
+      ),
+    );
+  }
+
+  Future<void> _removeSubscription(Subscription sub) async {
+    await ref.read(clutchRepositoryProvider).removeSubscription(sub.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Removed ${sub.merchant} from subscriptions.')),
+    );
   }
 
   Future<void> _pickCustomRange(DateTime now) async {
@@ -141,6 +181,7 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
     final subscriptions =
         ref.watch(subscriptionsProvider).value ?? const <Subscription>[];
     final autopays = ref.watch(autopaysProvider).value ?? const <Autopay>[];
+    final isLite = ref.watch(isLiteBuildProvider).value ?? false;
 
     return Scaffold(
       appBar: AppBar(
@@ -329,7 +370,9 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
                           Text('No spends tracked yet', style: type.bodyStrong),
                           const SizedBox(height: Space.xs),
                           Text(
-                            'Allow bank SMS to see where your money goes, or add a spend by hand.',
+                            isLite
+                                ? 'Import a statement PDF or add a spend by hand to see where your money goes.'
+                                : 'Allow bank SMS to see where your money goes, or add a spend by hand.',
                             style: type.caption,
                           ),
                           const SizedBox(height: Space.md),
@@ -339,7 +382,11 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
                             children: [
                               FilledButton(
                                 onPressed: () => _push(Routes.settings),
-                                child: const Text('Allow bank SMS'),
+                                child: Text(
+                                  isLite
+                                      ? 'Import statement PDF'
+                                      : 'Allow bank SMS',
+                                ),
                               ),
                               OutlinedButton(
                                 onPressed: () => _push(Routes.transactions),
@@ -456,11 +503,17 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
                       Expanded(
                         child: Text('Subscriptions', style: type.section),
                       ),
-                      if (summary.subscriptionsYearlyPaise > 0)
+                      if (summary.subscriptionsYearlyPaise > 0) ...[
                         Text(
                           '${formatRupees(summary.subscriptionsYearlyPaise)}/yr',
                           style: type.caption,
                         ),
+                        const SizedBox(width: Space.tight),
+                      ],
+                      TextButton(
+                        onPressed: () => _openAddSubscription(now),
+                        child: const Text('Add'),
+                      ),
                     ],
                   ),
                 ),
@@ -501,9 +554,19 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
                                 ],
                               ),
                               const SizedBox(height: Space.xxs),
-                              Text(
-                                '${_cadenceLabel(sub.cadence)} · Next ${shortDate(sub.nextChargeOn)} · ${formatRupees(sub.yearlyCostPaise)}/yr',
-                                style: type.caption,
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      '${_cadenceLabel(sub.cadence)} · Next ${shortDate(sub.nextChargeOn)} · ${formatRupees(sub.yearlyCostPaise)}/yr',
+                                      style: type.caption,
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => _removeSubscription(sub),
+                                    child: const Text('Hide'),
+                                  ),
+                                ],
                               ),
                               if (sub.cancelTip != null) ...[
                                 const SizedBox(height: Space.xxs),
@@ -680,6 +743,223 @@ class _AmountListRow extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _AddSubscriptionSheet extends StatefulWidget {
+  const _AddSubscriptionSheet({
+    required this.cards,
+    required this.accounts,
+    required this.now,
+    required this.onAdd,
+  });
+
+  final List<UserCard> cards;
+  final List<BankAccount> accounts;
+  final DateTime now;
+  final Future<void> Function(Subscription s) onAdd;
+
+  @override
+  State<_AddSubscriptionSheet> createState() => _AddSubscriptionSheetState();
+}
+
+class _AddSubscriptionSheetState extends State<_AddSubscriptionSheet> {
+  final _merchant = TextEditingController();
+  final _amount = TextEditingController();
+  Cadence _cadence = Cadence.monthly;
+  SpendCategory _category = SpendCategory.entertainment;
+  late DateTime _nextCharge = widget.now;
+  late String _methodId = _methodOptions.isEmpty
+      ? 'manual'
+      : _methodOptions.first.id;
+  bool _saving = false;
+  String? _error;
+
+  List<({String id, String label})> get _methodOptions => [
+    for (final c in widget.cards) (id: c.id, label: c.label),
+    for (final a in widget.accounts) ...[
+      if (a.upiEnabled) (id: '${a.id}:upi', label: '${a.label} · UPI'),
+      if (a.hasDebitCard)
+        (id: '${a.id}:debit', label: '${a.label} · debit card'),
+      (id: '${a.id}:netbanking', label: '${a.label} · net banking'),
+    ],
+  ];
+
+  @override
+  void dispose() {
+    _merchant.dispose();
+    _amount.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _nextCharge,
+      firstDate: DateTime(widget.now.year - 1),
+      lastDate: DateTime(widget.now.year + 2),
+    );
+    if (picked != null && mounted) {
+      setState(() => _nextCharge = picked);
+    }
+  }
+
+  Future<void> _submit() async {
+    if (_saving) return;
+    final name = _merchant.text.trim();
+    final amt = double.tryParse(_amount.text.trim());
+    if (name.isEmpty || amt == null || amt <= 0) {
+      setState(() => _error = 'Enter a service name and amount in rupees.');
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await widget.onAdd(
+        Subscription(
+          id: 'manual-sub-${DateTime.now().microsecondsSinceEpoch}',
+          merchant: name,
+          amountPaise: (amt * 100).round(),
+          cadence: _cadence,
+          nextChargeOn: _nextCharge,
+          methodId: _methodId,
+          category: _category,
+        ),
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = 'Could not save subscription. Try again.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.type;
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          Space.screen,
+          Space.xs,
+          Space.screen,
+          MediaQuery.of(context).viewInsets.bottom + Space.lg,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text('Add subscription', style: type.title)),
+                IconButton(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  tooltip: 'Close',
+                  icon: const Icon(ClutchIcons.close),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.item),
+            TextField(
+              controller: _merchant,
+              decoration: const InputDecoration(
+                labelText: 'Service name',
+                hintText: 'Netflix, Spotify, Gym…',
+              ),
+            ),
+            const SizedBox(height: Space.item),
+            TextField(
+              controller: _amount,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(labelText: 'Amount (₹)'),
+            ),
+            const SizedBox(height: Space.item),
+            DropdownButtonFormField<Cadence>(
+              initialValue: _cadence,
+              decoration: const InputDecoration(labelText: 'Billing cycle'),
+              items: const [
+                DropdownMenuItem(value: Cadence.weekly, child: Text('Weekly')),
+                DropdownMenuItem(
+                  value: Cadence.monthly,
+                  child: Text('Monthly'),
+                ),
+                DropdownMenuItem(
+                  value: Cadence.quarterly,
+                  child: Text('Quarterly'),
+                ),
+                DropdownMenuItem(value: Cadence.yearly, child: Text('Yearly')),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _cadence = v);
+              },
+            ),
+            const SizedBox(height: Space.item),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Next charge date'),
+              subtitle: Text(shortDate(_nextCharge)),
+              trailing: TextButton(
+                onPressed: _pickDate,
+                child: const Text('Change'),
+              ),
+            ),
+            DropdownButtonFormField<SpendCategory>(
+              initialValue: _category,
+              decoration: const InputDecoration(labelText: 'Category'),
+              items: [
+                for (final c in SpendCategory.values)
+                  DropdownMenuItem(
+                    value: c,
+                    child: Text(c.name[0].toUpperCase() + c.name.substring(1)),
+                  ),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _category = v);
+              },
+            ),
+            if (_methodOptions.isNotEmpty) ...[
+              const SizedBox(height: Space.item),
+              DropdownButtonFormField<String>(
+                initialValue: _methodOptions.any((m) => m.id == _methodId)
+                    ? _methodId
+                    : _methodOptions.first.id,
+                decoration: const InputDecoration(labelText: 'Charged to'),
+                items: [
+                  for (final m in _methodOptions)
+                    DropdownMenuItem(value: m.id, child: Text(m.label)),
+                ],
+                onChanged: (v) {
+                  if (v != null) setState(() => _methodId = v);
+                },
+              ),
+            ],
+            if (_error != null) ...[
+              const SizedBox(height: Space.tight),
+              Text(
+                _error!,
+                style: type.caption.copyWith(color: context.colors.negative),
+              ),
+            ],
+            const SizedBox(height: Space.md),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: _saving ? null : _submit,
+                child: const Text('Save subscription'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

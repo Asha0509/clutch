@@ -37,6 +37,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   Widget build(BuildContext context) {
     final summaryAsync = ref.watch(insightsProvider(_period));
     final feed = ref.watch(insightsFeedProvider).value ?? const InsightsFeed();
+    final isLite = ref.watch(isLiteBuildProvider).value ?? false;
     final now = ref.watch(clockProvider)();
     final missedReport = ref
         .watch(
@@ -223,12 +224,16 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Allow SMS to see card insights',
+                                    isLite
+                                        ? 'Import a statement or log spends to see insights'
+                                        : 'Allow SMS to see card insights',
                                     style: type.bodyStrong,
                                   ),
                                   const SizedBox(height: Space.xs),
                                   Text(
-                                    'Import bank SMS or add a spend by hand so Clutch can spot missed savings, caps and card advice.',
+                                    isLite
+                                        ? 'Import a bank statement PDF or add a spend by hand so Clutch can spot missed savings, caps and card advice.'
+                                        : 'Import bank SMS or add a spend by hand so Clutch can spot missed savings, caps and card advice.',
                                     style: type.caption,
                                   ),
                                   const SizedBox(height: Space.md),
@@ -238,7 +243,11 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                     children: [
                                       FilledButton(
                                         onPressed: () => push(Routes.settings),
-                                        child: const Text('Allow bank SMS'),
+                                        child: Text(
+                                          isLite
+                                              ? 'Import statement PDF'
+                                              : 'Allow bank SMS',
+                                        ),
                                       ),
                                       OutlinedButton(
                                         onPressed: () =>
@@ -261,10 +270,12 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                         ),
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: const Color(0xFF15213D),
+                            color: ClutchColors.light.primary,
                             borderRadius: BorderRadius.circular(Radii.surface),
                             border: Border.all(
-                              color: const Color(0x24FFFFFF),
+                              color: ClutchColors.light.onPrimary.withValues(
+                                alpha: 0.14,
+                              ),
                               width: Space.hairline,
                             ),
                           ),
@@ -279,7 +290,8 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                       child: Text(
                                         'Saved over default card',
                                         style: type.caption.copyWith(
-                                          color: const Color(0xFFA9B7D0),
+                                          color: ClutchColors.light.onPrimary
+                                              .withValues(alpha: 0.72),
                                         ),
                                       ),
                                     ),
@@ -296,14 +308,13 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                           );
                                         },
                                         icon: const Icon(
-                                          Icons.ios_share_rounded,
-                                          size: 16,
+                                          ClutchIcons.openInNew,
+                                          size: Space.md,
                                         ),
                                         label: const Text('Share'),
                                         style: TextButton.styleFrom(
-                                          foregroundColor: const Color(
-                                            0xFFBFD4FF,
-                                          ),
+                                          foregroundColor:
+                                              ClutchColors.dark.focus,
                                           padding: const EdgeInsets.symmetric(
                                             horizontal: Space.xs,
                                             vertical: Space.xxs,
@@ -320,14 +331,15 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                   formatRupees(summary.savedPaise),
                                   style: type.hero.copyWith(
                                     color: summary.savedPaise > 0
-                                        ? const Color(0xFF34D399)
-                                        : const Color(0xFFFFFFFF),
+                                        ? ClutchColors.dark.positive
+                                        : ClutchColors.light.onPrimary,
                                   ),
                                 ),
                                 const SizedBox(height: Space.md),
-                                const Divider(
-                                  color: Color(0x22FFFFFF),
-                                  height: 1,
+                                Divider(
+                                  color: ClutchColors.light.onPrimary
+                                      .withValues(alpha: 0.14),
+                                  height: Space.hairline,
                                 ),
                                 const SizedBox(height: Space.item),
                                 Row(
@@ -335,11 +347,12 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                     Expanded(
                                       child: _StatCell(
                                         label: 'Rewards ($ratePct%)',
-                                        labelColor: const Color(0xFFA9B7D0),
+                                        labelColor: ClutchColors.light.onPrimary
+                                            .withValues(alpha: 0.72),
                                         child: Text(
                                           formatRupees(summary.rewardsPaise),
                                           style: type.bodyStrong.copyWith(
-                                            color: const Color(0xFF34D399),
+                                            color: ClutchColors.dark.positive,
                                           ),
                                         ),
                                       ),
@@ -347,13 +360,14 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                     Expanded(
                                       child: _StatCell(
                                         label: 'Card check-up (at risk)',
-                                        labelColor: const Color(0xFFA9B7D0),
+                                        labelColor: ClutchColors.light.onPrimary
+                                            .withValues(alpha: 0.72),
                                         child: Text(
                                           formatRupees(atRisk),
                                           style: type.bodyStrong.copyWith(
                                             color: atRisk > 0
-                                                ? const Color(0xFFF87171)
-                                                : const Color(0xFFFFFFFF),
+                                                ? ClutchColors.dark.negative
+                                                : ClutchColors.light.onPrimary,
                                           ),
                                         ),
                                       ),
@@ -385,7 +399,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                   style: type.bodyStrong,
                                 ),
                                 subtitle: Text(
-                                  '${change.cardLabel} · Effective ${shortDate(change.effectiveOn)} · ${formatRupees(change.impactPaisePerYear)}/yr',
+                                  change.impactPaisePerYear >= 0
+                                      ? '${change.cardLabel} · Effective ${shortDate(change.effectiveOn)} · Costs ${formatRupees(change.impactPaisePerYear)}/yr'
+                                      : '${change.cardLabel} · Effective ${shortDate(change.effectiveOn)} · Saves ${formatRupees(change.impactPaisePerYear.abs())}/yr',
                                   style: type.caption,
                                 ),
                                 trailing: Icon(

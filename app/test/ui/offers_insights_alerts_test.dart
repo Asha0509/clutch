@@ -31,6 +31,26 @@ class _TrackingRepo extends FakeClutchRepository {
   }
 }
 
+class _PositiveChangeRepo extends FakeClutchRepository {
+  _PositiveChangeRepo() : super(now: fixedTestNow);
+
+  @override
+  Future<BankChange> bankChange(String id) async => BankChange(
+    id: id,
+    cardLabel: 'Axis ACE',
+    headline: 'Monthly cashback cap raised from ₹500 to ₹750',
+    effectiveOn: DateTime(2027, 1, 1),
+    impactPaisePerYear: -rupees(1200),
+    basis: 'Based on your last 90 days of bill payments.',
+    diffs: const [
+      RuleDiff(label: 'Monthly cap', before: '₹500', after: '₹750'),
+    ],
+    actions: const [],
+    sourceUrl: Uri.parse('https://example.com/bank-notice'),
+    verifiedAt: fixedTestNow,
+  );
+}
+
 void main() {
   setUpAll(loadBundledFonts);
 
@@ -148,6 +168,21 @@ void main() {
     expect(find.text('+₹560 /yr'), findsOneWidget);
   });
 
+  testWidgets('BankChangeScreen shows +₹ impact for bank improvements', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    await tester.pumpWidget(
+      buildTestApp(
+        repository: _PositiveChangeRepo(),
+        child: const BankChangeScreen(changeId: 'axis-ace-upgrade'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('+₹1,200 a year'), findsOneWidget);
+  });
+
   testWidgets('SettingsScreen shows catalogue version and deletes data', (
     tester,
   ) async {
@@ -169,6 +204,8 @@ void main() {
       250,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(find.text('Share my pilot stats'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Share my pilot stats'));
     await tester.pumpAndSettle();
     expect(find.text('Copy stats to share'), findsOneWidget);
@@ -234,23 +271,58 @@ void main() {
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
 
-    // Phase 2 · Step 1: Wallet.
-    expect(find.text('Add credit cards'), findsOneWidget);
-    expect(find.text('Add a bank account'), findsOneWidget);
+    // Phase 2 · Step 1: Connect bank SMS.
+    expect(find.text('Allow bank SMS'), findsOneWidget);
     await tester.tap(find.text('Continue'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
 
-    // Phase 2 · Step 2: Live sample + Bank SMS.
+    // Phase 2 · Step 2: Wallet + live sample.
     expect(find.text('Example with your cards'), findsOneWidget);
-    expect(find.text('Allow bank SMS'), findsOneWidget);
+    expect(find.text('Add credit cards'), findsOneWidget);
+    expect(find.text('Add a bank account'), findsOneWidget);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
     // Phase 2 · Step 3: Security + finish.
     await tester.tap(find.text('Continue to Home'));
     expect(finished, isTrue);
+  });
+
+  testWidgets('SettingsScreen manages App PIN via bottom sheet', (
+    tester,
+  ) async {
+    await setViewport(tester, const Size(390, 844));
+    final repo = FakeClutchRepository(now: fixedTestNow);
+    await tester.pumpWidget(
+      buildTestApp(repository: repo, child: const SettingsScreen()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('App PIN'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('App PIN'), findsOneWidget);
+    await tester.tap(find.text('App PIN'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Set an app PIN'), findsOneWidget);
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), '2468');
+    await tester.enterText(fields.at(1), '1111');
+    await tester.tap(find.text('Save PIN'));
+    await tester.pumpAndSettle();
+    expect(find.text('New PINs do not match.'), findsOneWidget);
+    expect(await repo.hasPin(), isFalse);
+
+    await tester.enterText(fields.at(1), '2468');
+    await tester.tap(find.text('Save PIN'));
+    await tester.pumpAndSettle();
+    expect(await repo.hasPin(), isTrue);
+    expect(await repo.unlockWithPin('2468'), isTrue);
   });
 
   for (final mode in const [ThemeMode.light, ThemeMode.dark]) {

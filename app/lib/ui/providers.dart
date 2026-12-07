@@ -172,3 +172,13 @@ final catalogueInfoProvider =
     FutureProvider<({String version, DateTime fetchedAt})>(
       (ref) => ref.watch(clutchRepositoryProvider).catalogueInfo(),
     );
+
+/// Installed app version string (e.g. "0.1.5"), for Settings → About.
+final appVersionProvider = FutureProvider<String?>(
+  (ref) => ref.watch(clutchRepositoryProvider).appVersion(),
+);
+
+/// True in the "lite" APK (built without SMS or Accessibility for Play Protect).
+final isLiteBuildProvider = FutureProvider<bool>(
+  (ref) => ref.watch(clutchRepositoryProvider).isLiteBuild(),
+);
