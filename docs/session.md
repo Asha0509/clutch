@@ -116,6 +116,9 @@ Everything is slow because the repo is on `/mnt/c`. Don't edit files while `make
 
 ## 6. Open items (nothing blocking)
 
+**Funding gaps, stress test and the proposed order (not yet agreed):** `docs/funding-readiness.md` (Part B overrides Part A). Known engine
+weakness: one-payment-at-a-time scoring can lose to a fixed card-per-shop note (up to ₹1,237 a year in simulation).
+
 0. **Next security work (not yet approved):** signed `catalogue.json` (SPEC §8.1, highest value), hide widget
    amounts under app lock, 6-digit PIN, "report wrong suggestion", Play Store listing after the beta
    (`docs/strategy.md` §1, `docs/beta-test-plan.md` §5).
