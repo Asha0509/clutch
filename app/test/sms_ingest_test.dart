@@ -353,4 +353,60 @@ Domestic Transactions
       expect(refund.source, TxnSource.statement);
     },
   );
+
+  test(
+    'imported statement PDFs feed accuracy; an older one never rolls back',
+    () async {
+      await repo.saveCard(
+        const UserCard(
+          id: 'rp',
+          catalogueCardId: 'testbank-rupay-points',
+          bank: 'Testbank',
+          name: 'RuPay Points',
+          last4: '2222',
+          network: CardNetwork.rupay,
+          billingDay: 18,
+          dueDay: 8,
+          anniversaryMonth: 1,
+        ),
+      );
+      String pdf(String date, String due, int closing, String lines) =>
+          '''
+Card No: 4321 XXXX XXXX 2222
+Statement Date : $date
+Payment Due Date : $due
+Total Amount Due : Rs. 1,500.00
+Reward Points Summary  Opening Balance 900  Earned 100  Closing Balance $closing
+$lines
+''';
+      Future<void> import(String text) => RealClutchRepository(
+        db,
+        CatalogueStore(db, loadSeed: () async => _fixture),
+        clock: () => _now,
+        sms: inbox,
+        entry: _PdfEntry(text),
+      ).pickAndImportStatement();
+
+      // Newest first, the order people usually find them in.
+      await import(
+        pdf(
+          '18/11/2026',
+          '08/12/2026',
+          1100,
+          '01/11/2026  SWIGGY BANGALORE  1,500.00',
+        ),
+      );
+      await import(pdf('17/10/2026', '06/11/2026', 1000, ''));
+
+      final a = (await repo.pointsAccuracy()).single;
+      expect(a.cardId, 'rp');
+      expect((a.predictedPoints, a.statementPoints), (100, 100));
+
+      final card = (await repo.watchCards().first).singleWhere(
+        (c) => c.id == 'rp',
+      );
+      expect(card.pointsBalance, 1100);
+      expect((card.billingDay, card.dueDay), (18, 8));
+    },
+  );
 }

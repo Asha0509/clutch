@@ -1203,6 +1203,21 @@ mixin RealLedger {
         w.cards.where((c) => c.last4 == s.last4).firstOrNull;
     if (card == null) throw StateError('Which card is this statement for?');
     if (password != null) await _putSetting('pdfpw:${card.id}', password);
+    // Older statements fill in history; only the newest sets the card's
+    // current balance and cycle.
+    final isLatest =
+        s.statementDate == null ||
+        (await (db.select(db.statements)
+                  ..where(
+                    (x) =>
+                        x.cardId.equals(card.id) &
+                        x.statementDate.isBiggerThanValue(
+                          dateOnly(s.statementDate!),
+                        ),
+                  )
+                  ..limit(1))
+                .get())
+            .isEmpty;
     if (s.statementDate != null &&
         s.dueDate != null &&
         s.totalDuePaise != null) {
@@ -1215,16 +1230,20 @@ mixin RealLedger {
               dueDate: dateOnly(s.dueDate!),
               totalDuePaise: s.totalDuePaise!,
               minDuePaise: Value(s.minDuePaise),
+              // Absent, not null: a re-import never erases a known balance.
+              pointsBalance: Value.absentIfNull(s.pointsBalance),
             ),
           );
-      await (db.update(db.cards)..where((x) => x.id.equals(card.id))).write(
-        CardsCompanion(
-          billingDay: Value(s.statementDate!.day),
-          dueDay: Value(s.dueDate!.day),
-        ),
-      );
+      if (isLatest) {
+        await (db.update(db.cards)..where((x) => x.id.equals(card.id))).write(
+          CardsCompanion(
+            billingDay: Value(s.statementDate!.day),
+            dueDay: Value(s.dueDate!.day),
+          ),
+        );
+      }
     }
-    if (s.pointsBalance != null) {
+    if (s.pointsBalance != null && isLatest) {
       await (db.update(db.cards)..where((x) => x.id.equals(card.id))).write(
         CardsCompanion(pointsBalance: Value(s.pointsBalance)),
       );

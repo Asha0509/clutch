@@ -54,9 +54,11 @@ Use Clutch **before every card/UPI payment** for two weeks. At least once each:
 
 **Statements**
 - [ ] Share last month's statement PDF to Clutch, enter its password. [Totals and points match the PDF]
-- [ ] For each points card, import **at least two statements in a row** (three is better). Accuracy compares the
-      points balance between statements, so one statement shows nothing. [From 0.1.7: the debug report has an
-      "Accuracy" line per card]
+- [ ] **From 0.1.7:** for each points card, import **at least two statements in a row** (three is better). Accuracy is
+      then worked out automatically from the points balance on each statement. [Debug report has an "Accuracy" line
+      per card. No line = Clutch couldn't read the points balance on that bank's PDF: report the bank and card]
+      Statements imported on 0.1.6 or older must be imported again: those versions didn't save the points balance
+      per statement. Transactions are not duplicated.
 - [ ] Note any month you redeemed points or got bonus points: those make the comparison look worse than it is.
 
 **Background (leave the phone overnight)**

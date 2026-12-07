@@ -119,7 +119,9 @@ Everything is slow because the repo is on `/mnt/c`. Don't edit files while `make
 0. **Next security work (not yet approved):** signed `catalogue.json` (SPEC §8.1, highest value), hide widget
    amounts under app lock, 6-digit PIN, "report wrong suggestion", Play Store listing after the beta
    (`docs/strategy.md` §1, `docs/beta-test-plan.md` §5).
-   **Accuracy (SPEC §6.11):** engine, contract, data and debug report are on main; the screen is a `ui` issue. Ships in 0.1.7.
+   **Accuracy (SPEC §6.11):** engine, contract, data and debug report are on main; the screen is `ui` issue #20. Ships in 0.1.7.
+   Needs two imported PDFs per points card; ≤0.1.6 never saved the balance per statement, so those need re-importing.
+   The PDF points regex ("… Closing Balance N") is only tested on constructed text: expect per-bank fixes.
 
 1. **Amex MRCC "4 payments of ₹1,500+ → 1,000 points" catalogue entry**: ready (engine supports it since 0.1.3).
    Publish only once nobody is on 0.1.2. Entry and source are in `docs/gaps-and-next-steps.md` §1.3.
