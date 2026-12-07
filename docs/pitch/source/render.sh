@@ -8,6 +8,6 @@ import pymupdf
 from PIL import Image
 d=pymupdf.open('out/Clutch-pitch-deck.pdf');print('pages',len(d),d[0].rect)
 for i,p in enumerate(d):
-  x=p.get_pixmap(dpi=72);Image.frombytes('RGB',(x.width,x.height),x.samples).save(f'prev/s{i+1}.jpg',quality=40)
+  x=p.get_pixmap(dpi=66);Image.frombytes('RGB',(x.width,x.height),x.samples).save(f'prev/s{i+1}.jpg',quality=30)
 P
 wc -l prev/s*.jpg; ls -la out; sync

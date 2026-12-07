@@ -75,7 +75,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 | ID | Gap | Next step | Who | Status |
 |---|---|---|---|---|
 | F1 | Founder story | Done 12-07: heard shoppers in a mall queue wish for this, asked them and a few others, refined it. Solo founder, final-year B.Tech, BVRIT Hyderabad. Testers are friends, so say "friends", not "team" | Founder | done |
-| F2 | Pitch deck | Complete 12-07 (`docs/pitch/`): 7 slides to NSRCEL's guideline + 1 appendix, with APK link and QR. Weak spots: no outside users, small SOM, solo | Founder submits | done |
+| F2 | Pitch deck | Complete 12-07 (`docs/pitch/`): 7 slides to NSRCEL's guideline, then 6 appendix slides (market proof, TAM/SAM/SOM, user flow, revenue projection, go-to-market, competitors). Weak spots: no outside users, small year-3 sales, solo | Founder submits | done |
 | F3 | Which funds to apply to | Founder has the list; Claude Code doesn't research this | Founder | doing |
 
 ## 4. Tests
@@ -146,6 +146,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 - **2026-12-07 (later):** founder set the order: app, testing, funding material, voice agent. Reviewed the accuracy screen; started the engine fix (P2).
 - **2026-12-07 (evening):** 0.1.7 released. Four engine fixes tested and rejected.
 - **2026-12-07 (night):** NSRCEL Women Startup Program (Kotak BizLabs): form answers drafted, deck built. Use "base case", not "cautious", for the SOM: 1.9% paying is where the region's top quarter starts.
+- **2026-12-07 (late):** Deck numbers reworked. Simulation gain (₹2,045) tried as a headline and removed: B4 says not to quote it, and a simple note does as well for a typical card set. Five-year projection added to `business-case.md` §2. Zenidhi now lists 186 cards.
 
 ### Sources for section 4b and M1
 - TRAI on automated calls: https://telanganatoday.com/trai-tightens-anti-spam-rules-brings-ai-detection-and-robocalls-under-framework ; 140 series: https://www.trai.gov.in/sites/default/files/2026-11/PR_No158of2026.pdf (read through search summaries, not in full)

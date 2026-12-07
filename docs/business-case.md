@@ -39,6 +39,20 @@ but only 8 HDFC, 4 SBI Card and 3 ICICI.
 **Reading it honestly:** the market is large, but our realistic share at this price is a small business. Bigger outcomes need at least one
 of: much higher conversion, a higher-priced plan, business owners, or licensing. None is proven.
 
+### Five-year projection (pitch deck slide 11; projection, not a result)
+
+Installs a year **[A]**: 1,000 / 20,000 / 2 lakh / 5 lakh / 10 lakh (2027-2031). 1.9% of new installs pay **[F: top quarter starts here]**,
+28% of the previous year's payers renew **[F: all regions]**, everyone on ₹599 yearly **[A]**. Sales include GST and store fees; no running costs.
+Low = a quarter of the installs, 0.7% pay. High = 2.5x the installs, 3% pay **[A]**.
+
+| Sales | 2027 | 2028 | 2029 | 2030 | 2031 |
+|---|---|---|---|---|---|
+| Low | ~0 | ₹0.2 lakh | ₹2.2 lakh | ₹5.8 lakh | ₹12 lakh |
+| **Base** | ₹0.1 lakh | ₹2.3 lakh | ₹23 lakh | ₹63 lakh | **₹1.3 crore** |
+| High | ₹0.4 lakh | ₹9.1 lakh | ₹92 lakh | ₹2.5 crore | ₹5.2 crore |
+
+Weakest assumption: the jump from 20,000 to 2 lakh installs in 2029.
+
 ## 3. Potential: what is proven and what isn't
 
 | Question | Status |
@@ -105,3 +119,4 @@ Don't add accuracy, savings or user numbers until stages 1-2 produce them.
 - Cardholders and 3+ cards (TransUnion CIBIL figures): https://www.grabon.in/indulge/finance/credit-card-statistics/ , https://www.angelone.in/news/economy/india-s-credit-card-users-increasingly-turn-to-multiple-loan-products
 - Android share: https://gs.statcounter.com/os-market-share/mobile/india
 - Conversion and renewals (India + South-East Asia combined; renewals all regions): https://www.revenuecat.com/state-of-subscription-apps
+- Market proof, read 2026-12-07: cards and October spend https://www.medianama.com/2026/11/223-india-1-40m-credit-cards-october-2026/ , https://www.ibef.org/news/credit-card-spending-surges-20-to-us-25-87-billion-in-october-2026-amid-festive-season-rbi-data ; cardholders and 3+ cards https://www.businesstoday.in/personal-finance/banking/story/after-8-3-times-surge-in-outstanding-balances-is-credit-card-growth-now-plateauing-heres-what-a-new-report-shows-541790-2026-07-08 (CIBIL's own PDF blocks automated reading); December rule changes https://www.freepressjournal.in/business/credit-card-rules-change-in-december-sbi-adds-fees-as-rbl-restores-rewards ; 71% rarely or never track points (SaveSage's own users, 2025) https://savesage.club/blogs/savesage-credit-card-survey-2025
