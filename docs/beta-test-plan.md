@@ -78,6 +78,9 @@ Use Clutch **before every card/UPI payment** for two weeks. At least once each:
       did those payments earn points?
 - [ ] Would you share anonymous "this shop earned / didn't earn" facts? For nothing? For free Pro? Only for cash?
 
+- [ ] If Clutch showed your bank had missed points worth ₹X, what is the smallest X that would make you pay ₹499 a year?
+      And ₹999?
+
 ## 3. Every Sunday: send three things (Settings)
 
 1. **Share my pilot stats** (counts only).

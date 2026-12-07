@@ -66,25 +66,36 @@ Do not say "only app that…" for the first three.
 
 **Where Clutch is behind:** not on Play Store, no iOS, no redemption/travel booking, no bill payment, no users.
 
-## 4. Business model
+## 4. Business model (decided 2026-12-07: no card commissions)
 
-Ranked by fit with "we tell you the honest best card":
+**Rule:** Clutch takes no money from banks or card issuers: no referral commissions, no sponsored offers. Users pay.
+This is what makes "we find the points your bank didn't give you" believable.
 
-1. **Freemium subscription (primary).** Free: suggestions for up to 2–3 cards, alerts. Pro (~₹49/month or
-   ₹399–499/year, to test): unlimited cards, ₹-priced rule-change alerts, renewal keep/downgrade advice, milestone
-   pace planner, statement reconciliation. Pitch it as "Pro pays for itself": show "Clutch saved you ₹X this year".
-   SaveSage's paid plans show this can work in India.
-2. **Card referrals, with a firewall.** Banks pay roughly ₹500–3,500 per approved card (network blogs: SBI ~₹1,890,
-   IDFC up to ₹1,750, Axis up to ₹3,500). Only when the engine shows a better card from *your* spend, ranking
-   identical whether or not a commission exists, commission disclosed on screen. This is likely the biggest revenue
-   line; the firewall is what keeps trust.
-3. **Bank / merchant offer partnerships (later):** banks pay to promote offers to users whose cards qualify. Labelled
-   as sponsored, never changes the "best card" result.
-4. **Catalogue licensing (later):** the verified, effective-dated rules database as an API for fintechs and banks.
-5. **Not doing:** selling user data or insights. It contradicts the on-device promise, which is the trust moat.
+**What it costs.** Per 1,000 active users a year, all inputs are *assumptions to test*, not data (3% take a new card at
+₹1,500 each; 5% buy Pro; 15% store fee):
 
-Unit economics to measure in the pilot: % who'd pay for Pro; card switches suggested → applied per 100 users/year;
-measured ₹ saved per user per month (if under ~₹100, subscription is hard; lean on referrals).
+| | Per 1,000 users a year |
+|---|---|
+| Card commissions given up | ~₹45,000 |
+| Pro at ₹499/year | ~₹21,200 |
+| Pro at ₹999/year | ~₹42,500 |
+
+So at ₹499 we'd earn about half as much; at ₹999 about the same, if 5% still buy. ₹1 crore a year after store fees needs
+~23,600 payers at ₹499, or ~11,800 at ₹999 (2.4 lakh users at 5%).
+
+**Pricing to test: pay after proof.** Free: suggestions, tracking, alerts. Clutch also checks statements for free and
+shows how much the bank missed. Pro unlocks which payments were short and the ready-to-send claim. Nothing missed = no
+reason to pay, so the price is always set against money found.
+Later, if users ask: family plan; a plan for freelancers and small businesses with several cards.
+
+**Not doing:** commissions, sponsored offers, lending, selling user data. Licensing the shared earned-here map would need
+contributors' explicit consent and must not be assumed as income.
+
+**Biggest risks:** (1) banks may rarely miss points, which would leave little to sell; (2) Zenidhi checks statements for free.
+
+**Decide from the beta:** ₹ missed per tester per year, and how many would pay ₹499 / ₹999. If the typical amount missed is
+below the price, subscription alone won't work and the model must change **before** public launch. Adding commissions
+after promising none would cost more trust than never promising.
 
 ## 5. Moat (rewritten 2026-12-07)
 
@@ -131,7 +142,7 @@ so it may be personal data: share only business IDs. Main DPDP duties reportedly
 | Edge | Why hard for them | Weak point |
 |---|---|---|
 | **Earned-here map** for shop QRs (section 5) | Needs time and real payments; email never contains the QR | UPI apps see every QR and could build it; they lack other banks' statements |
-| **On the user's side against banks:** find points the bank didn't credit, prepare the claim, say "close this card" | Awkward for anyone paid by banks (CRED has a bank co-branded card). They *could*, but it costs them | **We lose it too if we take card commissions (section 4, item 2).** SaveSage's and Zenidhi's income is unknown |
+| **On the user's side against banks:** find points the bank didn't credit, prepare the claim, say "close this card" | Awkward for anyone paid by banks (CRED has a bank co-branded card). They *could*, but it costs them | Holds only while we take no bank money (section 4). SaveSage's and Zenidhi's income is unknown |
 | **Dated history of bank terms** | Past days can't be collected later | Short so far, and public |
 
 **Gaps in Clutch that block this:**
@@ -159,7 +170,7 @@ Already in place: each scanned payment keeps the shop's UPI ID, merchant code (i
 2. 30-user pilot with the PLAN.md pass marks; measure ₹ saved per user and willingness to pay.
 3. Accuracy screen (predicted vs statement); publish per-card accuracy.
 4. Devaluation-alert content engine + 2 community posts per week.
-5. Decide Pro pricing from pilot data; add referral links with the firewall.
+5. Decide Pro pricing from pilot data (section 4). No referral links.
 
 ### Sources
 - Play SMS policy: https://support.google.com/googleplay/android-developer/answer/10208820
