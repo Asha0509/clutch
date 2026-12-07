@@ -1,0 +1,127 @@
+# Clutch: distribution, competition, business model, moat, marketing
+
+Researched 2026-12-07. Figures from third-party press are marked as such; verify before putting them in a deck.
+
+## 1. Play Store: can Clutch be listed with SMS + the checkout helper?
+
+**SMS: probably yes, with review.** Google Play's "Use of SMS or Call Log permission groups" policy allows
+non-default-SMS apps a *temporary exception*, "subject to Google Play review and approval", for listed core uses.
+Two fit Clutch:
+- **SMS-based money management** ("apps that track and manage budget"): READ_SMS, RECEIVE_SMS allowed.
+- **SMS-based financial transactions** (UPI, verifications for financial transactions).
+
+Conditions: SMS must be core functionality with no alternative; declare it in the Permissions Declaration Form;
+"budgeting apps may not exfiltrate or share non-financial or personal SMS history" (Clutch already reads only
+bank senders and keeps everything on the phone). Nothing India-specific; no removal date for these two rows.
+Risk: approval is case-by-case and "temporary"; one developer reports a rejection for SMS auto-import. Indian SMS
+expense trackers (Vrid, Needle, Koshly, Axio) are live on Play, so it is achievable.
+
+**Checkout helper (Accessibility): possible but risky.** Non-accessibility use needs a Play Console declaration and a
+standalone prominent-disclosure + consent screen; apps that autonomously initiate actions are prohibited. Clutch
+only reads the amount and shows a bubble, so it fits the "declared non-accessibility use" track, but reviews are
+strict and misuse risks account termination. Recommendation: **launch on Play without the helper** (ship the
+`lite`-style manifest minus SMS removal), add it later in its own update once the SMS declaration is approved.
+
+**Account Aggregator** is not a near-term alternative: only RBI/SEBI/IRDAI/PFRDA-regulated entities can be FIUs, so a
+startup needs a regulated partner; credit-card data coverage via AA is unclear.
+
+**Action:** create the Play developer account ($25), build a Play variant (SMS, no helper), fill the SMS declaration
+under "SMS-based money management" with a demo video, start on the internal testing track.
+
+## 2. Market
+
+- ~123 million credit cards in force in India (July 2026, press reports of RBI data), growing ~10% a year;
+  spends ~₹23.6 trillion in FY26.
+- Every major issuer (HDFC, ICICI, Axis, SBI, Amex, IDFC, Scapia) cut or restructured rewards in 2026:
+  new caps, MCC exclusions, spend thresholds for lounges, redemption fees. Rule churn is rising, which is Clutch's
+  core value (knowing which rules apply to *you*, in rupees).
+- Target user: people with **2+ cards** who care about rewards (the TechnoFino / Reddit crowd first, then
+  mainstream multi-card holders). Size of this segment is unknown; it is a fraction of the 123M cards.
+
+## 3. Competition
+
+| Player | What it does | Threat to Clutch |
+|---|---|---|
+| **CRED** | Bill payment, rewards store, lending, insurance. FY25 revenue ~₹2,735 Cr, ARPU ~₹2,000 (press). Co-branded card with IndusInd. | Owns the "credit card app" mindshare, but monetises lending/commerce, not "use this card". Could add it any time. |
+| **SaveSage** | AI card-rewards manager: tracks points, suggests the card, bill pay, credit score, paid plans with expert sessions. ~$1M pre-seed (Oct 2025); claimed 200k users and $1.1M ARR (Sept 2025, press). | **Closest and funded.** Proves investors fund this category and users pay. |
+| **PointsFly** | Points tracking across banks, card suggestion, redemption for flights/hotels. | Direct overlap on points. |
+| **Zenidhi** | Free; reads bank alert + statement emails via Gmail (read-only), flags which card should have taken each swipe. | Same insight, after the fact; Gmail route avoids SMS policy. |
+| **INRIQ, CardNitty** | Enter amount + category, get the best card. | Manual calculators; weak on caps/your spend. |
+| **CardSaathi, PointsMax, CardTrail, BestCC** | Guides/calculators, often affiliate-driven. | SEO competition, not product. |
+| **SMS expense trackers** (Axio, Vrid, Needle, Koshly) | Auto-track spends from SMS. | Own "where did my money go"; don't optimise cards. |
+| **Paisabazaar, BankBazaar** | Card marketplaces. | Own card-switch intent and affiliate revenue. |
+| **TechnoFino forum** | Enthusiast community, first to report devaluations. | Not a competitor: the launch channel. |
+
+**Where Clutch is different (keep these, they are the pitch):**
+1. **At the moment of payment:** scanner with live suggestion as you type the amount, widget, quick tile, share.
+   Most rivals advise before or after, not in the payment flow.
+2. **Rule changes priced for you:** "HDFC's change costs *you* ₹1,840/yr", from your real spend and effective-dated rules.
+3. **Every number sourced** (bank URL + date) and **predicted vs statement accuracy** (to build).
+4. **On-device, no server:** nothing to breach. Strong trust story vs apps that upload SMS/emails.
+
+**Where Clutch is behind:** not on Play Store, no iOS, no redemption/travel booking, no bill payment, no users.
+
+## 4. Business model
+
+Ranked by fit with "we tell you the honest best card":
+
+1. **Freemium subscription (primary).** Free: suggestions for up to 2–3 cards, alerts. Pro (~₹49/month or
+   ₹399–499/year, to test): unlimited cards, ₹-priced rule-change alerts, renewal keep/downgrade advice, milestone
+   pace planner, statement reconciliation. Pitch it as "Pro pays for itself": show "Clutch saved you ₹X this year".
+   SaveSage's paid plans show this can work in India.
+2. **Card referrals, with a firewall.** Banks pay roughly ₹500–3,500 per approved card (network blogs: SBI ~₹1,890,
+   IDFC up to ₹1,750, Axis up to ₹3,500). Only when the engine shows a better card from *your* spend, ranking
+   identical whether or not a commission exists, commission disclosed on screen. This is likely the biggest revenue
+   line; the firewall is what keeps trust.
+3. **Bank / merchant offer partnerships (later):** banks pay to promote offers to users whose cards qualify. Labelled
+   as sponsored, never changes the "best card" result.
+4. **Catalogue licensing (later):** the verified, effective-dated rules database as an API for fintechs and banks.
+5. **Not doing:** selling user data or insights. It contradicts the on-device promise, which is the trust moat.
+
+Unit economics to measure in the pilot: % who'd pay for Pro; card switches suggested → applied per 100 users/year;
+measured ₹ saved per user per month (if under ~₹100, subscription is hard; lean on referrals).
+
+## 5. Moat (honest)
+
+Today: weak. The code and catalogue can be copied in months. Moat comes from things that compound:
+1. **Accuracy data:** every imported statement gives predicted-vs-actual points per card. Over thousands of
+   statements, Clutch knows the *real* rules (undocumented exclusions, posting quirks) better than bank T&Cs. Publish
+   per-card accuracy; competitors without it can't match the claim.
+2. **Rule-change speed:** catalogue updated within a day of a bank change (crawler + human review). Being first to
+   tell users "this costs you ₹X" builds the habit and the brand.
+3. **SMS template coverage:** parser coverage across banks is slow, unglamorous work; high coverage is a barrier.
+4. **Trust:** no server, sourced numbers, commission firewall. Hard to copy for apps whose model depends on data.
+5. **Habit at checkout:** widget / tile / scanner usage before each payment is a daily habit; rivals are monthly.
+
+## 6. Marketing (₹0–low budget first)
+
+1. **Devaluation alerts as content.** Every bank rule change → a short post: "what this costs a typical ₹50k/month
+   spender", generated from the engine. Post on TechnoFino, Reddit credit-card communities, X, LinkedIn. This is the
+   cheapest, most credible channel and showcases the wedge.
+2. **Community launch:** beta for TechnoFino/Reddit power users; they give feedback, SMS samples, and word of mouth.
+3. **SEO pages from the catalogue:** one page per card ("HDFC Millennia: rules, caps, best uses", with sources), and
+   "best card for Swiggy/Amazon/fuel" pages. Generated from `catalogue.json`, so they are cheap and always current.
+4. **Built-in sharing:** the "Clutch saved me ₹X" share card (exists) + referral reward (1 month Pro for both).
+5. **Finfluencers:** a few personal-finance creators with a "saved ₹X in a month" demo; pay per install later.
+6. **Telegram/WhatsApp channel** for rule-change alerts, linking back to the app.
+
+## 7. What to do next (in order)
+
+1. Play developer account + SMS declaration + internal testing (unblocks installs, the #1 risk).
+2. 30-user pilot with the PLAN.md pass marks; measure ₹ saved per user and willingness to pay.
+3. Accuracy screen (predicted vs statement); publish per-card accuracy.
+4. Devaluation-alert content engine + 2 community posts per week.
+5. Decide Pro pricing from pilot data; add referral links with the firewall.
+
+### Sources
+- Play SMS policy: https://support.google.com/googleplay/android-developer/answer/10208820
+- Play Accessibility policy: https://support.google.com/googleplay/android-developer/answer/10964491
+- AA FIU eligibility: https://unacores.github.io/unaport-docs/fiu_onboarding , https://docs.setu.co/data/account-aggregator/licenses-and-go-live/go-live
+- Cards in force: https://www.pw.live/gyaane/exams/india-adds-1-26-million-credit-cards-july-2026-spending-rises , https://www.angelone.in/news/personal-finance/india-s-credit-card-spending-crosses-23-62-trillion-in-fy26-as-digital-transactions-boom
+- Reward cuts 2026: https://www.5paisa.com/blog/credit-card-rewards-india-changes
+- CRED FY25: https://entrackr.com/news/cred-reports-rs-2735-cr-revenue-in-fy25-operating-losses-fall-51-11058243
+- SaveSage: https://www.ciol.com/funding-acquistion-merger/savesage-raises-1-million-to-expand-ai-driven-credit-card-rewards-platform-10609251 , https://indianstartupnews.com/funding/ai-powered-personal-finance-startup-savesage-raises-1-million-in-a-mix-of-debt-and-equity-10606205
+- Competitors: https://pointsfly.ai/blog/best-credit-card-manager-apps-india , https://zenidhi.com/ , https://inriq.in/ , https://cardnitty.com/
+- SMS trackers on Play: https://play.google.com/store/apps/details?id=in.vrid , https://play.google.com/store/apps/details?id=com.needle
+- Play rejection report: https://dev.to/zeta_byte/ive-been-working-on-a-personal-finance-app-called-finvantage-and-i-recently-hit-a-roadblock-4mjh
+- Referral payouts: https://gromo.in/blog/15-best-credit-card-affiliate-programs-in-india , https://www.cuelinks.com/blog/best-credit-card-affiliate-programs/
