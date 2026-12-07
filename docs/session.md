@@ -9,7 +9,7 @@ the "where are we and how do things actually work" layer on top.
 - **Latest app: v0.1.6** (versionCode 2007, Full only; Lite flavor exists but is unpublished), published on
   https://github.com/Asha0509/clutch-releases/releases (arm64 + armv7 APKs, signed `CN=Clutch, O=Clutch, C=IN`).
 - **Team review is out.** Building is paused until the team reports back. Next work = fix what they hit.
-- `main` and `origin/ui/main` are fully merged. No open GitHub issues.
+- `main` and `origin/ui/main` are fully merged. Open issue: the accuracy screen (`ui`).
 - Catalogue (`clutch-data` repo) published at version `2026.12.04-*`: 69 cards, 28 offers.
 
 ## 2. Release history (all on 2026-12-03)
@@ -58,6 +58,10 @@ Everything is slow because the repo is on `/mnt/c`. Don't edit files while `make
   - `flutter analyze` on the app sometimes **hangs** (its worker exits, the parent sits idle) and, if killed,
     `make` treats it as a pass. Watch for "Analyzing app..." with no CPU. Fallback: `cd app && dart analyze --fatal-infos`,
     or the Dart MCP tool `analyze_files` on `file:///mnt/c/users/ashaj/code/clutch/app` (worked in ~2 min).
+  - **Much faster (2026-12-07):** check a clone on the Linux disk: commit, `git clone . <linux dir>`, run
+    `flutter pub get` in `app/` and each `packages/*` (without it the format step fails falsely), then `make check`
+    there. App analysis took 8 s instead of ~19 min. Run it with `setsid nohup` so closing the session can't kill it,
+    and push only if the clone's HEAD equals yours.
 - **Drift codegen** after `db.dart` changes: `cd app && dart run build_runner build --delete-conflicting-outputs`.
 - **Release** (no PRs; push straight to main after the check passes):
   1. Bump `version:` in `app/pubspec.yaml` (`0.1.N+M`; versionCode becomes 2000+M), commit, push.
@@ -113,8 +117,9 @@ Everything is slow because the repo is on `/mnt/c`. Don't edit files while `make
 ## 6. Open items (nothing blocking)
 
 0. **Next security work (not yet approved):** signed `catalogue.json` (SPEC §8.1, highest value), hide widget
-   amounts under app lock, 6-digit PIN, "report wrong suggestion", accuracy screen (SPEC §6.11), Play Store
-   internal-testing policy check (SPEC §9). UI issue #19 open (passphrase message).
+   amounts under app lock, 6-digit PIN, "report wrong suggestion", Play Store listing after the beta
+   (`docs/strategy.md` §1, `docs/beta-test-plan.md` §5).
+   **Accuracy (SPEC §6.11):** engine, contract, data and debug report are on main; the screen is a `ui` issue. Ships in 0.1.7.
 
 1. **Amex MRCC "4 payments of ₹1,500+ → 1,000 points" catalogue entry**: ready (engine supports it since 0.1.3).
    Publish only once nobody is on 0.1.2. Entry and source are in `docs/gaps-and-next-steps.md` §1.3.
