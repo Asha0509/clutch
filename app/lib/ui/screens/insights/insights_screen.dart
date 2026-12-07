@@ -38,6 +38,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     final summaryAsync = ref.watch(insightsProvider(_period));
     final feed = ref.watch(insightsFeedProvider).value ?? const InsightsFeed();
     final isLite = ref.watch(isLiteBuildProvider).value ?? false;
+    final accuracyAsync = ref.watch(pointsAccuracyProvider);
+    final cards = ref.watch(cardsProvider).value ?? const <UserCard>[];
+    final cardNames = {for (final c in cards) c.id: c.label};
     final now = ref.watch(clockProvider)();
     final missedReport = ref
         .watch(
@@ -141,6 +144,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     HapticFeedback.lightImpact();
                     ref.invalidate(insightsProvider(_period));
                     ref.invalidate(insightsFeedProvider);
+                    ref.invalidate(pointsAccuracyProvider);
                     ref.invalidate(
                       missedSavingsProvider(
                         missedSavingsRange(MissedSavingsPeriod.lastMonth, now),
@@ -413,6 +417,84 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                               ),
                           ],
                         ),
+                      ],
+                      if (accuracyAsync.hasValue) ...[
+                        const SizedBox(height: Space.section),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            Space.screen,
+                            0,
+                            Space.screen,
+                            Space.tight,
+                          ),
+                          child: Text(
+                            'How accurate is Clutch?',
+                            style: type.section,
+                          ),
+                        ),
+                        if (accuracyAsync.value!.isEmpty)
+                          InsetGroup(
+                            children: [
+                              ListTile(
+                                title: Text(
+                                  'Import two statements in a row for a points card to see how accurate Clutch is',
+                                  style: type.body,
+                                ),
+                                subtitle: Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: Space.xxs,
+                                  ),
+                                  child: Text(
+                                    'Import statement PDF',
+                                    style: type.caption.copyWith(
+                                      color: colors.primary,
+                                    ),
+                                  ),
+                                ),
+                                trailing: Icon(
+                                  ClutchIcons.chevronRight,
+                                  size: Space.screen,
+                                  color: colors.inkSecondary,
+                                ),
+                                onTap: () => push(Routes.settings),
+                              ),
+                            ],
+                          )
+                        else
+                          InsetGroup(
+                            children: [
+                              for (final acc in accuracyAsync.value!)
+                                ListTile(
+                                  title: Text(
+                                    cardNames[acc.cardId] ?? acc.cardId,
+                                    style: type.bodyStrong,
+                                  ),
+                                  subtitle: Text(
+                                    '${acc.cycles.length} ${acc.cycles.length == 1 ? 'cycle' : 'cycles'} compared',
+                                    style: type.caption,
+                                  ),
+                                  trailing: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (acc.errorBp != null)
+                                        Text(
+                                          acc.errorBp == 0
+                                              ? 'Matched exactly'
+                                              : '${(acc.errorBp! / 100).toStringAsFixed(1)}% off',
+                                          style: type.bodyStrong,
+                                        ),
+                                      const SizedBox(width: Space.xs),
+                                      Icon(
+                                        ClutchIcons.chevronRight,
+                                        size: Space.screen,
+                                        color: colors.inkSecondary,
+                                      ),
+                                    ],
+                                  ),
+                                  onTap: () => push(Routes.card(acc.cardId)),
+                                ),
+                            ],
+                          ),
                       ],
                       const SizedBox(height: Space.section),
                       Padding(

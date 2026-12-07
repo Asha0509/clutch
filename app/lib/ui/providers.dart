@@ -182,3 +182,8 @@ final appVersionProvider = FutureProvider<String?>(
 final isLiteBuildProvider = FutureProvider<bool>(
   (ref) => ref.watch(clutchRepositoryProvider).isLiteBuild(),
 );
+
+/// Predicted vs statement points accuracy per points card.
+final pointsAccuracyProvider = FutureProvider<List<PointsAccuracy>>(
+  (ref) => ref.watch(clutchRepositoryProvider).pointsAccuracy(),
+);

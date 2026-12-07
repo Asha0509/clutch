@@ -315,6 +315,19 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
                   ),
                 ),
                 const SizedBox(height: Space.md),
+                if (detail.accuracy != null) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Space.screen,
+                      0,
+                      Space.screen,
+                      Space.tight,
+                    ),
+                    child: Text('Accuracy', style: type.section),
+                  ),
+                  _PointsAccuracyCard(accuracy: detail.accuracy!),
+                  const SizedBox(height: Space.md),
+                ],
                 if (!detail.rulesKnown) ...[
                   Padding(
                     padding: const EdgeInsets.only(bottom: Space.md),
@@ -986,6 +999,56 @@ class _EditCardSheetState extends State<_EditCardSheet> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _PointsAccuracyCard extends StatelessWidget {
+  const _PointsAccuracyCard({required this.accuracy});
+
+  final PointsAccuracy accuracy;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.type;
+    final bp = accuracy.errorBp;
+
+    return InsetGroup(
+      padding: const EdgeInsets.all(Space.screen),
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (bp == 0) ...[
+              Text(
+                'Clutch matched your statements exactly',
+                style: type.bodyStrong,
+              ),
+              const SizedBox(height: Space.tight),
+            ] else if (bp != null) ...[
+              Text(
+                "Clutch's estimate was ${(bp / 100).toStringAsFixed(1)}% off your statements",
+                style: type.bodyStrong,
+              ),
+              const SizedBox(height: Space.tight),
+            ],
+            for (var i = 0; i < accuracy.cycles.length; i++) ...[
+              if (i > 0) const SizedBox(height: Space.xs),
+              Text(
+                '${shortDate(accuracy.cycles[i].from)} – ${shortDate(accuracy.cycles[i].to)} · '
+                'predicted ${accuracy.cycles[i].predictedPoints} · '
+                'statement ${accuracy.cycles[i].statementPoints}',
+                style: type.body,
+              ),
+            ],
+            const SizedBox(height: Space.item),
+            Text(
+              'Based on the change in your statement points balance. Months where the balance fell are skipped. Redemptions and bonus points can affect the result.',
+              style: type.caption,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
