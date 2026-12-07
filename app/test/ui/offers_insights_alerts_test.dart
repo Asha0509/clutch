@@ -51,6 +51,13 @@ class _PositiveChangeRepo extends FakeClutchRepository {
   );
 }
 
+class _EmptyAccuracyRepo extends FakeClutchRepository {
+  _EmptyAccuracyRepo() : super(now: fixedTestNow);
+
+  @override
+  Future<List<PointsAccuracy>> pointsAccuracy() async => const [];
+}
+
 void main() {
   setUpAll(loadBundledFonts);
 
@@ -106,6 +113,118 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Saved over default card'), findsOneWidget);
   });
+
+  testWidgets(
+    'InsightsScreen shows How accurate is Clutch? card and empty state',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+      String? navigated;
+      await tester.pumpWidget(
+        buildTestApp(child: InsightsScreen(onNavigate: (l) => navigated = l)),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('How accurate is Clutch?'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('How accurate is Clutch?'), findsOneWidget);
+      expect(find.text('2.8% off'), findsOneWidget);
+      expect(find.text('2 cycles compared'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('2.8% off'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('2.8% off'));
+      expect(navigated, '/cards/c1');
+
+      // Empty accuracy list links to statement import in Settings.
+      navigated = null;
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: _EmptyAccuracyRepo(),
+          child: InsightsScreen(onNavigate: (l) => navigated = l),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text(
+          'Import two statements in a row for a points card to see how accurate Clutch is',
+        ),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(
+        find.text(
+          'Import two statements in a row for a points card to see how accurate Clutch is',
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(
+          'Import two statements in a row for a points card to see how accurate Clutch is',
+        ),
+      );
+      expect(navigated, '/settings');
+    },
+  );
+
+  testWidgets(
+    'InsightsScreen shows How accurate is Clutch? card and empty state',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+      String? navigated;
+      await tester.pumpWidget(
+        buildTestApp(child: InsightsScreen(onNavigate: (l) => navigated = l)),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('How accurate is Clutch?'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('How accurate is Clutch?'), findsOneWidget);
+      expect(find.text('2.8% off'), findsOneWidget);
+      expect(find.text('2 cycles compared'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('2.8% off'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('2.8% off'));
+      expect(navigated, '/cards/c1');
+
+      // Empty accuracy list links to statement import in Settings.
+      navigated = null;
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: _EmptyAccuracyRepo(),
+          child: InsightsScreen(onNavigate: (l) => navigated = l),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text(
+          'Import two statements in a row for a points card to see how accurate Clutch is',
+        ),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(
+        find.text(
+          'Import two statements in a row for a points card to see how accurate Clutch is',
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(
+          'Import two statements in a row for a points card to see how accurate Clutch is',
+        ),
+      );
+      expect(navigated, '/settings');
+    },
+  );
 
   testWidgets('SpendsScreen and TransactionsScreen render SPEC §5 views', (
     tester,

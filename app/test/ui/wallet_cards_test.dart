@@ -47,6 +47,38 @@ class _RecordingRepo extends FakeClutchRepository {
   }
 }
 
+class _AccuracyOverrideRepo extends FakeClutchRepository {
+  _AccuracyOverrideRepo(this._accuracy) : super(now: fixedTestNow);
+
+  final PointsAccuracy? _accuracy;
+
+  @override
+  Stream<CardDetail> watchCardDetail(String cardId) => super
+      .watchCardDetail(cardId)
+      .map(
+        (d) => CardDetail(
+          card: d.card,
+          spentThisCyclePaise: d.spentThisCyclePaise,
+          cycleStart: d.cycleStart,
+          cycleEnd: d.cycleEnd,
+          nextDueDate: d.nextDueDate,
+          duePaise: d.duePaise,
+          statements: d.statements,
+          milestones: d.milestones,
+          caps: d.caps,
+          estimatedPoints: d.estimatedPoints,
+          statementPoints: d.statementPoints,
+          pointsValuePaise: d.pointsValuePaise,
+          benefits: d.benefits,
+          feeDueOn: d.feeDueOn,
+          annualFeePaise: d.annualFeePaise,
+          changes: d.changes,
+          rulesKnown: d.rulesKnown,
+          accuracy: _accuracy,
+        ),
+      );
+}
+
 void main() {
   setUpAll(loadBundledFonts);
 
@@ -162,6 +194,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Milestones'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Reward caps'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Reward caps'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Annual fee & renewal decision'),
@@ -328,6 +365,107 @@ void main() {
 
     expect(repo.removedAccountId, 'b1');
   });
+
+  testWidgets(
+    'CardDetailScreen shows Accuracy section with cycles and footnote',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+      await tester.pumpWidget(
+        buildTestApp(
+          child: CardDetailScreen(cardId: 'c1', onNavigate: (_) {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Accuracy'), findsOneWidget);
+      expect(
+        find.text("Clutch's estimate was 2.8% off your statements"),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('predicted 412 · statement 400'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('predicted 268 · statement 275'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          'Based on the change in your statement points balance.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'CardDetailScreen hides Accuracy when null and handles exact or null errorBp',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+
+      // Cashback / second fake card has accuracy == null.
+      await tester.pumpWidget(
+        buildTestApp(
+          child: CardDetailScreen(cardId: 'c2', onNavigate: (_) {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Accuracy'), findsNothing);
+
+      // errorBp == 0 shows exact-match headline.
+      final exactRepo = _AccuracyOverrideRepo(
+        PointsAccuracy(
+          cardId: 'c1',
+          cycles: [
+            AccuracyCycle(
+              from: DateTime(2026, 10, 18),
+              to: DateTime(2026, 11, 18),
+              predictedPoints: 400,
+              statementPoints: 400,
+            ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: exactRepo,
+          child: CardDetailScreen(cardId: 'c1', onNavigate: (_) {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Clutch matched your statements exactly'),
+        findsOneWidget,
+      );
+
+      // errorBp == null shows cycle rows without a percentage headline.
+      final noPctRepo = _AccuracyOverrideRepo(
+        PointsAccuracy(
+          cardId: 'c1',
+          cycles: [
+            AccuracyCycle(
+              from: DateTime(2026, 10, 18),
+              to: DateTime(2026, 11, 18),
+              predictedPoints: 0,
+              statementPoints: 0,
+            ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: noPctRepo,
+          child: CardDetailScreen(cardId: 'c1', onNavigate: (_) {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Accuracy'), findsOneWidget);
+      expect(find.textContaining('off your statements'), findsNothing);
+      expect(find.textContaining('matched your statements'), findsNothing);
+      expect(find.textContaining('predicted 0 · statement 0'), findsOneWidget);
+    },
+  );
 
   for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
     testWidgets('WalletScreen golden 390x844_${mode.name}', tags: ['golden'], (
