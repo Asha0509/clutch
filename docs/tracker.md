@@ -8,10 +8,10 @@ Never delete an old decision or a wrong claim: mark it replaced and say why. Tec
 
 ## 1. Where we are
 
-- **Stage:** team beta on v0.1.6. 0.1.7 (accuracy screen) is pushed by Antigravity, not yet reviewed or released.
+- **Stage:** team beta on v0.1.7 (accuracy screen), released 2026-12-07.
 - **Biggest unknown:** will strangers pay, and have a reason to *keep* paying?
 - **Odds on today's plan:** ~4% of becoming a small paying business (our judgement, `funding-readiness.md` B2).
-- **Now:** releasing 0.1.7 (accuracy screen; engine unchanged).
+- **Now:** team and friends install 0.1.7 and import statements.
 - **Next decision point:** what the team and friends report on 0.1.7.
 
 ## 2. The plan to raise the odds
@@ -43,7 +43,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 ### Product
 | ID | Gap | Next step | Who | Status |
 |---|---|---|---|---|
-| P1 | Accuracy has no real figure | Review and release 0.1.7; team imports 2-3 statements per points card | Claude Code, team | open |
+| P1 | Accuracy has no real figure | 0.1.7 is out; team imports 2-3 statements in a row per points card | Team | waiting |
 | P2 | Engine can lose to a simple card-per-shop note: 33 of 120 simulated cases, worst -₹1,979 a year (but better on average) | Four simple fixes tried 12-07, none good enough, engine unchanged (`funding-readiness.md` B1b). Next idea: compare whole-period outcomes | Claude Code | open, not blocking 0.1.7 |
 | P3 | 0 bank changes loaded, though this may be the main reason to stay | Load recent ones for T2's cards first | Claude Code | open |
 | P4 | No gains report | By hand for T2, then build the screen if T2 passes | Claude Code, Antigravity | open |
@@ -108,7 +108,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 |---|---|---|---|
 | 12-07 | Publish the Full app only; Lite stays in the code | Founder | Active |
 | 12-07 | Thorough team beta before the Play Store | Founder | Active |
-| 12-07 | 0.1.7 waits for the accuracy screen | Founder | Screen pushed; ready to review |
+| 12-07 | 0.1.7 waits for the accuracy screen | Founder | Done: 0.1.7 released 12-07 |
 | 12-07 | Opt-in anonymous sharing with rewards is the moat direction | Founder | Active, long term |
 | 12-07 | No card commissions | Founder | Active. Not promised publicly as "never" until T3 |
 | 12-07 | ₹999 a year | Proposed | Replaced: founder judged it too high |
@@ -144,6 +144,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 - **2026-12-07:** v0.1.6 released. Researched Play policy, rivals, business model, moat, market size. Set test prices. Built accuracy
   (engine and data). Ran the simulation and stress test. Created this tracker.
 - **2026-12-07 (later):** founder set the order: app, testing, funding material, voice agent. Reviewed the accuracy screen; started the engine fix (P2).
+- **2026-12-07 (evening):** 0.1.7 released. Four engine fixes tested and rejected.
 
 ### Sources for section 4b and M1
 - TRAI on automated calls: https://telanganatoday.com/trai-tightens-anti-spam-rules-brings-ai-detection-and-robocalls-under-framework ; 140 series: https://www.trai.gov.in/sites/default/files/2026-11/PR_No158of2026.pdf (read through search summaries, not in full)

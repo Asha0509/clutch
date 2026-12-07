@@ -9,10 +9,10 @@ same session whenever something is decided, researched, tested or disproved.**
 
 ## 1. State right now
 
-- **Latest app: v0.1.6** (versionCode 2007, Full only; Lite flavor exists but is unpublished), published on
+- **Latest app: v0.1.7** (versionCode 2008, Full only; Lite flavor exists but is unpublished), published on
   https://github.com/Asha0509/clutch-releases/releases (arm64 + armv7 APKs, signed `CN=Clutch, O=Clutch, C=IN`).
 - **Team review is out.** Building is paused until the team reports back. Next work = fix what they hit.
-- `main` and `origin/ui/main` are fully merged. Open issue: the accuracy screen (`ui`).
+- `main` and `origin/ui/main` are fully merged. No open release work.
 - Catalogue (`clutch-data` repo) published at version `2026.12.04-*`: 69 cards, 28 offers.
 
 ## 2. Release history (all on 2026-12-03)
@@ -26,6 +26,7 @@ same session whenever something is decided, researched, tested or disproved.**
 | 0.1.4 | Antigravity's polish: launch splash with tagline, light default + Appearance setting, 3-frame onboarding, redesigned screens, savings count-up + share card, pull-to-refresh. Contract: `themeMode()/setThemeMode()` |
 | 0.1.5 | Theme choice persisted (issue #16) |
 | 0.1.6 (12-07) | 2026-12-05 backlog (UI + engine/data), full/lite flavors, security: private notifications, 8-char backup passphrase, bank-name-only SMS senders, delete-all clears error log; faster adoptDetected. SPEC §8.1 threat model |
+| 0.1.7 (12-07) | Accuracy screen: predicted vs statement points (Insights, card detail); older statement imports no longer overwrite newer card data |
 
 ## 3. Repos and layout
 
@@ -125,7 +126,7 @@ weakness: one-payment-at-a-time scoring can lose to a fixed card-per-shop note (
 0. **Next security work (not yet approved):** signed `catalogue.json` (SPEC §8.1, highest value), hide widget
    amounts under app lock, 6-digit PIN, "report wrong suggestion", Play Store listing after the beta
    (`docs/strategy.md` §1, `docs/beta-test-plan.md` §5).
-   **Accuracy (SPEC §6.11):** engine, contract, data and debug report are on main; the screen is `ui` issue #20. Ships in 0.1.7.
+   **Accuracy (SPEC §6.11):** engine, contract, data and debug report are on main; the screen shipped in 0.1.7 (issue #20).
    Needs two imported PDFs per points card; ≤0.1.6 never saved the balance per statement, so those need re-importing.
    The PDF points regex ("… Closing Balance N") is only tested on constructed text: expect per-bank fixes.
 
