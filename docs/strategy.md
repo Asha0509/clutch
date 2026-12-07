@@ -43,21 +43,26 @@ under "SMS-based money management" with a demo video, start on the internal test
 | Player | What it does | Threat to Clutch |
 |---|---|---|
 | **CRED** | Bill payment, rewards store, lending, insurance. FY25 revenue ~₹2,735 Cr, ARPU ~₹2,000 (press). Co-branded card with IndusInd. | Owns the "credit card app" mindshare, but monetises lending/commerce, not "use this card". Could add it any time. |
-| **SaveSage** | AI card-rewards manager: tracks points, suggests the card, bill pay, credit score, paid plans with expert sessions. ~$1M pre-seed (Oct 2025); claimed 200k users and $1.1M ARR (Sept 2025, press). | **Closest and funded.** Proves investors fund this category and users pay. |
+| **SaveSage** | AI card-rewards manager: tracks points, suggests the card, bill pay, credit score, paid plans with expert sessions. ~$1M pre-seed (Oct 2025); press: 200k users, $1.1M ARR (Sept 2025); its site now claims 7.5 lakh+ users. Has "Scan & Save". | **Closest and funded.** Proves investors fund this category and users pay. |
 | **PointsFly** | Points tracking across banks, card suggestion, redemption for flights/hotels. | Direct overlap on points. |
-| **Zenidhi** | Free; reads bank alert + statement emails via Gmail (read-only), flags which card should have taken each swipe. | Same insight, after the fact; Gmail route avoids SMS policy. |
+| **Zenidhi** | Free; reads bank alert + statement emails via Gmail (read-only). Best card before paying, missed ₹ per swipe, points matched to statements, 182 cards. | **Closest on accuracy**, and ahead on card coverage. Gmail route avoids the SMS policy. |
 | **INRIQ, CardNitty** | Enter amount + category, get the best card. | Manual calculators; weak on caps/your spend. |
 | **CardSaathi, PointsMax, CardTrail, BestCC** | Guides/calculators, often affiliate-driven. | SEO competition, not product. |
 | **SMS expense trackers** (Axio, Vrid, Needle, Koshly) | Auto-track spends from SMS. | Own "where did my money go"; don't optimise cards. |
 | **Paisabazaar, BankBazaar** | Card marketplaces. | Own card-switch intent and affiliate revenue. |
 | **TechnoFino forum** | Enthusiast community, first to report devaluations. | Not a competitor: the launch channel. |
 
-**Where Clutch is different (keep these, they are the pitch):**
-1. **At the moment of payment:** scanner with live suggestion as you type the amount, widget, quick tile, share.
-   Most rivals advise before or after, not in the payment flow.
-2. **Rule changes priced for you:** "HDFC's change costs *you* ₹1,840/yr", from your real spend and effective-dated rules.
-3. **Every number sourced** (bank URL + date) and **predicted vs statement accuracy** (to build).
-4. **On-device, no server:** nothing to breach. Strong trust story vs apps that upload SMS/emails.
+**What is and isn't different (re-checked 2026-12-07 against rivals' own pages; none of their apps were tried):**
+
+| Clutch claim | Who already has it |
+|---|---|
+| Best card right before paying | SaveSage ("Scan & Save"), CCReward, Zenidhi. **Not unique.** |
+| Points checked against the bank statement | **Zenidhi does this**, row by row. It publishes no accuracy percentage ("can't source one honestly yet"). |
+| Dated card rules | Zenidhi: 182 cards, 21 banks. Clutch: 69 cards, 14 banks and **no dated rules yet**. |
+| Bank changes priced in ₹ for you | Not mentioned on any page read. Clutch has the engine, but the catalogue holds **0 changes**, so users see nothing. |
+| No account, no server | Not claimed by SaveSage or Zenidhi; CCReward says on-device but also syncs to iCloud. |
+
+Do not say "only app that…" for the first three.
 
 **Where Clutch is behind:** not on Play Store, no iOS, no redemption/travel booking, no bill payment, no users.
 
@@ -81,17 +86,35 @@ Ranked by fit with "we tell you the honest best card":
 Unit economics to measure in the pilot: % who'd pay for Pro; card switches suggested → applied per 100 users/year;
 measured ₹ saved per user per month (if under ~₹100, subscription is hard; lean on referrals).
 
-## 5. Moat (honest)
+## 5. Moat (rewritten 2026-12-07)
 
-Today: weak. The code and catalogue can be copied in months. Moat comes from things that compound:
-1. **Accuracy data:** every imported statement gives predicted-vs-actual points per card. Over thousands of
-   statements, Clutch knows the *real* rules (undocumented exclusions, posting quirks) better than bank T&Cs. Publish
-   per-card accuracy; competitors without it can't match the claim.
-2. **Rule-change speed:** catalogue updated within a day of a bank change (crawler + human review). Being first to
-   tell users "this costs you ₹X" builds the habit and the brand.
-3. **SMS template coverage:** parser coverage across banks is slow, unglamorous work; high coverage is a barrier.
-4. **Trust:** no server, sourced numbers, commission firewall. Hard to copy for apps whose model depends on data.
-5. **Habit at checkout:** widget / tile / scanner usage before each payment is a daily habit; rivals are monthly.
+**Today: none.** Features, the card catalogue and the scanner can all be copied, and the catalogue repo is public.
+
+**Best candidate: a record of what payments actually earned.** For each merchant x card x way of paying: did the bank
+really give the points? Bank terms don't answer this, because it depends on the merchant code the payment went
+through. It can't be scraped or written by an AI; it only comes from real payments, over time.
+
+- *Why Clutch could build it:* it can see the QR (payee ID and, when present, merchant code), the bank SMS and the
+  statement for the same payment. Email-based apps see only the last two.
+- *Why it compounds:* each confirmed result improves the next person's suggestion at that merchant.
+- *What blocks it:* Clutch collects nothing, so today every phone learns alone. **The "no server" promise and this moat
+  conflict.** It needs opt-in sharing of anonymous facts: merchant, code, card product, payment type, month, earned or not.
+  No amounts, dates, names or card digits, and nothing published until several people report the same merchant.
+- *What could kill it:* (1) statements may show only monthly totals, which can't be tied to one merchant; (2) QR codes
+  may lack a merchant code or differ from the shop's card machine; (3) a rival with far more users could start later and
+  catch up, so depth in one niche matters (e.g. RuPay credit cards on UPI).
+
+**Supporting asset: dated history of bank terms.** The crawler has saved bank pages daily since 2026-12-01. Nobody can
+go back and collect those days later (web archives cover some). Small today; worth more each month. It is public now.
+
+**Not moats:** on-device privacy (a trust advantage), accuracy checks (Zenidhi has them), UI, AI, number of cards.
+
+**Test before building (during the beta):**
+1. Per bank: does the statement show points per transaction? (Testers answer yes/no; no need to share the statement.)
+2. Scan 50 real shop QRs: how many carry a usable merchant code?
+3. Ask testers: would you share anonymous "this shop earned / didn't earn" facts?
+
+Go if at least two major banks show points per transaction and most testers say yes. Otherwise drop it.
 
 ## 6. Marketing (₹0–low budget first)
 
