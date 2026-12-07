@@ -1,0 +1,43 @@
+import 'package:clutch/ui/screens/alerts/bank_change_screen.dart';
+import 'package:clutch/ui/screens/cards/card_detail_screen.dart';
+import 'package:clutch/ui/screens/home/home_screen.dart';
+import 'package:clutch/ui/screens/insights/insights_screen.dart';
+import 'package:clutch/ui/screens/pay/pay_screen.dart';
+import 'package:clutch/ui/screens/spends/spends_screen.dart';
+import 'package:clutch_contract/clutch_contract.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'test_helpers.dart';
+
+void main() {
+  setUpAll(loadBundledFonts);
+  final screens = <String, (Widget, String?)>{
+    'home': (HomeScreen(onNavigate: (_) {}), null),
+    'pay': (PayScreen(initialMerchant: const Merchant(name: 'Croma', category: SpendCategory.electronics, mcc: '5732', confidence: 0.98), initialAmountPaise: rupees(24999)), null),
+    'card': (CardDetailScreen(cardId: 'c1', onNavigate: (_) {}), null),
+    'insights': (InsightsScreen(onNavigate: (_) {}), null),
+    'accuracy': (InsightsScreen(onNavigate: (_) {}), 'How accurate is Clutch?'),
+    'change': (const BankChangeScreen(changeId: 'hdfc-millennia-2027-01'), null),
+    'spends': (SpendsScreen(onNavigate: (_) {}), null),
+  };
+  for (final e in screens.entries) {
+    testWidgets('shot ${e.key}', (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(buildTestApp(child: e.value.$1));
+      await tester.pumpAndSettle();
+      if (e.value.$2 case final String t) {
+        await tester.scrollUntilVisible(find.text(t), 250, scrollable: find.byType(Scrollable).first);
+        await tester.pumpAndSettle();
+      }
+      await tester.runAsync(() async {
+        for (final el in find.byType(Image).evaluate()) {
+          await precacheImage((el.widget as Image).image, el);
+        }
+      });
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/${e.key}.png'));
+    });
+  }
+}

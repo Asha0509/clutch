@@ -75,7 +75,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 | ID | Gap | Next step | Who | Status |
 |---|---|---|---|---|
 | F1 | No founder story | Write down: why you, why this, what you've learned | Founder | open |
-| F2 | No deck | Founder wants it right after the release. State only what's proven; add numbers as tests finish | Both | open |
+| F2 | Pitch deck | Draft done 12-07 (`docs/pitch/`, 7 slides to NSRCEL's guideline + 1 appendix). Founder details, team and story still to fill: an incomplete deck may be ineligible | Founder | waiting |
 | F3 | Which funds to apply to | Founder has the list; Claude Code doesn't research this | Founder | doing |
 
 ## 4. Tests
@@ -145,6 +145,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
   (engine and data). Ran the simulation and stress test. Created this tracker.
 - **2026-12-07 (later):** founder set the order: app, testing, funding material, voice agent. Reviewed the accuracy screen; started the engine fix (P2).
 - **2026-12-07 (evening):** 0.1.7 released. Four engine fixes tested and rejected.
+- **2026-12-07 (night):** NSRCEL Women Startup Program (Kotak BizLabs): form answers drafted, deck built. Use "base case", not "cautious", for the SOM: 1.9% paying is where the region's top quarter starts.
 
 ### Sources for section 4b and M1
 - TRAI on automated calls: https://telanganatoday.com/trai-tightens-anti-spam-rules-brings-ai-detection-and-robocalls-under-framework ; 140 series: https://www.trai.gov.in/sites/default/files/2026-11/PR_No158of2026.pdf (read through search summaries, not in full)
