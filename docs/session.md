@@ -1,12 +1,12 @@
 # Clutch: session handoff (read this first in a new terminal)
 
-Last updated: 2026-12-04. Covers the build from the first beta to v0.1.5 and the catalogue offers round.
+Last updated: 2026-12-07. Covers the build from the first beta to v0.1.6 and the catalogue offers round.
 The source of truth stays `docs/SPEC.md` (what to build) and `AGENTS.md` (who owns what). This file is
 the "where are we and how do things actually work" layer on top.
 
 ## 1. State right now
 
-- **Latest app: v0.1.5** (versionCode 2006), published on
+- **Latest app: v0.1.6** (versionCode 2007, Full only; Lite flavor exists but is unpublished), published on
   https://github.com/Asha0509/clutch-releases/releases (arm64 + armv7 APKs, signed `CN=Clutch, O=Clutch, C=IN`).
 - **Team review is out.** Building is paused until the team reports back. Next work = fix what they hit.
 - `main` and `origin/ui/main` are fully merged. No open GitHub issues.
@@ -22,6 +22,7 @@ the "where are we and how do things actually work" layer on top.
 | 0.1.3 | "Paid with … saved" shown by the background job (+2/+5 min SMS re-checks after Pay), card conditions (ICICI Amazon Pay Prime switch, issue #15), payment-count milestones (Amex "4 × ₹1,500"), `surcharges[].strictly_above`, catalogue loader skips records an old app can't read |
 | 0.1.4 | Antigravity's polish: launch splash with tagline, light default + Appearance setting, 3-frame onboarding, redesigned screens, savings count-up + share card, pull-to-refresh. Contract: `themeMode()/setThemeMode()` |
 | 0.1.5 | Theme choice persisted (issue #16) |
+| 0.1.6 (12-07) | 2026-12-05 backlog (UI + engine/data), full/lite flavors, security: private notifications, 8-char backup passphrase, bank-name-only SMS senders, delete-all clears error log; faster adoptDetected. SPEC §8.1 threat model |
 
 ## 3. Repos and layout
 
@@ -110,6 +111,10 @@ Everything is slow because the repo is on `/mnt/c`. Don't edit files while `make
   no money; then `make sync-ui`.
 
 ## 6. Open items (nothing blocking)
+
+0. **Next security work (not yet approved):** signed `catalogue.json` (SPEC §8.1, highest value), hide widget
+   amounts under app lock, 6-digit PIN, "report wrong suggestion", accuracy screen (SPEC §6.11), Play Store
+   internal-testing policy check (SPEC §9). UI issue #19 open (passphrase message).
 
 1. **Amex MRCC "4 payments of ₹1,500+ → 1,000 points" catalogue entry**: ready (engine supports it since 0.1.3).
    Publish only once nobody is on 0.1.2. Entry and source are in `docs/gaps-and-next-steps.md` §1.3.
