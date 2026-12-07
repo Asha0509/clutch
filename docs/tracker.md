@@ -11,7 +11,8 @@ Never delete an old decision or a wrong claim: mark it replaced and say why. Tec
 - **Stage:** team beta on v0.1.6. 0.1.7 (accuracy screen) is pushed by Antigravity, not yet reviewed or released.
 - **Biggest unknown:** will strangers pay, and have a reason to *keep* paying?
 - **Odds on today's plan:** ~4% of becoming a small paying business (our judgement, `funding-readiness.md` B2).
-- **Next decision point:** after test T2 (five strangers).
+- **Now:** getting 0.1.7 ready (accuracy screen + engine fix).
+- **Next decision point:** what the team and friends report on 0.1.7.
 
 ## 2. The plan to raise the odds
 
@@ -56,7 +57,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 ### Marketing and distribution
 | ID | Gap | Next step | Who | Status |
 |---|---|---|---|---|
-| M1 | Hard to install (Play Protect) | Play testing track after the team beta | Founder | waiting |
+| M1 | Hard to install (Play Protect) | Play testing track after the team beta. Cost: $25 once, so it doesn't need funding. New personal accounts need 12 testers for 14 days running before public release; organisation accounts don't | Founder | waiting |
 | M2 | Nobody knows Clutch exists | One useful post on a real bank change (needs P3) | Founder, Claude Code drafts | open |
 | M3 | No landing page or waiting list | One page, only once the promise is settled | Claude Code | open |
 | M4 | No iPhone app | After the pilot | - | dropped for now |
@@ -74,7 +75,8 @@ Status: open / doing / waiting (on someone) / done / dropped.
 | ID | Gap | Next step | Who | Status |
 |---|---|---|---|---|
 | F1 | No founder story | Write down: why you, why this, what you've learned | Founder | open |
-| F2 | No deck | After T2, with real numbers | Both | open |
+| F2 | No deck | Founder wants it right after the release. State only what's proven; add numbers as tests finish | Both | open |
+| F3 | Which funds to apply to | Founder has the list; Claude Code doesn't research this | Founder | doing |
 
 ## 4. Tests
 
@@ -88,6 +90,18 @@ Status: open / doing / waiting (on someone) / done / dropped.
 
 **If T2 fails:** change the promise or the customer once and repeat it. If it fails again, stop building and decide whether to continue.
 
+## 4b. Voice survey: what must be settled first
+
+- **Who to call.** There is no lawful ready-made list of people with several cards. Never buy one. Call only people who asked to be
+  called: a short form ("3+ cards? Can we call you for 3 minutes?") shared by friends, TechnoFino and Reddit. Friends' friends opt in themselves.
+- **Rules.** TRAI now defines calls started by software, including artificial voices, as application-to-person calls, and promotional calls
+  must come from a registered 140-series number. An invitation to a beta or waitlist may count as promotional. Whether an opted-in
+  survey call needs registration isn't settled by what we read: ask the calling provider and a lawyer before the first call.
+- **On the call:** say at once that it's an AI, who is calling and that it's recorded; let people stop at any time. Never ask for card
+  numbers, last 4 digits, OTPs, bank logins, income or exact dues: it would look like fraud, and we don't need it.
+- **What answers mean.** "I'd pay" on a call is interest, not proof. Ask what they did last time, not what they would do. Proof is T2/T3.
+- **First 10 calls by a person,** to find the right questions. Then the agent.
+
 ## 5. Decisions
 
 | Date | Decision | By | Status |
@@ -100,8 +114,10 @@ Status: open / doing / waiting (on someone) / done / dropped.
 | 12-07 | ₹999 a year | Proposed | Replaced: founder judged it too high |
 | 12-07 | Monthly, quarterly and yearly plans | Founder | Active. Prices ₹79 / ₹199 / ₹599 are ours to test |
 | 12-07 | Paytm-style payments model | Founder's idea | Advised against (licence, thin margin); founder hasn't confirmed |
+| 12-07 | **Order: (1) make the app good enough and release it, (2) team and friends test it, (3) decks and forms for idea-stage / pre-seed money, (4) voice agent for survey and waitlist** | Founder | Active. Replaces our proposed "T2 before more building" |
+| 12-07 | Voice agent in Telugu, Hindi and English calls people with several cards, asks about need and price, offers beta or waitlist, fills a response sheet | Founder | Planned, after the release and the funding material. See section 4b |
 | 12-07 | New promise: "set up right, then told when something changes" | Proposed | **Waiting for founder** |
-| 12-07 | Order in section 2, and T2 before more building | Proposed | **Waiting for founder** |
+| 12-07 | Order in section 2, and T2 before more building | Proposed | Replaced by the founder's order above. T2 stays as a test, fed by friends-of-friends and the voice survey |
 
 ## 6. Claims we got wrong (don't repeat them)
 
@@ -126,3 +142,8 @@ Status: open / doing / waiting (on someone) / done / dropped.
 
 - **2026-12-07:** v0.1.6 released. Researched Play policy, rivals, business model, moat, market size. Set test prices. Built accuracy
   (engine and data). Ran the simulation and stress test. Created this tracker.
+- **2026-12-07 (later):** founder set the order: app, testing, funding material, voice agent. Reviewed the accuracy screen; started the engine fix (P2).
+
+### Sources for section 4b and M1
+- TRAI on automated calls: https://telanganatoday.com/trai-tightens-anti-spam-rules-brings-ai-detection-and-robocalls-under-framework ; 140 series: https://www.trai.gov.in/sites/default/files/2026-11/PR_No158of2026.pdf (read through search summaries, not in full)
+- Play testing rule: https://support.google.com/googleplay/android-developer/answer/14151465
