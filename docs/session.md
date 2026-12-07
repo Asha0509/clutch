@@ -4,6 +4,9 @@ Last updated: 2026-12-07. Covers the build from the first beta to v0.1.6 and the
 The source of truth stays `docs/SPEC.md` (what to build) and `AGENTS.md` (who owns what). This file is
 the "where are we and how do things actually work" layer on top.
 
+**Strategy, decisions, gaps and tests: `docs/tracker.md`. Read it for any business, product or marketing question, and update it in the
+same session whenever something is decided, researched, tested or disproved.**
+
 ## 1. State right now
 
 - **Latest app: v0.1.6** (versionCode 2007, Full only; Lite flavor exists but is unpublished), published on
