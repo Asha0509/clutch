@@ -178,7 +178,23 @@ void main() {
       await tester.tap(find.text('Export encrypted backup'));
       await tester.pumpAndSettle();
 
+      expect(
+        find.text('At least 8 characters (3–4 words is safer).'),
+        findsOneWidget,
+      );
+
       final fields = find.byType(TextField);
+      await tester.enterText(fields.at(0), 'short');
+      await tester.enterText(fields.at(1), 'short');
+      await tester.tap(find.text('Create backup'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Use at least 8 characters. A longer phrase (3–4 words) is safer.',
+        ),
+        findsOneWidget,
+      );
+
       await tester.enterText(fields.at(0), 'my-secret');
       await tester.enterText(fields.at(1), 'different');
       await tester.tap(find.text('Create backup'));
