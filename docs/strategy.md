@@ -69,7 +69,7 @@ Do not say "only app that…" for the first three.
 ## 4. Business model (researched 2026-12-07; replaces the earlier version and its 5% assumption)
 
 **Conclusion: a premium yearly membership for people with 3+ cards and high spending, sold on total rupees gained, with a
-refund guarantee. Test at ₹999/year. No commissions for now. Do not rely on mass-market subscriptions.**
+refund guarantee. Test at ₹79/month, ₹199/quarter, ₹599/year (`docs/business-case.md`; ₹999 was judged too high). No commissions for now. Do not rely on mass-market subscriptions.**
 
 ### 4.1 Evidence
 - **Few Indian users pay.** Median app in India/South-East Asia: 0.7% of installs pay within 35 days (another cut of the same
@@ -91,18 +91,19 @@ After 18% GST (once registered) and a 15% store fee. ₹ lakh in year one per **
 | Yearly price | We keep per payer | 0.7% pay | 1.9% pay | 3% pay | Payers for ₹1 crore |
 |---|---|---|---|---|---|
 | ₹499 | ₹359 | 2.5 | 6.8 | 10.8 | 27,800 |
+| **₹599** | ₹431 | 3.0 | 8.2 | 12.9 | 23,200 |
 | ₹999 | ₹720 | 5.0 | 13.7 | 21.6 | 13,900 |
 | ₹2,999 | ₹2,160 | 15.1 | 41.0 | 64.8 | 4,600 |
 
 Card commissions for comparison: ~₹9 lakh per 1 lakh installs if 20% stay active, 3% of those take a card, ₹1,500 each
-(all three are guesses). Same order of size as ₹999 membership, so giving them up is a real cost but not obviously fatal.
+(all three are guesses). Same order of size as membership, so giving them up is a real cost but not obviously fatal.
 
 ### 4.3 Models compared
 
 | Model | Verdict | Why |
 |---|---|---|
 | Cheap mass subscription (₹499 or less) | No | Needs ~15 lakh installs for ₹1 crore even at top-quarter conversion |
-| **Premium membership, ₹999+** | **Main** | Fits a small group with much to gain; funds trust |
+| **Membership for heavy card users (₹599/year, monthly and quarterly options)** | **Main** | Fits a small group with much to gain; funds trust |
 | Pay to see missed points | One feature, not the model | Amounts may be small and irregular |
 | Share of money recovered | No | Hard to prove and collect; Clutch never moves money |
 | Card commissions | Held back (fallback) | Real income; bends advice, and depends on banks |
@@ -113,16 +114,16 @@ Card commissions for comparison: ~₹9 lakh per 1 lakh installs if 20% stay acti
 
 ### 4.4 The offer
 - **Free:** add cards, best card before paying, spends, due dates. Daily habit, and the reason to share.
-- **Clutch Plus, ₹999/year:** plan to reach milestones and fee waivers, keep/downgrade/close advice before each renewal, bank
+- **Clutch Plus (₹79/month, ₹199/quarter, ₹599/year):** plan to reach milestones and fee waivers, keep/downgrade/close advice before each renewal, bank
   changes priced for you, statement check with ready-to-send claims, and a yearly "what Clutch gained you" report.
-- **Guarantee:** refund if Clutch doesn't show at least ₹3,000 of gains in the year. Count only gains that can be checked
+- **Guarantee:** (yearly plan) refund if Clutch doesn't show at least ₹1,800 of gains in the year. Count only gains that can be checked
   (fee waived, milestone reached, points credited, extra points versus the usual card), never "could have saved".
-- Raise towards ₹1,499-2,999 only if measured gains support it.
+- Raise the price only if measured gains support it.
 
 ### 4.5 Test before building any payment feature
 The team can't answer this: it is 1-5 people and they want Clutch to win. Find **30 strangers** with 3+ cards (TechnoFino, Reddit),
-show each their own gains report, then ask for ₹999, refundable. Suggested pass marks (our judgement, not benchmarks):
-- typical checkable gain is at least ₹3,000 a year; **and**
+show each their own gains report, then offer the three plans for real money, refundable. Suggested pass marks (our judgement, not benchmarks):
+- typical checkable gain is at least ₹1,800 a year; **and**
 - at least 6 of 30 actually pay (saying "I would" doesn't count).
 
 Pass: build Plus. Gains high but few pay: try the business-owner plan, or disclosed commissions with ranking that ignores them.
