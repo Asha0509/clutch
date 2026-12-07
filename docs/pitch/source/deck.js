@@ -1,5 +1,6 @@
 const fs=require('fs'),path=require('path'),P=require('pptxgenjs');
 const C={paper:'F8F7F3',white:'FFFFFF',muted:'F1EFE8',hair:'E4E1D8',ink:'0F1A33',ink2:'4A5468',ink3:'6B7385',navy:'15213D',navy2:'202E4A',orange:'F2A33A',teal:'2EC4B6',green:'0B7A55',greenBg:'E7F4EE',onNavy2:'AEB7C8',todo:'B42318'};
+const MVP='https://github.com/Asha0509/clutch-releases/releases/latest';
 const slides=[];let cur;
 const slide=(dark,title,notes)=>{cur={dark,els:[],title,notes};slides.push(cur);
   if(title&&!cur.cover)T(.7,.5,11.9,.75,title,{size:30,head:1,color:dark?C.white:C.ink,valign:'top',isTitle:1});return cur};
@@ -10,13 +11,13 @@ const PH=824/1822, phone=(n,x,y,h,alt)=>I(x,y,h*PH,h,`phone_${n}.png`,alt);
 const foot=(t)=>{T(.7,6.98,10.9,.28,slides.length+(t?'   |   '+t:''),{size:10,color:C.ink3,valign:'middle'});I(11.75,6.93,1.0,1.0*510/1704,'logo_horizontal.png','Clutch logo')};
 
 // 1 ---------------------------------------------------------------- Overview
-slide(true,null,'Clutch tells people with several credit cards the best way to pay, before they pay. The app is built and in beta testing with our team.');cur.coverTitle=1;
+slide(true,null,'Clutch tells people with several credit cards the best way to pay, before they pay. The app is built and friends are testing the beta.');cur.coverTitle=1;
 I(.6,.6,2.7,2.7*510/1707,'logo_reversed.png','Clutch logo');
 T(.7,1.85,6.9,1.75,'Your cards owe you money. We collect.',{size:42,head:1,color:C.white,valign:'top',isTitle:1});
 T(.7,3.72,6.3,.95,'An Android app that shows people with several credit cards the best way to pay, before they pay.',{size:18,color:C.onNavy2,valign:'top'});
-[['Founder','[Your full name]',1],['Sector','Consumer fintech'],['Stage','In beta testing'],['Location','[City, State]',1],['Contact','[Email and phone]',1]].forEach(([a,b,todo],i)=>{
+[['Founder','Asha Jyothi Boddu'],['Sector','Consumer fintech'],['Stage','In beta testing'],['Location','Hyderabad'],['Contact','ashajyothi0509@gmail.com']].forEach(([a,b,todo],i)=>{
   const x=.7+(i%3)*2.35,y=5.15+Math.floor(i/3)*.85;
-  T(x,y,2.25,.26,a,{size:11,color:C.onNavy2});T(x,y+.26,2.25,.34,b,{size:14,bold:1,color:todo?C.orange:C.white})});
+  T(x,y,2.25,.26,a,{size:11,color:C.onNavy2});T(x,y+.26,a=='Contact'?4:2.25,.34,b,{size:14,bold:1,color:todo?C.orange:C.white})});
 phone('home',10.15,1.35,6.6,'Clutch home screen with sample data');phone('pay',7.75,.55,6.4,'Clutch pay screen suggesting a card, with sample data');
 T(.7,6.98,5,.28,'App screens show sample data.',{size:10,color:C.onNavy2,valign:'middle'});
 
@@ -32,10 +33,11 @@ R(2.5,2.14,.16,.16,C.orange);T(2.74,2.07,1.4,.3,'At Flipkart',{size:12,color:C.i
 T(1,6.08,6.1,.42,'Amazon Pay rate is for Prime members. Before monthly or quarterly caps.',{size:11,color:C.ink3,valign:'middle'});
 T(7.8,1.5,2.3,.75,'5.2 crore',{size:34,head:1,color:C.ink});T(7.8,2.2,2.3,.6,'people in India hold a credit card',{size:14,color:C.ink2});
 T(10.5,1.5,2.3,.75,'22%',{size:34,head:1,color:C.ink});T(10.5,2.2,2.3,.6,'of them hold three or more',{size:14,color:C.ink2});
-[['Too many rules to remember','Every card has its own rates, caps, excluded categories, milestones and fee-waiver targets.'],
- ['The rules keep moving','Major banks changed their rewards again in 2026. Last year\'s best card may not be this year\'s.'],
- ['The loss is invisible','No bank tells you that another card in your wallet would have earned more.']].forEach(([h,b],i)=>{const y=3.2+i*1.17;
-  T(7.8,y,5,.34,h,{size:16,bold:1});T(7.8,y+.36,4.9,.62,b,{size:14,color:C.ink2,valign:'top'})});
+R(7.8,3.05,4.9,1.55,C.navy,{radius:.16});T(8.05,3.17,4.4,.3,'Where it started',{size:13,bold:1,color:C.orange});
+T(8.05,3.48,4.45,1.05,'In a mall queue, I heard shoppers say how much easier life would be if an app told them which card to use. I asked them, and a few others, about it. That became Clutch.',{size:13,color:C.white,valign:'top'});
+[['Too many rules, and they keep moving','Rates, caps, exclusions and fee waivers differ by card, and major banks changed rewards again in 2026.'],
+ ['The loss is invisible','No bank tells you that another card in your wallet would have earned more.']].forEach(([h,b],i)=>{const y=4.92+i*.93;
+  T(7.8,y,5,.3,h,{size:15,bold:1});T(7.8,y+.31,4.95,.54,b,{size:13,color:C.ink2,valign:'top'})});
 foot('Sources: ICICI Bank and Axis Bank card pages; TransUnion CIBIL figures (March 2026) via press; 5paisa on 2026 reward changes.');
 
 // 3 ---------------------------------------------------------------- Solution
@@ -70,26 +72,33 @@ T(9.1,1.5,3.6,.34,'Market, per year at ₹599',{size:16,bold:1});
 foot('SOM assumes 2 lakh installs in year 3 and 1.9% paying (top-quarter start for apps in India and South-East Asia, RevenueCat 2026).');
 
 // 5 ---------------------------------------------------------------- Traction
-slide(false,'The product is built. Now we prove that people want it','We are honest about the stage: the app works and is in testing, and we have no paying users yet. We already know what we will test next and what counts as a pass.');
+slide(false,'The product is built. Now we prove that people want it','We are honest about the stage: the app works, friends are testing it, and nobody has paid yet. We already know what we will test next and what counts as a pass.');
 [['69','cards from 14 banks, each with its source'],['8','beta versions released, 0.1.0 to 0.1.7'],['325','automated engine and app tests passing'],['135','web pages checked for rule changes daily']].forEach(([n,l],i)=>{const x=.7+i*3.02;R(x,1.5,2.84,1.6,i==0?C.navy:C.white,{radius:.16,line:i==0?null:C.hair});T(x+.25,1.62,2.4,.72,n,{size:36,head:1,color:i==0?C.orange:C.ink,valign:'middle'});T(x+.25,2.34,2.4,.6,l,{size:13,color:i==0?C.white:C.ink2,valign:'top'})});
-T(.7,3.45,5.6,.34,'Done so far',{size:16,bold:1});
-T(.7,3.85,5.6,2.7,['Working Android app: scan, suggest, track, alert','Imports up to 180 days of past bank SMS','Encrypted data, app lock, no server for user data','Statement check added, so accuracy can be measured','Market, competitor and pricing research','Beta testing under way with our team'].map(t=>({t,bullet:1})),{size:14,color:C.ink2,valign:'top',gap:6});
-R(6.74,3.4,5.96,3.2,C.muted,{radius:.16});
-T(7.02,3.55,5.4,.34,'What we will prove next',{size:16,bold:1});
-[['It works','Points estimate within 5% of real statements'],['It is worth it','Typical gain of ₹1,800 or more a year'],['People pay','6 of 30 people outside our circle pay'],['People stay','Half of monthly payers renew in our pilot']].forEach(([a,b],i)=>{const y=4.02+i*.61;if(i)R(7.02,y-.04,5.4,.01,C.hair);T(7.02,y,1.6,.5,a,{size:14,bold:1,valign:'middle'});T(8.6,y,3.85,.5,b,{size:13,color:C.ink2,valign:'middle'})});
+T(.7,3.45,3.8,.34,'How far we have come',{size:16,bold:1});
+R(.79,4.05,.02,2.2,C.hair);
+[['The idea','Talking to shoppers in a mall queue'],['November','Web prototype with 9 cards'],['3 December','First Android beta'],['7 December','Version 0.1.7: 69 cards, SMS tracking, statement check']].forEach(([a,b],i)=>{const y=3.9+i*.67;R(.7,y+.06,.2,.2,i==3?C.orange:C.teal,{radius:.1});T(1.1,y,3.5,.62,[{t:a,bold:1,color:C.ink,br:1},{t:b}],{size:12,color:C.ink2,valign:'top'})});
+R(4.85,3.4,4.85,3.2,C.muted,{radius:.16});
+T(5.1,3.55,4.4,.34,'What we will prove next',{size:16,bold:1});
+[['It works','Points estimate within 5% of real statements'],['It is worth it','Typical gain of ₹1,800+ a year'],['People pay','6 of 30 people outside our circle'],['People stay','Half of monthly payers renew']].forEach(([a,b],i)=>{const y=4.02+i*.61;if(i)R(5.1,y-.04,4.35,.01,C.hair);T(5.1,y,1.3,.5,a,{size:13,bold:1,valign:'middle'});T(6.42,y,3.15,.5,b,{size:13,color:C.ink2,valign:'middle'})});
+R(9.92,3.4,2.78,3.2,C.navy,{radius:.16});T(10.1,3.52,2.42,.34,'Try the MVP',{size:16,bold:1,color:C.white,align:'center'});
+I(10.46,3.95,1.7,1.7,'qr_mvp.png','QR code to download the Clutch Android beta');
+T(10.05,5.75,2.52,.72,[{t:'Download the Android beta',bold:1,color:C.orange,link:MVP,br:1},{t:'Install steps are on the page'}],{size:11,color:C.onNavy2,align:'center',valign:'top'});
 foot('As of 7 December 2026. No paying users or revenue yet.');
 
 // 6 ---------------------------------------------------------------- Team
-slide(false,'The team behind Clutch','Fill in the orange and red brackets. Say in one or two sentences why this problem matters to you personally.');
+slide(false,'A founder who builds, tests and ships','I am a solo founder. I have already taken Clutch from a conversation in a mall queue to a working Android app. What I need next is people who know payments, the law and consumer growth.');
 R(.7,1.5,5.75,5.1,C.navy,{radius:.2});
-R(1.05,1.85,1.5,1.5,C.navy2,{radius:.75});T(1.05,1.85,1.5,1.5,'[Photo]',{size:12,color:C.orange,align:'center',valign:'middle'});
-T(2.85,1.95,3.4,.5,'[Your full name]',{size:22,head:1,color:C.orange,valign:'middle'});T(2.85,2.48,3.4,.34,'Founder',{size:14,color:C.white});T(2.85,2.82,3.4,.34,'[Degree or current role]',{size:13,color:C.orange});
-T(1.05,3.7,5.1,.3,'Background',{size:14,bold:1,color:C.white});T(1.05,4.02,5.1,.85,'[2 lines: education, work, and one thing you have built before]',{size:14,color:C.orange,valign:'top'});
-T(1.05,5.0,5.1,.3,'Why I am building this',{size:14,bold:1,color:C.white});T(1.05,5.32,5.1,1.0,'[Your own story: the missed reward, surprise fee or moment that started Clutch]',{size:14,color:C.orange,valign:'top'});
-T(6.95,1.5,5.7,.34,'People',{size:16,bold:1});
-[['[Name]','[Role, full-time or part-time]'],['[Name]','[Role, full-time or part-time]'],['[Advisor or mentor]','[Area of expertise, or delete this row]']].forEach(([a,b],i)=>{const y=1.95+i*.72;R(6.95,y,5.75,.62,C.white,{radius:.1,line:C.hair});T(7.2,y,2.3,.62,a,{size:14,bold:1,color:C.todo,valign:'middle'});T(9.45,y,3.15,.62,b,{size:13,color:C.todo,valign:'middle'})});
-R(6.95,4.3,5.75,2.3,C.muted,{radius:.16});T(7.2,4.45,5.2,.34,'Who we want to learn from',{size:16,bold:1});
-T(7.2,4.87,5.25,1.6,[{t:'A payments or banking expert who knows card rules',bullet:1},{t:'A legal advisor on data protection and consumer finance',bullet:1},{t:'A founder who has grown a paid consumer app in India',bullet:1}],{size:14,color:C.ink2,valign:'top',gap:6});
+R(1.05,1.85,1.3,1.3,C.orange,{radius:.65});T(1.05,1.85,1.3,1.3,'AJ',{size:32,head:1,color:C.navy,align:'center',valign:'middle'});
+T(2.65,1.85,3.6,.5,'Asha Jyothi Boddu',{size:22,head:1,color:C.white,valign:'middle'});T(2.65,2.36,3.6,.3,'Solo founder',{size:14,bold:1,color:C.orange});T(2.65,2.68,3.65,.55,'Final-year B.Tech, Computer Science (AI and ML), BVRIT Hyderabad',{size:12,color:C.onNavy2,valign:'top'});
+T(1.05,3.5,5.1,.3,'Why I am building this',{size:14,bold:1,color:C.white});
+T(1.05,3.82,5.1,1.2,'I heard strangers in a mall queue wish for this, so I asked them more and kept refining. Clutch is the answer I could build: clear, private and on the customer\'s side.',{size:14,color:C.onNavy2,valign:'top'});
+T(1.05,5.1,5.1,.3,'The team today',{size:14,bold:1,color:C.white});
+T(1.05,5.42,5.1,.55,'One founder, with friends testing the beta. No co-founder, employees or formal advisors yet.',{size:14,color:C.onNavy2,valign:'top'});
+T(1.05,6.12,5.1,.3,[{t:'github.com/Asha0509',color:C.orange,link:'https://github.com/Asha0509'},{t:'\u00a0\u00a0|\u00a0\u00a0'},{t:'LinkedIn',color:C.orange,link:'https://linkedin.com/in/asha-jyothi-b4186428a'}],{size:12,color:C.white});
+T(6.95,1.5,5.7,.34,'Why I can build it',{size:16,bold:1});
+[['Payments','Built a planner for failed UPI AutoPay payments that respects the retry rules'],['Fintech','Finalist, Code by Groww 2026: one of 9 from 2,900+ registrations'],['Engineering','Top 0.5% in Flipkart GRiD 8.0, from 400,000+ applicants'],['Leadership','Co-founded the A.S.P.I.R.E AI club: 9 events, 100+ students']].forEach(([a,b],i)=>{const y=1.95+i*.72;R(6.95,y,5.75,.62,C.white,{radius:.1,line:C.hair});T(7.15,y,1.35,.62,a,{size:13,bold:1,valign:'middle'});T(8.5,y,4.05,.62,b,{size:12,color:C.ink2,valign:'middle'})});
+R(6.95,5.0,5.75,1.6,C.muted,{radius:.16});T(7.2,5.1,5.2,.32,'Who I want beside me next',{size:15,bold:1});
+T(7.2,5.46,5.3,1.08,[{t:'A payments or banking expert who knows card rules',bullet:1},{t:'A legal advisor on data protection and finance',bullet:1},{t:'Someone who has grown a paid consumer app',bullet:1}],{size:13,color:C.ink2,valign:'top',gap:3});
 foot('');
 
 // 7 ---------------------------------------------------------------- Roadmap
@@ -122,7 +131,7 @@ section{position:relative;width:13.333in;height:7.5in;overflow:hidden;break-afte
   if(e.k=='r')return`<div style="${b}background:#${e.fill};${e.radius?`border-radius:${e.radius}in;`:''}${e.line?`border:1px solid #${e.line}`:''}"></div>`;
   if(e.k=='i')return`<img style="${b}" src="${e.src}" alt="${esc(e.alt)}">`;
   const ps=[[]];e.t.forEach((r,j)=>{ps.at(-1).push(r);if((r.br||r.bullet)&&j<e.t.length-1)ps.push([])});
-  const inner=ps.map((p,j)=>`<div style="${p[0].bullet?`padding-left:.2in;position:relative;`:''}${e.gap&&j<ps.length-1?`margin-bottom:${e.gap}pt`:''}">${p[0].bullet?'<span style="position:absolute;left:0">•</span>':''}${p.map(r=>`<span style="${r.bold?'font-weight:600;':''}${r.color?`color:#${r.color}`:''}">${esc(r.t)}</span>`).join('')}</div>`).join('');
+  const inner=ps.map((p,j)=>`<div style="${p[0].bullet?`padding-left:.2in;position:relative;`:''}${e.gap&&j<ps.length-1?`margin-bottom:${e.gap}pt`:''}">${p[0].bullet?'<span style="position:absolute;left:0">•</span>':''}${p.map(r=>`<span style="${r.bold?'font-weight:600;':''}${r.color?`color:#${r.color}`:''}">${r.link?`<a href="${r.link}" style="color:inherit">${esc(r.t)}</a>`:esc(r.t)}</span>`).join('')}</div>`).join('');
   const tag=e.isTitle?'h1':'div';
   return`<${tag} class="t ${e.head?'h':''}" data-s="${n+1}" style="${b}font-size:${e.size}pt;color:#${e.color};text-align:${e.align||'left'};justify-content:${e.valign=='middle'?'center':'flex-start'};${e.bold?'font-weight:600':''}">${inner}</${tag}>`}).join('')+'</section>').join('');
 fs.writeFileSync('deck.html',html);
@@ -135,6 +144,6 @@ for(const s of slides){const sl=p.addSlide({masterName:s.dark?'DARK':'LIGHT'});i
   if(e.k=='r')sl.addShape(e.radius?'roundRect':'rect',{...b,fill:{color:e.fill},line:e.line?{color:e.line,width:.75}:undefined,rectRadius:e.radius||undefined,objectName:'Shape '+k});
   else if(e.k=='i')sl.addImage({...b,path:e.src,altText:e.alt,objectName:e.alt});
   else if(e.isTitle)sl.addText(e.t[0].t,{placeholder:'title',...b,fontSize:e.size,bold:true,color:e.color,margin:0,align:'left',valign:'top'});
-  else sl.addText(e.t.map((r,j)=>({text:r.t,options:{bold:!!(r.bold||e.bold||e.head),color:r.color||e.color,...(r.bullet?{bullet:{indent:12},paraSpaceAfter:e.gap||0}:{}),breakLine:!!((r.br||r.bullet)&&j<e.t.length-1)}})),{...b,isTextBox:true,margin:0,fontSize:e.size,...(e.head?{fontFace:'Poppins'}:{}),align:e.align||'left',valign:e.valign||'top',objectName:'Text '+k});
+  else sl.addText(e.t.map((r,j)=>({text:r.t,options:{bold:!!(r.bold||e.bold||e.head),color:r.color||e.color,...(r.link?{hyperlink:{url:r.link}}:{}),...(r.bullet?{bullet:{indent:12},paraSpaceAfter:e.gap||0}:{}),breakLine:!!((r.br||r.bullet)&&j<e.t.length-1)}})),{...b,isTextBox:true,margin:0,fontSize:e.size,...(e.head?{fontFace:'Poppins'}:{}),align:e.align||'left',valign:e.valign||'top',objectName:'Text '+k});
  }}
 await p.writeFile({fileName:'out/Clutch-pitch-deck.pptx'});console.log('pptx ok',slides.length)})();

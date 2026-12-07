@@ -74,8 +74,8 @@ Status: open / doing / waiting (on someone) / done / dropped.
 ### Funding
 | ID | Gap | Next step | Who | Status |
 |---|---|---|---|---|
-| F1 | No founder story | Write down: why you, why this, what you've learned | Founder | open |
-| F2 | Pitch deck | Draft done 12-07 (`docs/pitch/`, 7 slides to NSRCEL's guideline + 1 appendix). Founder details, team and story still to fill: an incomplete deck may be ineligible | Founder | waiting |
+| F1 | Founder story | Done 12-07: heard shoppers in a mall queue wish for this, asked them and a few others, refined it. Solo founder, final-year B.Tech, BVRIT Hyderabad. Testers are friends, so say "friends", not "team" | Founder | done |
+| F2 | Pitch deck | Complete 12-07 (`docs/pitch/`): 7 slides to NSRCEL's guideline + 1 appendix, with APK link and QR. Weak spots: no outside users, small SOM, solo | Founder submits | done |
 | F3 | Which funds to apply to | Founder has the list; Claude Code doesn't research this | Founder | doing |
 
 ## 4. Tests
