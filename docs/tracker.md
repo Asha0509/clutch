@@ -11,7 +11,7 @@ Never delete an old decision or a wrong claim: mark it replaced and say why. Tec
 - **Stage:** team beta on v0.1.6. 0.1.7 (accuracy screen) is pushed by Antigravity, not yet reviewed or released.
 - **Biggest unknown:** will strangers pay, and have a reason to *keep* paying?
 - **Odds on today's plan:** ~4% of becoming a small paying business (our judgement, `funding-readiness.md` B2).
-- **Now:** getting 0.1.7 ready (accuracy screen + engine fix).
+- **Now:** releasing 0.1.7 (accuracy screen; engine unchanged).
 - **Next decision point:** what the team and friends report on 0.1.7.
 
 ## 2. The plan to raise the odds
@@ -44,7 +44,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 | ID | Gap | Next step | Who | Status |
 |---|---|---|---|---|
 | P1 | Accuracy has no real figure | Review and release 0.1.7; team imports 2-3 statements per points card | Claude Code, team | open |
-| P2 | Engine can lose to a simple card-per-shop note (up to ₹1,237 a year in simulation) | Fix milestone chasing; keep the simulation as a test | Claude Code | open |
+| P2 | Engine can lose to a simple card-per-shop note: 33 of 120 simulated cases, worst -₹1,979 a year (but better on average) | Four simple fixes tried 12-07, none good enough, engine unchanged (`funding-readiness.md` B1b). Next idea: compare whole-period outcomes | Claude Code | open, not blocking 0.1.7 |
 | P3 | 0 bank changes loaded, though this may be the main reason to stay | Load recent ones for T2's cards first | Claude Code | open |
 | P4 | No gains report | By hand for T2, then build the screen if T2 passes | Claude Code, Antigravity | open |
 | P5 | Doesn't say which cards to keep, drop or get, net of fees, in one place | Include in the hand-made reports | Claude Code | open |

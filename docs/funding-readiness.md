@@ -86,6 +86,24 @@ few people have. Six sets are not a sample of users. Real histories may differ a
 the spend split was Amazon 14%, Flipkart 8, Myntra 4, Swiggy 6, Zomato 4, Blinkit 6, supermarket 10, restaurants 7, fuel 8,
 electricity 6, phone 3, MakeMyTrip 8, Uber 3, pharmacy 3, other shops 10.
 
+### B1b. Wider run (2026-12-07, later): 40 random card sets with varied spending, per level
+
+Current engine, ₹ a year:
+
+| Card spend a month | vs best single card: average | vs simple note: middle / average | Worse than the note by over ₹50 | Worst case vs note |
+|---|---|---|---|---|
+| ₹25,000 | +644 | 0 / +415 | 9 of 40 | -1,459 |
+| ₹50,000 | +2,045 | 0 / +947 | 13 of 40 | -1,979 |
+| ₹1,00,000 | +6,280 | +188 / +1,864 | 11 of 40 | -1,532 |
+
+**Reading:** for a typical set, Clutch still only matches the note. But the average is clearly above it, because a minority of people
+(several milestones and caps) gain a lot. That minority may be the right customer. This softens point 2 of B1; it doesn't reverse it.
+
+**Four engine fixes tried, none adopted.** They changed how much credit a payment gets for milestone progress: none once on pace (A); none
+on pace but full when uncertain (B); half when on pace (C); none until the payment that completes it (D). A, B and D lowered the average gain
+against both comparisons at every level. C was within ₹80 of today's engine and left about as many losses. A real fix probably has to
+compare whole-period outcomes instead of adjusting one payment's credit.
+
 ## B2. How likely is failure?
 
 **These are judgements, not measurements.** They are there to compare risks, not to quote.

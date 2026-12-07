@@ -70,7 +70,7 @@ Everything is slow because the repo is on `/mnt/c`. Don't edit files while `make
   1. Bump `version:` in `app/pubspec.yaml` (`0.1.N+M`; versionCode becomes 2000+M), commit, push.
   2. Build on Windows Flutter: temporarily set `flutter.sdk=C:\\dev\\flutter` in `app/android/local.properties`
      (back it up first), run
-     `cmd.exe /c "cd /d C:\users\ashaj\code\clutch\app && C:\dev\flutter\bin\flutter.bat build apk --release --split-per-abi"`,
+     `cmd.exe /c "cd /d C:\users\ashaj\code\clutch\app && C:\dev\flutter\bin\flutter.bat build apk --release --flavor full --split-per-abi"`,
      then restore `local.properties` and run `flutter pub get` on Linux (otherwise package resolution breaks).
   3. Verify: `D:\Android\Sdk\build-tools\36.0.0\apksigner.bat verify --print-certs <apk>` (expect `CN=Clutch`)
      and `aapt2.exe dump badging <apk>` (versionName/versionCode).
@@ -99,7 +99,7 @@ Everything is slow because the repo is on `/mnt/c`. Don't edit files while `make
 - `MainActivity.smsDeclared()`: in Lite, SMS status/request return "denied" (never "restricted").
 - Contract: `isLiteBuild()` (Real: `appFlavor == 'lite'`, Fake: false). UI hides SMS steps/checkout helper (issue).
 - Builds now need `--flavor full|lite` (Makefile `run`, `demo`, `demo-apk` updated). Release APKs land as
-  `app-full-<abi>-release.apk` / `app-lite-<abi>-release.apk`; publish them as `clutch-<ver>-arm64.apk` and
+  `app-<abi>-full-release.apk` / `app-<abi>-lite-release.apk`; publish them as `clutch-<ver>-arm64.apk` and
   `clutch-<ver>-lite-arm64.apk`. Team instructions: `docs/install.md`.
 - 2026-12-05: a big UI/data backlog (`docs/ui-fixes-backlog.md`) was done uncommitted directly on main. Checked
   2026-12-07: engine/contract/data changes are sound; UI had a compile error (`card_detail_screen.dart:273`
@@ -120,7 +120,7 @@ Everything is slow because the repo is on `/mnt/c`. Don't edit files while `make
 ## 6. Open items (nothing blocking)
 
 **Funding gaps, stress test and the proposed order (not yet agreed):** `docs/funding-readiness.md` (Part B overrides Part A). Known engine
-weakness: one-payment-at-a-time scoring can lose to a fixed card-per-shop note (up to ₹1,237 a year in simulation).
+weakness: one-payment-at-a-time scoring can lose to a fixed card-per-shop note (33 of 120 simulated cases; four simple fixes tried and rejected, see B1b).
 
 0. **Next security work (not yet approved):** signed `catalogue.json` (SPEC §8.1, highest value), hide widget
    amounts under app lock, 6-digit PIN, "report wrong suggestion", Play Store listing after the beta
