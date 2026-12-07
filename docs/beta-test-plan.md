@@ -72,6 +72,12 @@ Use Clutch **before every card/UPI payment** for two weeks. At least once each:
       [All cards and payments back]
 - [ ] Settings → check for update. [Says you're on the latest]
 
+**Three questions that decide what we build next** (answers only; don't send statements or shop IDs)
+- [ ] For each card: does the statement show reward points **next to each transaction**, or only a monthly total?
+- [ ] Paying small shops by RuPay credit card on UPI: how many times did it work, how many times was it refused, and
+      did those payments earn points?
+- [ ] Would you share anonymous "this shop earned / didn't earn" facts? For nothing? For free Pro? Only for cash?
+
 ## 3. Every Sunday: send three things (Settings)
 
 1. **Share my pilot stats** (counts only).

@@ -116,6 +116,31 @@ go back and collect those days later (web archives cover some). Small today; wor
 
 Go if at least two major banks show points per transaction and most testers say yes. Otherwise drop it.
 
+### 5.1 Direction agreed 2026-12-07: opt-in sharing, with rewards
+
+**Rewards.** Reward a *confirmed new fact*, not sign-up or volume (those attract fakes). Start with free Pro time: it costs
+no cash and can be granted on the phone. Cash/cashback later, if needed: paying someone needs their UPI ID, which must never
+be stored with what they shared. A fact counts only after several independent phones agree.
+
+**Privacy and law (needs a lawyer before launch).** DPDP consent must be "free" and "unconditional"; whether a paid reward
+meets that is unanswered. The app must work fully without sharing. A small shop's UPI ID can be a person's phone number,
+so it may be personal data: share only business IDs. Main DPDP duties reportedly start 13 May 2027.
+
+**What bigger rivals would find hard, by reason:**
+
+| Edge | Why hard for them | Weak point |
+|---|---|---|
+| **Earned-here map** for shop QRs (section 5) | Needs time and real payments; email never contains the QR | UPI apps see every QR and could build it; they lack other banks' statements |
+| **On the user's side against banks:** find points the bank didn't credit, prepare the claim, say "close this card" | Awkward for anyone paid by banks (CRED has a bank co-branded card). They *could*, but it costs them | **We lose it too if we take card commissions (section 4, item 2).** SaveSage's and Zenidhi's income is unknown |
+| **Dated history of bank terms** | Past days can't be collected later | Short so far, and public |
+
+**Gaps in Clutch that block this:**
+1. Statement import drops points per transaction, so it can't tell *which* payment was short.
+2. Merchant table: 57 merchants, none with a merchant code.
+3. No bank changes in the catalogue, so claims can't be judged against the rules on the payment date.
+4. No way to share anything, even by choice.
+Already in place: each scanned payment keeps the shop's UPI ID, merchant code (if the QR has one), card and SMS match.
+
 ## 6. Marketing (₹0–low budget first)
 
 1. **Devaluation alerts as content.** Every bank rule change → a short post: "what this costs a typical ₹50k/month
