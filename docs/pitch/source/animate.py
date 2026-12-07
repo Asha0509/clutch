@@ -33,5 +33,7 @@ with zipfile.ZipFile(F) as i, zipfile.ZipFile(F+'.n','w',zipfile.ZIP_DEFLATED) a
             assert len({g[1] for g in got})==len(got),('duplicate ids',z.filename)
             items=[(g[1],e['k'],e['an']) for g,e in zip(got,els) if e['an']]; done+=len(items)
             x=x.replace('</p:sld>','<p:transition spd="med"><p:fade/></p:transition>'+(timing(items) if items else '')+'</p:sld>'); data=x.encode()
+        if re.fullmatch(r'ppt/charts/chart\d+\.xml',z.filename):  # pptxgenjs always turns these labels on for doughnuts
+            data=re.sub(rb'<c:show(CatName|Percent|Val|SerName|LegendKey|LeaderLines)\s+val="1"/>',rb'<c:show\1 val="0"/>',data)
         o.writestr(z.filename,data)
 shutil.move(F+'.n',F); print('animated objects:',done)
