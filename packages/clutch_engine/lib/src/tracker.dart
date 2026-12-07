@@ -45,6 +45,51 @@ int pointsEarned(
   return points;
 }
 
+/// Predicted points per statement cycle vs the change in the statement's
+/// points balance. [statements] may be in any order; those without a balance
+/// are ignored. A cycle whose balance fell (redeemed or expired points) can't
+/// be compared and is skipped.
+// ponytail: balance delta, not "points earned" from the PDF; a redemption in a
+// cycle that still grew hides inside it. Parse earned points per bank if needed.
+PointsAccuracy pointsAccuracy(
+  UserCard card,
+  List<Statement> statements,
+  TrackerState s,
+  Catalogue c,
+) {
+  final st = [
+    for (final x in statements)
+      if (x.cardId == card.id && x.pointsBalance != null) x,
+  ]..sort((a, b) => a.statementDate.compareTo(b.statementDate));
+  final cycles = <AccuracyCycle>[];
+  for (var i = 1; i < st.length; i++) {
+    final from = st[i - 1].statementDate;
+    final to = st[i].statementDate;
+    final actual = st[i].pointsBalance! - st[i - 1].pointsBalance!;
+    if (actual < 0) continue;
+    var predicted = 0;
+    for (final p in s.forMethod(card.id)) {
+      // Whole days: a payment at 3 pm on the statement date is in this cycle.
+      final day = dateOnly(p.at);
+      if (!day.isAfter(dateOnly(from)) || day.isAfter(dateOnly(to))) continue;
+      if (p.direction == TxnDirection.credit) continue;
+      final rules = c.card(card.catalogueCardId, at: p.at);
+      if (rules == null) continue;
+      final pts = pointsEarned(p, card, rules, s, c);
+      predicted += p.direction == TxnDirection.spend ? pts : -pts;
+    }
+    cycles.add(
+      AccuracyCycle(
+        from: from,
+        to: to,
+        predictedPoints: predicted,
+        statementPoints: actual,
+      ),
+    );
+  }
+  return PointsAccuracy(cardId: card.id, cycles: cycles);
+}
+
 /// Cap use this period for each capped rule on [card].
 List<CapStatus> capStatuses(
   UserCard card,

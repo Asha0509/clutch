@@ -984,6 +984,11 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       'SMS: ${ds.sms.name} · ${ds.importedCount} read · '
           '${ds.unparsedCount} unparsed · '
           '${ds.statementImports} statements imported',
+      for (final a in await this.pointsAccuracy())
+        'Accuracy: ${(await wallet()).card(a.cardId)?.label ?? a.cardId} '
+            '${a.cycles.length} cycles · predicted ${a.predictedPoints} vs '
+            'statement ${a.statementPoints} pts'
+            '${a.errorBp == null ? '' : ' · ${(a.errorBp! / 100).toStringAsFixed(1)}% off'}',
       if (errors.isEmpty)
         'Recent errors: none'
       else ...[

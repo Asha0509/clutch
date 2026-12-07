@@ -338,6 +338,7 @@ mixin FakeLedger {
     return Stream.value(
       CardDetail(
         card: card,
+        accuracy: card.id == fakeAccuracy.cardId ? fakeAccuracy : null,
         duePaise: rupees(12480),
         nextDueDate: DateTime(fakeNow.year, fakeNow.month + 1, card.dueDay),
         cycleStart: cycleStart,
@@ -658,4 +659,35 @@ mixin FakeLedger {
   Future<Duration?> pinRetryIn() async => null;
 
   Future<UpdateInfo?> checkForUpdate() async => null;
+
+  /// Two cycles: predicted 412 vs 400 points, then 268 vs 275 (about 2.8% off).
+  PointsAccuracy get fakeAccuracy => PointsAccuracy(
+    cardId: fakeCards.first.id,
+    cycles: [
+      AccuracyCycle(
+        from: DateTime(
+          fakeNow.year,
+          fakeNow.month - 2,
+          fakeCards.first.billingDay,
+        ),
+        to: DateTime(
+          fakeNow.year,
+          fakeNow.month - 1,
+          fakeCards.first.billingDay,
+        ),
+        predictedPoints: 412,
+        statementPoints: 400,
+      ),
+      AccuracyCycle(
+        from: DateTime(
+          fakeNow.year,
+          fakeNow.month - 1,
+          fakeCards.first.billingDay,
+        ),
+        to: DateTime(fakeNow.year, fakeNow.month, fakeCards.first.billingDay),
+        predictedPoints: 268,
+        statementPoints: 275,
+      ),
+    ],
+  );
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'catalogue.dart' show CardCondition;
 import 'fake_ledger.dart';
+import 'ledger.dart' show PointsAccuracy;
 import 'models.dart';
 import 'money.dart';
 import 'repository.dart';
@@ -500,6 +501,9 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
       },
     ),
   );
+
+  @override
+  Future<List<PointsAccuracy>> pointsAccuracy() async => [fakeAccuracy];
 
   @override
   Future<PilotStats> pilotStats() async => PilotStats(

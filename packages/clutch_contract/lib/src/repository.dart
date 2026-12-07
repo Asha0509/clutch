@@ -86,6 +86,10 @@ abstract interface class ClutchRepository {
   /// Counts only, for "Share my pilot stats".
   Future<PilotStats> pilotStats();
 
+  /// Predicted vs statement points for every card with comparable statements
+  /// ("Clutch was within 3.2% of your statements").
+  Future<List<PointsAccuracy>> pointsAccuracy();
+
   /// "Delete everything": cards, accounts, payments and preferences.
   Future<void> deleteAllData();
 

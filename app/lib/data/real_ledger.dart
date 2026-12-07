@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:clutch_engine/clutch_engine.dart';
+import 'package:clutch_engine/clutch_engine.dart' as engine show pointsAccuracy;
 import 'package:cryptography/cryptography.dart';
 import 'package:drift/drift.dart';
 
@@ -493,6 +494,37 @@ mixin RealLedger {
 
   // --- card detail ---
 
+  /// Null for cards without points rules or without a comparable cycle.
+  Future<PointsAccuracy?> _accuracy(
+    UserCard card,
+    List<Statement> statements,
+    Catalogue c,
+  ) async {
+    final rules = c.card(card.catalogueCardId);
+    if (rules == null || !rules.earn.any((r) => r.isPoints)) return null;
+    final a = engine.pointsAccuracy(card, statements, await tracker(), c);
+    return a.cycles.isEmpty ? null : a;
+  }
+
+  Future<List<PointsAccuracy>> pointsAccuracy() async {
+    final c = await catalogue.current();
+    final rows = await db.select(db.statements).get();
+    final statements = [
+      for (final s in rows)
+        Statement(
+          cardId: s.cardId,
+          statementDate: s.statementDate,
+          dueDate: s.dueDate,
+          totalDuePaise: s.totalDuePaise,
+          pointsBalance: s.pointsBalance,
+        ),
+    ];
+    return [
+      for (final card in (await wallet()).cards)
+        ?await _accuracy(card, statements, c),
+    ];
+  }
+
   Stream<CardDetail> watchCardDetail(String cardId) => _live(() async {
     final now = clockNow();
     final w = await wallet();
@@ -560,6 +592,7 @@ mixin RealLedger {
       feeDueOn: feeYear(now, card.anniversaryMonth).end,
       annualFeePaise: rules?.fee.annualPaise,
       rulesKnown: rules != null,
+      accuracy: await _accuracy(card, statements, c),
       changes: [
         for (final ch in await changesAt(now))
           if (ch.cardLabel == card.label) ch,

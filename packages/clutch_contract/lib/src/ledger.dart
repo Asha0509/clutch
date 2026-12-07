@@ -118,6 +118,48 @@ class Statement {
   final DateTime? paidOn;
 }
 
+/// One statement cycle: points Clutch predicted vs what the statement shows.
+class AccuracyCycle {
+  const AccuracyCycle({
+    required this.from,
+    required this.to,
+    required this.predictedPoints,
+    required this.statementPoints,
+  });
+
+  /// Previous statement date (exclusive) to this statement date (inclusive).
+  final DateTime from;
+  final DateTime to;
+  final int predictedPoints;
+
+  /// Change in the statement points balance over the cycle.
+  final int statementPoints;
+
+  int get differencePoints => predictedPoints - statementPoints;
+}
+
+/// How close Clutch's points estimate is to the bank's statements, per card.
+class PointsAccuracy {
+  const PointsAccuracy({required this.cardId, this.cycles = const []});
+
+  final String cardId;
+
+  /// Comparable cycles only (oldest first): cycles where the balance fell
+  /// (redemption or expiry) are left out.
+  final List<AccuracyCycle> cycles;
+
+  int get predictedPoints => cycles.fold(0, (a, c) => a + c.predictedPoints);
+  int get statementPoints => cycles.fold(0, (a, c) => a + c.statementPoints);
+
+  /// Total absolute difference as basis points of statement points
+  /// (100 bp = 1%); null without a comparable cycle that earned points.
+  int? get errorBp {
+    if (statementPoints <= 0) return null;
+    final diff = cycles.fold(0, (a, c) => a + c.differencePoints.abs());
+    return diff * 10000 ~/ statementPoints;
+  }
+}
+
 enum Cadence { weekly, monthly, quarterly, yearly }
 
 /// A recurring charge detected from transactions.
@@ -238,9 +280,14 @@ class CardDetail {
     this.annualFeePaise,
     this.changes = const [],
     this.rulesKnown = true,
+    this.accuracy,
   });
 
   final UserCard card;
+
+  /// Predicted vs statement points (null for cashback cards or before two
+  /// statements with a points balance).
+  final PointsAccuracy? accuracy;
 
   /// False for an "Other card" (or one the catalogue no longer lists): Clutch
   /// tracks it but has no earn rules, so it can't suggest it.

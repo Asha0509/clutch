@@ -54,6 +54,10 @@ Use Clutch **before every card/UPI payment** for two weeks. At least once each:
 
 **Statements**
 - [ ] Share last month's statement PDF to Clutch, enter its password. [Totals and points match the PDF]
+- [ ] For each points card, import **at least two statements in a row** (three is better). Accuracy compares the
+      points balance between statements, so one statement shows nothing. [From 0.1.7: the debug report has an
+      "Accuracy" line per card]
+- [ ] Note any month you redeemed points or got bonus points: those make the comparison look worse than it is.
 
 **Background (leave the phone overnight)**
 - [ ] Next morning: widget updated, any due-date alert arrived. If nothing ever arrives, check

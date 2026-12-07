@@ -565,6 +565,61 @@ void main() {
     expect(ins.spendPaise, rupees(3000));
   });
 
+  test('points accuracy: predicted vs statement balance change', () async {
+    const rp = UserCard(
+      id: 'rp',
+      catalogueCardId: 'testbank-rupay-points',
+      bank: 'Testbank',
+      name: 'RuPay Points',
+      last4: '2222',
+      network: CardNetwork.rupay,
+      billingDay: 18,
+      dueDay: 8,
+      anniversaryMonth: 1,
+    );
+    await repo.saveCard(rp);
+    await repo.confirmPayment(
+      Purchase(
+        amountPaise: rupees(1500),
+        merchant: const Merchant(
+          name: 'Swiggy',
+          category: SpendCategory.dining,
+          mcc: '5812',
+        ),
+        channel: PayChannel.cardTap,
+        at: DateTime(2026, 11, 1),
+      ),
+      methodId: 'rp',
+    );
+    for (final (d, pts) in [
+      (DateTime(2026, 10, 18), 1000),
+      (DateTime(2026, 11, 18), 1100),
+    ]) {
+      await db
+          .into(db.statements)
+          .insert(
+            StatementsCompanion.insert(
+              cardId: 'rp',
+              statementDate: d,
+              dueDate: d.add(const Duration(days: 20)),
+              totalDuePaise: rupees(1500),
+              pointsBalance: Value(pts),
+            ),
+          );
+    }
+    final all = await repo.pointsAccuracy();
+    expect(all.map((a) => a.cardId), ['rp']); // cashback cards have none
+    expect(all.single.predictedPoints, 100);
+    expect(all.single.statementPoints, 100);
+    expect(all.single.errorBp, 0);
+    final detail = await repo.watchCardDetail('rp').first;
+    expect(detail.accuracy?.cycles, hasLength(1));
+    expect(
+      await repo.debugReport(),
+      contains('Accuracy: Testbank RuPay Points'),
+    );
+  });
+
   test('short backup passphrase is rejected', () async {
     await expectLater(repo.exportBackup(''), throwsArgumentError);
     await expectLater(repo.exportBackup('1234567'), throwsArgumentError);
