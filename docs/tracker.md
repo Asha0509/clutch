@@ -116,6 +116,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 | 12-07 | Paytm-style payments model | Founder's idea | Advised against (licence, thin margin); founder hasn't confirmed |
 | 12-07 | **Order: (1) make the app good enough and release it, (2) team and friends test it, (3) decks and forms for idea-stage / pre-seed money, (4) voice agent for survey and waitlist** | Founder | Active. Replaces our proposed "T2 before more building" |
 | 12-07 | Voice agent in Telugu, Hindi and English calls people with several cards, asks about need and price, offers beta or waitlist, fills a response sheet | Founder | Planned, after the release and the funding material. See section 4b |
+| earlier | Team and friends' card list given; the catalogue was built from it | Founder | Done. **Don't ask for it again** |
 | 12-07 | New promise: "set up right, then told when something changes" | Proposed | **Waiting for founder** |
 | 12-07 | Order in section 2, and T2 before more building | Proposed | Replaced by the founder's order above. T2 stays as a test, fed by friends-of-friends and the voice survey |
 
