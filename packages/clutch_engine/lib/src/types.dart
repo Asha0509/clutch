@@ -26,6 +26,7 @@ class ConfirmedPayment {
     required this.purchase,
     required this.methodId,
     this.offerId,
+    this.direction = TxnDirection.spend,
   });
 
   final String id;
@@ -37,7 +38,15 @@ class ConfirmedPayment {
   /// The catalogue offer that applied, for usage limits.
   final String? offerId;
 
+  /// Spend vs refund/reversal/credit so refunds net off caps and milestones.
+  final TxnDirection direction;
+
   DateTime get at => purchase.at;
+
+  /// Positive for spends; negative for refunds, reversals and credits.
+  int get signedAmountPaise => direction == TxnDirection.spend
+      ? purchase.amountPaise
+      : -purchase.amountPaise;
 }
 
 /// Everything the tracker knows. Caps, milestones and offer use are derived

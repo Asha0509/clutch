@@ -25,6 +25,8 @@
 | Clutch scanner that pays like GPay/PhonePe | Becoming a UPI app needs an NPCI-licensed bank/PSP partnership. | Clutch's own scanner reads the QR, shows the live suggestion as you type the amount, then opens your UPI app with payee and amount pre-filled. You pick the suggested card there. The bank SMS then confirms the payment automatically. |
 | Read data from UPI apps / bank apps | Apps can't read other apps' data. | Bank SMS covers UPI debits, card spends, mandates and statements. |
 
+**Play Protect note (sideloaded APK, India):** Google Play Protect's "enhanced fraud protection" blocks installs from outside the Play Store of any app that declares `READ_SMS`/`RECEIVE_SMS` or an Accessibility service, whatever the app does with them. Clutch declares both, so the APK is blocked by default. Plan: team members pause Play Protect scanning while installing (`docs/install.md`); a `lite` flavor without SMS and the checkout helper exists in the build but is not published; long term see §9.
+
 **Android permission note (sideloaded APK):** Android 13+ blocks sideloaded apps from Accessibility, and Android 15+ also from SMS permissions, until the user opens **App info → ⋮ → Allow restricted settings**. Onboarding must walk the user through this with screenshots, and the app must work (manual mode) if they decline.
 
 ## 3. Data sources
@@ -83,6 +85,7 @@ Bottom bar: **Home · Spends · [Scan] · Cards · Insights**. Profile/settings 
 8. **Recommendation:** as in PLAN.md, extended to debit cards, account UPI and net banking.
 9. **Policy changes:** diff catalogue versions → affected cards → ₹/year impact from the last 90 days → alerts. Because rules are effective-dated, history stays correct and future suggestions change on the effective date.
 10. **Insights ranking:** offers and tie-ups ranked by the user's spend at that merchant/category.
+11. **Accuracy:** for every imported statement, predicted reward points for that cycle vs the statement's points, per card. Shown in card detail and in the debug report; this is the "published accuracy" PLAN.md promises.
 
 ## 7. Catalogue for the beta
 
@@ -94,13 +97,29 @@ Only the cards and banks the core team actually holds, but complete and verified
 - Database encrypted (SQLCipher via drift), key in Android Keystore; app lock with PIN/biometric; screenshots blocked on sensitive screens.
 - SMS: only financial senders read; raw text discarded after parsing.
 - Accessibility helper: only active on the listed shopping apps, only reads the payment page amount and store, nothing stored.
-- Clear consent screens for SMS, statements and the helper. Delete-all wipes the database and keys.
+- Clear consent screens for SMS, statements and the helper. Delete-all wipes the database, the error log and keys.
+- Notifications are private: amounts are hidden on a secure lock screen.
+- Backups: AES-256-GCM, passphrase of at least 8 characters (PBKDF2). Android cloud backup is off.
+- SMS senders: only known bank sender IDs, catalogue template senders, or headers containing a bank name. Generic "BK/BANK/CARD" headers are ignored (any business can register them).
+
+### 8.1 Threat model
+
+| Threat | Control |
+|---|---|
+| Lost or borrowed unlocked phone | App lock (PIN/biometric, relock after 30 s, lockout after 5 tries); screenshots and recents blocked |
+| Someone glancing at a locked phone | Private notifications; widgets can hide amounts while app lock is on (to build) |
+| Stolen backup file | Encrypted, 8+ character passphrase, offline guessing slowed by PBKDF2 |
+| Fake bank SMS | Sender filter above; phone-number senders ignored; amounts only from parsed templates |
+| Tampered catalogue (compromised `clutch-data` account or CDN) | **To build:** `catalogue.json` signed with an offline key; the app rejects unsigned or wrongly signed files and keeps the last good one |
+| Malicious app sharing into Clutch | Only text and PDF shares are accepted; no deep links into screens |
+| Data leaving the phone | No server; the debug report and unparsed-SMS report are redacted and shared only by the user |
 
 ## 9. Distribution
 
 - Signed release APK (keystore kept offline, never committed).
 - Published on GitHub Releases of a **public** repo (`clutch-releases` or `clutch-data`), because private-repo assets need login.
 - In-app "update available" check against that release feed.
+- **Play Store internal testing (to evaluate):** removes the Play Protect block, but Play policy restricts SMS permissions to approved use cases and Accessibility to apps that help users with disabilities. Check both policies before relying on it; the checkout helper may have to stay sideload-only.
 
 ## 10. Build order (real app)
 

@@ -25,15 +25,15 @@ preview:
 
 # Real app on a connected Android device or emulator
 run:
-	cd app && flutter run -t lib/main.dart
+	cd app && flutter run --flavor full -t lib/main.dart
 
 # Interactive demo: the real app on a sample wallet held in memory (nothing saved)
 demo:
-	cd app && flutter run -t lib/main_demo.dart
+	cd app && flutter run --flavor full -t lib/main_demo.dart
 
 demo-apk:
-	cd app && flutter build apk --release -t lib/main_demo.dart
-	@echo "Demo APK: app/build/app/outputs/flutter-apk/app-release.apk"
+	cd app && flutter build apk --release --flavor full -t lib/main_demo.dart
+	@echo "Demo APK: app/build/app/outputs/flutter-apk/app-full-release.apk"
 
 # Claude Code: bring Antigravity's UI work into main and check it
 sync-ui:

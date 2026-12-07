@@ -37,6 +37,15 @@ class ErrorLog {
     }
   }
 
+  static Future<void> clear() async {
+    try {
+      final f = await _file();
+      if (await f.exists()) await f.delete();
+    } on Object {
+      // nothing to clear
+    }
+  }
+
   static Future<List<String>> recent() async {
     try {
       final f = await _file();

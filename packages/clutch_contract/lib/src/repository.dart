@@ -198,4 +198,11 @@ abstract interface class ClutchRepository {
 
   // Data freshness, shown in Settings and on every suggestion
   Future<({String version, DateTime fetchedAt})> catalogueInfo();
+
+  /// Installed app version (e.g. "0.1.5"), or null when unavailable (web/tests).
+  Future<String?> appVersion();
+
+  /// True in the "lite" APK, built without SMS and Accessibility so Play Protect
+  /// lets it install when sideloaded. Hide SMS steps and the checkout helper.
+  Future<bool> isLiteBuild();
 }

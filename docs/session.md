@@ -81,6 +81,22 @@ Everything is slow because the repo is on `/mnt/c`. Don't edit files while `make
   - For the engine to read a new field, ship the app first; an old app may choke on new fields
     (0.1.3+ skips unreadable records; 0.1.2 and older crash).
 
+## 4b. Play Protect and the Lite build (2026-12-07)
+
+- Most of the team couldn't install: Play Protect's India "enhanced fraud protection" blocks sideloaded APKs
+  that declare `READ_SMS`/`RECEIVE_SMS` or an Accessibility service (Clutch has both). Not a bug in the app.
+- Fix: two Android flavors in `app/android/app/build.gradle.kts`: **full** (everything) and **lite**
+  (`src/lite/AndroidManifest.xml` removes both SMS permissions and `CheckoutHelperService`). Same
+  applicationId, so Full can be installed over Lite keeping data.
+- `MainActivity.smsDeclared()`: in Lite, SMS status/request return "denied" (never "restricted").
+- Contract: `isLiteBuild()` (Real: `appFlavor == 'lite'`, Fake: false). UI hides SMS steps/checkout helper (issue).
+- Builds now need `--flavor full|lite` (Makefile `run`, `demo`, `demo-apk` updated). Release APKs land as
+  `app-full-<abi>-release.apk` / `app-lite-<abi>-release.apk`; publish them as `clutch-<ver>-arm64.apk` and
+  `clutch-<ver>-lite-arm64.apk`. Team instructions: `docs/install.md`.
+- 2026-12-05: a big UI/data backlog (`docs/ui-fixes-backlog.md`) was done uncommitted directly on main. Checked
+  2026-12-07: engine/contract/data changes are sound; UI had a compile error (`card_detail_screen.dart:273`
+  `const Divider(color: heroBorder…)`) and one failing test, sent to Antigravity.
+
 ## 5. Rules we settled on (beyond AGENTS.md)
 
 - Facts only from the bank's own page/PDF, every number with `source.url` + `verified_at`; can't verify → leave

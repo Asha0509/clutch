@@ -105,7 +105,11 @@ String bankForSender(String code, {List<SmsTemplate> templates = const []}) {
   return _senderBanks[code] ?? code;
 }
 
-final _bankish = RegExp(r'BK|BNK|BANK|CRD|CARD|ICICI|HDFC|AXIS|KOTAK|HSBC|SBI');
+// Bank names only: generic tokens (BK, BANK, CARD) can be registered by any
+// business sender, which could then plant fake transactions.
+final _bankish = RegExp(
+  r'ICICI|HDFC|AXIS|KOTAK|HSBC|SBI|IDFC|INDUS|AMEX|CITI|RBL|YESB|AUBANK|FEDB|BOB|PNB|CANARA|UNION|IDBI|SCBANK',
+);
 
 /// Bank sender IDs only: letters, not phone numbers, and bank-like.
 bool isFinancialSender(
@@ -374,7 +378,17 @@ DateTime? _date(String? s, DateTime ref) {
     if (y < 100) y += 2000;
   }
   if (m == null || m < 1 || m > 12 || d < 1 || d > 31) return null;
-  final t = DateTime(y, m, d, ref.hour, ref.minute);
+  // Paid at 23:59, SMS arrives at 00:01 with yesterday's date: anchor to 23:59
+  // instead of 00:01 yesterday (which would be 24h off for pending-payment match).
+  final refDay = DateTime(ref.year, ref.month, ref.day);
+  final parsedDay = DateTime(y, m, d);
+  final justPastMidnight =
+      ref.hour == 0 &&
+      ref.minute < 30 &&
+      refDay.difference(parsedDay).inDays == 1;
+  final t = justPastMidnight
+      ? DateTime(y, m, d, 23, 59)
+      : DateTime(y, m, d, ref.hour, ref.minute);
   return t.difference(ref).inDays.abs() > 400 ? null : t;
 }
 

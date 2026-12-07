@@ -83,6 +83,9 @@ void main() {
     expect(isFinancialSender('VM-HDFCBK-S'), isTrue);
     expect(isFinancialSender('+919812345678'), isFalse);
     expect(isFinancialSender('VM-SWIGGY'), isFalse);
+    // Generic "bank-like" headers any business could register.
+    expect(isFinancialSender('VM-SCAMBK'), isFalse);
+    expect(isFinancialSender('JD-CARDSX'), isFalse);
     // Real codes from the team's phones.
     for (final s in [
       'VM-KOTAKB-S',
@@ -110,5 +113,15 @@ void main() {
     );
     expect(normaliseSmsMerchant('PAYU*SWIGGY', catalogue).name, 'Swiggy');
     expect(normaliseSmsMerchant('chaiwala@okaxis', catalogue).name, 'Chaiwala');
+  });
+
+  test('midnight rollover: yesterday date at 00:01 anchors to 23:59', () {
+    final r = parseSms(
+      'VM-HDFCBK-S',
+      'Rs.560.00 spent on card XX1111 at SWIGGY on 11-12-26.',
+      DateTime(2026, 12, 12, 0, 1),
+    );
+    expect(r, isNotNull);
+    expect(r!.at, DateTime(2026, 12, 11, 23, 59));
   });
 }

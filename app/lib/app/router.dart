@@ -52,23 +52,28 @@ GoRouter buildRouter({String? initialLocation}) => GoRouter(
     GoRoute(
       path: Routes.pay,
       // Scan passes the resolved Merchant as `extra`; a QR amount pre-fills Pay.
+      // Store search (Shopping online) passes `?channel=online`.
       builder: (context, state) {
         final merchant = state.extra is Merchant
             ? state.extra! as Merchant
             : null;
+        final channelParam = state.uri.queryParameters['channel'];
+        final initialChannel = merchant?.upiId != null
+            ? PayChannel.upiQr
+            : channelParam == 'online'
+            ? PayChannel.online
+            : PayChannel.cardTap;
         return PayScreen(
           initialMerchant: merchant,
           initialAmountPaise: merchant?.qrAmountPaise ?? 0,
-          initialChannel: merchant?.upiId != null
-              ? PayChannel.upiQr
-              : PayChannel.cardTap,
+          initialChannel: initialChannel,
         );
       },
     ),
     GoRoute(
       path: Routes.stores,
       builder: (context, _) => StoreSearchScreen(
-        onSelected: (m) => context.go(Routes.pay, extra: m),
+        onSelected: (m) => context.go('${Routes.pay}?channel=online', extra: m),
       ),
     ),
     GoRoute(path: Routes.offers, builder: (_, _) => const OffersScreen()),

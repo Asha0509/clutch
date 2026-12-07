@@ -283,4 +283,26 @@ void main() {
       expect(subs.where((s) => s.id == 'manual-gym'), isEmpty);
     },
   );
+
+  test(
+    'transaction text search matches card label; spends computes prior period',
+    () async {
+      await repo.addTransaction(
+        _t('prev', 1500, 'Amazon', DateTime(2026, 11, 15)),
+      );
+      await repo.addTransaction(
+        _t('curr', 2400, 'Amazon', DateTime(2026, 12, 5)),
+      );
+      final byCard = await repo
+          .watchTransactions(const TransactionQuery(text: 'Cashback'))
+          .first;
+      expect(byCard, hasLength(2));
+
+      final spends = await repo
+          .watchSpends(DateTime(2026, 12, 1), DateTime(2026, 12, 31))
+          .first;
+      expect(spends.totalPaise, rupees(2400));
+      expect(spends.previousPeriodSpendPaise, rupees(1500));
+    },
+  );
 }

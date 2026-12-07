@@ -34,6 +34,14 @@ android {
         versionName = flutter.versionName
     }
 
+    // full = everything; lite = no SMS / Accessibility (src/lite/AndroidManifest.xml), so
+    // Play Protect lets it install when sideloaded. Same applicationId: switching keeps data.
+    flavorDimensions += "dist"
+    productFlavors {
+        create("full") { dimension = "dist" }
+        create("lite") { dimension = "dist" }
+    }
+
     signingConfigs {
         if (hasReleaseKeystore) {
             create("release") {

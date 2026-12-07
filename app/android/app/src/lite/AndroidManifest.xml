@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Lite" build: no SMS and no Accessibility, so Play Protect's sideloading block
+     (India enhanced fraud protection) doesn't stop the install. Manual entry,
+     statement PDFs, suggestions and scan & pay still work. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.READ_SMS" tools:node="remove"/>
+    <uses-permission android:name="android.permission.RECEIVE_SMS" tools:node="remove"/>
+    <application>
+        <service android:name=".CheckoutHelperService" tools:node="remove"/>
+    </application>
+</manifest>

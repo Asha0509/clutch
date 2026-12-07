@@ -209,7 +209,17 @@ class MainActivity : FlutterFragmentActivity() {
         super.onDestroy()
     }
 
+    /** False in the "lite" build, whose manifest drops READ_SMS (Play Protect sideload block). */
+    private fun smsDeclared(): Boolean = try {
+        @Suppress("DEPRECATION")
+        packageManager.getPackageInfo(packageName, PackageManager.GET_PERMISSIONS)
+            .requestedPermissions?.contains(Manifest.permission.READ_SMS) == true
+    } catch (e: PackageManager.NameNotFoundException) {
+        false
+    }
+
     private fun status(): String = when {
+        !smsDeclared() -> "denied"
         granted() -> "granted"
         prefs.getBoolean("restricted", false) -> "restricted"
         prefs.getBoolean("asked", false) -> "denied"
@@ -217,6 +227,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private fun request(result: MethodChannel.Result) {
+        if (!smsDeclared()) return result.success("denied") // lite build: nothing to ask for
         if (granted()) return result.success("granted")
         if (pending != null) return result.error("busy", "A request is already open", null)
         pending = result

@@ -21,6 +21,7 @@ mixin RealLedger {
   CatalogueStore get catalogue;
   DateTime clockNow();
   Future<Wallet> wallet();
+  Future<TrackerState> tracker();
   Future<List<OfferSummary>> offers({String? query});
   Future<List<MilestoneStatus>> milestones(String cardId);
   Future<List<CapStatus>> caps(String cardId);
@@ -119,8 +120,9 @@ mixin RealLedger {
     if (q.maxPaise != null && t.amountPaise > q.maxPaise!) return false;
     final text = q.text?.trim().toLowerCase();
     if (text != null && text.isNotEmpty) {
-      final hay = '${t.merchant} ${t.rawMerchant ?? ''} ${t.note ?? ''}'
-          .toLowerCase();
+      final hay =
+          '${t.merchant} ${t.rawMerchant ?? ''} ${t.methodLabel ?? ''} ${t.note ?? ''}'
+              .toLowerCase();
       if (!hay.contains(text)) return false;
     }
     return true;
@@ -135,27 +137,50 @@ mixin RealLedger {
     ],
   );
 
-  /// Rewards the method would earn on [t] under the rules in force then.
-  Future<int> _rewardsFor(Transaction t) async {
+  /// Rewards the method would earn on [t] under the rules in force then,
+  /// using prior spend for caps/minimums and inferring online vs in-store.
+  /// [tracked] skips re-reading every payment (batch callers pass their own).
+  Future<int> _rewardsFor(Transaction t, {TrackerState? tracked}) async {
     if (t.direction != TxnDirection.spend) return 0;
     final w = await wallet();
-    final card = w.card(t.methodId);
-    if (card == null) return 0;
     final c = await catalogue.current();
+    Method? method;
+    final card = w.card(t.methodId);
+    if (card != null) {
+      method = Method.card(card, c.card(card.catalogueCardId, at: t.at));
+    } else if (t.methodId.endsWith(':debit')) {
+      final accId = t.methodId.substring(
+        0,
+        t.methodId.length - ':debit'.length,
+      );
+      final acc = w.accounts.where((a) => a.id == accId).firstOrNull;
+      final rules = acc?.debitCatalogueId == null
+          ? null
+          : c.card(acc!.debitCatalogueId!, at: t.at);
+      if (acc != null && rules != null) {
+        method = Method.debit(acc, rules);
+      }
+    }
+    if (method == null) return 0;
+    final known = findMerchant(c, name: t.merchant);
+    final channel = t.methodId.endsWith(':upi')
+        ? PayChannel.upiQr
+        : t.methodId.endsWith(':netbanking')
+        ? PayChannel.netBanking
+        : known != null
+        ? PayChannel.online
+        : PayChannel.cardTap;
     final p = Purchase(
       amountPaise: t.amountPaise,
-      merchant: Merchant(name: t.merchant, category: t.category, mcc: t.mcc),
-      channel: PayChannel.cardTap,
+      merchant: Merchant(
+        name: t.merchant,
+        category: t.category,
+        mcc: t.mcc ?? known?.mcc,
+      ),
+      channel: channel,
       at: t.at,
     );
-    return score(
-      Method.card(card, c.card(card.catalogueCardId)),
-      p,
-      w,
-      const TrackerState(),
-      c,
-      t.at,
-    ).rewards;
+    return score(method, p, w, tracked ?? await tracker(), c, t.at).rewards;
   }
 
   PaymentsCompanion _row(Transaction t, int rewards) =>
@@ -300,6 +325,15 @@ mixin RealLedger {
       final refunds = inRange
           .where((t) => t.direction != TxnDirection.spend)
           .fold(0, (a, t) => a + t.amountPaise);
+      final span = to.difference(from);
+      final prevFrom = from.subtract(span);
+      final prevInRange = [
+        for (final t in all)
+          if (!t.excluded && !t.at.isBefore(prevFrom) && t.at.isBefore(from)) t,
+      ];
+      final prevSpendPaise = prevInRange.isEmpty
+          ? null
+          : prevInRange.fold(0, (a, t) => a + t.signedPaise);
       final subs = detectSubscriptions(all, clockNow());
       return SpendsSummary(
         from: from,
@@ -331,6 +365,7 @@ mixin RealLedger {
             .where((t) => t.mcc == '6010' || t.mcc == '6011')
             .fold(0, (a, t) => a + t.amountPaise),
         refundsPaise: refunds,
+        previousPeriodSpendPaise: prevSpendPaise,
       );
     },
   );
@@ -641,21 +676,24 @@ mixin RealLedger {
               t.merchant.toLowerCase() == merchant.toLowerCase(),
         )
         .fold(0, (a, t) => a + t.amountPaise);
+    final w = await wallet();
+    final hasWallet = w.cards.isNotEmpty || w.accounts.isNotEmpty;
     final ranked = [
       for (final o in await offers())
-        OfferSummary(
-          id: o.id,
-          merchant: o.merchant,
-          bank: o.bank,
-          headline: o.headline,
-          validTo: o.validTo,
-          eligibleCardLabels: o.eligibleCardLabels,
-          minSpendPaise: o.minSpendPaise,
-          maxDiscountPaise: o.maxDiscountPaise,
-          sourceUrl: o.sourceUrl,
-          checkedAt: o.checkedAt,
-          yourSpendPaise: spentAt(o.merchant),
-        ),
+        if (!hasWallet || o.eligibleCardLabels.isNotEmpty)
+          OfferSummary(
+            id: o.id,
+            merchant: o.merchant,
+            bank: o.bank,
+            headline: o.headline,
+            validTo: o.validTo,
+            eligibleCardLabels: o.eligibleCardLabels,
+            minSpendPaise: o.minSpendPaise,
+            maxDiscountPaise: o.maxDiscountPaise,
+            sourceUrl: o.sourceUrl,
+            checkedAt: o.checkedAt,
+            yourSpendPaise: spentAt(o.merchant),
+          ),
     ]..sort((a, b) => b.yourSpendPaise.compareTo(a.yourSpendPaise));
     final changes = await changesAt(now);
     return InsightsFeed(
@@ -787,9 +825,10 @@ mixin RealLedger {
       return;
     }
     final w = await wallet();
-    final card = p.last4 == null
-        ? null
-        : w.cards.where((x) => x.last4 == p.last4).firstOrNull;
+    final senderCode = smsSenderCode(m.sender);
+    final smsBank =
+        p.bank ?? bankForSender(senderCode, templates: c.smsTemplates);
+    final card = _matchCard(w, p.last4, smsBank);
 
     switch (p.kind) {
       case SmsKind.statement || SmsKind.dueReminder:
@@ -871,6 +910,7 @@ mixin RealLedger {
             amountPaise: p.amountPaise!,
             merchant: norm.name,
             rawMerchant: p.merchant,
+            mcc: norm.known?.mcc,
             category: category,
             methodId: methodId,
             direction: switch (p.kind) {
@@ -915,51 +955,102 @@ mixin RealLedger {
     return 'unknown:$kind:$code:${l4 ?? '????'}';
   }
 
+  /// Matches a card by (bank, last4) first; falls back to last4 alone only
+  /// when exactly one card in the wallet ends in [last4].
+  static UserCard? _matchCard(Wallet w, String? last4, String? smsBank) {
+    if (last4 == null) return null;
+    final byLast4 = w.cards.where((x) => x.last4 == last4).toList();
+    if (byLast4.isEmpty) return null;
+    if (smsBank != null) {
+      final bk = bankKey(smsBank);
+      final byBank = byLast4.where((x) => bankKey(x.bank) == bk).firstOrNull;
+      if (byBank != null) return byBank;
+    }
+    return byLast4.length == 1 ? byLast4.single : null;
+  }
+
   /// After a card or account is added: its SMS transactions move to it, with
   /// rewards re-estimated under its rules.
   Future<void> adoptDetected() async {
     final w = await wallet();
+    final c = await catalogue.current();
     final rows = await (db.select(
       db.payments,
     )..where((p) => p.methodId.like('unknown:%'))).get();
-    for (final r in rows) {
-      final d = _parseUnknown(r.methodId);
-      String? to;
-      if (d.kind == 'card') {
-        to =
-            w.cards.where((c) => c.last4 == d.last4).firstOrNull?.id ??
-            w.accounts
-                .where((a) => a.debitLast4 == d.last4)
-                .map((a) => '${a.id}:debit')
-                .firstOrNull;
-      } else {
-        to = w.accounts
-            .where((a) => a.accountLast4 == d.last4)
-            .map((a) => '${a.id}:${d.kind}')
-            .firstOrNull;
-      }
-      if (to == null) continue;
-      final moved = _txn(r);
-      await (db.update(db.payments)..where((p) => p.id.equals(r.id))).write(
-        PaymentsCompanion(
-          methodId: Value(to),
-          rewardsPaise: Value(
-            await _rewardsFor(
-              Transaction(
-                id: moved.id,
-                at: moved.at,
-                amountPaise: moved.amountPaise,
-                merchant: moved.merchant,
-                category: moved.category,
-                methodId: to,
-                direction: moved.direction,
-                mcc: moved.mcc,
+    if (rows.isEmpty) return;
+    // Read every payment once, then keep the list in step with each move, so
+    // later moves see earlier ones (caps) without N full re-reads.
+    final tracked = [...(await tracker()).payments];
+    await db.transaction(() async {
+      for (final r in rows) {
+        final d = _parseUnknown(r.methodId);
+        final smsBank = bankForSender(d.code, templates: c.smsTemplates);
+        String? to;
+        if (d.kind == 'card') {
+          to =
+              _matchCard(w, d.last4, smsBank)?.id ??
+              w.accounts
+                  .where(
+                    (a) =>
+                        a.debitLast4 == d.last4 &&
+                        bankKey(a.bank) == bankKey(smsBank),
+                  )
+                  .map((a) => '${a.id}:debit')
+                  .firstOrNull ??
+              w.accounts
+                  .where((a) => a.debitLast4 == d.last4)
+                  .map((a) => '${a.id}:debit')
+                  .firstOrNull;
+        } else {
+          to =
+              w.accounts
+                  .where(
+                    (a) =>
+                        a.accountLast4 == d.last4 &&
+                        bankKey(a.bank) == bankKey(smsBank),
+                  )
+                  .map((a) => '${a.id}:${d.kind}')
+                  .firstOrNull ??
+              w.accounts
+                  .where((a) => a.accountLast4 == d.last4)
+                  .map((a) => '${a.id}:${d.kind}')
+                  .firstOrNull;
+        }
+        if (to == null) continue;
+        final moved = _txn(r);
+        await (db.update(db.payments)..where((p) => p.id.equals(r.id))).write(
+          PaymentsCompanion(
+            methodId: Value(to),
+            rewardsPaise: Value(
+              await _rewardsFor(
+                Transaction(
+                  id: moved.id,
+                  at: moved.at,
+                  amountPaise: moved.amountPaise,
+                  merchant: moved.merchant,
+                  category: moved.category,
+                  methodId: to,
+                  direction: moved.direction,
+                  mcc: moved.mcc,
+                ),
+                tracked: TrackerState(payments: tracked),
               ),
             ),
           ),
-        ),
-      );
-    }
+        );
+        final i = tracked.indexWhere((p) => p.id == r.id);
+        if (i >= 0) {
+          final old = tracked[i];
+          tracked[i] = ConfirmedPayment(
+            id: old.id,
+            purchase: old.purchase,
+            methodId: to,
+            offerId: old.offerId,
+            direction: old.direction,
+          );
+        }
+      }
+    });
   }
 
   static const _dismissedKey = 'dismissed_detected';
@@ -1105,26 +1196,40 @@ mixin RealLedger {
         CardsCompanion(pointsBalance: Value(s.pointsBalance)),
       );
     }
-    final have = {
-      for (final t in await _all())
-        if (t.methodId == card.id) '${dateOnly(t.at)}|${t.amountPaise}',
-    };
+    // Count existing transactions per (day, amount, direction) so two genuine
+    // same-day purchases of the same amount are not falsely collapsed.
+    final haveCounts = <String, int>{};
+    for (final t in await _all()) {
+      if (t.methodId != card.id) continue;
+      final key =
+          '${dateOnly(t.at)}|${t.amountPaise}|${t.direction == TxnDirection.spend ? 'dr' : 'cr'}';
+      haveCounts[key] = (haveCounts[key] ?? 0) + 1;
+    }
     final c = await catalogue.current();
     var added = 0;
-    for (final l in s.lines) {
-      if (l.isCredit) continue; // payments and refunds: not spending
-      if (!have.add('${dateOnly(l.at)}|${l.amountPaise}')) continue;
+    for (var i = 0; i < s.lines.length; i++) {
+      final l = s.lines[i];
+      if (l.isCredit && _billPaymentRe.hasMatch(l.description)) continue;
+      final dirKey = l.isCredit ? 'cr' : 'dr';
+      final key = '${dateOnly(l.at)}|${l.amountPaise}|$dirKey';
+      final remaining = haveCounts[key] ?? 0;
+      if (remaining > 0) {
+        haveCounts[key] = remaining - 1;
+        continue;
+      }
       final norm = normaliseSmsMerchant(l.description, c);
       await addTransaction(
         Transaction(
-          id: 'pdf-${card.id}-${l.at.toIso8601String().substring(0, 10)}-${l.amountPaise}-${l.description.hashCode.toUnsigned(32)}',
+          id: 'pdf-${card.id}-${l.at.toIso8601String().substring(0, 10)}-${l.amountPaise}-${l.description.hashCode.toUnsigned(32)}-$i',
           at: l.at,
           amountPaise: l.amountPaise,
           merchant: norm.name,
           rawMerchant: l.description,
+          mcc: norm.known?.mcc,
           category:
               norm.known?.category ?? (await resolveScan(norm.name)).category,
           methodId: card.id,
+          direction: l.isCredit ? TxnDirection.refund : TxnDirection.spend,
           source: TxnSource.statement,
         ),
       );
@@ -1132,6 +1237,11 @@ mixin RealLedger {
     }
     return added;
   }
+
+  static final _billPaymentRe = RegExp(
+    r'\b(payment|neft|imps|rtgs|bbps|autopay|e-?nach|cred|cheque|thank\s+you|billdesk|cash\s+deposit)\b',
+    caseSensitive: false,
+  );
 
   // --- payment confirmation (SPEC §4.1) ---
 

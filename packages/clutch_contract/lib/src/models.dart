@@ -290,11 +290,30 @@ class MilestoneStatus {
   final bool onTrack;
   final int? weeklyNeededPaise;
 
+  bool get isCount => paymentsNeeded != null;
+
+  int get remainingCount {
+    final need = paymentsNeeded;
+    if (need == null) return 0;
+    return (need - (paymentsDone ?? 0)).clamp(0, need);
+  }
+
+  bool get isComplete => isCount ? remainingCount == 0 : remainingPaise == 0;
+
   int get remainingPaise =>
       (thresholdPaise - spentPaise).clamp(0, thresholdPaise);
-  double get progress => thresholdPaise == 0
-      ? 0
-      : (spentPaise / thresholdPaise).clamp(0, 1).toDouble();
+
+  double get progress {
+    final need = paymentsNeeded;
+    if (need != null) {
+      return need <= 0
+          ? 0
+          : ((paymentsDone ?? 0) / need).clamp(0, 1).toDouble();
+    }
+    return thresholdPaise == 0
+        ? 0
+        : (spentPaise / thresholdPaise).clamp(0, 1).toDouble();
+  }
 }
 
 class CapStatus {

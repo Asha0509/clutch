@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:clutch_engine/clutch_engine.dart';
 import 'package:clutch_engine/clutch_engine.dart' as engine show recommend;
 import 'package:drift/drift.dart';
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:url_launcher/url_launcher.dart';
 
 import 'catalogue_store.dart';
@@ -100,10 +101,13 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     );
   }
 
+  @override
   Future<TrackerState> tracker() async {
-    final rows = await (db.select(
-      db.payments,
-    )..orderBy([(p) => OrderingTerm.asc(p.at)])).get();
+    final rows =
+        await (db.select(db.payments)
+              ..where((p) => p.excluded.equals(false))
+              ..orderBy([(p) => OrderingTerm.asc(p.at)]))
+            .get();
     return TrackerState(payments: rows.map(_payment).toList());
   }
 
@@ -120,9 +124,11 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   @override
   Stream<DashboardSummary> watchDashboard() => _watch(() async {
     final now = _clock();
-    final rows = await db.select(db.payments).get();
+    final rows = await (db.select(
+      db.payments,
+    )..where((p) => p.excluded.equals(false))).get();
     int savedSince(DateTime from) => rows
-        .where((p) => !p.at.isBefore(from))
+        .where((p) => p.direction == 'spend' && !p.at.isBefore(from))
         .fold(0, (a, p) => a + _saved(p));
     final alerts = await _alerts(now);
     return DashboardSummary(
@@ -255,7 +261,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     // Terms of the method actually used: rewards and the offer it got.
     final card = w.card(methodId);
     final method = card != null
-        ? Method.card(card, c.card(card.catalogueCardId))
+        ? Method.card(card, c.card(card.catalogueCardId, at: purchase.at))
         : _accountMethod(w, methodId);
     final t = method == null
         ? null
@@ -448,7 +454,22 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
 
   @override
   Future<void> saveCard(UserCard card) async {
+    if (!RegExp(r'^\d{4}$').hasMatch(card.last4)) {
+      throw ArgumentError('Card last 4 must be 4 digits');
+    }
     await db.transaction(() async {
+      final existing = await db.select(db.cards).get();
+      final duplicate = existing.any(
+        (c) =>
+            c.id != card.id &&
+            bankKey(c.bank) == bankKey(card.bank) &&
+            c.last4 == card.last4,
+      );
+      if (duplicate) {
+        throw StateError(
+          'A ${card.bank} card ending in ${card.last4} is already in your wallet.',
+        );
+      }
       if (card.isDefault) {
         await db
             .update(db.cards)
@@ -766,7 +787,11 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     for (final o in c.offers) {
       if (o.validTo.isBefore(today)) continue;
       final merchant = names[o.merchant] ?? o.merchant;
-      if (q.isNotEmpty && !merchant.toLowerCase().contains(q)) continue;
+      if (q.isNotEmpty &&
+          !merchant.toLowerCase().contains(q) &&
+          !o.bank.toLowerCase().contains(q)) {
+        continue;
+      }
       out.add(
         OfferSummary(
           id: o.id,
@@ -807,9 +832,16 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       Period.quarter => calendarQuarter(now).start,
       Period.year => DateTime(now.year),
     };
-    final rows = (await db.select(db.payments).get())
-        .where((p) => !p.at.isBefore(from))
-        .toList();
+    final rows =
+        (await (db.select(
+              db.payments,
+            )..where((p) => p.excluded.equals(false))).get())
+            .where((p) => !p.at.isBefore(from))
+            .toList();
+    final spends = rows.where((p) => p.direction == 'spend').toList();
+    final refundsPaise = rows
+        .where((p) => p.direction != 'spend')
+        .fold(0, (a, p) => a + p.amountPaise);
     final w = await wallet();
     final labels = {for (final c in w.cards) c.id: c.label};
     for (final a in w.accounts) {
@@ -823,25 +855,26 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     }
     final byCategory = <SpendCategory, int>{};
     final byCard = <String, int>{};
-    for (final p in rows) {
+    for (final p in spends) {
       final cat = SpendCategory.values.byName(p.category);
       byCategory[cat] = (byCategory[cat] ?? 0) + p.amountPaise;
       final label = labels[p.methodId] ?? 'Removed card';
       byCard[label] = (byCard[label] ?? 0) + p.amountPaise;
     }
+    final grossSpend = spends.fold(0, (a, p) => a + p.amountPaise);
     return InsightsSummary(
       period: period,
-      spendPaise: rows.fold(0, (a, p) => a + p.amountPaise),
-      rewardsPaise: rows.fold(0, (a, p) => a + p.rewardsPaise),
-      savedPaise: rows.fold(0, (a, p) => a + _saved(p)),
-      missedPaise: rows.fold(
+      spendPaise: max(0, grossSpend - refundsPaise),
+      rewardsPaise: spends.fold(0, (a, p) => a + p.rewardsPaise),
+      savedPaise: spends.fold(0, (a, p) => a + _saved(p)),
+      missedPaise: spends.fold(
         0,
         (a, p) => a + (p.bestValuePaise - p.usedValuePaise).clamp(0, 1 << 40),
       ),
       byCategory: byCategory,
       byCard: byCard,
       atRiskPaise: await atRiskAt(now),
-      extraDaysToPay: rows.fold(0, (a, p) => a + p.extraDays),
+      extraDaysToPay: spends.fold(0, (a, p) => a + p.extraDays),
     );
   });
 
@@ -858,13 +891,13 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       final statuses = milestoneStatuses(card, s, c, now);
       for (var i = 0; i < rules.milestones.length; i++) {
         final st = statuses[i];
-        if (!st.onTrack && st.remainingPaise > 0) {
+        if (!st.onTrack && !st.isComplete) {
           risk += rules.milestones[i].valuePaise ?? 0;
         }
       }
       if (statuses.length > rules.milestones.length) {
         final fee = statuses.last;
-        if (!fee.onTrack && fee.remainingPaise > 0) {
+        if (!fee.onTrack && !fee.isComplete) {
           risk += rules.fee.annualPaise ?? 0;
         }
       }
@@ -1095,6 +1128,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       }
     });
     await db.rotateKey(); // SPEC §8: delete-all also replaces the key
+    await ErrorLog.clear();
   }
 
   // --- money left on the table ---
@@ -1180,6 +1214,12 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   static const releasesApi =
       'https://api.github.com/repos/Asha0509/clutch-releases/releases/latest';
 
+  @override
+  Future<String?> appVersion() => entry.version();
+
+  @override
+  Future<bool> isLiteBuild() async => appFlavor == 'lite';
+
   /// A newer signed APK on the release feed, or null (none, offline, no feed).
   @override
   Future<UpdateInfo?> checkForUpdate() async {
@@ -1237,18 +1277,27 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   Future<void> openAccessibilitySettings() => entry.openAccessibility();
 
   /// The bubble's line per checkout store: today's best method at ₹1,000.
+  /// Calls the engine directly so background refreshes never log pilot checks.
   Future<void> writeCheckoutHints() async {
+    final now = _clock();
+    final w = await wallet();
+    final s = await tracker();
+    final c = await catalogue.current();
     final hints = <String, String>{};
     for (final store in ['Amazon', 'Flipkart', 'Swiggy', 'Zomato', 'Myntra']) {
       final m = await searchStores(store);
       if (m.isEmpty) continue;
-      final r = await recommend(
+      final r = engine.recommend(
         Purchase(
           amountPaise: 100000,
           merchant: m.first,
           channel: PayChannel.online,
-          at: _clock(),
+          at: now,
         ),
+        w,
+        s,
+        c,
+        now,
       );
       hints[store] = 'Usually best here: ${r.best.label}';
     }
@@ -1286,7 +1335,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     MilestoneStatus? best;
     for (final card in w.cards) {
       for (final m in milestoneStatuses(card, s, c, now)) {
-        if (m.remainingPaise <= 0) continue;
+        if (m.isComplete) continue;
         if (best == null || m.progress > best.progress) best = m;
       }
     }
@@ -1391,6 +1440,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     id: r.id,
     methodId: r.methodId,
     offerId: r.offerId,
+    direction: TxnDirection.values.byName(r.direction),
     purchase: Purchase(
       amountPaise: r.amountPaise,
       at: r.at,

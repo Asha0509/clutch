@@ -120,8 +120,9 @@ mixin FakeLedger {
     if (q.maxPaise != null && t.amountPaise > q.maxPaise!) return false;
     final text = q.text?.trim().toLowerCase();
     if (text != null && text.isNotEmpty) {
-      final hay = '${t.merchant} ${t.rawMerchant ?? ''} ${t.note ?? ''}'
-          .toLowerCase();
+      final hay =
+          '${t.merchant} ${t.rawMerchant ?? ''} ${t.methodLabel ?? ''} ${t.note ?? ''}'
+              .toLowerCase();
       if (!hay.contains(text)) return false;
     }
     return true;

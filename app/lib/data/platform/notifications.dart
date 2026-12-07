@@ -15,6 +15,7 @@ class AlertNotifier {
       channelDescription:
           'Bills due, renewal fees, milestones and bank changes',
       importance: Importance.defaultImportance,
+      visibility: NotificationVisibility.private, // no ₹ on the lock screen
     ),
   );
 
@@ -73,6 +74,7 @@ class AlertNotifier {
       'Payments',
       channelDescription: 'Payment confirmations from your bank SMS',
       importance: Importance.high,
+      visibility: NotificationVisibility.private, // no ₹ on the lock screen
     ),
   );
 

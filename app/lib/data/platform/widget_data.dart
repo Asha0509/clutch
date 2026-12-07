@@ -39,6 +39,11 @@ Future<void> writeWidget(WidgetSnapshot s, DateTime now) async {
     WidgetKeys.savedThisMonth: formatRupees(s.savedThisMonthPaise),
     WidgetKeys.milestoneLabel: m == null
         ? null
+        : m.isCount
+        ? '${m.remainingCount} more '
+              '${m.minPaymentPaise != null ? '${formatRupees(m.minPaymentPaise!)}+ ' : ''}'
+              '${m.remainingCount == 1 ? 'payment' : 'payments'} for ${m.rewardLabel} · '
+              '${daysBetween(now, m.endsOn) + 1} days'
         : '${formatRupees(m.remainingPaise)} to ${m.rewardLabel} · '
               '${daysBetween(now, m.endsOn) + 1} days',
     WidgetKeys.milestoneProgress: m == null ? null : (m.progress * 100).round(),

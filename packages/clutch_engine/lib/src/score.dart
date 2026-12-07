@@ -287,14 +287,17 @@ int capUsed(
   var used = 0;
   for (final pay in s.forMethod(card.id)) {
     if (!range.contains(pay.at) || !pay.at.isBefore(now)) continue;
+    final isSpend = pay.direction == TxnDirection.spend;
     final e = earn(
       rules,
       pay.purchase,
       merchantId: merchantIdOf(c, pay.purchase.merchant),
-      capUsedUnits: used,
+      capUsedUnits: isSpend ? used : 0,
       conditionsOff: card.conditionsOff,
     );
-    if (e.rule?.capId == cap.id) used += e.cappedUnits;
+    if (e.rule?.capId == cap.id) {
+      used = isSpend ? used + e.cappedUnits : max(0, used - e.cappedUnits);
+    }
   }
   return used;
 }
@@ -335,13 +338,14 @@ Set<SpendCategory> topCategoriesFor(
   for (final pay in s.forMethod(card.id)) {
     if (!pay.at.isBefore(now)) continue;
     final cat = pay.purchase.merchant.category;
-    final amount = pay.purchase.amountPaise;
+    final amount = pay.signedAmountPaise;
     if (range.contains(pay.at)) {
       byCat[cat] = (byCat[cat] ?? 0) + amount;
     } else if (last.contains(pay.at)) {
       byCat[cat] = (byCat[cat] ?? 0) + amount * daysLeft ~/ last.days;
     }
   }
+  byCat.removeWhere((_, v) => v <= 0);
   final qualifying = byCat.values
       .where((v) => v >= (tc.minPerCategoryPaise ?? 0))
       .length;
@@ -362,9 +366,9 @@ int spendIn(
   for (final pay in s.forMethod(cardId)) {
     if (!range.contains(pay.at) || !pay.at.isBefore(now)) continue;
     if (excludedMccs.contains(pay.purchase.merchant.mcc)) continue;
-    sum += pay.purchase.amountPaise;
+    sum += pay.signedAmountPaise;
   }
-  return sum;
+  return max(0, sum);
 }
 
 /// Payments of at least [minPaise] on [cardId] in [range] before [now]:
@@ -381,9 +385,11 @@ int paymentsIn(
   for (final pay in s.forMethod(cardId)) {
     if (!range.contains(pay.at) || !pay.at.isBefore(now)) continue;
     if (excludedMccs.contains(pay.purchase.merchant.mcc)) continue;
-    if (pay.purchase.amountPaise >= minPaise) n++;
+    if (pay.purchase.amountPaise >= minPaise) {
+      n += pay.direction == TxnDirection.spend ? 1 : -1;
+    }
   }
-  return n;
+  return max(0, n);
 }
 
 /// Chance of reaching a spend target in [range], in halves (2 = sure, 1 = maybe, 0 = no).
@@ -521,6 +527,7 @@ bool offerApplies(
     };
     final used = s.payments.where(
       (pay) =>
+          pay.direction == TxnDirection.spend &&
           pay.offerId == o.id &&
           range.contains(pay.at) &&
           (o.limitPer == OfferLimitPer.user || pay.methodId == m.id),
@@ -720,8 +727,13 @@ Terms score(
       var usedThisCycle = 0;
       for (final pay in s.forMethod(card.id)) {
         final pp = pay.purchase;
+        if (pay.direction != TxnDirection.spend) continue;
         if (!cycle.contains(pay.at) || !pay.at.isBefore(now)) continue;
         if (!fuelMccs.contains(pp.merchant.mcc)) continue;
+        if (fw.merchants.isNotEmpty &&
+            !fw.merchants.contains(merchantIdOf(c, pp.merchant))) {
+          continue;
+        }
         if (pp.amountPaise < (fw.minTxnPaise ?? 0) ||
             pp.amountPaise > (fw.maxTxnPaise ?? pp.amountPaise)) {
           continue;
@@ -773,10 +785,10 @@ int _spendOnCodes(
   for (final pay in s.forMethod(cardId)) {
     if (!range.contains(pay.at) || !pay.at.isBefore(now)) continue;
     if (mccs.contains(pay.purchase.merchant.mcc)) {
-      sum += pay.purchase.amountPaise;
+      sum += pay.signedAmountPaise;
     }
   }
-  return sum;
+  return max(0, sum);
 }
 
 /// 350 bp → '3.5%', 500 → '5%'.

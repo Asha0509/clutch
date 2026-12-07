@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:clutch/data/catalogue_store.dart';
 import 'package:clutch/data/db.dart';
+import 'package:clutch/data/platform/entry.dart';
 import 'package:clutch/data/platform/sms.dart';
 import 'package:clutch/data/real_repository.dart';
 import 'package:clutch_engine/clutch_engine.dart';
@@ -24,6 +25,20 @@ class _Inbox extends SmsSource {
   @override
   Future<List<RawSms>> inbox(DateTime since) async =>
       msgs.where((m) => !m.at.isBefore(since)).toList();
+}
+
+class _PdfEntry extends AppEntry {
+  const _PdfEntry(this.text);
+  final String text;
+
+  @override
+  Future<String?> pickPdf() async => '/tmp/fake_statement.pdf';
+
+  @override
+  Future<String> pdfText(String path, {String? password}) async => text;
+
+  @override
+  Future<void> deletePdf(String path) async {}
 }
 
 RawSms _sms(String body, DateTime at, [String from = 'VM-TSTBNK-S']) =>
@@ -266,4 +281,76 @@ void main() {
     expect(r.items.single.bestMethodLabel, contains('Cashback'));
     expect(r.missedPaise, greaterThanOrEqualTo(rupees(100)));
   });
+
+  test(
+    'SMS matches by (bank, last4) when two banks share the same last4',
+    () async {
+      await repo.saveCard(
+        const UserCard(
+          id: 'hdfc-1111',
+          catalogueCardId: 'otherbank-flat',
+          bank: 'HDFC Bank',
+          name: 'Millennia',
+          last4: '1111',
+          network: CardNetwork.visa,
+          billingDay: 15,
+          dueDay: 5,
+          anniversaryMonth: 1,
+        ),
+      );
+      inbox.msgs.add(
+        _sms(
+          'Rs.1,200.00 spent on your credit card XX1111 at AMAZON on 05-12-26.',
+          DateTime(2026, 12, 5, 14),
+          'VM-HDFCBK-S',
+        ),
+      );
+      await repo.importSmsHistory().last;
+      final t =
+          (await repo.watchTransactions(const TransactionQuery()).first).single;
+      expect(t.methodId, 'hdfc-1111');
+    },
+  );
+
+  test(
+    'PDF statement import preserves repeat same-day spends and imports refunds',
+    () async {
+      const statementText = '''
+Credit Card Statement
+Card No: 4321 XXXX XXXX 1111
+Statement Date : 10/12/2026
+Payment Due Date : 30/12/2026
+Total Amount Due : Rs. 500.00
+Minimum Amount Due : Rs. 100.00
+
+Domestic Transactions
+05/12/2026  SWIGGY BANGALORE                 250.00
+05/12/2026  SWIGGY BANGALORE                 250.00
+06/12/2026  AMAZON REFUND                    150.00 Cr
+07/12/2026  PAYMENT RECEIVED - THANK YOU     500.00 Cr
+''';
+      final pdfRepo = RealClutchRepository(
+        db,
+        CatalogueStore(db, loadSeed: () async => _fixture),
+        clock: () => _now,
+        sms: inbox,
+        entry: const _PdfEntry(statementText),
+      );
+      final added = await pdfRepo.pickAndImportStatement();
+      expect(added, 3);
+
+      final txns = await pdfRepo
+          .watchTransactions(const TransactionQuery())
+          .first;
+      expect(
+        txns.where((t) => t.direction == TxnDirection.spend),
+        hasLength(2),
+      );
+      final refund = txns.singleWhere(
+        (t) => t.direction == TxnDirection.refund,
+      );
+      expect(refund.amountPaise, rupees(150));
+      expect(refund.source, TxnSource.statement);
+    },
+  );
 }

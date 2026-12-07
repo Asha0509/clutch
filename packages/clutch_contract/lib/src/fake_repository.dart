@@ -438,12 +438,17 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
   );
 
   @override
-  Future<List<OfferSummary>> offers({String? query}) async => [
-    for (final o in _offers)
-      if (query == null ||
-          o.merchant.toLowerCase().contains(query.toLowerCase()))
-        o,
-  ];
+  Future<List<OfferSummary>> offers({String? query}) async {
+    final q = query?.trim().toLowerCase();
+    return [
+      for (final o in _offers)
+        if (q == null ||
+            q.isEmpty ||
+            o.merchant.toLowerCase().contains(q) ||
+            o.bank.toLowerCase().contains(q))
+          o,
+    ];
+  }
 
   late final List<OfferSummary> _offers = [
     OfferSummary(
@@ -537,6 +542,12 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
     version: '2026.12.02-1',
     fetchedAt: _now.subtract(const Duration(hours: 2)),
   );
+
+  @override
+  Future<String?> appVersion() async => '0.1.5';
+
+  @override
+  Future<bool> isLiteBuild() async => false;
 
   AppThemeMode _themeMode = AppThemeMode.light;
 

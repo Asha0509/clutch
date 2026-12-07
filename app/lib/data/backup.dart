@@ -16,6 +16,10 @@ Future<SecretKey> _key(String passphrase, List<int> salt) => Pbkdf2(
 ).deriveKeyFromPassword(password: passphrase, nonce: salt);
 
 Future<String> encryptBackup(String json, String passphrase) async {
+  // A backup file can be attacked offline, so a short passphrase is no lock.
+  if (passphrase.length < 8) {
+    throw ArgumentError('Passphrase needs at least 8 characters');
+  }
   final rng = Random.secure();
   final salt = List<int>.generate(16, (_) => rng.nextInt(256));
   final box = await _aes.encrypt(

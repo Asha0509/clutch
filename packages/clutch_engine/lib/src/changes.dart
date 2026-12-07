@@ -334,8 +334,15 @@ CatalogueCard? applyChange(CatalogueCard r, CatalogueChange ch) {
     surcharges: r.surcharges,
     fuelWaiver: r.fuelWaiver,
     milestones: milestones ?? r.milestones,
+    benefits: r.benefits,
     pointValuePaise: r.pointValuePaise,
     forexMarkupBp: forexMarkupBp ?? r.forexMarkupBp,
+    roundsRewardsDownToRupee: r.roundsRewardsDownToRupee,
+    minCycleSpendPaise: r.minCycleSpendPaise,
+    isDebit: r.isDebit,
+    effectiveFrom: r.effectiveFrom,
+    effectiveTo: r.effectiveTo,
+    conditions: r.conditions,
     source: r.source,
   );
   List<T> replaced<T>(List<T> xs, int i, T x) => [
@@ -358,6 +365,11 @@ CatalogueCard? applyChange(CatalogueCard r, CatalogueChange ch) {
             perPaise: e.perPaise,
             capId: e.capId,
             source: e.source,
+            minTxnPaise: e.minTxnPaise,
+            ignoresExclusions: e.ignoresExclusions,
+            maxTxnPaise: e.maxTxnPaise,
+            maxRewardPaise: e.maxRewardPaise,
+            pointValuePaise: e.pointValuePaise,
           ),
         ),
       );
@@ -374,6 +386,8 @@ CatalogueCard? applyChange(CatalogueCard r, CatalogueChange ch) {
             limitPaise: key == 'limit_inr' ? bp : cp.limitPaise,
             limitPoints: key == 'limit_points' ? to.toInt() : cp.limitPoints,
             source: cp.source,
+            limitSpendPaise: cp.limitSpendPaise,
+            noRewardsOverCap: cp.noRewardsOverCap,
           ),
         ),
       );
@@ -391,6 +405,8 @@ CatalogueCard? applyChange(CatalogueCard r, CatalogueChange ch) {
             label: ms.label,
             valuePaise: key == 'value_inr' ? bp : ms.valuePaise,
             source: ms.source,
+            paymentsNeeded: ms.paymentsNeeded,
+            minPaymentPaise: ms.minPaymentPaise,
           ),
         ),
       );

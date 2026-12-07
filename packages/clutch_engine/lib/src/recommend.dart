@@ -133,8 +133,9 @@ Set<SpendCategory> _frequentCategories(TrackerState s, DateTime now) {
   for (final pay in s.payments) {
     if (pay.at.isBefore(from) || !pay.at.isBefore(now)) continue;
     final cat = pay.purchase.merchant.category;
-    byCat[cat] = (byCat[cat] ?? 0) + pay.purchase.amountPaise;
+    byCat[cat] = (byCat[cat] ?? 0) + pay.signedAmountPaise;
   }
+  byCat.removeWhere((_, v) => v <= 0);
   final top = byCat.entries.toList()
     ..sort((a, b) => b.value.compareTo(a.value));
   return top.take(3).map((e) => e.key).toSet();

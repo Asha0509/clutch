@@ -256,7 +256,7 @@ void main() {
       expect(await r.takeBackupReminder(), isTrue);
       expect(await r.takeBackupReminder(), isFalse); // once this month
       now = DateTime(2027, 1, 2, 0, 5); // Saturday, new month
-      await r.exportBackup('p');
+      await r.exportBackup('passphrase');
       expect(await r.takeBackupReminder(), isFalse); // just backed up
       now = DateTime(2027, 2, 6, 0, 5); // 35 days later
       expect(await r.takeBackupReminder(), isTrue);
@@ -405,10 +405,10 @@ void main() {
             pointsBalance: const Value(1210),
           ),
         );
-    final backup = await repo.exportBackup('pass');
+    final backup = await repo.exportBackup('passphrase');
 
     await repo.deleteAllData();
-    await repo.importBackup(backup, 'pass');
+    await repo.importBackup(backup, 'passphrase');
     expect(await repo.watchCards().first, hasLength(2));
     expect(await repo.hasPin(), isTrue);
     expect(await db.select(db.smsSeen).get(), hasLength(1));
@@ -429,10 +429,10 @@ void main() {
         ],
         'overrides': const [],
       }),
-      'old',
+      'old-passphrase',
     );
     await repo.deleteAllData();
-    await repo.importBackup(v1, 'old');
+    await repo.importBackup(v1, 'old-passphrase');
     expect(await repo.watchCards().first, hasLength(2));
     final ins = await repo.watchInsights(Period.month).first;
     expect(ins.spendPaise, rupees(700));
@@ -476,5 +476,97 @@ void main() {
     expect(await repo.themeMode(), AppThemeMode.light);
     await repo.setThemeMode(AppThemeMode.dark);
     expect(await repo.themeMode(), AppThemeMode.dark);
+  });
+
+  test('writeCheckoutHints does not inflate pilot stats', () async {
+    await repo.writeCheckoutHints();
+    final stats = await repo.pilotStats();
+    expect(stats.suggestionsShown, 0);
+    expect(stats.checksLast7Days, 0);
+  });
+
+  test(
+    'saveCard rejects invalid last4 and same-bank duplicate last4',
+    () async {
+      await expectLater(
+        repo.saveCard(
+          const UserCard(
+            id: 'bad',
+            catalogueCardId: 'testbank-cashback',
+            bank: 'Testbank',
+            name: 'Cashback',
+            last4: '12',
+            network: CardNetwork.visa,
+            billingDay: 10,
+            dueDay: 30,
+            anniversaryMonth: 3,
+          ),
+        ),
+        throwsArgumentError,
+      );
+      await expectLater(
+        repo.saveCard(
+          const UserCard(
+            id: 'dup-id',
+            catalogueCardId: 'testbank-cashback',
+            bank: 'Testbank',
+            name: 'Cashback',
+            last4: '1111',
+            network: CardNetwork.visa,
+            billingDay: 10,
+            dueDay: 30,
+            anniversaryMonth: 3,
+          ),
+        ),
+        throwsStateError,
+      );
+    },
+  );
+
+  test('offers query matches by bank name as well as store', () async {
+    final byBank = await repo.offers(query: 'testbank');
+    expect(byBank, isNotEmpty);
+  });
+
+  test('excluded payments and refunds do not inflate insights spend', () async {
+    await repo.addTransaction(
+      Transaction(
+        id: 's1',
+        at: _now,
+        amountPaise: rupees(5000),
+        merchant: 'Amazon',
+        category: SpendCategory.electronics,
+        methodId: 'cb',
+      ),
+    );
+    await repo.addTransaction(
+      Transaction(
+        id: 'r1',
+        at: _now,
+        amountPaise: rupees(2000),
+        merchant: 'Amazon',
+        category: SpendCategory.electronics,
+        methodId: 'cb',
+        direction: TxnDirection.refund,
+      ),
+    );
+    await repo.addTransaction(
+      Transaction(
+        id: 'x1',
+        at: _now,
+        amountPaise: rupees(9000),
+        merchant: 'Personal',
+        category: SpendCategory.other,
+        methodId: 'cb',
+        excluded: true,
+      ),
+    );
+    final ins = await repo.watchInsights(Period.month).first;
+    expect(ins.spendPaise, rupees(3000));
+  });
+
+  test('short backup passphrase is rejected', () async {
+    await expectLater(repo.exportBackup(''), throwsArgumentError);
+    await expectLater(repo.exportBackup('1234567'), throwsArgumentError);
   });
 }
