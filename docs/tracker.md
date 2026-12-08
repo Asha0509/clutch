@@ -184,6 +184,8 @@ Moved to `docs/gtm.md` (steps, gates, rules for taking money).
 - **2026-12-08:** `docs/todo.md` created: features by release, screens, tests, what the founder must do. Noted conflict: section 2 says "fewer features, one promise", while the new list is long. Resolved for now by small releases, core promise first; Plus only after T2.
 - **2026-12-08:** Founder added a savings coach that learns behaviour and unlocks later (P25), and is happy with the privacy approach.
 - **2026-12-08:** Seven changes to the card choice measured, none adopted. #21 and #22 merged; #23 and #24 sent to Antigravity.
+- **2026-12-08:** Founder asked how bank updates stay current. Proposed: automatic daily check of official pages, draft by AI, a person approves, then the published
+  `catalogue.json` (phones fetch it every 6 h). No own API server needed. The crawl works (135 pages a day, 0 failures) but nobody reviews its output yet: 0 bank changes published.
 
 ### Sources for section 4b and M1
 - TRAI on automated calls: https://telanganatoday.com/trai-tightens-anti-spam-rules-brings-ai-detection-and-robocalls-under-framework ; 140 series: https://www.trai.gov.in/sites/default/files/2026-11/PR_No158of2026.pdf (read through search summaries, not in full)

@@ -46,7 +46,11 @@ Who: **CC** Claude Code · **AG** Antigravity (screens) · **You** founder · **
 ### 0.1.11: bank updates feed
 - [ ] Signed card data, so nobody can push a fake bank update (P10, SPEC §8.1) · CC · M
 - [ ] Load real recent bank changes, testers' cards first (P3) · CC · L
+- [ ] Ignore noise in the daily crawl: menus, "53,809 people are interested", layout. On 12-08, 13 of 15 flagged pages were noise (P18) · CC · M
+- [ ] Add the pages where changes are announced first: each bank's notices, RBI, NPCI (P18) · CC · M
 - [ ] Draft changes from the daily crawl, approve them in the admin page (P18) · CC · L
+- [ ] SBI Card and YES are outside the daily crawl (last read 12-01 and 12-03), AU web pages too: a regular run from India or by hand (P18) · CC, You · S
+- [ ] Read the HDFC and ICICI terms documents that changed on 12-08 and record any rule changes (P3) · CC · M
 - [ ] General feed: every bank, newest first, filter by bank (P18) · CC · M, AG · M
 - [ ] Personal feed: your cards first, ₹ effect, what to do, ranking that learns on the phone (P18) · CC · M, AG · S
 - [ ] Alert when a change affects your card: connect to the feed · CC · S
