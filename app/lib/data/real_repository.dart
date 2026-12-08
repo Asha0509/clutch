@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:clutch_engine/clutch_engine.dart';
@@ -1392,6 +1393,50 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
 
   // --- money left on the table ---
 
+  /// A past spend as a purchase to score again. Known stores replay as online,
+  /// other card spends as a card tap. Null for UPI to unknown payees: often
+  /// people or small shops that take no cards.
+  static Purchase? _replay(Transaction t, Catalogue c) {
+    final known = findMerchant(c, name: t.merchant) != null;
+    if (t.methodId.endsWith(':upi') && !known) return null;
+    return Purchase(
+      merchant: Merchant(
+        name: t.merchant,
+        category: t.category,
+        mcc: t.mcc,
+        confidence: 1,
+      ),
+      amountPaise: t.amountPaise,
+      channel: known ? PayChannel.online : PayChannel.cardTap,
+      at: t.at,
+    );
+  }
+
+  @override
+  Future<NewCards> newCards() async {
+    final w = await wallet();
+    final c = await catalogue.current();
+    final txns = (await watchTransactions(
+      const TransactionQuery(includeExcluded: false),
+    ).first).where((t) => t.direction == TxnDirection.spend).toList();
+    return _newCardsInBackground(
+      [for (final t in txns) ?_replay(t, c)],
+      w,
+      c,
+      _clock(),
+      txns.isEmpty ? null : txns.last.at, // newest first
+    );
+  }
+
+  // Static: the closure must not drag the database into the other isolate.
+  static Future<NewCards> _newCardsInBackground(
+    List<Purchase> spends,
+    Wallet w,
+    Catalogue c,
+    DateTime now,
+    DateTime? since,
+  ) => Isolate.run(() => suggestNewCards(spends, w, c, now, since: since));
+
   /// Past spends replayed through the recommender: what the best of the
   /// user's methods would have earned versus what was earned.
   // ponytail: replays against today's caps and milestones, not those on the
@@ -1409,23 +1454,8 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
         final items = <MissedSaving>[];
         final byBest = <String, int>{};
         for (final t in txns) {
-          // Known stores replay as online; other card spends as a card tap.
-          // UPI to unknown payees is left out: often people or small shops
-          // that take no cards.
-          final known = findMerchant(c, name: t.merchant) != null;
-          final upi = t.methodId.endsWith(':upi');
-          if (upi && !known) continue;
-          final purchase = Purchase(
-            merchant: Merchant(
-              name: t.merchant,
-              category: t.category,
-              mcc: t.mcc,
-              confidence: 1,
-            ),
-            amountPaise: t.amountPaise,
-            channel: known ? PayChannel.online : PayChannel.cardTap,
-            at: t.at,
-          );
+          final purchase = _replay(t, c);
+          if (purchase == null) continue;
           final r = engine.recommend(purchase, w, s, c, t.at);
           checked++;
           earned += t.rewardsPaise;

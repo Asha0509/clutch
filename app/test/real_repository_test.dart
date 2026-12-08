@@ -442,6 +442,13 @@ void main() {
     expect(await repo.watchEmis().first, isEmpty);
   });
 
+  test('new cards: says how much history is missing', () async {
+    await repo.confirmPayment(croma(700), methodId: 'cb');
+    final n = await repo.newCards();
+    expect(n.enoughHistory, isFalse);
+    expect(n.cards, isEmpty);
+  });
+
   test('"Still using it?" is remembered', () async {
     await repo.addSubscription(
       Subscription(

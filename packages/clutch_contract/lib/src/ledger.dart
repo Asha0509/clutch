@@ -540,6 +540,62 @@ class CardAdvice {
   final int? savesPaisePerYear;
 }
 
+/// A card the user doesn't hold that would earn them more.
+class NewCard {
+  const NewCard({
+    required this.catalogueCardId,
+    required this.label,
+    required this.morePaisePerYear,
+    required this.feePaisePerYear,
+    required this.sourceUrl,
+    required this.checkedAt,
+    this.feeWaived = false,
+    this.joiningFeePaise = 0,
+    this.bestFor = const [],
+  });
+
+  final String catalogueCardId;
+  final String label;
+
+  /// Rewards above the best of their own cards, before the fee.
+  final int morePaisePerYear;
+
+  /// With GST; 0 when free or waived.
+  final int feePaisePerYear;
+
+  /// The spending moved to it would reach the bank's fee waiver.
+  final bool feeWaived;
+
+  /// Once, with GST. Not taken off [netPaisePerYear].
+  final int joiningFeePaise;
+
+  /// Where the gain comes from, largest first.
+  final List<SpendCategory> bestFor;
+  final Uri sourceUrl;
+  final DateTime checkedAt;
+
+  int get netPaisePerYear => morePaisePerYear - feePaisePerYear;
+}
+
+class NewCards {
+  const NewCards({
+    this.cards = const [],
+    this.daysKnown = 0,
+    this.daysNeeded = 60,
+    this.paymentsChecked = 0,
+  });
+
+  /// At most three, best first. Empty with [enoughHistory]: their own cards
+  /// are good enough, say so.
+  final List<NewCard> cards;
+  final int daysKnown;
+  final int daysNeeded;
+
+  /// 0 when there is too little history.
+  final int paymentsChecked;
+  bool get enoughHistory => paymentsChecked > 0;
+}
+
 /// The Insights screen.
 class InsightsFeed {
   const InsightsFeed({

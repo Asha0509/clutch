@@ -3,7 +3,8 @@ import 'dart:async';
 import 'catalogue.dart' show CardCondition, MilestonePeriod;
 import 'fake_ledger.dart';
 import 'feed.dart';
-import 'ledger.dart' show PointsAccuracy, StatementImport, StatementProblem;
+import 'ledger.dart'
+    show NewCard, NewCards, PointsAccuracy, StatementImport, StatementProblem;
 import 'models.dart';
 import 'money.dart';
 import 'repository.dart';
@@ -471,6 +472,33 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
 
   @override
   Future<BankChange> bankChange(String id) async => _bankChange(id);
+
+  @override
+  Future<NewCards> newCards() async => NewCards(
+    daysKnown: 90,
+    paymentsChecked: 64,
+    cards: [
+      NewCard(
+        catalogueCardId: 'sample-1',
+        label: 'Sample Bank Cashback',
+        morePaisePerYear: rupees(4250),
+        feePaisePerYear: rupees(1180),
+        joiningFeePaise: rupees(1180),
+        bestFor: const [SpendCategory.dining, SpendCategory.grocery],
+        sourceUrl: Uri.parse('https://example.com/card'),
+        checkedAt: _now,
+      ),
+      NewCard(
+        catalogueCardId: 'sample-2',
+        label: 'Sample Bank Free',
+        morePaisePerYear: rupees(1300),
+        feePaisePerYear: 0,
+        bestFor: const [SpendCategory.electronics],
+        sourceUrl: Uri.parse('https://example.com/card2'),
+        checkedAt: _now,
+      ),
+    ],
+  );
 
   List<StatementImport> _batch = const [];
 

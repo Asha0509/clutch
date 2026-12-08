@@ -180,6 +180,10 @@ abstract interface class ClutchRepository {
   // Insights: policy changes, offers ranked by your spend, advice
   Stream<InsightsFeed> watchInsightsFeed();
 
+  /// New cards worth getting for this person's own spending, after fees. Clutch
+  /// earns no commission on them. Takes a moment: load it when opened.
+  Future<NewCards> newCards();
+
   // Bank updates feed (SPEC §1.2)
   /// "For you" (filtered and ranked on the phone) and "Latest" (everything).
   Stream<BankFeed> watchBankFeed();
