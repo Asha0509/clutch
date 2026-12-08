@@ -601,3 +601,16 @@ class PilotStats {
       'First used: ${firstUsedOn!.toIso8601String().substring(0, 10)}',
   ].join('\n');
 }
+
+/// What was wrong with a suggestion, for "Was this right?".
+enum SuggestionProblem {
+  /// The discount didn't come off.
+  discountMissing,
+
+  /// The rewards or fees were different.
+  rewardsWrong,
+
+  /// The shop or app didn't take the card.
+  cardNotAccepted,
+  other,
+}

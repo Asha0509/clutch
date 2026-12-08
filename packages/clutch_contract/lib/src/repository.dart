@@ -51,6 +51,10 @@ abstract interface class ClutchRepository {
   Future<void> removeCard(String cardId);
   Future<List<MilestoneStatus>> milestones(String cardId);
 
+  /// "Closest to a reward": milestones and fee waivers already started on any
+  /// card, the one needing the least more spend first. Reached ones are left out.
+  Future<List<MilestoneStatus>> closestRewards();
+
   /// Periods to ask "how much have you spent so far?" about. Empty when the
   /// card has no spend milestone or fee waiver (don't ask then).
   Future<List<SpendPeriod>> spendPeriods(String cardId);
@@ -158,6 +162,15 @@ abstract interface class ClutchRepository {
   /// version, catalogue version, card products (no numbers), cards the
   /// catalogue lacks, SMS status and recent errors. No amounts, no last 4.
   Future<String> debugReport();
+
+  /// "Was this right?" about the method Clutch suggested for [purchase]:
+  /// [problem] null means yes. Kept on the phone and added to [debugReport]
+  /// without the amount, the payee or any card number.
+  Future<void> rateSuggestion(
+    Purchase purchase, {
+    required String suggestedMethodId,
+    SuggestionProblem? problem,
+  });
 
   /// Opens the system file picker for a statement PDF. Returns the number of
   /// transactions added; throws [FormatException] on a wrong password.

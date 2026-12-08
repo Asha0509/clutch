@@ -648,6 +648,11 @@ class Offer {
   final String merchant;
   final List<OfferChannel> channels;
   final OfferBenefitType benefitType;
+
+  /// Comes off the price at checkout, not as cashback later.
+  bool get isInstant =>
+      benefitType == OfferBenefitType.instantPct ||
+      benefitType == OfferBenefitType.instantFlat;
   final int? rateBp;
   final int? flatPaise;
   final int? maxPaise;

@@ -370,6 +370,19 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
         _ => const [],
       };
 
+  @override
+  Future<void> rateSuggestion(
+    Purchase purchase, {
+    required String suggestedMethodId,
+    SuggestionProblem? problem,
+  }) async {}
+
+  @override
+  Future<List<MilestoneStatus>> closestRewards() async => [
+    _countMilestone,
+    _milestone,
+  ];
+
   /// Only HDFC Millennia has spend targets here; the other cards return none.
   late final Map<MilestonePeriod, SpendPeriod> _spendPeriods = {
     MilestonePeriod.quarter: SpendPeriod(

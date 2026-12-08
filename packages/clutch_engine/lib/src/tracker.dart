@@ -199,6 +199,28 @@ List<MilestoneStatus> milestoneStatuses(
   ];
 }
 
+/// Milestones and fee waivers still to reach on all [cards], the one needing
+/// the least more spend first. Those not started yet come last.
+List<MilestoneStatus> closestRewards(
+  Iterable<UserCard> cards,
+  TrackerState s,
+  Catalogue c,
+  DateTime now,
+) {
+  int left(MilestoneStatus m) => m.isCount
+      ? m.remainingCount * (m.minPaymentPaise ?? 0)
+      : m.remainingPaise;
+  return [
+    for (final card in cards)
+      for (final m in milestoneStatuses(card, s, c, now))
+        if (!m.isComplete) m,
+  ]..sort((a, b) {
+    if ((a.progress > 0) != (b.progress > 0)) return a.progress > 0 ? -1 : 1;
+    final byLeft = left(a).compareTo(left(b));
+    return byLeft != 0 ? byLeft : a.endsOn.compareTo(b.endsOn);
+  });
+}
+
 /// The periods worth asking "how much have you spent so far?" about: those
 /// with a spend milestone or fee waiver on [card]. Empty when it has none.
 List<SpendPeriod> spendPeriodsFor(

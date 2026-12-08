@@ -4,7 +4,9 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:clutch_engine/clutch_engine.dart';
-import 'package:clutch_engine/clutch_engine.dart' as engine show recommend;
+import 'package:clutch_engine/clutch_engine.dart'
+    as engine
+    show closestRewards, recommend;
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show appFlavor;
@@ -602,6 +604,17 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   }
 
   @override
+  Future<List<MilestoneStatus>> closestRewards() async => [
+    for (final m in engine.closestRewards(
+      (await wallet()).cards,
+      await tracker(),
+      await catalogue.current(),
+      _clock(),
+    ))
+      if (m.progress > 0) m,
+  ];
+
+  @override
   Future<List<CapStatus>> caps(String cardId) async {
     final w = await wallet();
     final card = w.card(cardId);
@@ -1041,8 +1054,51 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   @override
   Future<bool> unlock() => _unlockDevice('Unlock Clutch');
 
+  static const _ratingsKey = 'suggestion_ratings';
+
+  Future<List<String>> _ratings() async {
+    final row = await (db.select(
+      db.settings,
+    )..where((s) => s.key.equals(_ratingsKey))).getSingleOrNull();
+    return row == null ? [] : (jsonDecode(row.value) as List).cast<String>();
+  }
+
+  // ponytail: the last 50 as lines in settings; a table when 0.1.9 sends them.
+  @override
+  Future<void> rateSuggestion(
+    Purchase purchase, {
+    required String suggestedMethodId,
+    SuggestionProblem? problem,
+  }) async {
+    final c = await catalogue.current();
+    final card = (await wallet()).card(suggestedMethodId);
+    // Only stores in the public catalogue are named, never a payee.
+    final line = [
+      _clock().toIso8601String().substring(0, 10),
+      problem?.name ?? 'right',
+      card?.catalogueCardId ?? suggestedMethodId.split(':').last,
+      merchantIdOf(c, purchase.merchant) ?? 'other shop',
+      purchase.merchant.category.name,
+      'mcc ${purchase.merchant.mcc ?? '?'}',
+      purchase.channel.name,
+      'catalogue ${c.version}',
+    ].join(' · ');
+    await db.transaction(() async {
+      final all = [...await _ratings(), line];
+      await db
+          .into(db.settings)
+          .insertOnConflictUpdate(
+            SettingsCompanion.insert(
+              key: _ratingsKey,
+              value: jsonEncode(all.skip(max(0, all.length - 50)).toList()),
+            ),
+          );
+    });
+  }
+
   @override
   Future<String> debugReport() async {
+    final ratings = await _ratings();
     final c = await catalogue.current();
     final ds = await watchDataSources().first;
     String? appVersion;
@@ -1072,6 +1128,10 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
             '${a.cycles.length} cycles · predicted ${a.predictedPoints} vs '
             'statement ${a.statementPoints} pts'
             '${a.errorBp == null ? '' : ' · ${(a.errorBp! / 100).toStringAsFixed(1)}% off'}',
+      if (ratings.isNotEmpty) ...[
+        'Suggestions rated (newest last):',
+        ...ratings,
+      ],
       if (errors.isEmpty)
         'Recent errors: none'
       else ...[
@@ -1422,14 +1482,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     final w = await wallet();
     final s = await tracker();
     final c = await catalogue.current();
-    MilestoneStatus? best;
-    for (final card in w.cards) {
-      for (final m in milestoneStatuses(card, s, c, now)) {
-        if (m.isComplete) continue;
-        if (best == null || m.progress > best.progress) best = m;
-      }
-    }
-    return best;
+    return engine.closestRewards(w.cards, s, c, now).firstOrNull;
   }
 
   /// Best card per category today, for a typical ₹1,000 payment at a shop.

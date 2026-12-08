@@ -224,6 +224,11 @@ List<String> _reasons(Terms t, Purchase p) {
       (t.feeWaiver, 'Counts toward waiving the ${formatRupees(fee)} fee.'),
     if (t.fuelWaiver > 0) (t.fuelWaiver, 'Fuel surcharge waived.'),
   ]..sort((a, b) => b.$1.compareTo(a.$1));
+  // Money off the price now is named before anything that comes later.
+  if (t.offerValue > 0 && t.offer!.isInstant) {
+    final i = terms.indexWhere((x) => x.$2 == '${t.offer!.title}.');
+    terms.insert(0, terms.removeAt(i));
+  }
   final lines = terms.take(2).map((x) => x.$2).toList();
   if (lines.length < 2 && t.fees > 0) {
     lines.add('Includes ${t.feeLines.first.label.toLowerCase()}.');

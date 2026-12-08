@@ -49,6 +49,26 @@ void main() {
     expect(r.note, isNull);
   });
 
+  test(
+    'an instant discount is named before a bigger reward that comes later',
+    () {
+      // ₹16,000 at Croma after ₹1,40,000 this quarter: 5% off = ₹800, and the
+      // payment completes the ₹1,50,000 milestone, worth ₹1,000.
+      final r = recommend(
+        buy(16000, croma),
+        Wallet(cards: [cashback()]),
+        history([paid(140000, grocer, 'cb', DateTime(2026, 10, 5))]),
+        cat,
+        now,
+      );
+      expect(
+        r.best.reasonLines.first,
+        '5% instant discount at Croma, up to ₹3,500.',
+      );
+      expect(r.best.reasonLines.last, startsWith('Completes your '));
+    },
+  );
+
   test('low-confidence merchant code adds a note', () {
     const guess = Merchant(
       name: 'Corner Shop',

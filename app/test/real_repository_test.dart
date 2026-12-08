@@ -286,6 +286,51 @@ void main() {
     expect(r, contains('Recent errors: none'));
   });
 
+  test('"Was this right?" is in the report without amount or payee', () async {
+    await repo.saveCard(_cashback);
+    await repo.rateSuggestion(
+      croma(4321),
+      suggestedMethodId: 'cb',
+      problem: SuggestionProblem.discountMissing,
+    );
+    await repo.rateSuggestion(
+      Purchase(
+        amountPaise: rupees(777),
+        merchant: const Merchant(
+          name: 'Private Person',
+          category: SpendCategory.other,
+          upiId: 'private@okaxis',
+        ),
+        channel: PayChannel.upiQr,
+        at: _now,
+      ),
+      suggestedMethodId: 'ob:upi',
+    );
+    final r = await repo.debugReport();
+    expect(r, contains('discountMissing · testbank-cashback · croma'));
+    expect(r, contains('right · upi · other shop'));
+    for (final secret in ['4321', '777', 'Private', 'private@', '1111']) {
+      expect(r, isNot(contains(secret)));
+    }
+    for (var i = 0; i < 60; i++) {
+      await repo.rateSuggestion(croma(100), suggestedMethodId: 'cb');
+    }
+    expect('· croma'.allMatches(await repo.debugReport()), hasLength(50));
+    await repo.deleteAllData();
+    expect(await repo.debugReport(), isNot(contains('rated')));
+  });
+
+  test('closest to a reward: only targets already started', () async {
+    await repo.saveCard(_cashback);
+    expect(await repo.closestRewards(), isEmpty);
+    await repo.confirmPayment(croma(20000), methodId: 'cb');
+    final left = [
+      for (final m in await repo.closestRewards()) m.remainingPaise,
+    ];
+    // Fee waiver at ₹1,00,000, milestone at ₹1,50,000.
+    expect(left, [rupees(80000), rupees(130000)]);
+  });
+
   test('error log redaction', () {
     expect(
       ErrorLog.redact('paid 12500 to shop@okaxis card 4111'),
