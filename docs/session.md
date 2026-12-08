@@ -125,7 +125,7 @@ worktree of it, and it holds `key.properties`. Antigravity stays in `C:\Users\as
   every repo: never commit, print or send it. 0.1.7 and older still read the unsigned `catalogue.json`, so a push to `catalogue/**` reaches them at once.
 - Feed news goes in `clutch-data/catalogue/updates.json`, only after the founder approves.
 - **Clutch Demo**: `--flavor demo -t lib/main_demo.dart`. Own app id (`.demo`), sample wallet in memory, no SMS. Safe beside the real app.
-- Test builds: the release steps above plus `--build-name 0.2.0-testN --build-number N` (test3 used 11), never published. The real 0.2.0 needs a higher number.
+- Test builds: the release steps above plus `--build-name 0.2.0-testN --build-number N` (test4 used 12), never published. The real 0.2.0 needs a higher number.
 
 ## 5. Rules we settled on (beyond AGENTS.md)
 
