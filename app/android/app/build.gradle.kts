@@ -59,11 +59,9 @@ android {
 
     buildTypes {
         release {
-            signingConfig = if (hasReleaseKeystore) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            // Without the keystore the APK stays unsigned and won't install:
+            // never ship one signed with the public debug key.
+            signingConfig = if (hasReleaseKeystore) signingConfigs.getByName("release") else null
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -88,4 +86,10 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     // Statement PDFs: text + password-protected files (Android's PdfRenderer does neither).
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    // It asks for 1.72, which has published vulnerabilities; pdfbox-android has no newer release.
+    constraints {
+        for (lib in listOf("bcprov", "bcpkix", "bcutil")) {
+            implementation("org.bouncycastle:$lib-jdk15to18:1.87")
+        }
+    }
 }

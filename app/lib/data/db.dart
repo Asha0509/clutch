@@ -371,7 +371,12 @@ class ClutchDb extends _$ClutchDb {
       if (from < 8) await m.createTable(autopays);
       if (from < 9) await m.addColumn(cards, cards.conditionsOff);
       if (from < 10) await m.createTable(spendStarts);
-      if (from < 11) await m.addColumn(payments, payments.tag);
+      if (from < 11) {
+        await m.addColumn(payments, payments.tag);
+        // 0.1.7 and older saved card data without checking a signature. Start
+        // again from the copy inside the app; the signed one is fetched next.
+        await m.database.customStatement('DELETE FROM catalogue_cache');
+      }
     },
   );
 }

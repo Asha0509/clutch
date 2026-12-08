@@ -97,6 +97,16 @@ void main() {
       expect(isFinancialSender(s), isTrue, reason: s);
     }
     expect(bankForSender('FEDONE'), 'Federal Bank');
+    // A bank's name somewhere inside another word doesn't make it a bank.
+    for (final s in ['VM-REUNION', 'VM-CITIZN', 'VM-BOBBYS', 'VM-MYAXIS']) {
+      expect(isFinancialSender(s), isFalse, reason: s);
+    }
+    for (final s in ['VM-CBSSBI', 'VM-CITIBK', 'VM-UNIONB', 'VM-BOBTXN']) {
+      expect(isFinancialSender(s), isTrue, reason: s);
+    }
+    expect(bankForSender('HDFCBN'), 'HDFC Bank');
+    expect(senderSpeaksFor('HDFCBN', 'HDFC Bank'), isTrue);
+    expect(senderSpeaksFor('HDFCBN', 'Axis Bank'), isFalse);
   });
 
   test('redaction hides digits and VPA names', () {

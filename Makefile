@@ -18,6 +18,7 @@ test:
 	# rasterisation, not regressions. Antigravity runs them; make check skips them.
 	cd app && if [ -d test ]; then flutter test --exclude-tags golden; fi
 	cd pipeline && uv run -q --with pytest python -I -m pytest -q test_extract.py
+	cd pipeline && uv run -q --with pytest --with cryptography==50.0.2 --with jsonschema==4.26.0 python -I -m pytest -q test_sign.py
 
 # UI on Chrome with fake data (Antigravity's fast visual loop)
 preview:
@@ -47,10 +48,10 @@ sync-main:
 	git merge origin/main -m "merge: main into ui/main"
 
 # The catalogue lives in the public clutch-data repo (checked out next to this one).
-# Ship the version its publish workflow built as the app's seed catalogue.
+# Ship the last signed version as the app's seed catalogue.
 catalogue:
 	cd ../clutch-data && git pull -q --ff-only
-	cp ../clutch-data/catalogue.json app/lib/data/seed/catalogue.json
+	uv run -q --script pipeline/sign_catalogue.py --seed app/lib/data/seed/catalogue.json
 
 # The engine owns the schema; clutch-data keeps a copy for its validators.
 schema:

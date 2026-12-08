@@ -1,6 +1,15 @@
 import 'package:clutch_engine/clutch_engine.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+/// Screens a notification may open. Another app can fake a tap on one, so
+/// anything else (or with a query) goes Home.
+String notificationRoute(String link) =>
+    RegExp(
+      r'^/(?:(?:cards|bank-change)/[\w:.\-]+(?:/renewal)?|pay|insights|spends|transactions|settings|alerts)?$',
+    ).hasMatch(link)
+    ? link
+    : '/';
+
 /// Local notifications for alerts. Tapping one opens its deep link.
 class AlertNotifier {
   AlertNotifier([FlutterLocalNotificationsPlugin? plugin])
@@ -27,7 +36,7 @@ class AlertNotifier {
       ),
       onDidReceiveNotificationResponse: (r) {
         final link = r.payload;
-        if (link != null && onTap != null) onTap(link);
+        if (link != null && onTap != null) onTap(notificationRoute(link));
       },
     );
   }
@@ -44,10 +53,13 @@ class AlertNotifier {
   /// The deep link of the notification that launched the app, if any.
   Future<String?> launchLink() async {
     final d = await _plugin.getNotificationAppLaunchDetails();
-    return d?.didNotificationLaunchApp ?? false
+    final link = d?.didNotificationLaunchApp ?? false
         ? d!.notificationResponse?.payload
         : null;
+    return link == null ? null : notificationRoute(link);
   }
+
+  Future<void> clear() => _plugin.cancelAll();
 
   /// A note that isn't an alert (weekly summary, backup reminder). One
   /// [id] per kind, so a newer one replaces the last.

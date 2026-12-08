@@ -120,7 +120,8 @@ worktree of it, and it holds `key.properties`. Antigravity stays in `C:\Users\as
 - **Login and usage are on hold and off** (no `CLUTCH_SERVER` in the build). Supabase before about 25 outside users; `server/` (PocketBase) is only a reference for its tables and rules.
 - The login is not in backups. Delete-all keeps only the phone's key until the server copy is deleted.
 - **Card data is signed (0.2.0+).** Phones read `catalogue.signed.json`. After CI has published `catalogue.json`: `git pull`, then
-  `uv run python tools/sign_catalogue.py` (lists the changes), and after the founder approves `--approve`, commit, push. The key is `~/.clutch/catalogue.key`, outside
+  in **this** repo `uv run --script pipeline/sign_catalogue.py` (lists old and new values and a code), and after the founder approves `--approve <code>`, commit and push `clutch-data`. The tool
+  never runs code from `clutch-data`. The key is `~/.clutch/catalogue.key`, outside
   every repo: never commit, print or send it. 0.1.7 and older still read the unsigned `catalogue.json`, so a push to `catalogue/**` reaches them at once.
 - Feed news goes in `clutch-data/catalogue/updates.json`, only after the founder approves.
 - **Clutch Demo**: `--flavor demo -t lib/main_demo.dart`. Own app id (`.demo`), sample wallet in memory, no SMS. Safe beside the real app.

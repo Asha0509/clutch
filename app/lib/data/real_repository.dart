@@ -36,6 +36,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     this.isDemo = false,
     this.sms = const SmsSource(),
     this.onPaymentStarted,
+    this.onDataDeleted,
     this.entry = const AppEntry(),
     this.usageServer = clutchServer,
     this.usageQueue = _usageFile,
@@ -66,6 +67,9 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
 
   /// Schedules the background "Did you pay?" check (WorkManager in the app).
   final void Function()? onPaymentStarted;
+
+  /// Clears what Android still shows: notifications and the widget.
+  final Future<void> Function()? onDataDeleted;
 
   @override
   Future<String> startPayment(
@@ -211,6 +215,15 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
 
   @override
   Future<Merchant> resolveScan(String rawQr) async {
+    final m = await resolveName(rawQr);
+    _lastScan = m.upiId == null ? null : (upiId: m.upiId!, raw: rawQr);
+    return m;
+  }
+
+  /// [resolveScan] without touching the QR waiting to be paid: a bank SMS can
+  /// arrive between the scan and Pay.
+  @override
+  Future<Merchant> resolveName(String rawQr) async {
     final model = await (_categoriser ??=
         loadCategoriser?.call() ?? Future.value());
     final m = resolveMerchant(
@@ -218,7 +231,6 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       await catalogue.current(),
       categoriser: model?.call,
     );
-    _lastScan = m.upiId == null ? null : (upiId: m.upiId!, raw: rawQr);
     return _withOverride(m);
   }
 
@@ -553,6 +565,9 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     await (db.delete(
       db.spendStarts,
     )..where((r) => r.cardId.equals(cardId))).go();
+    await (db.delete(
+      db.settings,
+    )..where((s) => s.key.equals('pdfpw:$cardId'))).go();
     await (db.delete(db.cards)..where((c) => c.id.equals(cardId))).go();
   });
 
@@ -1124,6 +1139,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   // --- privacy ---
 
   static const _lockKey = 'app_lock';
+  static const lockKeys = [_lockKey, 'pin', 'pin_fails'];
 
   @override
   Future<bool> appLockEnabled() async =>
@@ -1309,9 +1325,11 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     final tables = j['version'] == 1
         ? _v1Tables(j)
         : (j['tables'] as Map).cast<String, dynamic>();
-    final login = await (db.select(
+    // This phone's login and lock stay: a file must not switch the lock off.
+    final kept = await (db.select(
       db.settings,
-    )..where((s) => s.key.equals(Usage.accountKey))).getSingleOrNull();
+    )..where((s) => s.key.isIn([Usage.accountKey, ...lockKeys]))).get();
+    final locked = await hasPin() || await appLockEnabled();
     await db.transaction(() async {
       for (final t in _backedUp) {
         await db.delete(t).go();
@@ -1330,8 +1348,12 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
           );
         }
       }
-      if (login != null) {
-        await db.into(db.settings).insertOnConflictUpdate(login);
+      await (db.delete(db.settings)..where(
+            (s) => s.key.isIn([Usage.accountKey, if (locked) ...lockKeys]),
+          ))
+          .go();
+      for (final s in kept) {
+        await db.into(db.settings).insertOnConflictUpdate(s);
       }
     });
   }
@@ -1390,10 +1412,14 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       }
       if (leaving != null) await db.into(db.settings).insert(leaving);
     });
-    await db.rotateKey(); // SPEC §8: delete-all also replaces the key
-    await ErrorLog.clear();
-    await closeStatements();
-    await entry.clearFiles();
+    try {
+      await db.rotateKey(); // SPEC §8: delete-all also replaces the key
+    } finally {
+      await ErrorLog.clear();
+      await closeStatements();
+      await entry.clearFiles();
+      await onDataDeleted?.call();
+    }
   }
 
   // --- money left on the table ---
@@ -1544,7 +1570,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
 
   @override
   Future<void> openUpdate(UpdateInfo update) async {
-    await launchUrl(update.url, mode: LaunchMode.externalApplication);
+    if (update.url.host == 'github.com') await openLink(update.url);
   }
 
   @override

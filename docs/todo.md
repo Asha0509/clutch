@@ -62,7 +62,7 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [ ] Load real recent bank changes, testers' cards first (P3) · CC · L
 - [x] Ignore noise in the daily crawl (P18) · CC. Replayed on 6 days: 57 flagged pages became 25. Watch the first scheduled run; PDFs still flag on any text change
 - [x] Announcement pages are in the daily crawl (P18) · CC: ICICI ×2, HDFC, IndusInd, RBI ×2; SBI Card from India only. First scheduled run still to check. Details in `clutch-data-feed/drafts/sources.md` (local branch `feed-drafts`): ICICI notices (best), HDFC, IndusInd, RBI feeds, SBI Card (from India). NPCI, AU, YES, Federal refuse
-- [x] Approval step: `tools/sign_catalogue.py` in clutch-data lists what would change on phones; nothing reaches 0.2.0 unsigned (P18) · CC
+- [x] Approval step: `pipeline/sign_catalogue.py` lists what would change on phones; nothing reaches 0.2.0 unsigned (P18) · CC
 - [ ] Draft changes from the daily crawl automatically (P18) · CC · L. Until then: read the flagged pages by hand
 - [ ] SBI Card and YES are outside the daily crawl (last read 12-01 and 12-03), AU web pages too: a regular run from India or by hand (P18) · CC, You · S
 - [x] HDFC and ICICI terms of 12-08 read (P3): no reward rate, cap, annual fee or lounge rule changed. Drafts in `clutch-data-feed/drafts/changes-2026-12-08.json`, **not published**
@@ -174,6 +174,11 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 
 **Security**
 - [x] Focused review of the app before 0.2.0 (source only): nothing serious, 5 small fixes (`tracker.md`, 2026-12-08) · CC
+- [x] Audit of the app and card data with the security-audit skill, quick profile (partial, source only): 7 leads, 6 fixed, lock is the other (`tracker.md`, 2026-12-08) · CC
+- [ ] **Before 0.2.0:** app lock can be skipped by moving the phone's clock back (issue #33) · AG
+- [ ] Not checked yet: whether a fake SMS can confirm or add a payment · CC
+- [ ] On a phone: open a password-protected PDF (its encryption library was updated); the checkout bubble disappears on leaving the shop and on locking
+- [ ] Crawl with a read-only token; `pipeline/extract.py`: refuse a changed id or source link · CC
 - [ ] The same for login, server and admin, when Supabase is added
 - [ ] Full audit with the same skill before public launch, then fix and run again
 - [x] 6-digit PIN (4 to 6 digits already worked); widget hides amounts when a PIN or app lock is on (P10)

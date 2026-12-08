@@ -34,7 +34,9 @@ Uri upiPayUri(Merchant m, {int? amountPaise, String? scannedQr}) {
   };
   // Percent-encoded by hand: some UPI apps read '+' literally.
   final query = q.entries
-      .map((e) => '${e.key}=${Uri.encodeComponent(e.value)}')
+      .map(
+        (e) => '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}',
+      )
       .join('&');
   return Uri.parse('upi://pay?$query');
 }

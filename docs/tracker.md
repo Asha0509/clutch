@@ -201,6 +201,11 @@ Moved to `docs/gtm.md` (steps, gates, rules for taking money).
   the wait after wrong PINs dropped to zero after about 60 tries; a statement whose password was never typed, and scanned photos, stayed in the app's private cache;
   shared files had no size limit; delete-all left the checkout helper's card hints. Known and left: moving the phone's clock forward skips the PIN wait; SMS senders are
   matched by bank name, so a registered sender with such a name could plant a payment.
+- **2026-12-08 (evening):** **Security audit (quick profile, source only, partial).** 0 confirmed, 7 leads, each re-checked by a second reviewer. Fixed: a QR could carry a hidden second amount into the
+  UPI app; a lookalike sender could change a card's dates and points; another app could leave a PDF that got imported; the checkout bubble could stay after leaving the shop; card data saved
+  unsigned by 0.1.7 stayed trusted; the signing tool ran from the public repo. Open: moving the clock back skips the relock (issue #33). Also fixed: restoring a backup could switch the lock off, refunds could
+  confirm a payment, an SMS between scan and Pay dropped the shop's order number, Bouncy Castle 1.72 → 1.87 (10 published vulnerabilities). 174 package versions checked against OSV; no others affected.
+  Known and left: moving the clock forward ends the PIN wait; how an SMS confirms a payment wasn't separately checked. Reports: `~/security-audit-skill/clutch/run-1/` (not in the repo).
 - **2026-12-08:** Renewal advice compares a card with the person's **other cards**, not with zero: extra rewards + milestones reached + benefits marked as used, against the fee
   with GST. Offers and unused benefits don't count. No verdict under 60 days of payments.
 - **2026-12-08:** **The founder has no credit card.** So credit card SMS, statements and points are first proven on the team's phones. Until then: Clutch Demo (sample cards) for the screens, and the founder's bank account for scan and pay and SMS.

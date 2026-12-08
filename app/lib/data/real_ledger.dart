@@ -31,7 +31,7 @@ mixin RealLedger {
   Future<void> setMerchantCategory(Merchant merchant, SpendCategory category);
   Future<List<BankChange>> changesAt(DateTime now);
   Future<int> atRiskAt(DateTime now);
-  Future<Merchant> resolveScan(String rawQr);
+  Future<Merchant> resolveName(String rawQr);
   SmsSource get sms;
   AppEntry get entry;
   String? get sharedStatementPath;
@@ -1201,7 +1201,26 @@ mixin RealLedger {
     final senderCode = smsSenderCode(m.sender);
     final smsBank =
         p.bank ?? bankForSender(senderCode, templates: c.smsTemplates);
-    final card = _matchCard(w, p.last4, smsBank);
+    final byDigits = _matchCard(w, p.last4, smsBank);
+    // A spend shows up in the list, where the user can correct it. Dates, dues
+    // and points change quietly: only for a sender that speaks for that bank.
+    final quiet = switch (p.kind) {
+      SmsKind.statement ||
+      SmsKind.dueReminder ||
+      SmsKind.paymentReceived ||
+      SmsKind.points => true,
+      _ => false,
+    };
+    final card =
+        quiet &&
+            byDigits != null &&
+            !senderSpeaksFor(
+              senderCode,
+              byDigits.bank,
+              templates: c.smsTemplates,
+            )
+        ? null
+        : byDigits;
     // SMS is read before cards are added: a statement of a card we don't know
     // yet waits under its "unknown" id, and [adoptDetected] moves it.
     final statementOf =
@@ -1273,17 +1292,19 @@ mixin RealLedger {
         if (p.amountPaise == null) return;
         final methodId = _methodFor(p, w, card, smsSenderCode(m.sender));
         if (p.kind == SmsKind.mandateDebit) await _recordMandate(p, methodId);
-        if (await _matchPending(p, methodId, w)) {
+        // A refund of the same amount doesn't confirm a payment.
+        final paid = p.kind != SmsKind.cardRefund && p.kind != SmsKind.reversal;
+        if (paid && await _matchPending(p, methodId, w)) {
           run.methods.add(methodId);
           return;
         }
-        if (await _confirmsClutchPayment(p, methodId)) {
+        if (paid && await _confirmsClutchPayment(p, methodId)) {
           run.methods.add(methodId);
           return;
         }
         final norm = normaliseSmsMerchant(p.merchant ?? p.bank ?? 'Bank', c);
         final category =
-            norm.known?.category ?? (await resolveScan(norm.name)).category;
+            norm.known?.category ?? (await resolveName(norm.name)).category;
         await addTransaction(
           Transaction(
             id: 'sms-${hash.substring(0, 22)}',
@@ -1451,7 +1472,10 @@ mixin RealLedger {
           d.last4,
           bankForSender(d.code, templates: c.smsTemplates),
         );
-        if (card == null) continue;
+        if (card == null ||
+            !senderSpeaksFor(d.code, card.bank, templates: c.smsTemplates)) {
+          continue;
+        }
         await (db.delete(db.statements)..where(
               (x) =>
                   x.cardId.equals(s.cardId) &
@@ -1624,6 +1648,7 @@ mixin RealLedger {
     final shared = sharedStatementPath; // Share → Clutch: already chosen
     sharedStatementPath = null;
     await closeStatements();
+    _fromOutside = shared != null;
     final run = _run;
     final paths = shared != null ? [shared] : await entry.pickPdfs();
     if (run != _run) {
@@ -1679,6 +1704,10 @@ mixin RealLedger {
   }
 
   Future<void> setupDone() => _putSetting(_setupKey, '1');
+
+  /// The file came from another app, which may have sent it by itself: nothing
+  /// is saved until the user says which card it is for.
+  bool _fromOutside = false;
 
   /// Goes up when the list is closed: whatever was still being read stops.
   int _run = 0;
@@ -1737,12 +1766,13 @@ mixin RealLedger {
         }
       }
       if (text == null) return done(problem: StatementProblem.password);
+      if (run != _run) return; // closed while it was being opened
       final s = parseStatementText(text, now: clockNow());
       // Two cards can share their last 4: then ask.
       final fits = w.cards.where((c) => c.last4 == s.last4).toList();
       final card = cardId != null
           ? w.card(cardId)
-          : fits.length == 1
+          : fits.length == 1 && !_fromOutside
           ? fits.single
           : null;
       if (card == null) {
@@ -1841,7 +1871,7 @@ mixin RealLedger {
           rawMerchant: l.description,
           mcc: norm.known?.mcc,
           category:
-              norm.known?.category ?? (await resolveScan(norm.name)).category,
+              norm.known?.category ?? (await resolveName(norm.name)).category,
           methodId: card.id,
           direction: l.isCredit ? TxnDirection.refund : TxnDirection.spend,
           source: TxnSource.statement,

@@ -6,6 +6,8 @@
 
 import 'package:clutch_contract/clutch_contract.dart';
 
+import 'score.dart' show bankKey;
+
 enum SmsKind {
   cardSpend,
   cardRefund,
@@ -102,14 +104,44 @@ String bankForSender(String code, {List<SmsTemplate> templates = const []}) {
   for (final t in templates) {
     if (t.senders.contains(code)) return t.bank;
   }
-  return _senderBanks[code] ?? code;
+  return _senderBanks[code] ?? _bankNames[_bankish.stringMatch(code)] ?? code;
 }
+
+/// May a message from [code] change the dates, dues or points of a card of
+/// [bank]? A code we know is a bank's own; any other must name this bank.
+bool senderSpeaksFor(
+  String code,
+  String bank, {
+  List<SmsTemplate> templates = const [],
+}) =>
+    _senderBanks.containsKey(code) ||
+    templates.any((t) => t.senders.contains(code)) ||
+    bankKey(bankForSender(code)) == bankKey(bank);
 
 // Bank names only: generic tokens (BK, BANK, CARD) can be registered by any
 // business sender, which could then plant fake transactions.
+// At the start, so REUNION or BOBBYS-like names inside a word don't count; SBI
+// also ends real codes (CBSSBI, ATMSBI).
 final _bankish = RegExp(
-  r'ICICI|HDFC|AXIS|KOTAK|HSBC|SBI|IDFC|INDUS|AMEX|CITI|RBL|YESB|AUBANK|FEDB|BOB|PNB|CANARA|UNION|IDBI|SCBANK',
+  r'^(?:ICICI|HDFC|AXIS|KOTAK|HSBC|SBI|IDFC|INDUS|AMEX|CITI(?=B)|RBL|YESB|AUBANK|FEDB|BOB(?!B)|PNB|CANARA|CANBNK|UNIONB|IDBI|SCBANK)|SBI$',
 );
+
+const _bankNames = {
+  'ICICI': 'ICICI Bank',
+  'HDFC': 'HDFC Bank',
+  'AXIS': 'Axis Bank',
+  'KOTAK': 'Kotak Mahindra Bank',
+  'HSBC': 'HSBC',
+  'SBI': 'SBI',
+  'IDFC': 'IDFC FIRST Bank',
+  'INDUS': 'IndusInd Bank',
+  'AMEX': 'American Express',
+  'YESB': 'YES Bank',
+  'AUBANK': 'AU Small Finance Bank',
+  'FEDB': 'Federal Bank',
+  'IDBI': 'IDBI Bank',
+  'SCBANK': 'Standard Chartered',
+};
 
 /// Bank sender IDs only: letters, not phone numbers, and bank-like.
 bool isFinancialSender(
@@ -339,7 +371,8 @@ Cadence? _cadence(String b) => switch (RegExp(
 int? _paise(String? s) {
   if (s == null) return null;
   final v = double.tryParse(s.replaceAll(',', ''));
-  return v == null ? null : (v * 100).round();
+  // Over ₹100 crore is a misread or a made-up message.
+  return v == null || v > 1e9 ? null : (v * 100).round();
 }
 
 int? _int(String? s) => s == null ? null : int.tryParse(s.replaceAll(',', ''));

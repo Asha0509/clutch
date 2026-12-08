@@ -45,6 +45,29 @@ void main() {
     });
   });
 
+  test('an amount hidden behind an encoded name is the QR\'s own amount', () {
+    const trick = 'upi://pay?pa=shop@ybl&pn=Shop&mc=5411&%61m=9999';
+    expect(parseUpi(trick)!.amountPaise, 999900);
+    final u = upiPayUri(shop, amountPaise: 50000, scannedQr: trick);
+    expect('am='.allMatches(u.toString()), hasLength(1));
+    expect(u.queryParameters['am'], '500.00');
+    // A name that itself decodes to "&am=1" stays one name.
+    final v = upiPayUri(
+      shop,
+      amountPaise: 50000,
+      scannedQr: 'upi://pay?pa=shop@ybl&x%26am%3D1%26y=2',
+    );
+    expect(v.queryParametersAll['am'], ['500.00']);
+    // '#' in a name would push our amount out of the link.
+    final w = upiPayUri(
+      shop,
+      amountPaise: 50000,
+      scannedQr: 'upi://pay?pa=shop@ybl&x#y=1',
+    );
+    expect(w.queryParameters['am'], '500.00');
+    expect(w.hasFragment, isFalse);
+  });
+
   test('no scan: built from the merchant', () {
     expect(
       upiPayUri(shop, amountPaise: 5).toString(),

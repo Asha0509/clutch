@@ -445,6 +445,52 @@ $line
     },
   );
 
+  test('only the card\'s own bank can move its dates', () async {
+    Future<int> dueAfter(String from, DateTime at) async {
+      inbox.msgs.add(
+        _sms(
+          'Card ending 1234. Total due Rs 500. Due date 28-12-2026',
+          at,
+          from,
+        ),
+      );
+      await repo.importSmsHistory().last;
+      return (await repo.watchCards().first)
+          .singleWhere((c) => c.id == 'hd')
+          .dueDay;
+    }
+
+    await repo.saveCard(
+      const UserCard(
+        id: 'hd',
+        catalogueCardId: 'testbank-cashback',
+        bank: 'HDFC Bank',
+        name: 'Card',
+        last4: '1234',
+        network: CardNetwork.visa,
+        billingDay: 15,
+        dueDay: 5,
+        anniversaryMonth: 3,
+      ),
+    );
+    expect(await dueAfter('VM-CITIZN', DateTime(2026, 12, 8)), 5);
+    expect(await dueAfter('VM-RBLXYZ', DateTime(2026, 12, 8, 1)), 5);
+    expect(await dueAfter('VM-HDFCBN', DateTime(2026, 12, 8, 2)), 28);
+  });
+
+  test('an SMS between scan and Pay keeps the shop\'s order number', () async {
+    final m = await repo.resolveScan('upi://pay?pa=shop@ybl&pn=Shop&tr=B42');
+    inbox.msgs.add(
+      _sms(
+        'Rs.99.00 spent on your credit card XX1111 at SOME SMALL SHOP on 05-12-26.',
+        DateTime(2026, 12, 5, 13),
+      ),
+    );
+    await repo.importSmsHistory().last;
+    final u = repo.payUri(m, null);
+    expect(u.queryParameters['tr'], 'B42');
+  });
+
   test('a shared PDF is read; closing early stops and deletes', () async {
     const text = '''
 Card No: 4321 XXXX XXXX 1111
@@ -472,8 +518,22 @@ Total Amount Due : Rs. 500.00
     expect(files.deleted.toSet(), {'x', 'y', 'shared'});
     files.deleted.clear();
 
+    files.files['shared'] = (null, text.replaceAll('250.00', '260.00'));
     r.sharedStatementPath = 'shared';
-    expect(await r.pickStatements(), hasLength(1));
+    // Another app may have sent it: nothing is saved before the user answers.
+    final asked = (await r.pickStatements()).single;
+    expect(asked.problem, StatementProblem.whichCard);
+    expect(
+      (await r.watchTransactions(const TransactionQuery()).first).map(
+        (t) => t.amountPaise,
+      ),
+      isNot(contains(rupees(260))),
+    );
+    final card = (await r.watchCards().first).firstWhere(
+      (c) => c.last4 == '1111',
+    );
+    final saved = await r.answerStatement(asked.id, cardId: card.id);
+    expect(saved.single.added, 1);
     expect(files.deleted, contains('shared'));
     expect(r.sharedStatementPath, isNull);
   });

@@ -12,8 +12,8 @@ import 'db.dart';
 const catalogueUrl =
     'https://raw.githubusercontent.com/Asha0509/clutch-data/main/catalogue.signed.json';
 
-/// Public half of the offline key that signs the card data (clutch-data
-/// `tools/sign_catalogue.py`). Whoever takes over the repo or the network still
+/// Public half of the offline key that signs the card data
+/// (`pipeline/sign_catalogue.py`). Whoever takes over the repo or the network still
 /// can't change a rule on a phone.
 const cataloguePublicKey = 'qPXYrCfW9Bl2jV12xMnYqbtV+dGo2mU9YO9YXEg6Ljk=';
 

@@ -13,7 +13,11 @@ class ErrorLog {
   /// Digit runs (amounts, card numbers, phone numbers) and UPI IDs are masked.
   static String redact(String s) => s
       .replaceAll(RegExp(r'[\w.\-]+@[\w.\-]+'), '<id>')
-      .replaceAll(RegExp(r'\d{3,}'), '###');
+      .replaceAll(RegExp(r'\d{1,3}(?:,\d{2,3})+|\d{3,}'), '###')
+      .replaceAll(
+        RegExp(r'(₹|rs\.?|inr)\s*[\d.]+', caseSensitive: false),
+        '₹#',
+      );
 
   static Future<void> add(Object error, StackTrace? stack) async {
     try {
@@ -23,9 +27,11 @@ class ErrorLog {
           .take(3)
           .map((l) => l.trim())
           .join(' | ');
+      // A FormatException quotes the text it couldn't read.
+      final what = error is FormatException ? error.message : '$error';
       final line = redact(
         '${DateTime.now().toIso8601String().substring(0, 16)} '
-        '${error.runtimeType}: $error ${top.isEmpty ? '' : '@ $top'}',
+        '${error.runtimeType}: $what ${top.isEmpty ? '' : '@ $top'}',
       ).replaceAll('\n', ' ');
       final lines = await f.exists() ? await f.readAsLines() : <String>[];
       lines.add(line.length > 400 ? line.substring(0, 400) : line);

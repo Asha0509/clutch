@@ -194,9 +194,9 @@ Only the cards and banks the core team actually holds, but complete and verified
 | Lost or borrowed unlocked phone | App lock (PIN/biometric, relock after 30 s, lockout after 5 tries); screenshots and recents blocked |
 | Someone glancing at a locked phone | Private notifications; widgets hide amounts while a PIN or app lock is on |
 | Stolen backup file | Encrypted, 8+ character passphrase, offline guessing slowed by PBKDF2 |
-| Fake bank SMS | Sender filter above; phone-number senders ignored; amounts only from parsed templates |
-| Tampered catalogue (compromised `clutch-data` account or CDN) | Built (0.2.0): the card data is signed with an offline key; the app rejects unsigned, wrongly signed or older files and keeps the last good one |
-| Malicious app sharing into Clutch | Only text and PDF shares are accepted; no deep links into screens |
+| Fake bank SMS | Sender filter above; phone-number senders ignored; amounts only from parsed templates; only a known bank sender, or one naming the card's own bank, can change dates, dues or points |
+| Tampered catalogue (compromised `clutch-data` account or CDN) | Built (0.2.0): the card data is signed with an offline key; the app rejects unsigned, wrongly signed or older files and keeps the last good one; card data saved by 0.1.7 is dropped on upgrade; the signing tool is kept in the private repo |
+| Malicious app sharing into Clutch | Only text and PDF shares are accepted; a shared PDF saves nothing until the user picks its card; no deep links into screens; notification taps open only known screens |
 | Data leaving the phone | Only email and usage counts, with consent; there is no field an amount, shop or message could travel in (`app/lib/data/usage.dart`, tested); the debug report and unparsed-SMS report are redacted and shared only by the user |
 
 ## 9. Distribution

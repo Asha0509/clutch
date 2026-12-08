@@ -40,7 +40,8 @@ UpiQr? parseUpi(String raw) {
   for (final part in s.substring(q + 1).split('&')) {
     final eq = part.indexOf('=');
     if (eq <= 0) continue;
-    final key = part.substring(0, eq).toLowerCase();
+    // Decoded too: `%61m` is `am` to the app that opens the link.
+    final key = _decode(part.substring(0, eq)).trim().toLowerCase();
     fields.putIfAbsent(key, () => _decode(part.substring(eq + 1)).trim());
   }
   return fields.containsKey('pa') ? UpiQr(fields) : null;

@@ -7,6 +7,7 @@ import 'package:clutch/data/db.dart';
 import 'package:clutch/data/platform/error_log.dart';
 import 'package:clutch/data/platform/widget_data.dart';
 import 'package:clutch/data/platform/entry.dart';
+import 'package:clutch/data/platform/notifications.dart';
 import 'package:clutch/data/real_repository.dart';
 import 'package:clutch_engine/clutch_engine.dart';
 import 'package:drift/drift.dart' show Value;
@@ -685,6 +686,53 @@ void main() {
     expect(st.statementDate, DateTime(2026, 11, 5));
   });
 
+  test('restoring a file never switches this phone\'s lock off', () async {
+    final open = await repo.exportBackup('passphrase'); // no PIN in it
+    await repo.setPin('2468');
+    await repo.importBackup(open, 'passphrase');
+    expect(await repo.unlockWithPin('2468'), isTrue);
+  });
+
+  test('removing a card forgets its statement password', () async {
+    await db
+        .into(db.settings)
+        .insert(SettingsCompanion.insert(key: 'pdfpw:cb', value: 'secret'));
+    await repo.removeCard('cb');
+    expect(
+      (await db.select(db.settings).get()).map((s) => s.key),
+      isNot(contains('pdfpw:cb')),
+    );
+  });
+
+  test('a faked notification tap opens only the alert screens', () {
+    for (final ok in [
+      '/',
+      '/cards/cb',
+      '/cards/cb/renewal',
+      '/bank-change/x-1',
+      '/insights',
+      '/spends',
+      '/transactions',
+      '/pay',
+      '/settings',
+    ]) {
+      expect(notificationRoute(ok), ok);
+    }
+    for (final no in [
+      '/settings?statement=shared',
+      '/pay?amount=1',
+      '//evil.example',
+      'https://evil.example',
+    ]) {
+      expect(notificationRoute(no), '/');
+    }
+  });
+
+  test('the error log hides grouped and small amounts', () {
+    expect(ErrorLog.redact('due 1,24,999 at x'), 'due ### at x');
+    expect(ErrorLog.redact('paid Rs. 45 to a@b'), 'paid ₹# to <id>');
+  });
+
   group('spent so far', () {
     const year = MilestonePeriod.feeYear;
     Future<SpendPeriod> feeYearOf(String id) async =>
@@ -774,11 +822,25 @@ void main() {
       await open(old).saveCard(_cashback);
       await old.customStatement('DROP TABLE spend_starts');
       await old.customStatement('ALTER TABLE payments DROP COLUMN tag');
+      // Its saved card data was never checked for a signature.
+      await old
+          .into(old.catalogueCache)
+          .insertOnConflictUpdate(
+            CatalogueCacheCompanion.insert(
+              json: _fixture.replaceFirst(
+                '"generated_at": "20',
+                '"generated_at": "30',
+              ),
+              version: 'planted',
+              fetchedAt: DateTime(2026),
+            ),
+          );
       await old.customStatement('PRAGMA user_version = 9');
       await old.close();
 
       final upgraded = ClutchDb(NativeDatabase(file));
       addTearDown(upgraded.close);
+      expect(await upgraded.select(upgraded.catalogueCache).get(), isEmpty);
       final r = open(upgraded);
       expect((await r.watchCards().first).single.id, 'cb');
       await r.setSpentSoFar('cb', year, rupees(5));

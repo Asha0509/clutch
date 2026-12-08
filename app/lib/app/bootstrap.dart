@@ -35,13 +35,18 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
     );
   }
   final db = await ClutchDb.open();
-  final repo = RealClutchRepository(
+  final notifier = AlertNotifier();
+  late final RealClutchRepository repo;
+  repo = RealClutchRepository(
     db,
     CatalogueStore(db),
     loadCategoriser: loadCategoriser,
     onPaymentStarted: () => unawaited(scheduleDidYouPay()),
+    onDataDeleted: () async {
+      await notifier.clear();
+      await _redrawWidget(repo);
+    },
   );
-  final notifier = AlertNotifier();
   // A notification tap opens its screen; a first launch opens onboarding.
   final firstRun = await repo.needsSetup();
   final fromWidget = widgetRoute(

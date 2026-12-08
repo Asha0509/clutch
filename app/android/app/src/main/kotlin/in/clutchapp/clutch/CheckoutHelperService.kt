@@ -1,9 +1,15 @@
 package `in`.clutchapp.clutch
 
 import android.accessibilityservice.AccessibilityService
+import android.app.KeyguardManager
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
@@ -18,6 +24,9 @@ import android.widget.TextView
 class CheckoutHelperService : AccessibilityService() {
     private var bubble: TextView? = null
     private var shownFor: String? = null
+    private var shownOver: String? = null
+    private var listening = false
+    private val main = Handler(Looper.getMainLooper())
     private val prefs by lazy { getSharedPreferences(PREFS, MODE_PRIVATE) }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
@@ -25,7 +34,10 @@ class CheckoutHelperService : AccessibilityService() {
         val store = STORES[pkg] ?: return hide()
         if (!prefs.getBoolean("app:$pkg", true)) return hide()
         val texts = ArrayList<String>()
-        collect(rootInActiveWindow ?: return, texts, 0)
+        val root = rootInActiveWindow ?: return hide()
+        // A late event can arrive when another app is already in front.
+        if (root.packageName?.toString() != pkg) return hide()
+        collect(root, texts, 0)
         val amount = payableAmount(texts) ?: return hide()
         show(pkg, store, amount)
     }
@@ -85,9 +97,32 @@ class CheckoutHelperService : AccessibilityService() {
         (getSystemService(WINDOW_SERVICE) as WindowManager).addView(v, lp)
         bubble = v
         shownFor = key
+        shownOver = pkg
+        main.postDelayed(watch, WATCH_MS)
+    }
+
+    /** Leaving the shop or locking the phone sends no event here: look every second. */
+    private val watch = object : Runnable {
+        override fun run() {
+            if (bubble == null) return
+            val locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked
+            if (locked || rootInActiveWindow?.packageName?.toString() != shownOver) hide()
+            else main.postDelayed(this, WATCH_MS)
+        }
+    }
+
+    private val screenOff = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) = hide()
+    }
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF))
+        listening = true
     }
 
     private fun hide() {
+        main.removeCallbacks(watch)
         bubble?.let { (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(it) }
         bubble = null
         shownFor = null
@@ -97,11 +132,13 @@ class CheckoutHelperService : AccessibilityService() {
 
     override fun onDestroy() {
         hide()
+        if (listening) unregisterReceiver(screenOff)
         super.onDestroy()
     }
 
     companion object {
         const val PREFS = "clutch_checkout"
+        private const val WATCH_MS = 1000L
         val STORES = mapOf(
             "in.amazon.mShop.android.shopping" to "Amazon",
             "com.flipkart.android" to "Flipkart",
