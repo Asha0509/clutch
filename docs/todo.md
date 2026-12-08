@@ -1,0 +1,136 @@
+# Clutch: to-do list
+
+The checklist of what is left to build, fix and test. **Why** each item exists is in `docs/tracker.md` (the P/C/M/R numbers);
+**what** it should do is in `docs/SPEC.md`. Created 2026-12-08.
+
+**Rule for every session:** tick, add or move items here in the same session as the work. "Done" = built, checks pass, pushed.
+It counts as *proven* only after the phone test in section C.
+
+Who: **CC** Claude Code · **AG** Antigravity (screens) · **You** founder · **T** testers. Size: S under 2 h · M about half a day · L a day or more.
+
+## A. Build, in release order
+
+### 0.1.8: the core promise works
+- [x] Scanner keeps the shop's QR (P22) · CC
+- [x] "Spent so far": engine, storage, interface (P11) · CC
+- [ ] "Spent so far" input (issue #21) · AG · M
+- [ ] "UPI app refused it? Try again" (issue #22) · AG · S
+- [ ] Rebuild the spending simulation and keep it in the repo, so every change to the card choice is measured (P2) · CC · M
+- [ ] Unused cards stop winning: judge the chance of a milestone from the person's usual spend on that card (P14) · CC · M
+- [ ] "Closest to a reward": list, then used in suggestions (P13) · CC · L, screen AG · S
+- [ ] Instant discount named first in the reasons (P17) · CC · S
+- [ ] "Was this right?" after a payment, kept on the phone and in the debug report until 0.1.9 (P10) · CC · S, AG · S
+- [ ] Release, then publish the 10 milestone values once all testers are on 0.1.8 (P12) · CC · S
+- [ ] Amex "4 payments of ₹1,500" milestone, worth ₹333 at the same point value · CC · S
+
+### 0.1.9: know who uses it (before inviting more testers)
+- [ ] Agree exactly what is collected (P21, SPEC §1.4) · **You**
+- [ ] Privacy policy and consent text (R4) · CC drafts, You + lawyer before public launch
+- [ ] Server: testers, usage events, errors. No spending data · CC · L, account created by You
+- [ ] Email login, log out, delete my account · CC · M, AG · M
+- [ ] Usage events: opens, time, screens, suggestions shown/followed, setup steps, "wrong suggestion", crashes. Saved offline, sent later; off switch · CC · M
+- [ ] Admin page: testers, last active, active per day/week, where people stop, feature use, wrong suggestions, errors by version · CC · L
+- [ ] Admin has its own strong login (not the email-only one) · CC · S
+- [ ] New privacy wording in onboarding, settings, SPEC §8, install guide, pitch deck · CC, AG · S
+
+### 0.1.10: easy setup
+- [ ] Approve the setup flow (P24, SPEC §1.5) · **You**
+- [ ] "Set up automatically" flow: SMS, found cards, confirm, ask only what is missing · AG · L, CC · S
+- [ ] Import several statement PDFs at once (P23) · CC · S, AG · S
+- [ ] Gmail: Google project and named testers · **You**, guided
+- [ ] Gmail: find bank statements for 12 months, read on the phone, ask each PDF password once (P23) · CC · L, AG · M
+- [ ] SMS formats for IDBI, IndusInd, Standard Chartered, SBI, HDFC, Axis (needs samples) · CC · M
+
+### 0.1.11: bank updates feed
+- [ ] Signed card data, so nobody can push a fake bank update (P10, SPEC §8.1) · CC · M
+- [ ] Load real recent bank changes, testers' cards first (P3) · CC · L
+- [ ] Draft changes from the daily crawl, approve them in the admin page (P18) · CC · L
+- [ ] General feed: every bank, newest first, filter by bank (P18) · CC · M, AG · M
+- [ ] Personal feed: your cards first, ₹ effect, what to do, ranking that learns on the phone (P18) · CC · M, AG · S
+- [ ] Alert when a change affects your card: connect to the feed · CC · S
+
+### 0.1.12: where my money goes
+- [ ] Each card by month and category; overall chart (P19) · CC · M, AG · M
+- [ ] Fixed and variable spending, each payment counted once (P19) · CC · M, AG · M
+- [ ] Work / personal / savings tags (P19) · CC · S, AG · S
+- [ ] EMIs: add by hand, then from SMS and statements (P20) · CC · L, AG · M
+
+### 0.2.0: more value from cards
+- [ ] New-card suggestions from your own spending, net of fees, no commissions (P15) · CC · L, AG · M
+- [ ] Keep / downgrade / close before the fee: the renewal screen exists, check it uses real numbers (P5) · CC · M
+- [ ] "Clutch gained you ₹X": only gains that can be checked (P4) · CC · M, AG · S
+- [ ] "Use it before you lose it": points, lounge visits, vouchers; check which alerts already exist · CC · S
+- [ ] Free and Plus split, payments, refunds (R1, R4). **Only after T2 shows people will pay** · CC, AG, You · L
+
+### Card data, alongside every release
+- [ ] Cards and debit cards testers hold but we lack (P6, P16) · CC
+- [ ] HDFC offers (needs sign-in, so You), IDFC, YES, AU offers (P16) · CC, You
+- [ ] Values the banks don't publish: ICICI Coral, IDBI, IndusInd Legend (`clutch-data` GAPS.md) · T can check their bank app
+- [ ] YES Kiwi PDFs · CC · S
+
+## B. Screens (Antigravity)
+
+| Screen | New or change | Release |
+|---|---|---|
+| Spent so far: after adding a card, and in card detail | New step (issue #21) | 0.1.8 |
+| "UPI app refused it?" on the Home "Did you pay?" card | Change (issue #22) | 0.1.8 |
+| Closest to a reward, on Home and Cards | New section | 0.1.8 |
+| "Was this right?" after a payment | Change | 0.1.8 |
+| Email login and consent | New | 0.1.9 |
+| Settings: account, what we collect, off switch, delete account | Change | 0.1.9 |
+| Admin (web page, Claude Code builds it) | New | 0.1.9 |
+| Setup: automatic or manual, progress, "we found 4 cards", what is missing | Redesign | 0.1.10 |
+| Connect Gmail, statement passwords, several PDFs | New | 0.1.10 |
+| Bank updates feed and filters; personal card in the feed | New | 0.1.11 |
+| Bank change detail | Exists, check against the feed | 0.1.11 |
+| Spends: per card, fixed and variable | Change | 0.1.12 |
+| EMIs: list, add, detail | New | 0.1.12 |
+| Suggested new cards, with comparison | New | 0.2.0 |
+| "Clutch gained you ₹X" | New | 0.2.0 |
+| Plus: what you get, pay, manage | New, after T2 | 0.2.0 |
+
+Every screen also needs: empty, loading and error states, light and dark, large text.
+
+## C. Tests
+
+**Every change (automatic):** format, analysis, all tests; hand-checked ₹ tests for money; upgrade test when the database changes; backup and restore include new data.
+
+**Card choice**
+- [ ] Simulation before and after each change: average, worst case, how often it loses to a simple card-per-shop note (P2)
+- [ ] A fixed list of 20 real situations with the right answer agreed by You (the Amex example is number 1)
+
+**Real phone** (0.1.8 onwards; results in `docs/upi-handoff.md` and `docs/beta-test-plan.md`)
+- [ ] Scan and pay on GPay, PhonePe, Paytm: shop sticker, billing machine, person · You
+- [ ] Bank SMS confirms the payment, also when Clutch is closed · T
+- [ ] Update from 0.1.7 keeps all data · You
+- [ ] Alerts and widget overnight on each phone brand · T
+- [ ] Points estimate against real statements, two or more in a row (P1, P9) · T
+
+**Server and login (0.1.9)**
+- [ ] Automatic test that no amount, shop, SMS text or card digits can be in anything sent
+- [ ] One tester can't read another's data; the admin is closed to everyone else
+- [ ] Offline use works; delete account removes the server data
+
+**Setup (0.1.10):** [ ] a new person finishes in under 5 minutes without help · [ ] every "no" to a permission still leads to a working app · [ ] importing the same payments from SMS, PDF and Gmail counts them once
+
+**Feed (0.1.11):** [ ] every update has a bank source and was approved · [ ] unsigned or altered card data is refused · [ ] ₹ effect checked by hand for 5 changes
+
+**Analytics (0.1.12):** [ ] fixed + variable = total · [ ] cards add up to the overall total · [ ] refunds and EMIs aren't counted twice
+
+**Security**
+- [ ] Focused review of login, server and admin with the Cloudflare `security-audit` skill, before 0.1.9 goes out
+- [ ] Full audit with the same skill before public launch, then fix and run again
+- [ ] 6-digit PIN option; widget hides amounts when the app lock is on (P10)
+
+**Do people want it?** [ ] T1 team beta · [ ] T2 five strangers · [ ] T3 thirty strangers · [ ] T4 same cards in rival apps (`tracker.md` §4)
+
+## D. Needed from you
+- [ ] Say yes or change: what we collect (SPEC §1.4) and the setup flow (SPEC §1.5)
+- [ ] Phone test of scan and pay when 0.1.8 is ready
+- [ ] From testers: EMI messages, unread bank SMS (Settings report), which debit cards they hold. Names and numbers removed
+- [ ] Accounts I can't create for you: server (0.1.9), Google project (0.1.10), Play Store ($25, later)
+- [ ] NSRCEL form
+
+## E. Not now, on purpose
+Full card numbers · moving money · bank logins · iPhone app · commissions on cards · dues through Bharat Connect and Account Aggregator
+(need a company or licence) · prices of single products (stores don't share them) · voice agent (after decks and beta, `tracker.md` §4b)

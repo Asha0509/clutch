@@ -1,10 +1,12 @@
 # Clutch: strategy tracker (start here)
 
 One place for **decisions, gaps, tests and research**. Details live in the linked files; this file says where things stand.
-Last updated: 2026-12-07.
+Last updated: 2026-12-08.
 
 **Rule for every session:** whenever something is decided, researched, tested or disproved, update this file in the same session.
 Never delete an old decision or a wrong claim: mark it replaced and say why. Technical state stays in `docs/session.md`.
+
+**What to build next, as a checklist: `docs/todo.md`.**
 
 ## 1. Where we are
 
@@ -170,6 +172,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 - **2026-12-08:** Founder asked for sign-in, user analytics and an admin. This reverses "no account, no server" (SPEC §8, onboarding, deck). Proposed: usage goes to a server, spending never does.
 - **2026-12-08:** How other apps show dues: Bharat Connect's credit card category takes the registered mobile number + last 4 digits and returns total billed, minimum due and due date, not transactions (circular NPCI/2022-23/BBPS/007, https://www.bharat-connect.com/strapi/uploads/007_Bharat_Bill_Payment_System_Introduction_of_Retail_Credit_Card_Category_05_12_2022_fa3f817284.pdf). Paytm's pages ask for the card number and fetch the same three things. No evidence found that Account Aggregator carries credit card data. So the full card number still isn't needed.
 - **2026-12-08:** Founder prefers a simple email login for the beta instead of Google sign-in (P21). What is sent is still to be confirmed.
+- **2026-12-08:** `docs/todo.md` created: features by release, screens, tests, what the founder must do. Noted conflict: section 2 says "fewer features, one promise", while the new list is long. Resolved for now by small releases, core promise first; Plus only after T2.
 
 ### Sources for section 4b and M1
 - TRAI on automated calls: https://telanganatoday.com/trai-tightens-anti-spam-rules-brings-ai-detection-and-robocalls-under-framework ; 140 series: https://www.trai.gov.in/sites/default/files/2026-11/PR_No158of2026.pdf (read through search summaries, not in full)
