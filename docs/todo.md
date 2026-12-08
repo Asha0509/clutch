@@ -48,7 +48,7 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [ ] Approve the setup flow (P24, SPEC §1.5) · **You**
 - [x] Statement SMS of cards not added yet are kept, so billing and due days needn't be asked · CC (was a bug: they were lost)
 - [x] "Set up automatically" flow (issue #30, without email) · AG
-- [ ] Setup fixes: wrong message after success, shared PDFs, people without a credit card (issue #32) · AG · M
+- [x] Setup fixes: wrong message after success, shared PDFs, people without a credit card (issue #32) · AG · M
 - [x] Someone with only a bank account no longer gets the setup again on every open · CC
 - [x] Import several statement PDFs at once: engine and storage (P23) · CC
 - [x] Its screen (issue #28) · AG
@@ -79,7 +79,7 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 ### 0.1.12: where my money goes
 - [x] Each card by category, for any period (P19) · CC
 - [x] Screens for this whole section (issue #26) · AG
-- [ ] EMI form loses paise, and two smaller fixes (issue #31, part 1) · AG · S
+- [x] EMI form loses paise, and two smaller fixes (issue #31, part 1) · AG · S
 - [x] Fixed and variable spending, each payment counted once (P19) · CC
 - [x] Work / personal / savings tags (P19) · CC
 - [x] EMIs added by hand, with what is left and the extra cost (P20) · CC
@@ -89,7 +89,7 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [x] New-card suggestions from your own spending, net of fees, no commissions (P15) · CC
 - [x] Its screen (issue #29) · AG
 - [x] Keep, waive or close before the fee, from your own payments (P5) · CC. Also in Insights from 60 days before the fee
-- [ ] Renewal screen shows it (issue #31, part 2): today it is the same text for everyone · AG · M
+- [x] Renewal screen shows it (issue #31, part 2): today it is the same text for everyone · AG · M
 - [x] "Clutch gained you ₹X": "Saved this month / year" on Home, only from confirmed payments (P4) · CC
 - [x] "Use it before you lose it": alert 10 days before counted benefits (lounge, movies, golf) lapse, only for people who use them or spend that way · CC
 - [ ] Points about to expire: needs expiry rules per card from the banks, not in the card data yet · CC · M, can wait
@@ -103,7 +103,8 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [ ] Test: tips judged useful by testers at least half the time; none for rent, health, education or insurance · T
 
 ### Launch steps (`gtm.md`)
-- [ ] 2-5 people we know with credit cards, 1-2 weeks, daily feedback: three short questions a day · You, CC writes them
+- [x] Install guide, checklist and three daily questions for testers (`install.md`, `beta-test-plan.md` §2b) · CC
+- [ ] 2-5 people we know with credit cards, 1-2 weeks, daily feedback · You
 - [ ] Voice agent, for people who agreed to be called (§4b) · CC
 - [ ] Early-access page: what you get, launch date, refund, terms, pay · CC · M, terms checked by a lawyer
 - [ ] Payment account, tax and company question · **You** with a CA

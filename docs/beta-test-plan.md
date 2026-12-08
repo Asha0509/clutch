@@ -1,7 +1,7 @@
 # Clutch internal beta: test plan (team, before the Play Store)
 
 **Goal:** prove on real phones that Clutch works end to end, measure whether people actually use it, and fix what
-breaks, before applying to the Play Store. Two weeks minimum, starting with v0.1.6.
+breaks, before applying to the Play Store. Two weeks minimum, starting with v0.2.0.
 
 Install: `docs/install.md`. Everyone installs the **full** APK (Play Protect paused during install).
 
@@ -72,7 +72,7 @@ Use Clutch **before every card/UPI payment** for two weeks. At least once each:
       [All cards and payments back]
 - [ ] Settings → check for update. [Says you're on the latest]
 
-**Three questions that decide what we build next** (answers only; don't send statements or shop IDs)
+**Four questions that decide what we build next** (answers only; don't send statements or shop IDs)
 - [ ] For each card: does the statement show reward points **next to each transaction**, or only a monthly total?
 - [ ] Paying small shops by RuPay credit card on UPI: how many times did it work, how many times was it refused, and
       did those payments earn points?
@@ -80,6 +80,22 @@ Use Clutch **before every card/UPI payment** for two weeks. At least once each:
 
 - [ ] If Clutch showed your bank had missed points worth ₹X, what is the smallest X that would make you pay ₹599 a year?
       Would you rather pay ₹79 a month, ₹199 a quarter or ₹599 a year?
+
+**New in 0.2.0: look at each once**
+- [ ] Card detail → "Spent so far": enter this year's spend from your bank app. [Milestone and fee progress change to match]
+- [ ] After a payment, answer "Was this right?".
+- [ ] Insights → bank updates. [Says why each one is shown to you]
+- [ ] Spends → fixed and variable, EMIs. [The cards add up to the total]
+- [ ] Import several statement PDFs at once. [Each one says which card it belongs to]
+- [ ] Insights → cards worth getting; card detail → renewal. [Does the advice make sense to you?]
+
+## 2b. Every evening: three questions (1 minute, in the group)
+
+1. Did you pay for anything today without opening Clutch first? Why?
+2. Did Clutch suggest a card you think was wrong? Which shop type, which card, and what would you have used?
+3. Did anything confuse you, break or show a wrong number?
+
+"Nothing today" is a useful answer. Amounts and shop names aren't needed.
 
 ## 3. Every Sunday: send three things (Settings)
 
@@ -118,5 +134,5 @@ needs rethinking before the Play Store, not more fixes.
 
 - Triage reports daily: engine/data fixes here; UI fixes as `ui` issues for Antigravity.
 - Add SMS templates from the unparsed reports; fix statement parsing per bank.
-- Release 0.1.x builds as fixes land (team updates from the in-app update check).
+- Release 0.2.x builds as fixes land (team updates from the in-app update check).
 - Each Sunday: a one-page summary of pilot stats, criteria status and open bugs, added to `docs/session.md`.
