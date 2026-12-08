@@ -184,6 +184,9 @@ abstract interface class ClutchRepository {
   /// earns no commission on them. Takes a moment: load it when opened.
   Future<NewCards> newCards();
 
+  /// Opens a bank's page in the browser. False if it can't: then offer to copy it.
+  Future<bool> openLink(Uri url);
+
   /// Worth its next fee? Null when Clutch doesn't know the card's fee.
   Future<RenewalAdvice?> renewalAdvice(String cardId);
 

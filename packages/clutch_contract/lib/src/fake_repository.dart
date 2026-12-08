@@ -508,6 +508,9 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
   );
 
   @override
+  Future<bool> openLink(Uri url) async => true;
+
+  @override
   Future<RenewalAdvice?> renewalAdvice(String cardId) async => RenewalAdvice(
     cardId: cardId,
     verdict: cardId == 'c1' ? RenewalVerdict.reachWaiver : RenewalVerdict.keep,

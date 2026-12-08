@@ -1545,6 +1545,16 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     await launchUrl(update.url, mode: LaunchMode.externalApplication);
   }
 
+  @override
+  Future<bool> openLink(Uri url) async {
+    if (url.scheme != 'https') return false;
+    try {
+      return await launchUrl(url, mode: LaunchMode.externalApplication);
+    } on Object {
+      return false; // no browser
+    }
+  }
+
   // Re-read on resume too: the user turns the service on in Android settings.
   final _checkoutChanged = StreamController<void>.broadcast();
 
