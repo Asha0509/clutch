@@ -15,6 +15,22 @@
 5. **Insights:** bank tie-ups and merchant discounts for your cards, bank policy changes that affect you (priced in ₹ for your spending), and recommendations.
 6. **Bank rule changes flow into the logic.** When a bank changes a rule, the new version (with its effective date) updates milestones, rewards and recommendations automatically.
 
+### 1.1 Core proposition: how the best card is chosen (founder, 2026-12-08)
+
+**Clutch tells you the best card to pay with, from the cards you own, and gets better as you use it.**
+
+1. **Does it work here?** Can this card or account be used for this purchase, and does this merchant code (MCC) count for its rewards?
+2. **Does the price drop now?** An instant discount or offer on this purchase with this card.
+3. **If no card lowers the price:** which card gives the most benefit: rewards, points and cashback, and the card closest to a
+   milestone or fee waiver.
+4. **If still equal:** the card with more days until its bill is due (billing and due dates), for people who pay in full.
+
+Clutch tracks all of this for credit and debit cards: milestones, benefits, rewards, points, caps, billing and due dates.
+From the person's own spending it also suggests **cards they don't have yet** (someone who travels a lot: flights, trains, lounges).
+
+**How the steps combine:** everything is compared in rupees, so a ₹50 discount doesn't beat a payment that saves a ₹4,500 fee
+(the founder's Amex example). An instant discount is named first in the reasons, because it is money off now.
+
 ## 2. What is and isn't possible, and what we do instead
 
 | You asked for | Reality | What we build |

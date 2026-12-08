@@ -56,6 +56,9 @@ Status: open / doing / waiting (on someone) / done / dropped.
 | P12 | 24 of 37 milestones have no rupee value, so they don't affect suggestions | 10 sourced (Amex ×2, SBI Elite ×4, Diners, YES Essence, AU Altura Plus, Axis My Zone), 14 can't be (`clutch-data` GAPS.md). On branch `milestone-values`, **not published**: waits for P14 and for testers to be on that version | Claude Code | held |
 | P14 | With ₹0 tracked, the engine assumes a 50% chance of every milestone and fee waiver (`chanceHalves`), so an unused card can win. SBI Elite with the new values gets about 1.3% extra from zero spend | Choose the zero-spend rule, test it in the simulation, ship in 0.1.8 | Claude Code | open, needs founder's OK |
 | P13 | A card close to its target gets little credit unless this payment completes it | "Closest to a reward" list, then use it in suggestions (with P2) | Claude Code | open |
+| P15 | No suggestion of cards the user doesn't own: `AdviceKind.betterCard` exists but nothing produces it | Replay the user's last 90+ days on every catalogue card, net of fees; show the top ones with the reason. No commissions | Claude Code | open |
+| P16 | Discounts are per shop, not per product, and only 28 offers are loaded (none HDFC). Only 3 debit cards have rules | More offers and debit cards for the cards testers hold | Claude Code | open |
+| P17 | Reasons are sorted by rupees, so an instant discount isn't always named first (SPEC §1.1) | Small change in `_reasons` | Claude Code | open |
 | P10 | Security: unsigned catalogue, widget amounts visible, 4-digit PIN, no "wrong suggestion" button | Before strangers use it widely | Claude Code, Antigravity | open |
 
 ### Marketing and distribution
@@ -155,6 +158,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 - **2026-12-08:** Founder asked about taking the full card number to fetch data and drop SMS. Finding: the number alone fetches no transactions, and storing it adds legal, security and trust risk (RBI lets non-issuers in the payment chain keep only last 4 + issuer name: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12159). The SMS-at-scale worry is valid. Proposed, not decided: make statements the base, add bank emails through Gmail, keep SMS optional.
 - **2026-12-08:** Founder's direction: suggest by usage so each card reaches its milestones and fee waivers. Checked on the real engine: Amex ₹100 from its ₹4,500 waiver beats a higher-cashback card on a ₹500 payment. Order agreed: "Spent so far" first; P12 and P13 proposed next.
 - **2026-12-08:** Milestone values researched. Near-target cases work on the real catalogue (Amex ₹500 short: ₹345 on a ₹600 payment; SBI Elite ₹1,000 short: ₹2,522 on ₹1,500). Held back because of P14.
+- **2026-12-08:** Founder restated the core proposition; now SPEC §1.1. Already in the engine: steps 1, 2 and 4, and step 3 except "closest to a milestone" (P13, P14). Missing: new-card suggestions (P15).
 
 ### Sources for section 4b and M1
 - TRAI on automated calls: https://telanganatoday.com/trai-tightens-anti-spam-rules-brings-ai-detection-and-robocalls-under-framework ; 140 series: https://www.trai.gov.in/sites/default/files/2026-11/PR_No158of2026.pdf (read through search summaries, not in full)
