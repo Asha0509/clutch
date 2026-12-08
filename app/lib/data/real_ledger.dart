@@ -318,17 +318,30 @@ mixin RealLedger {
       final byMethodCategory = <String, Map<SpendCategory, int>>{};
       final byMerchant = <String, (int, int)>{};
       final byMonth = <DateTime, int>{};
-      for (final t in spends) {
-        byCategory[t.category] = (byCategory[t.category] ?? 0) + t.amountPaise;
+      // Refunds come off every split, like the total.
+      for (final t in inRange) {
+        final paise = t.signedPaise;
+        byCategory[t.category] = (byCategory[t.category] ?? 0) + paise;
         final label = labels[t.methodId] ?? 'Removed card';
-        byMethod[label] = (byMethod[label] ?? 0) + t.amountPaise;
+        byMethod[label] = (byMethod[label] ?? 0) + paise;
         final cats = byMethodCategory[label] ??= {};
-        cats[t.category] = (cats[t.category] ?? 0) + t.amountPaise;
+        cats[t.category] = (cats[t.category] ?? 0) + paise;
         final m = byMerchant[t.merchant] ?? (0, 0);
-        byMerchant[t.merchant] = (m.$1 + t.amountPaise, m.$2 + 1);
+        byMerchant[t.merchant] = (
+          m.$1 + paise,
+          m.$2 + (t.direction == TxnDirection.spend ? 1 : 0),
+        );
         final month = DateTime(t.at.year, t.at.month);
-        byMonth[month] = (byMonth[month] ?? 0) + t.amountPaise;
+        byMonth[month] = (byMonth[month] ?? 0) + paise;
       }
+      // More refunded than spent (bought in an earlier period): no bar to draw.
+      byCategory.removeWhere((_, v) => v <= 0);
+      byMethod.removeWhere((_, v) => v <= 0);
+      byMethodCategory
+        ..removeWhere((k, _) => !byMethod.containsKey(k))
+        ..forEach((_, cats) => cats.removeWhere((_, v) => v <= 0));
+      byMerchant.removeWhere((_, v) => v.$1 <= 0);
+      byMonth.updateAll((_, v) => math.max(0, v));
       final sorted = [...spends]
         ..sort((a, b) => b.amountPaise.compareTo(a.amountPaise));
       final refunds = inRange

@@ -403,7 +403,7 @@ void main() {
     expect(s.totalPaise, rupees(12400));
     expect(s.fixedPaise, rupees(10000));
     expect(s.variablePaise, rupees(2400));
-    expect(s.byMethodCategory.values.single[SpendCategory.dining], rupees(500));
+    expect(s.byMethodCategory.values.single[SpendCategory.dining], rupees(400));
 
     await repo.setFixedSpend('Gym', true);
     await repo.setTransactionTag('b', SpendTag.work);

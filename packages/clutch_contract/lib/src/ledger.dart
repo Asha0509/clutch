@@ -504,6 +504,9 @@ class SpendsSummary {
 
   /// Spends minus refunds, excluding excluded transactions.
   final int totalPaise;
+
+  /// Refunds taken off, like [byMethod] and [byMonth]. Anything with more refunds
+  /// than spends is left out.
   final Map<SpendCategory, int> byCategory;
 
   /// Method label (credit and debit cards, accounts) → spend.

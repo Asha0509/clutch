@@ -188,7 +188,7 @@ void main() {
       expect(s.refundsPaise, rupees(1000));
       expect(s.cashWithdrawalsPaise, rupees(2000));
       expect(s.topMerchants.first.merchant, 'Amazon');
-      expect(s.byMethod, {'Testbank Cashback': rupees(7649)});
+      expect(s.byMethod, {'Testbank Cashback': rupees(6649)});
       expect(s.subscriptionsYearlyPaise, rupees(649 * 12));
       final subs = await repo.watchSubscriptions().first;
       expect(subs.single.merchant, 'Netflix');

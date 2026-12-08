@@ -1,6 +1,6 @@
 {
- "version": "2026.12.03-14",
- "generated_at": "2026-12-03T21:32:29Z",
+ "version": "2026.12.04-7",
+ "generated_at": "2026-12-04T08:46:30Z",
  "mcc_categories": {
   "3000": "travel",
   "4011": "travel",
@@ -606,6 +606,56 @@
    "upi_handles": [],
    "mcc": null,
    "category": "dining"
+  },
+  {
+   "id": "interflora",
+   "names": [
+    "Interflora"
+   ],
+   "upi_handles": [],
+   "mcc": null,
+   "category": "other"
+  },
+  {
+   "id": "benetton",
+   "names": [
+    "United Colors of Benetton",
+    "Benetton",
+    "UCB"
+   ],
+   "upi_handles": [],
+   "mcc": null,
+   "category": "fashion"
+  },
+  {
+   "id": "william-penn",
+   "names": [
+    "William Penn"
+   ],
+   "upi_handles": [],
+   "mcc": null,
+   "category": "other"
+  },
+  {
+   "id": "shop-express",
+   "names": [
+    "Shop Express",
+    "Shop Express 24*7",
+    "Shop Express 24 7"
+   ],
+   "upi_handles": [],
+   "mcc": null,
+   "category": "grocery"
+  },
+  {
+   "id": "delhi-hyderabad-duty-free",
+   "names": [
+    "Delhi Duty Free",
+    "Hyderabad Duty Free"
+   ],
+   "upi_handles": [],
+   "mcc": null,
+   "category": "other"
   }
  ],
  "cards": [
@@ -14724,6 +14774,200 @@
   }
  ],
  "offers": [
+  {
+   "id": "amex-benetton-10",
+   "bank": "American Express",
+   "title": "10% off apparel at Benetton stores on ₹4,999+ (Amex cards)",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": [],
+    "networks": [
+     "amex"
+    ]
+   },
+   "merchant": "benetton",
+   "channels": [
+    "in_store"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 10
+   },
+   "min_txn_inr": 4999,
+   "limit": null,
+   "valid": {
+    "from": "2026-04-01",
+    "to": "2026-12-30"
+   },
+   "promo_code": null,
+   "source": {
+    "url": "https://www.americanexpress.com/en-in/benefits/amex-offers/offers/membership-rewards-card/retail.united-colors-of-benetton.html",
+    "verified_at": "2026-12-04"
+   }
+  },
+  {
+   "id": "amex-duty-free-del-hyd-15",
+   "bank": "American Express",
+   "title": "15% off at Delhi & Hyderabad airport Duty Free on ₹15,000+ (Amex cards, once per card)",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": [],
+    "networks": [
+     "amex"
+    ]
+   },
+   "merchant": "delhi-hyderabad-duty-free",
+   "channels": [
+    "in_store"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 15,
+    "max_inr": 15000
+   },
+   "min_txn_inr": 15000,
+   "limit": {
+    "per": "card",
+    "count": 1,
+    "period": "offer"
+   },
+   "valid": {
+    "from": "2026-12-01",
+    "to": "2027-01-05"
+   },
+   "promo_code": null,
+   "source": {
+    "url": "https://www.americanexpress.com/en-in/benefits/amex-offers/offers/membership-rewards-card/retail.delhi-and-hyderabad-duty-free.html",
+    "verified_at": "2026-12-04"
+   }
+  },
+  {
+   "id": "amex-igp-20",
+   "bank": "American Express",
+   "title": "20% off at IGP, up to ₹1,000 (Amex cards, code IGPAMEX20)",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": [
+     "amex-mrcc",
+     "amex-platinum-travel"
+    ]
+   },
+   "merchant": "igp",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 20,
+    "max_inr": 1000
+   },
+   "min_txn_inr": 1199,
+   "limit": null,
+   "valid": {
+    "from": "2026-06-01",
+    "to": "2027-03-31"
+   },
+   "promo_code": "IGPAMEX20",
+   "source": {
+    "url": "https://www.americanexpress.com/en-in/benefits/amex-offers/offers/membership-rewards-card/retail.igp.html",
+    "verified_at": "2026-12-04"
+   }
+  },
+  {
+   "id": "amex-interflora-20",
+   "bank": "American Express",
+   "title": "20% off at Interflora, up to ₹1,000 (Amex cards, code AMEX20)",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": [
+     "amex-mrcc",
+     "amex-platinum-travel"
+    ]
+   },
+   "merchant": "interflora",
+   "channels": [
+    "online"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 20,
+    "max_inr": 1000
+   },
+   "min_txn_inr": 2200,
+   "limit": null,
+   "valid": {
+    "from": "2026-06-01",
+    "to": "2027-03-31"
+   },
+   "promo_code": "AMEX20",
+   "source": {
+    "url": "https://www.americanexpress.com/en-in/benefits/amex-offers/offers/membership-rewards-card/retail.interflora.html",
+    "verified_at": "2026-12-04"
+   }
+  },
+  {
+   "id": "amex-shopexpress-15",
+   "bank": "American Express",
+   "title": "15% off at Shop Express 24*7, up to ₹500 (Amex cards)",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": [],
+    "networks": [
+     "amex"
+    ]
+   },
+   "merchant": "shop-express",
+   "channels": [
+    "in_store"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 15,
+    "max_inr": 500
+   },
+   "min_txn_inr": 1999,
+   "limit": null,
+   "valid": {
+    "from": "2026-01-23",
+    "to": "2026-12-31"
+   },
+   "promo_code": null,
+   "source": {
+    "url": "https://www.americanexpress.com/en-in/benefits/amex-offers/offers/membership-rewards-card/retail.shopexpress.html",
+    "verified_at": "2026-12-04"
+   }
+  },
+  {
+   "id": "amex-william-penn-10",
+   "bank": "American Express",
+   "title": "10% off at William Penn stores on ₹12,500+ (Amex cards)",
+   "eligible": {
+    "instrument": "credit",
+    "card_ids": [],
+    "networks": [
+     "amex"
+    ]
+   },
+   "merchant": "william-penn",
+   "channels": [
+    "in_store"
+   ],
+   "benefit": {
+    "type": "instant_pct",
+    "value_pct": 10
+   },
+   "min_txn_inr": 12500,
+   "limit": null,
+   "valid": {
+    "from": "2026-06-01",
+    "to": "2026-12-31"
+   },
+   "promo_code": null,
+   "source": {
+    "url": "https://www.americanexpress.com/en-in/benefits/amex-offers/offers/membership-rewards-card/retail.william-penn.html",
+    "verified_at": "2026-12-04"
+   }
+  },
   {
    "id": "axis-blinkit-amex-sat",
    "bank": "Axis Bank",
