@@ -733,7 +733,13 @@ class DetectedMethod {
     required this.spendPaise,
     required this.lastSeen,
     this.catalogueMatches = const [],
+    this.billingDay,
+    this.dueDay,
   });
+
+  /// From the bank's statement SMS. Null: not seen, so ask.
+  final int? billingDay;
+  final int? dueDay;
 
   final String id;
   final String bank;

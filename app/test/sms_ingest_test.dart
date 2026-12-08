@@ -248,6 +248,57 @@ void main() {
     expect(await repo.watchPendingPayments().first, isEmpty);
   });
 
+  test('statements read before the card is added are not lost', () async {
+    const from = 'VM-HDFCBK-S';
+    inbox.msgs.addAll([
+      _sms(
+        'Rs.2,400.00 spent on your credit card XX2222 at AMAZON on 05-12-26.',
+        DateTime(2026, 11, 5, 13),
+        from,
+      ),
+      _sms(
+        'Statement for card XX2222: Total amount due Rs.2,400.00, Minimum due Rs.120.00. Pay by 28-11-2026.',
+        DateTime(2026, 11, 8, 8),
+        from,
+      ),
+      _sms(
+        'Payment of Rs.2,400.00 received towards your credit card XX2222. Thank you.',
+        DateTime(2026, 11, 20, 10),
+        from,
+      ),
+      _sms(
+        'Statement for card XX2222: Total amount due Rs.900.00, Minimum due Rs.45.00. Pay by 29-12-2026.',
+        DateTime(2026, 12, 9, 8),
+        from,
+      ),
+    ]);
+    await repo.importSmsHistory().last;
+    final found = (await repo.watchDetectedMethods().first).single;
+    expect((found.billingDay, found.dueDay), (9, 29));
+
+    await repo.saveCard(
+      const UserCard(
+        id: 'new',
+        catalogueCardId: 'testbank-cashback',
+        bank: 'HDFC Bank',
+        name: 'Cashback',
+        last4: '2222',
+        network: CardNetwork.visa,
+        billingDay: 1,
+        dueDay: 20,
+        anniversaryMonth: 1,
+      ),
+    );
+    final card = (await repo.watchCards().first).firstWhere(
+      (c) => c.id == 'new',
+    );
+    expect((card.billingDay, card.dueDay), (9, 29));
+    final st = (await repo.watchCardDetail('new').first).statements;
+    expect(st.map((s) => s.totalDuePaise), [rupees(900), rupees(2400)]);
+    expect(st.last.paidOn, DateTime(2026, 11, 20, 10));
+    expect(st.first.paidOn, isNull);
+  });
+
   test('a card found in SMS moves to the wallet when added', () async {
     inbox.msgs.add(
       _sms(

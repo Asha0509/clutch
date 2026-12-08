@@ -1086,16 +1086,21 @@ mixin RealLedger {
     final smsBank =
         p.bank ?? bankForSender(senderCode, templates: c.smsTemplates);
     final card = _matchCard(w, p.last4, smsBank);
+    // SMS is read before cards are added: a statement of a card we don't know
+    // yet waits under its "unknown" id, and [adoptDetected] moves it.
+    final statementOf =
+        card?.id ??
+        (p.last4 == null ? null : 'unknown:card:$senderCode:${p.last4}');
 
     switch (p.kind) {
       case SmsKind.statement || SmsKind.dueReminder:
-        if (card == null || p.dueDate == null) return;
+        if (statementOf == null || p.dueDate == null) return;
         if (p.kind == SmsKind.statement && p.totalDuePaise != null) {
           await db
               .into(db.statements)
               .insertOnConflictUpdate(
                 StatementsCompanion.insert(
-                  cardId: card.id,
+                  cardId: statementOf,
                   statementDate: dateOnly(p.at),
                   dueDate: dateOnly(p.dueDate!),
                   totalDuePaise: p.totalDuePaise!,
@@ -1103,6 +1108,7 @@ mixin RealLedger {
                 ),
               );
         }
+        if (card == null) return;
         // Learn the cycle from what the bank says.
         await (db.update(db.cards)..where((x) => x.id.equals(card.id))).write(
           CardsCompanion(
@@ -1113,17 +1119,19 @@ mixin RealLedger {
           ),
         );
       case SmsKind.paymentReceived:
-        if (card == null) return;
+        if (statementOf == null) return;
         final open =
             await (db.select(db.statements)
-                  ..where((s) => s.cardId.equals(card.id) & s.paidOn.isNull())
+                  ..where(
+                    (s) => s.cardId.equals(statementOf) & s.paidOn.isNull(),
+                  )
                   ..orderBy([(s) => OrderingTerm.desc(s.statementDate)])
                   ..limit(1))
                 .getSingleOrNull();
         if (open == null) return;
         await (db.update(db.statements)..where(
               (s) =>
-                  s.cardId.equals(card.id) &
+                  s.cardId.equals(statementOf) &
                   s.statementDate.equals(open.statementDate),
             ))
             .write(StatementsCompanion(paidOn: Value(p.at)));
@@ -1231,6 +1239,7 @@ mixin RealLedger {
   Future<void> adoptDetected() async {
     final w = await wallet();
     final c = await catalogue.current();
+    await _adoptStatements(w, c);
     final rows = await (db.select(
       db.payments,
     )..where((p) => p.methodId.like('unknown:%'))).get();
@@ -1310,6 +1319,56 @@ mixin RealLedger {
     });
   }
 
+  /// Statements that arrived by SMS before their card was added. The newest
+  /// one also sets the card's billing and due day.
+  Future<void> _adoptStatements(Wallet w, Catalogue c) async {
+    final waiting =
+        await (db.select(db.statements)
+              ..where((s) => s.cardId.like('unknown:%'))
+              ..orderBy([(s) => OrderingTerm.asc(s.statementDate)]))
+            .get();
+    await db.transaction(() async {
+      for (final s in waiting) {
+        final d = _parseUnknown(s.cardId);
+        final card = _matchCard(
+          w,
+          d.last4,
+          bankForSender(d.code, templates: c.smsTemplates),
+        );
+        if (card == null) continue;
+        await (db.delete(db.statements)..where(
+              (x) =>
+                  x.cardId.equals(s.cardId) &
+                  x.statementDate.equals(s.statementDate),
+            ))
+            .go();
+        // A statement already there (from its PDF) knows more: keep it.
+        await db
+            .into(db.statements)
+            .insert(
+              s.copyWith(cardId: card.id),
+              mode: InsertMode.insertOrIgnore,
+            );
+        final newer =
+            await (db.select(db.statements)
+                  ..where(
+                    (x) =>
+                        x.cardId.equals(card.id) &
+                        x.statementDate.isBiggerThanValue(s.statementDate),
+                  )
+                  ..limit(1))
+                .get();
+        if (newer.isNotEmpty) continue;
+        await (db.update(db.cards)..where((x) => x.id.equals(card.id))).write(
+          CardsCompanion(
+            billingDay: Value(s.statementDate.day),
+            dueDay: Value(s.dueDate.day),
+          ),
+        );
+      }
+    });
+  }
+
   static const _dismissedKey = 'dismissed_detected';
 
   Stream<List<DetectedMethod>> watchDetectedMethods() => _live(() async {
@@ -1318,6 +1377,14 @@ mixin RealLedger {
       db.payments,
     )..where((p) => p.methodId.like('unknown:%'))).get();
     final c = await catalogue.current();
+    final bills = {
+      for (final s
+          in await (db.select(db.statements)
+                ..where((s) => s.cardId.like('unknown:%'))
+                ..orderBy([(s) => OrderingTerm.asc(s.statementDate)]))
+              .get())
+        s.cardId: s, // the newest wins
+    };
     final groups = <String, List<Payment>>{};
     for (final r in rows) {
       if (!dismissed.contains(r.methodId)) {
@@ -1341,6 +1408,8 @@ mixin RealLedger {
             lastSeen: e.value
                 .map((r) => r.at)
                 .reduce((a, b) => a.isAfter(b) ? a : b),
+            billingDay: bills[e.key]?.statementDate.day,
+            dueDay: bills[e.key]?.dueDate.day,
             catalogueMatches: d.kind != 'card'
                 ? const []
                 : [

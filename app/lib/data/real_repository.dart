@@ -202,6 +202,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       nextDueLabel: next?.card.label,
       nextDuePaise: duePaise,
       topAlertTitle: alerts.firstOrNull?.title,
+      hideAmounts: await appLockEnabled() || await hasPin(),
       updatedAt: now,
     );
   }

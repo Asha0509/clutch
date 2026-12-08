@@ -549,7 +549,12 @@ class WidgetSnapshot {
     this.nextDueLabel,
     this.nextDuePaise,
     this.topAlertTitle,
+    this.hideAmounts = false,
   });
+
+  /// The app is locked with a PIN or fingerprint: the home screen isn't, so no
+  /// amount may show there.
+  final bool hideAmounts;
 
   final List<CategoryPick> picks;
   final int savedThisMonthPaise;
@@ -560,7 +565,6 @@ class WidgetSnapshot {
   final DateTime updatedAt;
 }
 
-/// Counts for the pilot ("Share my pilot stats"). No merchants, no amounts.
 /// The tester's login (SPEC §1.4). The email isn't verified, so nothing private
 /// is ever shown from the server.
 class ClutchAccount {
@@ -572,6 +576,7 @@ class ClutchAccount {
   final bool sharesUsage;
 }
 
+/// Counts for the pilot ("Share my pilot stats"). No merchants, no amounts.
 class PilotStats {
   const PilotStats({
     required this.checksLast7Days,

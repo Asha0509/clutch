@@ -620,6 +620,8 @@ mixin FakeLedger {
       kind: DetectedKind.card,
       transactionCount: 14,
       spendPaise: rupees(23840),
+      billingDay: 12,
+      dueDay: 1,
       lastSeen: fakeNow.subtract(const Duration(days: 2)),
       catalogueMatches: const [
         CatalogueCardSummary(

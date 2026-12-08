@@ -100,6 +100,8 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
   };
   _lifecycle = AppLifecycleListener(
     onPause: () {
+      // Also right after a lock is switched on: the widget hides its amounts.
+      unawaited(_redrawWidget(repo));
       final seconds = session.elapsed.inSeconds;
       session
         ..stop()
@@ -123,6 +125,14 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
       clutchRepositoryProvider.overrideWithValue(repo),
     ],
   );
+}
+
+Future<void> _redrawWidget(RealClutchRepository repo) async {
+  try {
+    await writeWidget(await repo.widgetSnapshot(), DateTime.now());
+  } on Object {
+    // the nightly job redraws it
+  }
 }
 
 /// Counts screens by route pattern ("/card/:id"), never the actual address,

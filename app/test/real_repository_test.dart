@@ -5,6 +5,7 @@ import 'package:clutch/data/backup.dart';
 import 'package:clutch/data/catalogue_store.dart';
 import 'package:clutch/data/db.dart';
 import 'package:clutch/data/platform/error_log.dart';
+import 'package:clutch/data/platform/widget_data.dart';
 import 'package:clutch/data/real_repository.dart';
 import 'package:clutch_engine/clutch_engine.dart';
 import 'package:drift/drift.dart' show Value;
@@ -447,6 +448,19 @@ void main() {
     final n = await repo.newCards();
     expect(n.enoughHistory, isFalse);
     expect(n.cards, isEmpty);
+  });
+
+  test('the widget shows no amount while the app has a PIN', () async {
+    await repo.confirmPayment(croma(700), methodId: 'cb');
+    Future<String> shown() async =>
+        widgetData(await repo.widgetSnapshot(), _now).values.join(' ');
+    final amount = RegExp(r'₹\s?\d');
+    expect(await shown(), matches(amount));
+    await repo.setPin('123456');
+    expect(await shown(), isNot(matches(amount)));
+    expect(await shown(), contains('₹•••'));
+    await repo.setPin(null);
+    expect(await shown(), matches(amount));
   });
 
   test('"Still using it?" is remembered', () async {
