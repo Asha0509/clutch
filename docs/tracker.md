@@ -187,6 +187,10 @@ Moved to `docs/gtm.md` (steps, gates, rules for taking money).
 - **2026-12-08:** Seven changes to the card choice measured, none adopted. #21 and #22 merged; #23 and #24 sent to Antigravity.
 - **2026-12-08:** Founder asked how bank updates stay current. Proposed: automatic daily check of official pages, draft by AI, a person approves, then the published
   `catalogue.json` (phones fetch it every 6 h). No own API server needed. The crawl works (135 pages a day, 0 failures) but nobody reviews its output yet: 0 bank changes published.
+- **2026-12-08:** Server options for P21. Founder wants completely free and open source, not a company's free plan. Finding: the software can be free, the always-on computer and
+  fixed address can't fully be (Cloudflare quick links are for testing and change address; Tailscale's free plan is non-commercial). Candidate: PocketBase (MIT, one file), but its
+  own docs say "NOT recommended for production critical applications yet" and the GitHub repo was archived and moved on 2026-10-26. Alternatives: Supabase (Apache-2.0) or
+  Appwrite (BSD-3) on our own machine, heavier. **Not decided.** Proposed: no server for the 2-5 home testers, choose before paid early access.
 
 ### Sources for section 4b and M1
 - TRAI on automated calls: https://telanganatoday.com/trai-tightens-anti-spam-rules-brings-ai-detection-and-robocalls-under-framework ; 140 series: https://www.trai.gov.in/sites/default/files/2026-11/PR_No158of2026.pdf (read through search summaries, not in full)
