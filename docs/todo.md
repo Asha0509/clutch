@@ -68,7 +68,7 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [x] Feed record (`updates`) for changes the engine can't price (replacement fee, ended perk, no date given): today's `changes` entry needs a card field and a date (P18) · CC · M
 - [x] Price a change to the minimum spend per cycle (`min_cycle_spend_inr` in `applyChange`, Kotak 811) · CC · S
 - [x] General feed: every bank, newest first (P18) · CC
-- [ ] Feed screens: for you, latest, customise (issue #25) · AG · M
+- [x] Feed screens: for you, latest, customise (issue #25) · AG
 - [x] Personal feed: your cards first, ₹ effect, what to do, ranking that learns on the phone (P18) · CC
 - [x] "Why you see this" and "what it does to your money" on every item, per year and month. Pricing for reward rates and fees exists (`priceChanges`); lounge and other perks are shown without ₹ · CC
 - [x] Customise the feed: banks, cards, topics, hide, smallest ₹ for a notification · CC
@@ -76,7 +76,8 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 
 ### 0.1.12: where my money goes
 - [x] Each card by category, for any period (P19) · CC
-- [ ] Screens for this whole section (issue #26) · AG · L
+- [x] Screens for this whole section (issue #26) · AG
+- [ ] EMI form loses paise, and two smaller fixes (issue #31, part 1) · AG · S
 - [x] Fixed and variable spending, each payment counted once (P19) · CC
 - [x] Work / personal / savings tags (P19) · CC
 - [x] EMIs added by hand, with what is left and the extra cost (P20) · CC
@@ -85,9 +86,11 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 ### 0.2.0: more value from cards
 - [x] New-card suggestions from your own spending, net of fees, no commissions (P15) · CC
 - [ ] Its screen (issue #29) · AG · M
-- [ ] Keep / downgrade / close before the fee: the renewal screen exists, check it uses real numbers (P5) · CC · M
+- [x] Keep, waive or close before the fee, from your own payments (P5) · CC. Also in Insights from 60 days before the fee
+- [ ] Renewal screen shows it (issue #31, part 2): today it is the same text for everyone · AG · M
 - [ ] "Clutch gained you ₹X": only gains that can be checked (P4) · CC · M, AG · S
-- [ ] "Use it before you lose it": points, lounge visits, vouchers; check which alerts already exist · CC · S
+- [x] "Use it before you lose it": alert 10 days before counted benefits (lounge, movies, golf) lapse, only for people who use them or spend that way · CC
+- [ ] Points about to expire: needs expiry rules per card from the banks, not in the card data yet · CC · M, can wait
 - [ ] Free and Plus split, payments, refunds (R1, R4). **Only after T2 shows people will pay** · CC, AG, You · L
 
 ### After 0.2.0: savings coach (SPEC §1.6, P25)
@@ -161,7 +164,8 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 **Analytics (0.1.12):** [x] fixed + variable = total · [ ] cards add up to the overall total · [ ] refunds and EMIs aren't counted twice
 
 **Security**
-- [ ] Focused review of login, server and admin with the Cloudflare `security-audit` skill, before 0.1.9 goes out
+- [x] Focused review of the app before 0.2.0 (source only): nothing serious, 5 small fixes (`tracker.md`, 2026-12-08) · CC
+- [ ] The same for login, server and admin, when Supabase is added
 - [ ] Full audit with the same skill before public launch, then fix and run again
 - [x] 6-digit PIN (4 to 6 digits already worked); widget hides amounts when a PIN or app lock is on (P10)
 
@@ -169,7 +173,7 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 
 ## D. Needed from you
 - [ ] Say yes or change: the setup flow (SPEC §1.5)
-- [ ] Phone test of scan and pay on the test build 0.2.0-test1 (don't wait for the end)
+- [ ] Phone test of scan and pay on the test build 0.2.0-test2 (don't wait for the end)
 - [ ] From testers: EMI messages, unread bank SMS (Settings report), which debit cards they hold. Names and numbers removed
 - [ ] Accounts I can't create for you: server (0.1.9), Google project (0.1.10), Play Store ($25, later)
 - [ ] NSRCEL form

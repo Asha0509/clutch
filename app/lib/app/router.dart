@@ -42,6 +42,8 @@ abstract final class Routes {
 /// The real app's routes: Antigravity's screens, real data via the repository.
 GoRouter buildRouter({String? initialLocation}) => GoRouter(
   initialLocation: initialLocation ?? Routes.home,
+  // Not the "route" another app can put in the launch.
+  overridePlatformDefaultLocation: true,
   routes: [
     GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen()),
     GoRoute(

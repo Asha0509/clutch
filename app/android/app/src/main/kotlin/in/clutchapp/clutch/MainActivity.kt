@@ -42,6 +42,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        clearFiles() // a statement whose password was never typed, a scanned photo
         launch = launchOf(intent)
         // SPEC §8: no screenshots or recents thumbnails; every screen shows money.
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
@@ -94,6 +95,14 @@ class MainActivity : FlutterFragmentActivity() {
                                 }
                             }
                         }.start()
+                    }
+                    "clearFiles" -> {
+                        clearFiles()
+                        val cp = getSharedPreferences(CheckoutHelperService.PREFS, MODE_PRIVATE)
+                        val e = cp.edit()
+                        cp.all.keys.filter { it.startsWith("hint:") }.forEach { e.remove(it) }
+                        e.apply()
+                        result.success(null)
                     }
                     "deletePdf" -> { File(call.argument<String>("path")!!).delete(); result.success(null) }
                     "checkout" -> {
@@ -195,17 +204,42 @@ class MainActivity : FlutterFragmentActivity() {
         }
     } catch (e: com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException) {
         "\u0000password"
-    } catch (e: Exception) {
-        null
+    } catch (e: Throwable) {
+        null // also a PDF built to run out of memory or stack
     }
 
-    /** Statements stay in the app's private cache, never on shared storage. */
-    private fun copyToCache(uri: Uri, name: String = "statement.pdf"): String? = try {
+    /**
+     * Statements stay in the app's private cache, never on shared storage.
+     * Any app can share to Clutch: only content links, and at most 30 MB.
+     */
+    private fun copyToCache(uri: Uri, name: String = "statement.pdf"): String? {
+        if (uri.scheme != "content") return null
         val out = File(cacheDir, name)
-        contentResolver.openInputStream(uri)?.use { input -> out.outputStream().use { input.copyTo(it) } }
-        out.path
-    } catch (e: Exception) {
-        null
+        return try {
+            contentResolver.openInputStream(uri)!!.use { input ->
+                out.outputStream().use { o ->
+                    val buf = ByteArray(64 * 1024)
+                    var total = 0L
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        total += n
+                        require(total <= 30L * 1024 * 1024)
+                        o.write(buf, 0, n)
+                    }
+                }
+            }
+            out.path
+        } catch (e: Exception) {
+            out.delete()
+            null
+        }
+    }
+
+    private fun clearFiles() {
+        cacheDir.listFiles()
+            ?.filter { it.name == "scan.jpg" || (it.name.startsWith("statement") && it.name.endsWith(".pdf")) }
+            ?.forEach { it.delete() }
     }
 
     private fun granted() =

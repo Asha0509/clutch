@@ -727,6 +727,8 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
             deepLink: '/insights',
             createdAt: now,
           ),
+      for (final a in await benefitAlerts(now))
+        if (!dismissed.contains(a.id)) a,
       for (final ap in await watchAutopays().first)
         if (ap.nextDebitOn != null &&
             daysBetween(dateOnly(now), ap.nextDebitOn!) == 1 &&
@@ -1390,6 +1392,8 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     });
     await db.rotateKey(); // SPEC §8: delete-all also replaces the key
     await ErrorLog.clear();
+    await closeStatements();
+    await entry.clearFiles();
   }
 
   // --- money left on the table ---
@@ -1541,6 +1545,16 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   @override
   Future<void> openUpdate(UpdateInfo update) async {
     await launchUrl(update.url, mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Future<bool> openLink(Uri url) async {
+    if (url.scheme != 'https') return false;
+    try {
+      return await launchUrl(url, mode: LaunchMode.externalApplication);
+    } on Object {
+      return false; // no browser
+    }
   }
 
   // Re-read on resume too: the user turns the service on in Android settings.

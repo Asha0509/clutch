@@ -540,6 +540,65 @@ class CardAdvice {
   final int? savesPaisePerYear;
 }
 
+enum RenewalVerdict {
+  /// No fee, or already waived.
+  free,
+
+  /// Worth more than its fee.
+  keep,
+
+  /// Not worth the fee, but their usual spending can still waive it.
+  reachWaiver,
+
+  /// Not worth the fee: ask for a waiver or downgrade, or close it.
+  askOrClose,
+
+  /// Under two months of payments: no verdict.
+  tooEarly,
+}
+
+/// Is this card worth its next annual fee, for this person?
+class RenewalAdvice {
+  const RenewalAdvice({
+    required this.cardId,
+    required this.verdict,
+    required this.renewsOn,
+    required this.feePaise,
+    this.extraRewardsPaise = 0,
+    this.milestonesPaise = 0,
+    this.benefitsUsedPaise = 0,
+    this.leftToWaivePaise,
+    this.daysKnown = 0,
+    this.daysNeeded = 60,
+  });
+
+  final String cardId;
+  final RenewalVerdict verdict;
+  final DateTime renewsOn;
+
+  /// With GST. 0 when free or already waived.
+  final int feePaise;
+
+  /// A year's rewards above what their other cards give on the same payments.
+  final int extraRewardsPaise;
+
+  /// Milestones reached in the current period.
+  final int milestonesPaise;
+
+  /// Benefits they checked in over the last year.
+  final int benefitsUsedPaise;
+
+  /// Spend left until the fee is waived. Null: the bank has no waiver.
+  final int? leftToWaivePaise;
+  final int daysKnown;
+  final int daysNeeded;
+
+  int get worthPaise => extraRewardsPaise + milestonesPaise + benefitsUsedPaise;
+
+  /// Positive: the card gives more than it costs.
+  int get netPaise => worthPaise - feePaise;
+}
+
 /// A card the user doesn't hold that would earn them more.
 class NewCard {
   const NewCard({
