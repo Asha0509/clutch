@@ -31,6 +31,20 @@ class Cards extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// v10: what the user said they had already spent on a card in a period.
+class SpendStarts extends Table {
+  TextColumn get cardId => text()();
+
+  /// [MilestonePeriod] name.
+  TextColumn get period => text()();
+  DateTimeColumn get periodStart => dateTime()();
+  IntColumn get amountPaise => integer()();
+  DateTimeColumn get asOf => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {cardId, period};
+}
+
 /// Bank accounts used for UPI, debit card or net banking. No account number.
 class Accounts extends Table {
   TextColumn get id => text()();
@@ -235,6 +249,7 @@ class Settings extends Table {
     UnparsedSms,
     PendingPayments,
     Autopays,
+    SpendStarts,
   ],
 )
 class ClutchDb extends _$ClutchDb {
@@ -315,7 +330,7 @@ class ClutchDb extends _$ClutchDb {
   }
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -352,6 +367,7 @@ class ClutchDb extends _$ClutchDb {
       if (from < 7) await m.addColumn(accounts, accounts.debitCatalogueId);
       if (from < 8) await m.createTable(autopays);
       if (from < 9) await m.addColumn(cards, cards.conditionsOff);
+      if (from < 10) await m.createTable(spendStarts);
     },
   );
 }

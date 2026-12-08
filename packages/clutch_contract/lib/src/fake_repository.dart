@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'catalogue.dart' show CardCondition;
+import 'catalogue.dart' show CardCondition, MilestonePeriod;
 import 'fake_ledger.dart';
 import 'ledger.dart' show PointsAccuracy;
 import 'models.dart';
@@ -365,6 +365,49 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
         'c4' => [_countMilestone],
         _ => const [],
       };
+
+  /// Only HDFC Millennia has spend targets here; the other cards return none.
+  late final Map<MilestonePeriod, SpendPeriod> _spendPeriods = {
+    MilestonePeriod.quarter: SpendPeriod(
+      period: MilestonePeriod.quarter,
+      startsOn: DateTime(_now.year, (_now.month - 1) ~/ 3 * 3 + 1),
+      endsOn: DateTime(_now.year, (_now.month - 1) ~/ 3 * 3 + 4, 0),
+      spentPaise: _milestone.spentPaise,
+      unlocks: const ['₹1,000 voucher'],
+    ),
+    MilestonePeriod.feeYear: SpendPeriod(
+      period: MilestonePeriod.feeYear,
+      startsOn: DateTime(_now.year, 3),
+      endsOn: DateTime(_now.year + 1, 3, 0),
+      spentPaise: 0,
+      unlocks: const ['₹1,000 annual fee waived'],
+    ),
+  };
+
+  @override
+  Future<List<SpendPeriod>> spendPeriods(String cardId) async =>
+      cardId == 'c1' ? _spendPeriods.values.toList() : const [];
+
+  @override
+  Future<void> setSpentSoFar(
+    String cardId,
+    MilestonePeriod period,
+    int? amountPaise,
+  ) async {
+    if (amountPaise != null && amountPaise < 0) {
+      throw ArgumentError.value(amountPaise, 'amountPaise', 'negative');
+    }
+    final p = cardId == 'c1' ? _spendPeriods[period] : null;
+    if (p == null) return;
+    _spendPeriods[period] = SpendPeriod(
+      period: period,
+      startsOn: p.startsOn,
+      endsOn: p.endsOn,
+      spentPaise: amountPaise ?? 0,
+      unlocks: p.unlocks,
+      enteredOn: amountPaise == null ? null : _now,
+    );
+  }
 
   /// A payment-count milestone ("4 payments of ₹1,500+ this month").
   late final MilestoneStatus _countMilestone = MilestoneStatus(

@@ -6767,6 +6767,380 @@ class AutopaysCompanion extends UpdateCompanion<AutopayRow> {
   }
 }
 
+class $SpendStartsTable extends SpendStarts
+    with TableInfo<$SpendStartsTable, SpendStart> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SpendStartsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _cardIdMeta = const VerificationMeta('cardId');
+  @override
+  late final GeneratedColumn<String> cardId = GeneratedColumn<String>(
+    'card_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _periodMeta = const VerificationMeta('period');
+  @override
+  late final GeneratedColumn<String> period = GeneratedColumn<String>(
+    'period',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _periodStartMeta = const VerificationMeta(
+    'periodStart',
+  );
+  @override
+  late final GeneratedColumn<DateTime> periodStart = GeneratedColumn<DateTime>(
+    'period_start',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountPaiseMeta = const VerificationMeta(
+    'amountPaise',
+  );
+  @override
+  late final GeneratedColumn<int> amountPaise = GeneratedColumn<int>(
+    'amount_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _asOfMeta = const VerificationMeta('asOf');
+  @override
+  late final GeneratedColumn<DateTime> asOf = GeneratedColumn<DateTime>(
+    'as_of',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    cardId,
+    period,
+    periodStart,
+    amountPaise,
+    asOf,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'spend_starts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SpendStart> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('card_id')) {
+      context.handle(
+        _cardIdMeta,
+        cardId.isAcceptableOrUnknown(data['card_id']!, _cardIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cardIdMeta);
+    }
+    if (data.containsKey('period')) {
+      context.handle(
+        _periodMeta,
+        period.isAcceptableOrUnknown(data['period']!, _periodMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_periodMeta);
+    }
+    if (data.containsKey('period_start')) {
+      context.handle(
+        _periodStartMeta,
+        periodStart.isAcceptableOrUnknown(
+          data['period_start']!,
+          _periodStartMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_periodStartMeta);
+    }
+    if (data.containsKey('amount_paise')) {
+      context.handle(
+        _amountPaiseMeta,
+        amountPaise.isAcceptableOrUnknown(
+          data['amount_paise']!,
+          _amountPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountPaiseMeta);
+    }
+    if (data.containsKey('as_of')) {
+      context.handle(
+        _asOfMeta,
+        asOf.isAcceptableOrUnknown(data['as_of']!, _asOfMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_asOfMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {cardId, period};
+  @override
+  SpendStart map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SpendStart(
+      cardId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_id'],
+      )!,
+      period: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}period'],
+      )!,
+      periodStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}period_start'],
+      )!,
+      amountPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_paise'],
+      )!,
+      asOf: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}as_of'],
+      )!,
+    );
+  }
+
+  @override
+  $SpendStartsTable createAlias(String alias) {
+    return $SpendStartsTable(attachedDatabase, alias);
+  }
+}
+
+class SpendStart extends DataClass implements Insertable<SpendStart> {
+  final String cardId;
+
+  /// [MilestonePeriod] name.
+  final String period;
+  final DateTime periodStart;
+  final int amountPaise;
+  final DateTime asOf;
+  const SpendStart({
+    required this.cardId,
+    required this.period,
+    required this.periodStart,
+    required this.amountPaise,
+    required this.asOf,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['card_id'] = Variable<String>(cardId);
+    map['period'] = Variable<String>(period);
+    map['period_start'] = Variable<DateTime>(periodStart);
+    map['amount_paise'] = Variable<int>(amountPaise);
+    map['as_of'] = Variable<DateTime>(asOf);
+    return map;
+  }
+
+  SpendStartsCompanion toCompanion(bool nullToAbsent) {
+    return SpendStartsCompanion(
+      cardId: Value(cardId),
+      period: Value(period),
+      periodStart: Value(periodStart),
+      amountPaise: Value(amountPaise),
+      asOf: Value(asOf),
+    );
+  }
+
+  factory SpendStart.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SpendStart(
+      cardId: serializer.fromJson<String>(json['cardId']),
+      period: serializer.fromJson<String>(json['period']),
+      periodStart: serializer.fromJson<DateTime>(json['periodStart']),
+      amountPaise: serializer.fromJson<int>(json['amountPaise']),
+      asOf: serializer.fromJson<DateTime>(json['asOf']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'cardId': serializer.toJson<String>(cardId),
+      'period': serializer.toJson<String>(period),
+      'periodStart': serializer.toJson<DateTime>(periodStart),
+      'amountPaise': serializer.toJson<int>(amountPaise),
+      'asOf': serializer.toJson<DateTime>(asOf),
+    };
+  }
+
+  SpendStart copyWith({
+    String? cardId,
+    String? period,
+    DateTime? periodStart,
+    int? amountPaise,
+    DateTime? asOf,
+  }) => SpendStart(
+    cardId: cardId ?? this.cardId,
+    period: period ?? this.period,
+    periodStart: periodStart ?? this.periodStart,
+    amountPaise: amountPaise ?? this.amountPaise,
+    asOf: asOf ?? this.asOf,
+  );
+  SpendStart copyWithCompanion(SpendStartsCompanion data) {
+    return SpendStart(
+      cardId: data.cardId.present ? data.cardId.value : this.cardId,
+      period: data.period.present ? data.period.value : this.period,
+      periodStart: data.periodStart.present
+          ? data.periodStart.value
+          : this.periodStart,
+      amountPaise: data.amountPaise.present
+          ? data.amountPaise.value
+          : this.amountPaise,
+      asOf: data.asOf.present ? data.asOf.value : this.asOf,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SpendStart(')
+          ..write('cardId: $cardId, ')
+          ..write('period: $period, ')
+          ..write('periodStart: $periodStart, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('asOf: $asOf')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(cardId, period, periodStart, amountPaise, asOf);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SpendStart &&
+          other.cardId == this.cardId &&
+          other.period == this.period &&
+          other.periodStart == this.periodStart &&
+          other.amountPaise == this.amountPaise &&
+          other.asOf == this.asOf);
+}
+
+class SpendStartsCompanion extends UpdateCompanion<SpendStart> {
+  final Value<String> cardId;
+  final Value<String> period;
+  final Value<DateTime> periodStart;
+  final Value<int> amountPaise;
+  final Value<DateTime> asOf;
+  final Value<int> rowid;
+  const SpendStartsCompanion({
+    this.cardId = const Value.absent(),
+    this.period = const Value.absent(),
+    this.periodStart = const Value.absent(),
+    this.amountPaise = const Value.absent(),
+    this.asOf = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SpendStartsCompanion.insert({
+    required String cardId,
+    required String period,
+    required DateTime periodStart,
+    required int amountPaise,
+    required DateTime asOf,
+    this.rowid = const Value.absent(),
+  }) : cardId = Value(cardId),
+       period = Value(period),
+       periodStart = Value(periodStart),
+       amountPaise = Value(amountPaise),
+       asOf = Value(asOf);
+  static Insertable<SpendStart> custom({
+    Expression<String>? cardId,
+    Expression<String>? period,
+    Expression<DateTime>? periodStart,
+    Expression<int>? amountPaise,
+    Expression<DateTime>? asOf,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (cardId != null) 'card_id': cardId,
+      if (period != null) 'period': period,
+      if (periodStart != null) 'period_start': periodStart,
+      if (amountPaise != null) 'amount_paise': amountPaise,
+      if (asOf != null) 'as_of': asOf,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SpendStartsCompanion copyWith({
+    Value<String>? cardId,
+    Value<String>? period,
+    Value<DateTime>? periodStart,
+    Value<int>? amountPaise,
+    Value<DateTime>? asOf,
+    Value<int>? rowid,
+  }) {
+    return SpendStartsCompanion(
+      cardId: cardId ?? this.cardId,
+      period: period ?? this.period,
+      periodStart: periodStart ?? this.periodStart,
+      amountPaise: amountPaise ?? this.amountPaise,
+      asOf: asOf ?? this.asOf,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (cardId.present) {
+      map['card_id'] = Variable<String>(cardId.value);
+    }
+    if (period.present) {
+      map['period'] = Variable<String>(period.value);
+    }
+    if (periodStart.present) {
+      map['period_start'] = Variable<DateTime>(periodStart.value);
+    }
+    if (amountPaise.present) {
+      map['amount_paise'] = Variable<int>(amountPaise.value);
+    }
+    if (asOf.present) {
+      map['as_of'] = Variable<DateTime>(asOf.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SpendStartsCompanion(')
+          ..write('cardId: $cardId, ')
+          ..write('period: $period, ')
+          ..write('periodStart: $periodStart, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('asOf: $asOf, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ClutchDb extends GeneratedDatabase {
   _$ClutchDb(QueryExecutor e) : super(e);
   $ClutchDbManager get managers => $ClutchDbManager(this);
@@ -6787,6 +7161,7 @@ abstract class _$ClutchDb extends GeneratedDatabase {
     this,
   );
   late final $AutopaysTable autopays = $AutopaysTable(this);
+  late final $SpendStartsTable spendStarts = $SpendStartsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6806,6 +7181,7 @@ abstract class _$ClutchDb extends GeneratedDatabase {
     unparsedSms,
     pendingPayments,
     autopays,
+    spendStarts,
   ];
 }
 
@@ -10328,6 +10704,216 @@ typedef $$AutopaysTableProcessedTableManager =
       AutopayRow,
       PrefetchHooks Function()
     >;
+typedef $$SpendStartsTableCreateCompanionBuilder =
+    SpendStartsCompanion Function({
+      required String cardId,
+      required String period,
+      required DateTime periodStart,
+      required int amountPaise,
+      required DateTime asOf,
+      Value<int> rowid,
+    });
+typedef $$SpendStartsTableUpdateCompanionBuilder =
+    SpendStartsCompanion Function({
+      Value<String> cardId,
+      Value<String> period,
+      Value<DateTime> periodStart,
+      Value<int> amountPaise,
+      Value<DateTime> asOf,
+      Value<int> rowid,
+    });
+
+class $$SpendStartsTableFilterComposer
+    extends Composer<_$ClutchDb, $SpendStartsTable> {
+  $$SpendStartsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get cardId => $composableBuilder(
+    column: $table.cardId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get period => $composableBuilder(
+    column: $table.period,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get periodStart => $composableBuilder(
+    column: $table.periodStart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get asOf => $composableBuilder(
+    column: $table.asOf,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SpendStartsTableOrderingComposer
+    extends Composer<_$ClutchDb, $SpendStartsTable> {
+  $$SpendStartsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get cardId => $composableBuilder(
+    column: $table.cardId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get period => $composableBuilder(
+    column: $table.period,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get periodStart => $composableBuilder(
+    column: $table.periodStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get asOf => $composableBuilder(
+    column: $table.asOf,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SpendStartsTableAnnotationComposer
+    extends Composer<_$ClutchDb, $SpendStartsTable> {
+  $$SpendStartsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get cardId =>
+      $composableBuilder(column: $table.cardId, builder: (column) => column);
+
+  GeneratedColumn<String> get period =>
+      $composableBuilder(column: $table.period, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get periodStart => $composableBuilder(
+    column: $table.periodStart,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get asOf =>
+      $composableBuilder(column: $table.asOf, builder: (column) => column);
+}
+
+class $$SpendStartsTableTableManager
+    extends
+        RootTableManager<
+          _$ClutchDb,
+          $SpendStartsTable,
+          SpendStart,
+          $$SpendStartsTableFilterComposer,
+          $$SpendStartsTableOrderingComposer,
+          $$SpendStartsTableAnnotationComposer,
+          $$SpendStartsTableCreateCompanionBuilder,
+          $$SpendStartsTableUpdateCompanionBuilder,
+          (
+            SpendStart,
+            BaseReferences<_$ClutchDb, $SpendStartsTable, SpendStart>,
+          ),
+          SpendStart,
+          PrefetchHooks Function()
+        > {
+  $$SpendStartsTableTableManager(_$ClutchDb db, $SpendStartsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SpendStartsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SpendStartsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SpendStartsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> cardId = const Value.absent(),
+                Value<String> period = const Value.absent(),
+                Value<DateTime> periodStart = const Value.absent(),
+                Value<int> amountPaise = const Value.absent(),
+                Value<DateTime> asOf = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SpendStartsCompanion(
+                cardId: cardId,
+                period: period,
+                periodStart: periodStart,
+                amountPaise: amountPaise,
+                asOf: asOf,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String cardId,
+                required String period,
+                required DateTime periodStart,
+                required int amountPaise,
+                required DateTime asOf,
+                Value<int> rowid = const Value.absent(),
+              }) => SpendStartsCompanion.insert(
+                cardId: cardId,
+                period: period,
+                periodStart: periodStart,
+                amountPaise: amountPaise,
+                asOf: asOf,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SpendStartsTable, SpendStart>(table),
+                  BaseReferences<_$ClutchDb, $SpendStartsTable, SpendStart>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SpendStartsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ClutchDb,
+      $SpendStartsTable,
+      SpendStart,
+      $$SpendStartsTableFilterComposer,
+      $$SpendStartsTableOrderingComposer,
+      $$SpendStartsTableAnnotationComposer,
+      $$SpendStartsTableCreateCompanionBuilder,
+      $$SpendStartsTableUpdateCompanionBuilder,
+      (SpendStart, BaseReferences<_$ClutchDb, $SpendStartsTable, SpendStart>),
+      SpendStart,
+      PrefetchHooks Function()
+    >;
 
 class $ClutchDbManager {
   final _$ClutchDb _db;
@@ -10360,4 +10946,6 @@ class $ClutchDbManager {
       $$PendingPaymentsTableTableManager(_db, _db.pendingPayments);
   $$AutopaysTableTableManager get autopays =>
       $$AutopaysTableTableManager(_db, _db.autopays);
+  $$SpendStartsTableTableManager get spendStarts =>
+      $$SpendStartsTableTableManager(_db, _db.spendStarts);
 }

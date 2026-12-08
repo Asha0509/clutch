@@ -108,7 +108,21 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
               ..where((p) => p.excluded.equals(false))
               ..orderBy([(p) => OrderingTerm.asc(p.at)]))
             .get();
-    return TrackerState(payments: rows.map(_payment).toList());
+    final starts = await db.select(db.spendStarts).get();
+    return TrackerState(
+      payments: rows.map(_payment).toList(),
+      spentSoFar: [
+        for (final r in starts)
+          if (MilestonePeriod.values.asNameMap()[r.period] case final period?)
+            SpentSoFar(
+              cardId: r.cardId,
+              period: period,
+              periodStart: r.periodStart,
+              amountPaise: r.amountPaise,
+              asOf: r.asOf,
+            ),
+      ],
+    );
   }
 
   /// Re-runs [compute] whenever any table changes.
@@ -502,8 +516,58 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   }
 
   @override
-  Future<void> removeCard(String cardId) =>
-      (db.delete(db.cards)..where((c) => c.id.equals(cardId))).go();
+  Future<void> removeCard(String cardId) => db.transaction(() async {
+    await (db.delete(
+      db.spendStarts,
+    )..where((r) => r.cardId.equals(cardId))).go();
+    await (db.delete(db.cards)..where((c) => c.id.equals(cardId))).go();
+  });
+
+  @override
+  Future<List<SpendPeriod>> spendPeriods(String cardId) async {
+    final card = (await wallet()).card(cardId);
+    if (card == null) return const [];
+    return spendPeriodsFor(
+      card,
+      await tracker(),
+      await catalogue.current(),
+      _clock(),
+    );
+  }
+
+  @override
+  Future<void> setSpentSoFar(
+    String cardId,
+    MilestonePeriod period,
+    int? amountPaise,
+  ) async {
+    if (amountPaise != null && amountPaise < 0) {
+      throw ArgumentError.value(amountPaise, 'amountPaise', 'negative');
+    }
+    final card = (await wallet()).card(cardId);
+    if (card == null) {
+      throw ArgumentError.value(cardId, 'cardId', 'no such card');
+    }
+    if (amountPaise == null) {
+      await (db.delete(db.spendStarts)..where(
+            (r) => r.cardId.equals(cardId) & r.period.equals(period.name),
+          ))
+          .go();
+      return;
+    }
+    final now = _clock();
+    await db
+        .into(db.spendStarts)
+        .insertOnConflictUpdate(
+          SpendStartsCompanion.insert(
+            cardId: cardId,
+            period: period.name,
+            periodStart: milestoneRange(period, now, card).start,
+            amountPaise: amountPaise,
+            asOf: now,
+          ),
+        );
+  }
 
   @override
   Future<List<MilestoneStatus>> milestones(String cardId) async {
@@ -1006,6 +1070,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     db.payments,
     db.statements,
     db.benefitUses,
+    db.spendStarts,
     db.suggestions,
     db.merchantOverrides,
     db.autopays,
@@ -1123,6 +1188,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
         db.seenAlerts,
         db.statements,
         db.benefitUses,
+        db.spendStarts,
         db.settings,
         db.smsSeen,
         db.unparsedSms,

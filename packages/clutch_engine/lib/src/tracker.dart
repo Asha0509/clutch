@@ -131,11 +131,12 @@ List<MilestoneStatus> milestoneStatuses(
 ) {
   final rules = c.card(card.catalogueCardId, at: now);
   if (rules == null) return const [];
-  MilestoneStatus status(String label, int target, DateRange range) {
-    final spent = spendIn(
+  MilestoneStatus status(String label, int target, MilestonePeriod period) {
+    final range = milestoneRange(period, now, card);
+    final spent = targetSpend(
       s,
-      card.id,
-      range,
+      card,
+      period,
       now.add(const Duration(microseconds: 1)),
       excludedMccs: rules.milestoneExcludedMccs,
     );
@@ -188,12 +189,56 @@ List<MilestoneStatus> milestoneStatuses(
       if (ms.isCount)
         countStatus(ms, milestoneRange(ms.period, now, card))
       else
-        status(ms.label, ms.spendPaise, milestoneRange(ms.period, now, card)),
+        status(ms.label, ms.spendPaise, ms.period),
     if ((fee.annualPaise ?? 0) > 0 && (fee.waiverSpendPaise ?? 0) > 0)
       status(
         '${formatRupees(fee.annualPaise!)} annual fee waived',
         fee.waiverSpendPaise!,
-        feeYear(now, card.anniversaryMonth),
+        MilestonePeriod.feeYear,
       ),
   ];
+}
+
+/// The periods worth asking "how much have you spent so far?" about: those
+/// with a spend milestone or fee waiver on [card]. Empty when it has none.
+List<SpendPeriod> spendPeriodsFor(
+  UserCard card,
+  TrackerState s,
+  Catalogue c,
+  DateTime now,
+) {
+  final rules = c.card(card.catalogueCardId, at: now);
+  if (rules == null) return const [];
+  final fee = rules.fee;
+  final justAfter = now.add(const Duration(microseconds: 1));
+  final out = <SpendPeriod>[];
+  for (final period in MilestonePeriod.values) {
+    final unlocks = [
+      for (final ms in rules.milestones)
+        if (!ms.isCount && ms.period == period) ms.label,
+      if (period == MilestonePeriod.feeYear &&
+          (fee.annualPaise ?? 0) > 0 &&
+          (fee.waiverSpendPaise ?? 0) > 0)
+        '${formatRupees(fee.annualPaise!)} annual fee waived',
+    ];
+    if (unlocks.isEmpty) continue;
+    final range = milestoneRange(period, now, card);
+    out.add(
+      SpendPeriod(
+        period: period,
+        startsOn: range.start,
+        endsOn: range.lastDay,
+        spentPaise: targetSpend(
+          s,
+          card,
+          period,
+          justAfter,
+          excludedMccs: rules.milestoneExcludedMccs,
+        ),
+        unlocks: unlocks,
+        enteredOn: spentSoFarFor(s, card, period, now)?.asOf,
+      ),
+    );
+  }
+  return out;
 }

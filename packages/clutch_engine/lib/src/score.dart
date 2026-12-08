@@ -361,14 +361,62 @@ int spendIn(
   DateRange range,
   DateTime now, {
   List<String> excludedMccs = const [],
-}) {
+}) => max(0, _netSpend(s, cardId, range, now, excludedMccs));
+
+int _netSpend(
+  TrackerState s,
+  String cardId,
+  DateRange range,
+  DateTime now,
+  List<String> excludedMccs,
+) {
   var sum = 0;
   for (final pay in s.forMethod(cardId)) {
     if (!range.contains(pay.at) || !pay.at.isBefore(now)) continue;
     if (excludedMccs.contains(pay.purchase.merchant.mcc)) continue;
     sum += pay.signedAmountPaise;
   }
-  return max(0, sum);
+  return sum;
+}
+
+/// The user's own figure for [card]'s current [period], if they gave one by [now].
+SpentSoFar? spentSoFarFor(
+  TrackerState s,
+  UserCard card,
+  MilestonePeriod period,
+  DateTime now,
+) {
+  final start = milestoneRange(period, now, card).start;
+  return s.spentSoFar
+      .where(
+        (e) =>
+            e.cardId == card.id &&
+            e.period == period &&
+            e.periodStart == start &&
+            !e.asOf.isAfter(now),
+      )
+      .firstOrNull;
+}
+
+/// Spend that counts towards a milestone or fee waiver in the current [period]:
+/// the user's own figure plus payments since, or every tracked payment.
+int targetSpend(
+  TrackerState s,
+  UserCard card,
+  MilestonePeriod period,
+  DateTime now, {
+  List<String> excludedMccs = const [],
+}) {
+  final range = milestoneRange(period, now, card);
+  final given = spentSoFarFor(s, card, period, now);
+  if (given == null) {
+    return spendIn(s, card.id, range, now, excludedMccs: excludedMccs);
+  }
+  final since = DateRange(given.asOf, range.end);
+  return max(
+    0,
+    given.amountPaise + _netSpend(s, card.id, since, now, excludedMccs),
+  );
 }
 
 /// Payments of at least [minPaise] on [cardId] in [range] before [now]:
@@ -646,10 +694,10 @@ Terms score(
       final r = progressValue(
         valuePaise: ms.valuePaise!,
         target: ms.spendPaise,
-        spent: spendIn(
+        spent: targetSpend(
           s,
-          card.id,
-          range,
+          card,
+          ms.period,
           now,
           excludedMccs: rules.milestoneExcludedMccs,
         ),
@@ -670,10 +718,10 @@ Terms score(
       t.feeWaiver = progressValue(
         valuePaise: fee,
         target: waiver,
-        spent: spendIn(
+        spent: targetSpend(
           s,
-          card.id,
-          range,
+          card,
+          MilestonePeriod.feeYear,
           now,
           excludedMccs: rules.milestoneExcludedMccs,
         ),

@@ -417,6 +417,112 @@ void main() {
     expect(st.statementDate, DateTime(2026, 11, 5));
   });
 
+  group('spent so far', () {
+    const year = MilestonePeriod.feeYear;
+    Future<SpendPeriod> feeYearOf(String id) async =>
+        (await repo.spendPeriods(id)).singleWhere((p) => p.period == year);
+
+    test('makes the card that is ₹100 from its waiver win', () async {
+      final shop = Purchase(
+        amountPaise: rupees(500),
+        merchant: const Merchant(
+          name: 'Clothing shop',
+          category: SpendCategory.other,
+          mcc: '5651',
+        ),
+        channel: PayChannel.cardTap,
+        at: _now,
+      );
+      final before = (await repo.recommend(shop)).best;
+      await repo.setSpentSoFar('cb', year, rupees(99900));
+      final after = (await repo.recommend(shop)).best;
+      expect(before.valuePaise, lessThan(rupees(1000)));
+      expect(after.methodId, 'cb');
+      expect(after.valuePaise, greaterThanOrEqualTo(rupees(1000)));
+    });
+
+    test('replaces earlier payments; later ones add to it', () async {
+      await db
+          .into(db.payments)
+          .insert(
+            PaymentsCompanion.insert(
+              id: 'old',
+              at: DateTime(2026, 11, 1),
+              amountPaise: rupees(700),
+              merchantName: 'Croma',
+              category: SpendCategory.electronics.name,
+              channel: PayChannel.cardTap.name,
+              methodId: 'cb',
+              usedValuePaise: 0,
+              bestValuePaise: 0,
+              defaultValuePaise: 0,
+              rewardsPaise: 0,
+            ),
+          );
+      expect((await feeYearOf('cb')).spentPaise, rupees(700));
+      await repo.setSpentSoFar('cb', year, rupees(80000));
+      expect((await feeYearOf('cb')).spentPaise, rupees(80000));
+      await repo.confirmPayment(croma(500), methodId: 'cb');
+      final p = await feeYearOf('cb');
+      expect(p.spentPaise, rupees(80500));
+      expect(p.enteredOn, _now);
+      expect(p.startsOn, DateTime(2026, 3));
+      expect(p.unlocks, ['₹1,000 annual fee waived']);
+    });
+
+    test('survives editing the card and a backup', () async {
+      await repo.setSpentSoFar('cb', year, rupees(80000));
+      await repo.saveCard(_cashback);
+      expect((await feeYearOf('cb')).spentPaise, rupees(80000));
+      final backup = await repo.exportBackup('passphrase');
+      await repo.deleteAllData();
+      expect(await db.select(db.spendStarts).get(), isEmpty);
+      await repo.importBackup(backup, 'passphrase');
+      expect((await feeYearOf('cb')).spentPaise, rupees(80000));
+    });
+
+    test('can be replaced, cleared, and goes with the card', () async {
+      await repo.setSpentSoFar('cb', year, rupees(80000));
+      await repo.setSpentSoFar('cb', year, rupees(70000));
+      expect((await feeYearOf('cb')).spentPaise, rupees(70000));
+      await repo.setSpentSoFar('cb', year, null);
+      expect((await feeYearOf('cb')).enteredOn, isNull);
+      await repo.setSpentSoFar('cb', year, rupees(1));
+      await repo.removeCard('cb');
+      expect(await db.select(db.spendStarts).get(), isEmpty);
+    });
+
+    test('upgrading a 0.1.7 database keeps its cards', () async {
+      final dir = Directory.systemTemp.createTempSync('clutch_v9');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File('${dir.path}/db.sqlite');
+      RealClutchRepository open(ClutchDb d) => RealClutchRepository(
+        d,
+        CatalogueStore(d, loadSeed: () async => _fixture),
+        clock: () => _now,
+      );
+      // 0.1.7 = schema 9: everything but the new table.
+      final old = ClutchDb(NativeDatabase(file));
+      await open(old).saveCard(_cashback);
+      await old.customStatement('DROP TABLE spend_starts');
+      await old.customStatement('PRAGMA user_version = 9');
+      await old.close();
+
+      final upgraded = ClutchDb(NativeDatabase(file));
+      addTearDown(upgraded.close);
+      final r = open(upgraded);
+      expect((await r.watchCards().first).single.id, 'cb');
+      await r.setSpentSoFar('cb', year, rupees(5));
+      expect(await upgraded.select(upgraded.spendStarts).get(), hasLength(1));
+    });
+
+    test('nothing to ask without a target; bad input is rejected', () async {
+      expect(await repo.spendPeriods('fl'), isEmpty);
+      expect(() => repo.setSpentSoFar('cb', year, -1), throwsArgumentError);
+      expect(() => repo.setSpentSoFar('nope', year, 1), throwsArgumentError);
+    });
+  });
+
   test('a 0.1.0 backup (version 1) still restores', () async {
     await repo.confirmPayment(croma(700), methodId: 'cb');
     final v1 = await encryptBackup(

@@ -1,4 +1,4 @@
-import 'catalogue.dart' show CardCondition;
+import 'catalogue.dart' show CardCondition, MilestonePeriod;
 import 'ledger.dart';
 
 // Plain immutable models. Money = int paise. Dates = DateTime (local).
@@ -257,6 +257,34 @@ class Recommendation {
   /// A caveat to show with the suggestion, e.g. "Rewards likely: the bank may
   /// see a different merchant code." Null when there is nothing to add.
   final String? note;
+}
+
+/// A period in which spend on a card counts towards a reward or fee waiver, for
+/// asking "how much have you spent so far?".
+class SpendPeriod {
+  const SpendPeriod({
+    required this.period,
+    required this.startsOn,
+    required this.endsOn,
+    required this.spentPaise,
+    required this.unlocks,
+    this.enteredOn,
+  });
+
+  final MilestonePeriod period;
+  final DateTime startsOn;
+
+  /// Last day that counts.
+  final DateTime endsOn;
+
+  /// Spend so far: the user's own figure plus payments since, or what Clutch tracked.
+  final int spentPaise;
+
+  /// What this spend leads to, e.g. "₹4,500 annual fee waived". Never empty.
+  final List<String> unlocks;
+
+  /// When the user last entered a figure for this period. Null: Clutch's own total.
+  final DateTime? enteredOn;
 }
 
 class MilestoneStatus {

@@ -65,10 +65,10 @@ List<ClutchAlert> dueAlerts(
     final daysToRenewal = daysBetween(today, fy.end);
     if (fee > 0 && daysToRenewal <= 45) {
       final waiver = rules.fee.waiverSpendPaise;
-      final spent = spendIn(
+      final spent = targetSpend(
         s,
-        card.id,
-        fy,
+        card,
+        MilestonePeriod.feeYear,
         now,
         excludedMccs: rules.milestoneExcludedMccs,
       );
@@ -121,10 +121,10 @@ List<ClutchAlert> dueAlerts(
         }
         continue;
       }
-      final spent = spendIn(
+      final spent = targetSpend(
         s,
-        card.id,
-        range,
+        card,
+        ms.period,
         now,
         excludedMccs: rules.milestoneExcludedMccs,
       );

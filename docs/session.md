@@ -50,7 +50,7 @@ Key code:
   `changes.dart`, `recommend.dart`, `recurring.dart`, `sms.dart`, `upi.dart`). Golden tests in
   `test/golden/`, one file per behaviour. Schema: `packages/clutch_engine/schema/catalogue.schema.json`
   (copy to clutch-data `schema/` after changes).
-- Data: `app/lib/data/` (`real_repository.dart`, `real_ledger.dart`, `db.dart` = drift **schema v9**,
+- Data: `app/lib/data/` (`real_repository.dart`, `real_ledger.dart`, `db.dart` = drift **schema v10**,
   `platform/` = background, notifications, sms, upi_handoff, widget_data, error_log, app_lock).
   Settings live in the `settings` key/value table (e.g. `theme_mode`, `last_backup_at`, `pin_fails`).
 
@@ -105,6 +105,14 @@ Everything is slow because the repo is on `/mnt/c`. Don't edit files while `make
 - 2026-12-05: a big UI/data backlog (`docs/ui-fixes-backlog.md`) was done uncommitted directly on main. Checked
   2026-12-07: engine/contract/data changes are sound; UI had a compile error (`card_detail_screen.dart:273`
   `const Divider(color: heroBorder…)`) and one failing test, sent to Antigravity.
+
+## 4c. "Spent so far" (2026-12-08, on main, not released)
+
+- `setSpentSoFar(cardId, period, paise)` / `spendPeriods(cardId)`. The figure replaces Clutch's total up to that moment; later payments add
+  (`targetSpend` in `score.dart`), so old SMS or statements imported afterwards never count twice. It lapses with its period.
+- Stored in its own table (`spend_starts`, schema v10), not on `UserCard`: the UI rebuilds cards field by field and would wipe it.
+- Covers spend milestones and fee waivers. Not reward caps, and not payment-count milestones.
+- `flutter pub get` can hang on the network: use `--offline` (packages are cached).
 
 ## 5. Rules we settled on (beyond AGENTS.md)
 

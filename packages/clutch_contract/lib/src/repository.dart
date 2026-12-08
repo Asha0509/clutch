@@ -1,4 +1,4 @@
-import 'catalogue.dart' show CardCondition;
+import 'catalogue.dart' show CardCondition, MilestonePeriod;
 import 'ledger.dart';
 import 'models.dart';
 
@@ -46,6 +46,19 @@ abstract interface class ClutchRepository {
   Future<void> saveCard(UserCard card);
   Future<void> removeCard(String cardId);
   Future<List<MilestoneStatus>> milestones(String cardId);
+
+  /// Periods to ask "how much have you spent so far?" about. Empty when the
+  /// card has no spend milestone or fee waiver (don't ask then).
+  Future<List<SpendPeriod>> spendPeriods(String cardId);
+
+  /// The user's total for the current [period], from their bank app. Replaces
+  /// Clutch's own total up to now; later payments add to it. Null clears it.
+  /// Throws [ArgumentError] on a negative amount or an unknown card.
+  Future<void> setSpentSoFar(
+    String cardId,
+    MilestonePeriod period,
+    int? amountPaise,
+  );
   Future<List<CapStatus>> caps(String cardId);
 
   // Bank accounts (UPI from account, debit card, net banking)
