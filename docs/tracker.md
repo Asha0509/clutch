@@ -197,6 +197,12 @@ Moved to `docs/gtm.md` (steps, gates, rules for taking money).
   New-card suggestions are deliberately low: offers, milestones and joining gifts aren't counted, and fees include 18% GST.
 - **2026-12-08:** SBI Card notices read: nothing that changes our four SBI cards.
 - **2026-12-08 (later):** **Founder changed the server decision: none for the 2-5 friends test**, they give feedback directly. Supabase when we move outside the circle to about 25 people who pay. PocketBase is dropped.
+- **2026-12-08:** **Security review of the app (focused, source only, not a full audit).** Nothing serious. Fixed: another app could open any Clutch screen (behind the lock);
+  the wait after wrong PINs dropped to zero after about 60 tries; a statement whose password was never typed, and scanned photos, stayed in the app's private cache;
+  shared files had no size limit; delete-all left the checkout helper's card hints. Known and left: moving the phone's clock forward skips the PIN wait; SMS senders are
+  matched by bank name, so a registered sender with such a name could plant a payment.
+- **2026-12-08:** Renewal advice compares a card with the person's **other cards**, not with zero: extra rewards + milestones reached + benefits marked as used, against the fee
+  with GST. Offers and unused benefits don't count. No verdict under 60 days of payments.
 
 ### Sources for section 4b and M1
 - TRAI on automated calls: https://telanganatoday.com/trai-tightens-anti-spam-rules-brings-ai-detection-and-robocalls-under-framework ; 140 series: https://www.trai.gov.in/sites/default/files/2026-11/PR_No158of2026.pdf (read through search summaries, not in full)
