@@ -119,21 +119,9 @@ Status: open / doing / waiting (on someone) / done / dropped.
 - **What answers mean.** "I'd pay" on a call is interest, not proof. Ask what they did last time, not what they would do. Proof is T2/T3.
 - **First 10 calls by a person,** to find the right questions. Then the agent.
 
-## 4c. Paid early access: what must be settled first
+## 4c. Launch plan and paid early access
 
-Founder's plan: up to 500 people pay ₹100 once for early access and lifetime use. 500 x ₹100 = ₹50,000 before payment fees and any tax.
-
-- **What it proves:** strangers pay *something*, better than any survey answer. It doesn't prove they would pay ₹499 every year (T3 still does).
-- **What it costs:** the 500 keenest users never pay again. At ₹499 a year that is up to ₹2.5 lakh a year given up, if all of them would have paid. Fine for a small,
-  fixed group; never reopen it.
-- **The store launch doesn't need 500 people.** Play costs $25 once. An Apple account is $99 a year and there is no iPhone app.
-- **Start small:** first 25, then 100, then 500, each only after the previous group is using the app.
-- **Before taking a rupee:** a launch date we can keep; full refund if it slips or they ask; written terms for "lifetime" (Clutch Plus for as long as Clutch runs);
-  privacy policy; a payment account; a CA on tax and whether a company is needed (R4).
-- **The voice agent never takes payment or "verifies details".** An unknown AI call about credit cards that asks for money sounds like fraud. It asks permission
-  to send a link; people read and pay on our page. Only an email is needed. Never card numbers, OTP, PAN or Aadhaar.
-- **Play rules:** Google's India pages describe letting people log in to use something paid for elsewhere, without a service fee
-  (https://blog.google/intl/en-in/products/platforms/sustaining-google-play-as-a-valuable-partner-to-indias-app-ecosystem/). That post is from 2023: check again before launch. Needs verified login (P21), or anyone could type a member's email.
+Moved to `docs/gtm.md` (steps, gates, rules for taking money).
 
 ## 5. Decisions
 
@@ -149,9 +137,9 @@ Founder's plan: up to 500 people pay ₹100 once for early access and lifetime u
 | 12-07 | Paytm-style payments model | Founder's idea | Advised against (licence, thin margin); founder hasn't confirmed |
 | 12-07 | **Order: (1) make the app good enough and release it, (2) team and friends test it, (3) decks and forms for idea-stage / pre-seed money, (4) voice agent for survey and waitlist** | Founder | Active. Replaces our proposed "T2 before more building" |
 | 12-07 | Voice agent in Telugu, Hindi and English calls people with several cards, asks about need and price, offers beta or waitlist, fills a response sheet | Founder | Planned, after the release and the funding material. See section 4b |
-| 12-08 | **Launch plan:** (1) 2-5 people we know who have credit cards test for 1-2 weeks, with daily feedback; (2) then the voice agent; (3) up to 500 paid early-access members at ₹80-100; (4) that money pays for the store launch | Founder | Active. Details and open points: section 4c |
+| 12-08 | **Launch plan:** (1) 2-5 people we know who have credit cards test for 1-2 weeks, with daily feedback; (2) then the voice agent; (3) up to 500 paid early-access members at ₹80-100; (4) that money pays for the store launch | Founder | Active. Details and open points: `docs/gtm.md` |
 | 12-08 | Early-access members get **lifetime access**, no subscription ever | Founder | Active. What "lifetime" covers is to be written down first |
-| 12-08 | Prices: Free, ₹199, ₹499, with ₹79 optional. If the response is weak: Free, ₹79, ₹199 | Founder | Active; replaces ₹79/₹199/₹599. Which price is for which period is to be confirmed (our reading: ₹79 month, ₹199 quarter, ₹499 year). Deck, form answers and `business-case.md` still say ₹599 |
+| 12-08 | Prices stay **Free, ₹79 a month, ₹199 a quarter, ₹599 a year** for now (₹499 a year was considered). Deck and form already match | Founder | Active; still to be tested with real money |
 | earlier | Team and friends' card list given; the catalogue was built from it | Founder | Done. **Don't ask for it again** |
 | 12-07 | New promise: "set up right, then told when something changes" | Proposed | **Waiting for founder** |
 | 12-07 | Order in section 2, and T2 before more building | Proposed | Replaced by the founder's order above. T2 stays as a test, fed by friends-of-friends and the voice survey |
@@ -171,6 +159,7 @@ Founder's plan: up to 500 people pay ₹100 once for early access and lifetime u
 | Play Store policy, rivals, business model, moat, marketing ideas | `docs/strategy.md` |
 | Prices, TAM/SAM/SOM, proof of concept, pilot stages | `docs/business-case.md` |
 | Funding gaps, simulation, failure odds, kill risks | `docs/funding-readiness.md` |
+| Launch plan (go-to-market), paid early access | `docs/gtm.md` |
 | What the team tests | `docs/beta-test-plan.md` |
 | Technical gaps and catalogue to-dos | `docs/gaps-and-next-steps.md`, `clutch-data/catalogue/GAPS.md` |
 | Technical state, how to build and release | `docs/session.md` |
