@@ -69,6 +69,15 @@ Who: **CC** Claude Code · **AG** Antigravity (screens) · **You** founder · **
 - [ ] True cost of each EMI (needs EMIs from 0.1.12) · CC · M, AG · S
 - [ ] Test: tips judged useful by testers at least half the time; none for rent, health, education or insurance · T
 
+### Launch steps (`tracker.md` §4c)
+- [ ] 2-5 people we know with credit cards, 1-2 weeks, daily feedback: three short questions a day · You, CC writes them
+- [ ] Voice agent, for people who agreed to be called (§4b) · CC
+- [ ] Early-access page: what you get, launch date, refund, terms, pay · CC · M, terms checked by a lawyer
+- [ ] Payment account, tax and company question · **You** with a CA
+- [ ] Verified login and a "lifetime member" mark on the account, before anyone pays · CC · M
+- [ ] Early access in steps: 25, 100, then 500 · You
+- [ ] Put the new prices in the deck, form answers and `business-case.md` once the periods are confirmed · CC · S
+
 ### Card data, alongside every release
 - [ ] Cards and debit cards testers hold but we lack (P6, P16) · CC
 - [ ] HDFC offers (needs sign-in, so You), IDFC, YES, AU offers (P16) · CC, You
