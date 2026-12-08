@@ -52,6 +52,7 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [x] Someone with only a bank account no longer gets the setup again on every open · CC
 - [x] Import several statement PDFs at once: engine and storage (P23) · CC
 - [x] Its screen (issue #28) · AG
+- [ ] **By 1 January 2027:** banks may stop SMS for payments of ₹500 and below; HDFC and ICICI will (`tracker.md` P26). Read RBI's text; say so in the app; decide on reading bank emails · You, CC, AG
 - [ ] Gmail: Google project and named testers · **You**, guided
 - [ ] Gmail: find bank statements for 12 months, read on the phone, ask each PDF password once (P23) · CC · L, AG · M
 - [ ] SMS formats for IDBI, IndusInd, Standard Chartered, SBI, HDFC, Axis (needs samples) · CC · M
@@ -176,7 +177,7 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 - [x] Focused review of the app before 0.2.0 (source only): nothing serious, 5 small fixes (`tracker.md`, 2026-12-08) · CC
 - [x] Audit of the app and card data with the security-audit skill, quick profile (partial, source only): 7 leads, 6 fixed, lock is the other (`tracker.md`, 2026-12-08) · CC
 - [x] App lock can't be skipped by moving the phone's clock back (issue #33) · AG
-- [ ] **Before 0.2.0:** coming back after 30 s loses what was typed or open, also without a PIN (issue #34) · AG
+- [x] Coming back after 30 s keeps what was typed or open (issue #34) · AG
 - [x] A fake SMS can't confirm a payment any more. One from a lookalike name can still add a line to the list, marked "check the details" · CC
 - [ ] On a phone: open a password-protected PDF (its encryption library was updated); the checkout bubble disappears on leaving the shop and on locking
 - [x] Crawl with a read-only token; `pipeline/extract.py` refuses a changed id or source link · CC
@@ -188,7 +189,7 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 
 ## D. Needed from you
 - [ ] Say yes or change: the setup flow (SPEC §1.5)
-- [ ] Phone test of scan and pay on the test build 0.2.0-test4 (don't wait for the end)
+- [ ] Phone test of scan and pay on the test build 0.2.0-test5 (don't wait for the end)
 - [ ] From testers: EMI messages, unread bank SMS (Settings report), which debit cards they hold. Names and numbers removed
 - [ ] Accounts I can't create for you: server (0.1.9), Google project (0.1.10), Play Store ($25, later)
 - [ ] NSRCEL form

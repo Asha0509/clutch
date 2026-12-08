@@ -146,7 +146,7 @@ void main() {
       expect(find.text('Too many tries. Try again in 0:29'), findsOneWidget);
 
       // Biometric key stays enabled as the way out.
-      await tester.tap(find.byTooltip('Use biometric / screen lock'));
+      await tester.tap(find.bySemanticsLabel('Use biometric / screen lock'));
       await tester.pumpAndSettle();
       expect(find.text('Secret home'), findsOneWidget);
     },
