@@ -5,6 +5,7 @@
 // paise and percentages to int basis points (1% = 100 bp). Unknown facts are
 // null, never guessed. Schema: packages/clutch_engine/schema/catalogue.schema.json
 
+import 'feed.dart';
 import 'models.dart';
 
 /// Where a fact came from.
@@ -750,6 +751,66 @@ class CatalogueChange {
   );
 }
 
+/// A bank, RBI or UPI update for the feed. Unlike [CatalogueChange] it needs no
+/// rule field or date, so it can say "the INOX benefit ends".
+class BankUpdate {
+  const BankUpdate({
+    required this.id,
+    required this.title,
+    required this.summary,
+    required this.topic,
+    required this.published,
+    required this.source,
+    this.bank,
+    this.cardIds = const [],
+    this.allCards = false,
+    this.effective,
+    this.before,
+    this.after,
+    this.changeId,
+  });
+
+  final String id;
+
+  /// Null for RBI and UPI rules.
+  final String? bank;
+  final String title;
+  final String summary;
+  final FeedTopic topic;
+
+  /// Catalogue card ids it is about.
+  final List<String> cardIds;
+
+  /// With no [cardIds]: every card of [bank].
+  final bool allCards;
+  final DateTime published;
+  final DateTime? effective;
+  final String? before;
+  final String? after;
+
+  /// The [CatalogueChange.id] that prices it, if one does.
+  final String? changeId;
+  final SourceRef source;
+
+  factory BankUpdate.fromJson(Map<String, dynamic> j) => BankUpdate(
+    id: j['id'] as String,
+    bank: j['bank'] as String?,
+    title: j['title'] as String,
+    summary: j['summary'] as String,
+    topic: _enum(FeedTopic.values, j['topic']),
+    cardIds: _strings(j['card_ids']),
+    allCards: j['all_cards'] as bool? ?? false,
+    published: DateTime.parse(j['published'] as String),
+    effective: j['effective'] == null
+        ? null
+        : DateTime.parse(j['effective'] as String),
+    before: j['before'] as String?,
+    after: j['after'] as String?,
+    changeId: j['change_id'] as String?,
+    source: SourceRef.fromJson(j['source'] as Map<String, dynamic>),
+  );
+}
+
 class Catalogue {
   const Catalogue({
     required this.version,
@@ -760,6 +821,7 @@ class Catalogue {
     this.cards = const [],
     this.offers = const [],
     this.changes = const [],
+    this.updates = const [],
     this.smsTemplates = const [],
   });
 
@@ -773,6 +835,9 @@ class Catalogue {
   final List<CatalogueCard> cards;
   final List<Offer> offers;
   final List<CatalogueChange> changes;
+
+  /// Bank, RBI and UPI news for the feed, each approved by a person.
+  final List<BankUpdate> updates;
 
   /// Bank SMS formats, shipped as data so new formats need no app update.
   final List<SmsTemplate> smsTemplates;
@@ -808,6 +873,7 @@ class Catalogue {
     cards: _skipBroken(j['cards'], CatalogueCard.fromJson),
     offers: _skipBroken(j['offers'], Offer.fromJson),
     changes: _skipBroken(j['changes'], CatalogueChange.fromJson),
+    updates: _skipBroken(j['updates'], BankUpdate.fromJson),
     smsTemplates: _skipBroken(j['sms_templates'], SmsTemplate.fromJson),
   );
 }

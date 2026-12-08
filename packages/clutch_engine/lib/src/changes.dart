@@ -238,6 +238,12 @@ int _rewards(
   var total = 0;
   for (final p in history.forMethod(card.id)) {
     if (ids != null ? !ids.contains(p.id) : !pays.contains(p)) continue;
+    // Cards that pay nothing in a cycle below a minimum spend.
+    final least = rules.minCycleSpendPaise;
+    if (least != null) {
+      final cycle = statementCycle(p.at, card.billingDay);
+      if (spendIn(history, card.id, cycle, cycle.end) < least) continue;
+    }
     total += earnedBy(p, card, rules, history, cat).total;
   }
   return total;
@@ -320,6 +326,7 @@ CatalogueCard? applyChange(CatalogueCard r, CatalogueChange ch) {
     List<Milestone>? milestones,
     int? forexMarkupBp,
     int? minTxnPaise,
+    int? minCycleSpendPaise,
   }) => CatalogueCard(
     id: r.id,
     bank: r.bank,
@@ -338,7 +345,7 @@ CatalogueCard? applyChange(CatalogueCard r, CatalogueChange ch) {
     pointValuePaise: r.pointValuePaise,
     forexMarkupBp: forexMarkupBp ?? r.forexMarkupBp,
     roundsRewardsDownToRupee: r.roundsRewardsDownToRupee,
-    minCycleSpendPaise: r.minCycleSpendPaise,
+    minCycleSpendPaise: minCycleSpendPaise ?? r.minCycleSpendPaise,
     isDebit: r.isDebit,
     effectiveFrom: r.effectiveFrom,
     effectiveTo: r.effectiveTo,
@@ -424,6 +431,8 @@ CatalogueCard? applyChange(CatalogueCard r, CatalogueChange ch) {
       return copy(forexMarkupBp: bp);
     case ('min_txn_inr', null):
       return copy(minTxnPaise: bp);
+    case ('min_cycle_spend_inr', null):
+      return copy(minCycleSpendPaise: bp);
   }
   return null;
 }

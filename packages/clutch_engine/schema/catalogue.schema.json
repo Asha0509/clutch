@@ -28,9 +28,31 @@
     "cards": { "type": "array", "items": { "$ref": "#/$defs/card" } },
     "offers": { "type": "array", "items": { "$ref": "#/$defs/offer" } },
     "changes": { "type": "array", "items": { "$ref": "#/$defs/change" } },
+    "updates": { "type": "array", "items": { "$ref": "#/$defs/update" } },
     "sms_templates": { "type": "array", "items": { "$ref": "#/$defs/sms_template" } }
   },
   "$defs": {
+    "update": {
+      "description": "A bank, RBI or UPI update for the feed, approved by a person. bank null = RBI/UPI.",
+      "type": "object",
+      "required": ["id", "bank", "title", "summary", "topic", "published", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "bank": { "type": ["string", "null"] },
+        "title": { "type": "string", "maxLength": 90 },
+        "summary": { "type": "string", "maxLength": 300 },
+        "topic": { "enum": ["rewards", "fees", "lounge", "offers", "upi_rbi", "other"] },
+        "card_ids": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "all_cards": { "type": "boolean", "description": "With no card_ids: every card of the bank." },
+        "published": { "$ref": "#/$defs/date" },
+        "effective": { "oneOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] },
+        "before": { "type": ["string", "null"] },
+        "after": { "type": ["string", "null"] },
+        "change_id": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "source": { "$ref": "#/$defs/source" }
+      }
+    },
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
     "mcc": { "type": "string", "pattern": "^\\d{4}$" },
     "date": { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },

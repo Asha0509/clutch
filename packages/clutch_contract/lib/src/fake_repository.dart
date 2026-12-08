@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'catalogue.dart' show CardCondition, MilestonePeriod;
 import 'fake_ledger.dart';
+import 'feed.dart';
 import 'ledger.dart' show PointsAccuracy;
 import 'models.dart';
 import 'money.dart';
@@ -470,6 +471,110 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
 
   @override
   Future<BankChange> bankChange(String id) async => _bankChange(id);
+
+  FeedPrefs _feedPrefs = const FeedPrefs();
+  final Set<String> _hiddenFeed = {};
+
+  late final List<FeedItem> _feed = [
+    FeedItem(
+      id: 'u1',
+      bank: 'HDFC Bank',
+      title: 'Millennia cashback drops from 5% to 3%',
+      summary: 'Amazon and Flipkart earn 3% instead of 5%.',
+      topic: FeedTopic.rewards,
+      relevance: FeedRelevance.affectsYou,
+      why:
+          'From your last 90 days: about ₹2,670 a month on the spend this affects.',
+      cardIds: const ['c1'],
+      cardLabels: const ['HDFC Millennia'],
+      publishedOn: _now.subtract(const Duration(days: 2)),
+      effectiveOn: DateTime(2027, 1, 1),
+      before: '5%',
+      after: '3%',
+      sourceUrl: Uri.parse('https://example.com/bank-notice'),
+      impactPaisePerYear: rupees(640),
+      change: _bankChange('u1'),
+    ),
+    FeedItem(
+      id: 'u2',
+      bank: 'ICICI Bank',
+      title: 'Replacement card fee goes up',
+      summary: 'A replacement card costs ₹300 plus GST instead of ₹200.',
+      topic: FeedTopic.fees,
+      relevance: FeedRelevance.yourCard,
+      why: 'You hold ICICI Amazon Pay.',
+      cardIds: const ['c4'],
+      cardLabels: const ['ICICI Amazon Pay'],
+      publishedOn: _now.subtract(const Duration(days: 5)),
+      before: '₹200 + GST',
+      after: '₹300 + GST',
+      sourceUrl: Uri.parse('https://example.com/icici-notice'),
+    ),
+    FeedItem(
+      id: 'u3',
+      title: 'New rule for UPI payments',
+      summary: 'An example of a rule that applies to every UPI user.',
+      topic: FeedTopic.upiRbi,
+      relevance: FeedRelevance.everyone,
+      why: 'Applies to everyone.',
+      publishedOn: _now.subtract(const Duration(days: 1)),
+      sourceUrl: Uri.parse('https://example.com/upi-rule'),
+    ),
+    FeedItem(
+      id: 'u4',
+      bank: 'Axis Bank',
+      title: 'Lounge visits now need a minimum spend',
+      summary: 'An example of an update about a card you do not hold.',
+      topic: FeedTopic.lounge,
+      relevance: FeedRelevance.notYourCard,
+      why: 'Not one of your cards.',
+      publishedOn: _now,
+      sourceUrl: Uri.parse('https://example.com/axis-notice'),
+    ),
+  ];
+
+  @override
+  Stream<BankFeed> watchBankFeed() {
+    final visible = [
+      for (final x in _feed)
+        if (!_hiddenFeed.contains(x.id)) x,
+    ];
+    return Stream.value(
+      BankFeed(
+        forYou: [
+          for (final x in visible)
+            if (x.costsMoney ||
+                (!_feedPrefs.hiddenTopics.contains(x.topic) &&
+                    (x.bank == null ||
+                        _feedPrefs.banks.isEmpty ||
+                        _feedPrefs.banks.contains(x.bank))))
+              x,
+        ],
+        latest: [...visible]
+          ..sort((a, b) => b.publishedOn.compareTo(a.publishedOn)),
+      ),
+    );
+  }
+
+  @override
+  Future<FeedPrefs> feedPrefs() async => _feedPrefs;
+
+  @override
+  Future<void> setFeedPrefs(FeedPrefs prefs) async => _feedPrefs = prefs;
+
+  @override
+  Future<List<String>> feedBanks() async => const [
+    'Axis Bank',
+    'HDFC Bank',
+    'ICICI Bank',
+  ];
+
+  @override
+  Future<void> hideFeedItem(String id, {bool hidden = true}) async =>
+      hidden ? _hiddenFeed.add(id) : _hiddenFeed.remove(id);
+
+  @override
+  Future<void> feedItemOpened(FeedItem item) async {}
 
   BankChange _bankChange(String id) => BankChange(
     id: id,

@@ -1,4 +1,5 @@
 import 'catalogue.dart' show CardCondition, MilestonePeriod;
+import 'feed.dart';
 import 'ledger.dart';
 import 'models.dart';
 
@@ -143,6 +144,21 @@ abstract interface class ClutchRepository {
 
   // Insights: policy changes, offers ranked by your spend, advice
   Stream<InsightsFeed> watchInsightsFeed();
+
+  // Bank updates feed (SPEC §1.2)
+  /// "For you" (filtered and ranked on the phone) and "Latest" (everything).
+  Stream<BankFeed> watchBankFeed();
+  Future<FeedPrefs> feedPrefs();
+  Future<void> setFeedPrefs(FeedPrefs prefs);
+
+  /// Banks to offer in the feed's settings.
+  Future<List<String>> feedBanks();
+
+  /// "Don't show this": removes one item from both lists; undo with [hidden] false.
+  Future<void> hideFeedItem(String id, {bool hidden = true});
+
+  /// Call when the user opens an item: topics they read move up.
+  Future<void> feedItemOpened(FeedItem item);
 
   // Data sources (SMS, statements)
   Stream<DataSourceStatus> watchDataSources();

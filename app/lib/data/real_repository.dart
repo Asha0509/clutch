@@ -700,6 +700,21 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
             createdAt: now,
             impactPaisePerYear: ch.impactPaisePerYear,
           ),
+      // News about a card they hold that has no ₹ effect ("a benefit ends").
+      for (final u in (await feedAt(now)).forYou)
+        if (u.change == null &&
+            u.relevance == FeedRelevance.yourCard &&
+            daysBetween(u.publishedOn, now) <= 30 &&
+            !dismissed.contains('update-${u.id}'))
+          ClutchAlert(
+            id: 'update-${u.id}',
+            kind: AlertKind.bankChange,
+            title: u.title,
+            body: u.summary,
+            actionLabel: 'Read it',
+            deepLink: '/insights',
+            createdAt: now,
+          ),
       for (final ap in await watchAutopays().first)
         if (ap.nextDebitOn != null &&
             daysBetween(dateOnly(now), ap.nextDebitOn!) == 1 &&
@@ -860,7 +875,14 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
           .into(db.seenAlerts)
           .insertOnConflictUpdate(SeenAlertsCompanion.insert(id: a.id));
     }
-    return fresh;
+    // "Only tell me from ₹X a year": smaller ones stay in the app, unannounced.
+    final least = (await feedPrefs()).notifyFromPaise;
+    return [
+      for (final a in fresh)
+        if (a.kind != AlertKind.bankChange ||
+            (a.impactPaisePerYear ?? 0).abs() >= least)
+          a,
+    ];
   }
 
   @override

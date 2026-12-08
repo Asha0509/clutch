@@ -331,6 +331,41 @@ void main() {
     expect(left, [rupees(80000), rupees(130000)]);
   });
 
+  test('feed settings are saved, and hiding an item sticks', () async {
+    final first = (await repo.watchBankFeed().first).latest;
+    expect(first, isNotEmpty);
+    await repo.setFeedPrefs(
+      const FeedPrefs(
+        banks: {'Testbank'},
+        mutedCardIds: {'cb'},
+        hiddenTopics: {FeedTopic.lounge},
+        notifyFromPaise: 50000,
+      ),
+    );
+    final p = await repo.feedPrefs();
+    expect(p.banks, {'Testbank'});
+    expect(p.mutedCardIds, {'cb'});
+    expect(p.hiddenTopics, {FeedTopic.lounge});
+    expect(p.notifyFromPaise, 50000);
+    expect(await repo.feedBanks(), containsAll(['Otherbank', 'Testbank']));
+    await repo.feedItemOpened(first.first);
+    await repo.hideFeedItem(first.first.id);
+    expect(
+      (await repo.watchBankFeed().first).latest,
+      hasLength(first.length - 1),
+    );
+    await repo.hideFeedItem(first.first.id, hidden: false);
+    expect((await repo.watchBankFeed().first).latest, hasLength(first.length));
+  });
+
+  test('a bank change below the chosen ₹ effect is not notified', () async {
+    bool bank(ClutchAlert a) => a.kind == AlertKind.bankChange;
+    expect((await repo.watchAlerts().first).where(bank), isNotEmpty);
+    await repo.setFeedPrefs(const FeedPrefs(notifyFromPaise: 1 << 40));
+    expect((await repo.takeUnnotifiedAlerts()).where(bank), isEmpty);
+    expect((await repo.watchAlerts().first).where(bank), isNotEmpty);
+  });
+
   test('error log redaction', () {
     expect(
       ErrorLog.redact('paid 12500 to shop@okaxis card 4111'),

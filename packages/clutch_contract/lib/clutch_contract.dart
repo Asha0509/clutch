@@ -5,6 +5,7 @@
 library;
 
 export 'src/catalogue.dart';
+export 'src/feed.dart';
 export 'src/ledger.dart';
 export 'src/models.dart';
 export 'src/money.dart';

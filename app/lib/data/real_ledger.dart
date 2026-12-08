@@ -696,6 +696,86 @@ mixin RealLedger {
 
   // --- insights ---
 
+  // --- Bank updates feed (SPEC §1.2) ---
+
+  static const _feedPrefsKey = 'feed_prefs';
+  static const _feedHiddenKey = 'feed_hidden';
+  static const _feedOpenedKey = 'feed_opened';
+
+  Stream<BankFeed> watchBankFeed() => _live(() => feedAt(clockNow()));
+
+  Future<BankFeed> feedAt(DateTime now) async {
+    final opened = jsonDecode(
+      await _setting(_feedOpenedKey) ?? '{}',
+    ) as Map<String, dynamic>;
+    return bankFeed(
+      await catalogue.current(),
+      await changesAt(now),
+      await wallet(),
+      await tracker(),
+      now,
+      prefs: await feedPrefs(),
+      hiddenIds: await _hiddenFeedIds(),
+      opened: {
+        for (final t in FeedTopic.values) t: opened[t.name] as int? ?? 0,
+      },
+    );
+  }
+
+  Future<Set<String>> _hiddenFeedIds() async =>
+      (jsonDecode(await _setting(_feedHiddenKey) ?? '[]') as List)
+          .cast<String>()
+          .toSet();
+
+  Future<FeedPrefs> feedPrefs() async {
+    final raw = await _setting(_feedPrefsKey);
+    if (raw == null) return const FeedPrefs();
+    final j = jsonDecode(raw) as Map<String, dynamic>;
+    Set<String> strings(String k) => (j[k] as List).cast<String>().toSet();
+    final topics = strings('hiddenTopics');
+    return FeedPrefs(
+      banks: strings('banks'),
+      mutedCardIds: strings('mutedCardIds'),
+      hiddenTopics: {
+        for (final t in FeedTopic.values)
+          if (topics.contains(t.name)) t,
+      },
+      notifyFromPaise: j['notifyFromPaise'] as int,
+    );
+  }
+
+  Future<void> setFeedPrefs(FeedPrefs prefs) => _putSetting(
+    _feedPrefsKey,
+    jsonEncode({
+      'banks': prefs.banks.toList(),
+      'mutedCardIds': prefs.mutedCardIds.toList(),
+      'hiddenTopics': [for (final t in prefs.hiddenTopics) t.name],
+      'notifyFromPaise': prefs.notifyFromPaise,
+    }),
+  );
+
+  Future<List<String>> feedBanks() async {
+    final c = await catalogue.current();
+    return {
+      for (final card in c.cards) card.bank,
+      for (final u in c.updates) ?u.bank,
+    }.toList()..sort();
+  }
+
+  Future<void> hideFeedItem(String id, {bool hidden = true}) async {
+    final ids = await _hiddenFeedIds();
+    hidden ? ids.add(id) : ids.remove(id);
+    await _putSetting(_feedHiddenKey, jsonEncode(ids.toList()));
+  }
+
+  Future<void> feedItemOpened(FeedItem item) => db.transaction(() async {
+    final opened = jsonDecode(
+      await _setting(_feedOpenedKey) ?? '{}',
+    ) as Map<String, dynamic>;
+    opened[item.topic.name] = (opened[item.topic.name] as int? ?? 0) + 1;
+    await _putSetting(_feedOpenedKey, jsonEncode(opened));
+  });
+
   Stream<InsightsFeed> watchInsightsFeed() => _live(() async {
     final now = clockNow();
     final since = now.subtract(const Duration(days: 90));
