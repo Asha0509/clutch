@@ -53,7 +53,8 @@ Status: open / doing / waiting (on someone) / done / dropped.
 | P8 | 57 merchants, none with a merchant code | Only if the shop map goes ahead | Claude Code | open |
 | P9 | PDF points reading tested only on made-up text | Real statements on testers' own phones | Team | waiting |
 | P11 | Milestone progress starts at zero without SMS or statements | "Spent so far" per card and period: engine, data and contract done 12-08. Input screen: `ui` issue | Antigravity | in progress |
-| P12 | 24 of 37 milestones (12 cards) have no rupee value, so they don't affect suggestions | Source a fair value per point or voucher; leave out what can't be sourced | Claude Code | open |
+| P12 | 24 of 37 milestones have no rupee value, so they don't affect suggestions | 10 sourced (Amex ×2, SBI Elite ×4, Diners, YES Essence, AU Altura Plus, Axis My Zone), 14 can't be (`clutch-data` GAPS.md). On branch `milestone-values`, **not published**: waits for P14 and for testers to be on that version | Claude Code | held |
+| P14 | With ₹0 tracked, the engine assumes a 50% chance of every milestone and fee waiver (`chanceHalves`), so an unused card can win. SBI Elite with the new values gets about 1.3% extra from zero spend | Choose the zero-spend rule, test it in the simulation, ship in 0.1.8 | Claude Code | open, needs founder's OK |
 | P13 | A card close to its target gets little credit unless this payment completes it | "Closest to a reward" list, then use it in suggestions (with P2) | Claude Code | open |
 | P10 | Security: unsigned catalogue, widget amounts visible, 4-digit PIN, no "wrong suggestion" button | Before strangers use it widely | Claude Code, Antigravity | open |
 
@@ -153,6 +154,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 - **2026-12-07 (final deck pass):** Biggest remaining deck risk: the MVP link asks reviewers to pause Play Protect. Proposed, not decided: publish the Lite APK (no SMS or Accessibility) for reviewers, and a 60-90 s demo video.
 - **2026-12-08:** Founder asked about taking the full card number to fetch data and drop SMS. Finding: the number alone fetches no transactions, and storing it adds legal, security and trust risk (RBI lets non-issuers in the payment chain keep only last 4 + issuer name: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12159). The SMS-at-scale worry is valid. Proposed, not decided: make statements the base, add bank emails through Gmail, keep SMS optional.
 - **2026-12-08:** Founder's direction: suggest by usage so each card reaches its milestones and fee waivers. Checked on the real engine: Amex ₹100 from its ₹4,500 waiver beats a higher-cashback card on a ₹500 payment. Order agreed: "Spent so far" first; P12 and P13 proposed next.
+- **2026-12-08:** Milestone values researched. Near-target cases work on the real catalogue (Amex ₹500 short: ₹345 on a ₹600 payment; SBI Elite ₹1,000 short: ₹2,522 on ₹1,500). Held back because of P14.
 
 ### Sources for section 4b and M1
 - TRAI on automated calls: https://telanganatoday.com/trai-tightens-anti-spam-rules-brings-ai-detection-and-robocalls-under-framework ; 140 series: https://www.trai.gov.in/sites/default/files/2026-11/PR_No158of2026.pdf (read through search summaries, not in full)
