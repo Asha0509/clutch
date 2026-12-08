@@ -10,6 +10,7 @@ import '../../components/components.dart';
 import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
+import 'emis_screen.dart';
 
 enum _SpendsPeriod { month, quarter, year, custom }
 
@@ -116,6 +117,178 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
       SnackBar(content: Text('Removed ${sub.merchant} from subscriptions.')),
     );
   }
+
+  Future<void> _answerSubscription(Subscription sub, bool stillUsing) async {
+    await ref
+        .read(clutchRepositoryProvider)
+        .answerSubscription(sub.id, stillUsing: stillUsing);
+    ref.invalidate(subscriptionsProvider);
+  }
+
+  Future<void> _openFixedMerchantsSheet(
+    List<MerchantTotal> fixedMerchants,
+    ({DateTime from, DateTime to, DateTime prevFrom, DateTime prevTo}) ranges,
+  ) async {
+    final repo = ref.read(clutchRepositoryProvider);
+    final type = context.type;
+    final visible = [...fixedMerchants];
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (sheetCtx, setSheetState) => SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              Space.screen,
+              Space.xs,
+              Space.screen,
+              Space.lg,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: Text('Fixed spending', style: type.title)),
+                    IconButton(
+                      onPressed: () => Navigator.of(sheetCtx).maybePop(),
+                      tooltip: 'Close',
+                      icon: const Icon(ClutchIcons.close),
+                    ),
+                  ],
+                ),
+                Text(
+                  'Rent, insurance, education, subscriptions, autopays, EMIs and merchants you marked as fixed.',
+                  style: type.caption,
+                ),
+                const SizedBox(height: Space.md),
+                if (visible.isEmpty)
+                  Text('No fixed merchants in this period.', style: type.body)
+                else
+                  for (var i = 0; i < visible.length; i++) ...[
+                    if (i > 0) const Divider(height: 1),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: Space.item),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  visible[i].merchant,
+                                  style: type.bodyStrong,
+                                ),
+                                Text(
+                                  formatRupees(visible[i].totalPaise),
+                                  style: type.caption,
+                                ),
+                              ],
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () async {
+                              final merchant = visible[i].merchant;
+                              await repo.setFixedSpend(merchant, false);
+                              ref.invalidate(
+                                spendsProvider((
+                                  from: ranges.from,
+                                  to: ranges.to,
+                                )),
+                              );
+                              if (!sheetCtx.mounted) return;
+                              setSheetState(() {
+                                visible.removeWhere(
+                                  (m) => m.merchant == merchant,
+                                );
+                              });
+                            },
+                            child: const Text('Count as variable'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openCardBreakdownSheet(
+    String cardLabel,
+    Map<SpendCategory, int> byCategory,
+  ) async {
+    final entries = byCategory.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final maxVal = entries.isEmpty
+        ? 0
+        : entries.map((e) => e.value).fold<int>(0, (a, b) => b > a ? b : a);
+    final type = context.type;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetCtx) => SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            Space.screen,
+            Space.xs,
+            Space.screen,
+            Space.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text(cardLabel, style: type.title)),
+                  IconButton(
+                    onPressed: () => Navigator.of(sheetCtx).maybePop(),
+                    tooltip: 'Close',
+                    icon: const Icon(ClutchIcons.close),
+                  ),
+                ],
+              ),
+              Text('Spending by category on this card', style: type.caption),
+              const SizedBox(height: Space.md),
+              if (entries.isEmpty)
+                Text('No category breakdown for this period.', style: type.body)
+              else
+                InsetGroup(
+                  margin: EdgeInsets.zero,
+                  children: [
+                    for (final entry in entries)
+                      _AmountListRow(
+                        title: _categoryLabel(entry.key),
+                        amountPaise: entry.value,
+                        barRatio: maxVal > 0 && entry.value > 0
+                            ? entry.value / maxVal
+                            : null,
+                      ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _tagLabel(SpendTag tag) => switch (tag) {
+    SpendTag.personal => 'Personal',
+    SpendTag.work => 'Work',
+    SpendTag.savings => 'Savings',
+  };
 
   Future<void> _pickCustomRange(DateTime now) async {
     final picked = await showDateRangePicker(
@@ -399,6 +572,57 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
                     ],
                   ),
                 ],
+                if (summary.fixedPaise != 0 || summary.variablePaise != 0) ...[
+                  const SizedBox(height: Space.section),
+                  const _SectionHeader(title: 'Fixed & variable'),
+                  InsetGroup(
+                    children: [
+                      _AmountListRow(
+                        title: 'Fixed',
+                        subtitle: summary.fixedMerchants.isNotEmpty
+                            ? 'Tap to review fixed merchants'
+                            : null,
+                        amountPaise: summary.fixedPaise,
+                        barRatio:
+                            summary.totalPaise > 0 && summary.fixedPaise > 0
+                            ? summary.fixedPaise / summary.totalPaise
+                            : null,
+                        onTap: summary.fixedMerchants.isNotEmpty
+                            ? () => _openFixedMerchantsSheet(
+                                summary.fixedMerchants,
+                                ranges,
+                              )
+                            : null,
+                      ),
+                      _AmountListRow(
+                        title: 'Variable',
+                        amountPaise: summary.variablePaise,
+                        barRatio:
+                            summary.totalPaise > 0 && summary.variablePaise > 0
+                            ? summary.variablePaise / summary.totalPaise
+                            : null,
+                      ),
+                    ],
+                  ),
+                ],
+                if (summary.byTag.entries.any(
+                  (e) => e.key != SpendTag.personal && e.value != 0,
+                )) ...[
+                  const SizedBox(height: Space.section),
+                  const _SectionHeader(title: 'Work, personal & savings'),
+                  InsetGroup(
+                    children: [
+                      for (final entry in summary.byTag.entries)
+                        _AmountListRow(
+                          title: _tagLabel(entry.key),
+                          amountPaise: entry.value,
+                          barRatio: summary.totalPaise > 0 && entry.value > 0
+                              ? entry.value / summary.totalPaise
+                              : null,
+                        ),
+                    ],
+                  ),
+                ],
                 if (categories.isNotEmpty) ...[
                   const SizedBox(height: Space.section),
                   const _SectionHeader(title: 'By category'),
@@ -408,9 +632,10 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
                         _AmountListRow(
                           title: _categoryLabel(entry.key),
                           amountPaise: entry.value,
-                          barRatio: categories.first.value > 0
+                          barRatio:
+                              categories.first.value > 0 && entry.value > 0
                               ? entry.value / categories.first.value
-                              : 0,
+                              : null,
                         ),
                     ],
                   ),
@@ -423,10 +648,23 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
                       for (final entry in methods)
                         _AmountListRow(
                           title: entry.key,
+                          subtitle:
+                              summary.byMethodCategory[entry.key]?.isNotEmpty ==
+                                  true
+                              ? 'Tap for categories'
+                              : null,
                           amountPaise: entry.value,
-                          barRatio: methods.first.value > 0
+                          barRatio: methods.first.value > 0 && entry.value > 0
                               ? entry.value / methods.first.value
-                              : 0,
+                              : null,
+                          onTap:
+                              summary.byMethodCategory[entry.key]?.isNotEmpty ==
+                                  true
+                              ? () => _openCardBreakdownSheet(
+                                  entry.key,
+                                  summary.byMethodCategory[entry.key]!,
+                                )
+                              : null,
                         ),
                     ],
                   ),
@@ -568,7 +806,47 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
                                   ),
                                 ],
                               ),
-                              if (sub.cancelTip != null) ...[
+                              if (sub.stillUsing == null) ...[
+                                const SizedBox(height: Space.xs),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        'Still using it?',
+                                        style: type.bodyStrong,
+                                      ),
+                                    ),
+                                    OutlinedButton(
+                                      onPressed: () =>
+                                          _answerSubscription(sub, true),
+                                      child: const Text('Yes'),
+                                    ),
+                                    const SizedBox(width: Space.xs),
+                                    OutlinedButton(
+                                      onPressed: () =>
+                                          _answerSubscription(sub, false),
+                                      child: const Text('No'),
+                                    ),
+                                  ],
+                                ),
+                              ] else if (sub.stillUsing == false) ...[
+                                const SizedBox(height: Space.xs),
+                                Text(
+                                  'Stopping it saves ${formatRupees(sub.yearlyCostPaise)} a year',
+                                  style: type.bodyStrong.copyWith(
+                                    color: colors.positive,
+                                  ),
+                                ),
+                                if (sub.cancelTip != null) ...[
+                                  const SizedBox(height: Space.xxs),
+                                  Text(
+                                    sub.cancelTip!,
+                                    style: type.caption.copyWith(
+                                      color: colors.ink,
+                                    ),
+                                  ),
+                                ],
+                              ] else if (sub.cancelTip != null) ...[
                                 const SizedBox(height: Space.xxs),
                                 Text(
                                   sub.cancelTip!,
@@ -582,6 +860,35 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
                         ),
                     ],
                   ),
+                const SizedBox(height: Space.section),
+                const _SectionHeader(title: 'EMIs'),
+                InsetGroup(
+                  children: [
+                    ListTile(
+                      title: Text(
+                        summary.emiMonthlyPaise > 0
+                            ? '${formatRupees(summary.emiMonthlyPaise)} a month'
+                            : 'Track running EMIs',
+                        style: type.bodyStrong,
+                      ),
+                      subtitle: const Text(
+                        "EMIs aren't added to your spending. Their payments are already in it.",
+                      ),
+                      trailing: Icon(
+                        ClutchIcons.chevronRight,
+                        size: Space.screen,
+                        color: colors.inkSecondary,
+                      ),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => EmisScreen(
+                            emiMonthlyPaise: summary.emiMonthlyPaise,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: Space.section),
                 const _SectionHeader(title: 'Autopays & mandates'),
                 if (autopays.isEmpty)
@@ -677,20 +984,22 @@ class _AmountListRow extends StatelessWidget {
     required this.amountPaise,
     this.subtitle,
     this.barRatio,
+    this.onTap,
   });
 
   final String title;
   final String? subtitle;
   final int amountPaise;
   final double? barRatio;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final type = context.type;
-    final ratio = barRatio?.clamp(0.0, 1.0);
+    final ratio = amountPaise > 0 ? barRatio?.clamp(0.0, 1.0) : null;
 
-    return Padding(
+    final content = Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: Space.md,
         vertical: Space.item,
@@ -714,6 +1023,14 @@ class _AmountListRow extends StatelessWidget {
               ),
               const SizedBox(width: Space.md),
               Money(amountPaise, role: MoneyRole.bodyStrong),
+              if (onTap != null) ...[
+                const SizedBox(width: Space.xs),
+                Icon(
+                  ClutchIcons.chevronRight,
+                  size: Space.screen,
+                  color: colors.inkSecondary,
+                ),
+              ],
             ],
           ),
           if (ratio != null) ...[
@@ -745,6 +1062,8 @@ class _AmountListRow extends StatelessWidget {
         ],
       ),
     );
+    if (onTap == null) return content;
+    return InkWell(onTap: onTap, child: content);
   }
 }
 

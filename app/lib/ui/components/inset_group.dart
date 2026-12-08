@@ -6,16 +6,22 @@ import '../theme/clutch_theme.dart';
 /// that replaces raw edge-to-edge settings dividers with a tactile, scannable
 /// Fold/Copilot-style container while keeping zero nested cards-in-cards.
 class InsetGroup extends StatelessWidget {
-  const InsetGroup({super.key, required this.children, this.padding});
+  const InsetGroup({
+    super.key,
+    required this.children,
+    this.padding,
+    this.margin = const EdgeInsets.symmetric(horizontal: Space.screen),
+  });
 
   final List<Widget> children;
   final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+      padding: margin,
       child: Material(
         color: colors.surface,
         shape: RoundedRectangleBorder(
