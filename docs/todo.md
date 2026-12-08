@@ -53,6 +53,8 @@ Who: **CC** Claude Code · **AG** Antigravity (screens) · **You** founder · **
 - [ ] Read the HDFC and ICICI terms documents that changed on 12-08 and record any rule changes (P3) · CC · M
 - [ ] General feed: every bank, newest first, filter by bank (P18) · CC · M, AG · M
 - [ ] Personal feed: your cards first, ₹ effect, what to do, ranking that learns on the phone (P18) · CC · M, AG · S
+- [ ] "Why you see this" and "what it does to your money" on every item, per year and month. Pricing for reward rates and fees exists (`priceChanges`); lounge and other perks are shown without ₹ · CC · M, AG · M
+- [ ] Customise the feed: banks, cards, topics, hide, smallest ₹ for a notification · CC · M, AG · M
 - [ ] Alert when a change affects your card: connect to the feed · CC · S
 
 ### 0.1.12: where my money goes

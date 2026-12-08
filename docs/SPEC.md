@@ -39,6 +39,12 @@ A feed of bank changes: "This bank changed this. Here is what it does to you." R
 - **Order:** cards you hold first, then rupee effect on your spending, then how soon it starts, then your top categories. Opened and dismissed
   items adjust the order. All of this runs on the phone; no spending data leaves it.
 - **Each item:** what changed, from when, the effect on you in ₹ a year, what to do, link to the bank's page.
+- **How relevant it is to you (founder, 12-08):** every item says why it is shown, from facts, never a made-up score:
+  "Affects you: you spent ₹8,000 on this card at fuel pumps in the last 90 days", "You hold this card but don't spend here", or "Not your card".
+- **What it does to your money:** "About ₹1,460 a year less" or "more", and per month, with the payments behind it. An estimate from the last 90 days. Fees
+  are in full. With too little history it says so and shows the rule only. It is the effect on your costs and rewards; Clutch doesn't read or predict the bank balance.
+- **You can customise it (founder, 12-08):** choose banks, cards and topics (rewards, fees, lounges, offers, RBI/UPI rules), hide a topic or item, set the smallest
+  ₹ effect worth a notification. Saved on the phone. A change that costs you money on a card you hold is always in the feed, even if its topic is hidden.
 - **Plans (proposed):** Free: the full feed, with changes to your own cards marked. Plus: the ₹ effect on you, what to do, and personal ranking.
 
 ### 1.3 Spending analytics (founder, 2026-12-08)
