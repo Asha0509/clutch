@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:clutch_engine/clutch_engine.dart';
 import 'package:clutch_engine/clutch_engine.dart' as engine show recommend;
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show appFlavor;
 import 'package:url_launcher/url_launcher.dart';
 
@@ -203,6 +204,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       await catalogue.current(),
       categoriser: model?.call,
     );
+    _lastScan = m.upiId == null ? null : (upiId: m.upiId!, raw: rawQr);
     return _withOverride(m);
   }
 
@@ -404,8 +406,25 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   /// intent that carries one, so retry with the payee only.
   @override
   Future<bool> openPayApp(Merchant merchant, int amountPaise) async =>
-      await openUpiApp(merchant, amountPaise) ||
-      await openUpiApp(merchant, amountPaise, withAmount: false);
+      merchant.upiId != null &&
+      (await openUpi(payUri(merchant, amountPaise)) ||
+          await openUpi(payUri(merchant, null)));
+
+  @override
+  Future<bool> openPayAppWithoutAmount(Merchant merchant) async =>
+      merchant.upiId != null && await openUpi(payUri(merchant, null));
+
+  /// The last QR scanned, to hand over as printed.
+  // ponytail: in memory, so a retry after Android kills Clutch uses a rebuilt
+  // link. Store it with the pending payment if testers hit that.
+  ({String upiId, String raw})? _lastScan;
+
+  @visibleForTesting
+  Uri payUri(Merchant m, int? amountPaise) => upiPayUri(
+    m,
+    amountPaise: amountPaise,
+    scannedQr: _lastScan?.upiId == m.upiId ? _lastScan?.raw : null,
+  );
 
   // --- Cards and accounts ---
 

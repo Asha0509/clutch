@@ -63,6 +63,17 @@ Today there is no account and no server, so the founder can't see who uses the a
 - **Must change with it:** SPEC §8 ("No server receives user data"), the onboarding line "Everything stays on your phone", settings text, and the pitch
   deck's "No account". New wording: "Your spending stays on your phone."
 
+### 1.5 First setup (proposed 2026-12-08, not approved)
+
+1. Email.
+2. "Set up automatically" or "I'll add my cards myself".
+3. Automatic: allow **SMS** (last 180 days), then optionally connect **Gmail** (statements from bank senders, up to 12 months). Each has its own
+   consent and works without the other. Everything is read on the phone; no message or statement is sent to us.
+4. Clutch shows what it found: "We found 4 cards". The user confirms each card's exact name, because SMS and statements may show only the bank and last 4.
+5. Ask only for what is still missing: billing day, renewal month, "spent so far".
+
+Statements are often password-protected: ask once per card, keep it encrypted on the phone. Gmail needs a Google project; public use needs Google's review.
+
 ## 2. What is and isn't possible, and what we do instead
 
 | You asked for | Reality | What we build |

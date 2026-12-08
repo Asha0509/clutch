@@ -31,6 +31,10 @@ abstract interface class ClutchRepository {
   /// show [Merchant.upiId] to copy.
   Future<bool> openPayApp(Merchant merchant, int amountPaise);
 
+  /// For "The UPI app refused it?": opens the UPI app with the payee only, and
+  /// the user types the amount there. False if no UPI app took it.
+  Future<bool> openPayAppWithoutAmount(Merchant merchant);
+
   // Cards
   Stream<List<UserCard>> watchCards();
 

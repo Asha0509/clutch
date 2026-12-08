@@ -523,6 +523,19 @@ void main() {
     });
   });
 
+  test('Pay hands over the scanned QR, only for its own payee', () async {
+    const qr = 'upi://pay?pa=ravi@ybl&pn=Ravi&mc=5411&tr=B1&am=90.00&cu=INR';
+    final m = await repo.resolveScan(qr);
+    expect(repo.payUri(m, rupees(90)).toString(), qr);
+    const other = Merchant(
+      name: 'Other',
+      category: SpendCategory.other,
+      upiId: 'other@ybl',
+    );
+    expect(repo.payUri(other, rupees(90)).queryParameters['tr'], isNull);
+    expect(await repo.openPayAppWithoutAmount(_croma), isFalse);
+  });
+
   test('a 0.1.0 backup (version 1) still restores', () async {
     await repo.confirmPayment(croma(700), methodId: 'cb');
     final v1 = await encryptBackup(

@@ -281,6 +281,10 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
   ) async {}
 
   @override
+  Future<bool> openPayAppWithoutAmount(Merchant merchant) async =>
+      merchant.upiId != null;
+
+  @override
   Future<bool> openPayApp(Merchant merchant, int amountPaise) async =>
       merchant.upiId != null;
 
