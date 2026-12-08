@@ -81,7 +81,7 @@ Today there is no account and no server, so the founder can't see who uses the a
 4. Clutch shows what it found: "We found 4 cards". The user confirms each card's exact name, because SMS and statements may show only the bank and last 4.
 5. Ask only for what is still missing: billing day, renewal month, "spent so far".
 
-Statements are often password-protected: ask once per card, keep it encrypted on the phone. Gmail needs a Google project; public use needs Google's review.
+Statements are often password-protected: ask once per card, keep it encrypted on the phone. Gmail needs a Google project; public use needs Google's review. Plan: `gmail-plan.md` (payment alerts as well as statements).
 
 ### 1.6 Savings coach (founder, 2026-12-08; after 0.2.0)
 

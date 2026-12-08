@@ -52,9 +52,9 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [x] Someone with only a bank account no longer gets the setup again on every open · CC
 - [x] Import several statement PDFs at once: engine and storage (P23) · CC
 - [x] Its screen (issue #28) · AG
-- [ ] **By 1 January 2027:** banks may stop SMS for payments of ₹500 and below; HDFC and ICICI will (`tracker.md` P26). Read RBI's text; say so in the app; decide on reading bank emails · You, CC, AG
-- [ ] Gmail: Google project and named testers · **You**, guided
-- [ ] Gmail: find bank statements for 12 months, read on the phone, ask each PDF password once (P23) · CC · L, AG · M
+- [ ] **After 0.2.0: Gmail (0.3.0)**, because small-payment SMS stop from 1 January 2027 (P26). Steps 0 to 8 in `gmail-plan.md` · CC, AG, You
+- [ ] Gmail step 0: a Google account for Clutch and the Google project · **You**, guided
+- [ ] Gmail step 5: find bank statements for 12 months, read on the phone, ask each PDF password once (P23) · CC · L, AG · M
 - [ ] SMS formats for IDBI, IndusInd, Standard Chartered, SBI, HDFC, Axis (needs samples) · CC · M
 
 ### 0.1.11: bank updates feed
@@ -67,7 +67,8 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [ ] Draft changes from the daily crawl automatically (P18) · CC · L. Until then: read the flagged pages by hand
 - [ ] SBI Card and YES are outside the daily crawl (last read 12-01 and 12-03), AU web pages too: a regular run from India or by hand (P18) · CC, You · S
 - [x] HDFC and ICICI terms of 12-08 read (P3): no reward rate, cap, annual fee or lounge rule changed. Drafts in `clutch-data-feed/drafts/changes-2026-12-08.json`, **not published**
-- [ ] Founder approves or rejects the 5 updates in `catalogue/updates.json` on local branch `feed-drafts` (ICICI 11 and 15 December, Kotak 811 1 December) · You · S
+- [x] Founder approved the 5 updates on local branch `feed-drafts` (4 ICICI, 1 Kotak 811), 12-08 · You
+- [ ] Publish those 5 **after 0.2.0 is out**: check each source again, then merge, sign and push · CC · S
 - [x] Feed record (`updates`) for changes the engine can't price (replacement fee, ended perk, no date given): today's `changes` entry needs a card field and a date (P18) · CC · M
 - [x] Price a change to the minimum spend per cycle (`min_cycle_spend_inr` in `applyChange`, Kotak 811) · CC · S
 - [x] General feed: every bank, newest first (P18) · CC
