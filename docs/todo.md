@@ -50,11 +50,14 @@ phone only. Payments and Plus stay out until people say they will pay (T2). The 
 ### 0.1.11: bank updates feed
 - [ ] Signed card data, so nobody can push a fake bank update (P10, SPEC §8.1) · CC · M
 - [ ] Load real recent bank changes, testers' cards first (P3) · CC · L
-- [ ] Ignore noise in the daily crawl: menus, "53,809 people are interested", layout. On 12-08, 13 of 15 flagged pages were noise (P18) · CC · M
-- [ ] Add the pages where changes are announced first: each bank's notices, RBI, NPCI (P18) · CC · M
+- [x] Ignore noise in the daily crawl (P18) · CC. Replayed on 6 days: 57 flagged pages became 25. Watch the first scheduled run; PDFs still flag on any text change
+- [ ] Add the announcement pages to the daily crawl (P18) · CC · M. Found, in `clutch-data-feed/drafts/sources.md` (local branch `feed-drafts`): ICICI notices (best), HDFC, IndusInd, RBI feeds, SBI Card (from India). NPCI, AU, YES, Federal refuse
 - [ ] Draft changes from the daily crawl, approve them in the admin page (P18) · CC · L
 - [ ] SBI Card and YES are outside the daily crawl (last read 12-01 and 12-03), AU web pages too: a regular run from India or by hand (P18) · CC, You · S
-- [ ] Read the HDFC and ICICI terms documents that changed on 12-08 and record any rule changes (P3) · CC · M
+- [x] HDFC and ICICI terms of 12-08 read (P3): no reward rate, cap, annual fee or lounge rule changed. Drafts in `clutch-data-feed/drafts/changes-2026-12-08.json`, **not published**
+- [ ] Founder approves or rejects the drafts, once the feed exists (ICICI 11 and 15 December, Kotak 811 1 December) · You · S
+- [ ] Feed record for changes the engine can't price (replacement fee, ended perk, no date given): today's `changes` entry needs a card field and a date (P18) · CC · M
+- [ ] Price a change to the minimum spend per cycle (`min_cycle_spend_inr` in `applyChange`, Kotak 811) · CC · S
 - [ ] General feed: every bank, newest first, filter by bank (P18) · CC · M, AG · M
 - [ ] Personal feed: your cards first, ₹ effect, what to do, ranking that learns on the phone (P18) · CC · M, AG · S
 - [ ] "Why you see this" and "what it does to your money" on every item, per year and month. Pricing for reward rates and fees exists (`priceChanges`); lounge and other perks are shown without ₹ · CC · M, AG · M
