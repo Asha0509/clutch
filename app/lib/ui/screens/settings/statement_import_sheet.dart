@@ -184,6 +184,10 @@ class _BatchStatementImportSheetState
                 ),
               ],
             ),
+            if (widget.autoStart) ...[
+              Text('Shared from another app', style: type.caption),
+              const SizedBox(height: Space.xs),
+            ],
             if (_loading) ...[
               const SizedBox(height: Space.lg),
               const Center(child: CircularProgressIndicator()),

@@ -31,6 +31,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     with WidgetsBindingObserver {
   String _pin = '';
   bool _checking = true;
+  bool _checkFailed = false;
   bool _locked = false;
   bool _hasPin = false;
   bool _unlocking = false;
@@ -38,6 +39,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   Duration? _retryIn;
   Timer? _retryTimer;
   DateTime? _pausedAt;
+  final Stopwatch _pauseWatch = Stopwatch();
 
   bool get _pinLockedOut => _retryIn != null && _retryIn! > Duration.zero;
 
@@ -98,42 +100,75 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     final now = ref.read(clockProvider)();
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
-      _pausedAt ??= now;
+      if (_pausedAt == null) {
+        _pausedAt = now;
+        _pauseWatch
+          ..reset()
+          ..start();
+      }
     } else if (state == AppLifecycleState.resumed) {
       final paused = _pausedAt;
+      final elapsed = _pauseWatch.isRunning
+          ? _pauseWatch.elapsed
+          : Duration.zero;
       _pausedAt = null;
-      if (paused != null && now.difference(paused) >= widget.relockAfter) {
-        _checkAndPrompt();
+      _pauseWatch
+        ..stop()
+        ..reset();
+      if (paused != null) {
+        final wallDiff = now.difference(paused);
+        if (wallDiff.isNegative ||
+            wallDiff >= widget.relockAfter ||
+            elapsed >= widget.relockAfter) {
+          _checkAndPrompt();
+        }
       }
     }
   }
 
   Future<void> _checkAndPrompt() async {
-    final repo = ref.read(clutchRepositoryProvider);
-    final enabled = await repo.appLockEnabled();
-    final hasPin = await repo.hasPin();
-    final retryIn = hasPin ? await repo.pinRetryIn() : null;
-    if (!mounted) return;
-    if (!enabled && !hasPin) {
-      _retryTimer?.cancel();
+    // Cover the screen immediately before any async DB read.
+    if (!_checking || _checkFailed) {
+      setState(() {
+        _checking = true;
+        _checkFailed = false;
+      });
+    }
+    try {
+      final repo = ref.read(clutchRepositoryProvider);
+      final enabled = await repo.appLockEnabled();
+      final hasPin = await repo.hasPin();
+      final retryIn = hasPin ? await repo.pinRetryIn() : null;
+      if (!mounted) return;
+      if (!enabled && !hasPin) {
+        _retryTimer?.cancel();
+        setState(() {
+          _checking = false;
+          _checkFailed = false;
+          _locked = false;
+          _hasPin = false;
+          _retryIn = null;
+        });
+        return;
+      }
       setState(() {
         _checking = false;
-        _locked = false;
-        _hasPin = false;
-        _retryIn = null;
+        _checkFailed = false;
+        _locked = true;
+        _hasPin = hasPin;
+        _pin = '';
+        _pinError = null;
+        _startRetryCountdown(retryIn);
       });
-      return;
-    }
-    setState(() {
-      _checking = false;
-      _locked = true;
-      _hasPin = hasPin;
-      _pin = '';
-      _pinError = null;
-      _startRetryCountdown(retryIn);
-    });
-    if (enabled) {
-      await _attemptUnlock();
+      if (enabled) {
+        await _attemptUnlock();
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _checking = true;
+        _checkFailed = true;
+      });
     }
   }
 
@@ -331,6 +366,43 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     );
 
     if (_checking) {
+      if (_checkFailed) {
+        final colors = activeTheme.extension<ClutchColors>()!;
+        final type = activeTheme.extension<ClutchType>()!;
+        return wrap(
+          Scaffold(
+            backgroundColor: colors.background,
+            body: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(Space.screen),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Spacer(),
+                    const ClutchBrandWordmark(height: 36),
+                    const SizedBox(height: Space.lg),
+                    Text("Couldn't check app lock", style: type.title),
+                    const SizedBox(height: Space.tight),
+                    Text(
+                      'Clutch stayed covered to protect your data.',
+                      style: type.body.copyWith(color: colors.inkSecondary),
+                    ),
+                    const SizedBox(height: Space.lg),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: _checkAndPrompt,
+                        child: const Text('Try again'),
+                      ),
+                    ),
+                    const Spacer(),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      }
       return wrap(
         Scaffold(
           backgroundColor: activeTheme.scaffoldBackgroundColor,

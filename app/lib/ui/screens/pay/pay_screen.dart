@@ -419,6 +419,14 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                             merchant?.name ?? 'Scan or search a store',
                             style: type.bodyStrong,
                           ),
+                          if (merchant?.upiId != null &&
+                              merchant!.upiId!.isNotEmpty)
+                            Text(
+                              merchant.upiId!,
+                              style: type.micro,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           Text(
                             merchant == null
                                 ? 'Choose where you are paying'
