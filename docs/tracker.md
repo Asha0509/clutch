@@ -64,7 +64,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 | P18 | Bank-updates feed (SPEC §1.2): pricing a change for the user is built, but 0 changes are loaded (P3), and there is no general feed or personal ranking | Load real changes first, then the general feed, then ranking on the phone | Claude Code, Antigravity | open |
 | P19 | Spending analytics (SPEC §1.3): no category split per card, no fixed/variable split, no work/personal tag | Contract + data, then a `ui` issue | Claude Code, Antigravity | open |
 | P20 | EMIs aren't tracked at all | Needs redacted EMI SMS and statement lines from testers; manual entry first | Claude Code, team | open |
-| P21 | No sign-in, usage analytics or admin, so beta use can't be measured unless testers share their stats by hand | SPEC §1.4: email login for the beta, usage events only, admin page. What is collected: approved 12-08. Needs a server account (founder) and new privacy wording | Claude Code, Antigravity | open |
+| P21 | No sign-in, usage analytics or admin, so beta use can't be measured unless testers share their stats by hand | SPEC §1.4: email login for the beta, usage events only, admin page. What is collected: approved 12-08. Server: PocketBase for 2-25 testers, Supabase before 100 (founder 12-08). App side built; server setup not yet run for real | Claude Code, Antigravity | open |
 | P22 | Scan to UPI app has never been tested on a real phone | Fixed on main 12-08: the shop's QR is kept (order reference, signature, own name and code), and "open without amount" exists for refusals (its button is a `ui` issue). Ships in 0.1.8; then fill the table in `docs/upi-handoff.md` | Antigravity, founder's phone | waiting for UI and test |
 | P24 | First setup is too much work | SPEC §1.5 (proposed): one "Set up automatically" button, SMS and Gmail each with its own consent, cards found by Clutch, manual as fallback | Founder to approve | needs decision |
 | P23 | Card history without SMS needs many PDFs, picked one at a time | Gmail import of past statements, read on the phone (SPEC §2: up to 100 named test users, consent renewed every 7 days). Later, with a company: dues through Bharat Connect | Claude Code | proposed |
@@ -191,6 +191,11 @@ Moved to `docs/gtm.md` (steps, gates, rules for taking money).
   fixed address can't fully be (Cloudflare quick links are for testing and change address; Tailscale's free plan is non-commercial). Candidate: PocketBase (MIT, one file), but its
   own docs say "NOT recommended for production critical applications yet" and the GitHub repo was archived and moved on 2026-10-26. Alternatives: Supabase (Apache-2.0) or
   Appwrite (BSD-3) on our own machine, heavier. **Not decided.** Proposed: no server for the 2-5 home testers, choose before paid early access.
+- **2026-12-08:** **Server decided (founder): PocketBase for the first 2-25 people, Supabase before 100.** This replaces "no server for the home testers". Login design: the email is
+  only a label and each phone has its own random key, because an unverified email must not open anything. Only fixed names and counts can be sent.
+- **2026-12-08:** Built for 0.2.0: bank updates feed, fixed/variable spending, tags, EMIs, "Still using it?", login and usage, several PDFs at once, new-card suggestions. Screens: issues #25 to #29.
+  New-card suggestions are deliberately low: offers, milestones and joining gifts aren't counted, and fees include 18% GST.
+- **2026-12-08:** SBI Card notices read: nothing that changes our four SBI cards.
 
 ### Sources for section 4b and M1
 - TRAI on automated calls: https://telanganatoday.com/trai-tightens-anti-spam-rules-brings-ai-detection-and-robocalls-under-framework ; 140 series: https://www.trai.gov.in/sites/default/files/2026-11/PR_No158of2026.pdf (read through search summaries, not in full)

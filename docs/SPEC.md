@@ -176,7 +176,7 @@ Only the cards and banks the core team actually holds, but complete and verified
 
 ## 8. Privacy and security
 
-- Everything on the phone. No server receives user data.
+- Spending stays on the phone: payments, amounts, shops, SMS, statements and card digits are never sent. If the user signs in, our server gets their email and, if they allow it, usage counts (§1.4, `docs/privacy.md`).
 - Database encrypted (SQLCipher via drift), key in Android Keystore; app lock with PIN/biometric; screenshots blocked on sensitive screens.
 - SMS: only financial senders read; raw text discarded after parsing.
 - Accessibility helper: only active on the listed shopping apps, only reads the payment page amount and store, nothing stored.
@@ -195,7 +195,7 @@ Only the cards and banks the core team actually holds, but complete and verified
 | Fake bank SMS | Sender filter above; phone-number senders ignored; amounts only from parsed templates |
 | Tampered catalogue (compromised `clutch-data` account or CDN) | **To build:** `catalogue.json` signed with an offline key; the app rejects unsigned or wrongly signed files and keeps the last good one |
 | Malicious app sharing into Clutch | Only text and PDF shares are accepted; no deep links into screens |
-| Data leaving the phone | No server; the debug report and unparsed-SMS report are redacted and shared only by the user |
+| Data leaving the phone | Only email and usage counts, with consent; there is no field an amount, shop or message could travel in (`app/lib/data/usage.dart`, tested); the debug report and unparsed-SMS report are redacted and shared only by the user |
 
 ## 9. Distribution
 
