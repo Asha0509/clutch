@@ -8,13 +8,14 @@ export 'src/alerts.dart' show dueAlerts;
 export 'src/categoriser.dart';
 export 'src/changes.dart' show priceChanges, ruleDiffs, applyChange;
 export 'src/feed.dart';
-export 'src/new_cards.dart';
+export 'src/new_cards.dart' show suggestNewCards;
 export 'src/periods.dart';
 export 'src/recommend.dart' show recommend;
 export 'src/recurring.dart' show detectSubscriptions;
 export 'src/share.dart';
 export 'src/sms.dart';
 export 'src/spending.dart';
+export 'src/renewal.dart';
 export 'src/score.dart'
     show
         Method,

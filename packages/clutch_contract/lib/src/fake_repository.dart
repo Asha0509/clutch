@@ -4,7 +4,14 @@ import 'catalogue.dart' show CardCondition, MilestonePeriod;
 import 'fake_ledger.dart';
 import 'feed.dart';
 import 'ledger.dart'
-    show NewCard, NewCards, PointsAccuracy, StatementImport, StatementProblem;
+    show
+        NewCard,
+        NewCards,
+        PointsAccuracy,
+        RenewalAdvice,
+        RenewalVerdict,
+        StatementImport,
+        StatementProblem;
 import 'models.dart';
 import 'money.dart';
 import 'repository.dart';
@@ -498,6 +505,18 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
         checkedAt: _now,
       ),
     ],
+  );
+
+  @override
+  Future<RenewalAdvice?> renewalAdvice(String cardId) async => RenewalAdvice(
+    cardId: cardId,
+    verdict: cardId == 'c1' ? RenewalVerdict.reachWaiver : RenewalVerdict.keep,
+    renewsOn: DateTime(2027, 1, 1),
+    feePaise: rupees(1180),
+    extraRewardsPaise: rupees(cardId == 'c1' ? 640 : 2100),
+    benefitsUsedPaise: rupees(200),
+    leftToWaivePaise: rupees(14500),
+    daysKnown: 180,
   );
 
   List<StatementImport> _batch = const [];

@@ -15,7 +15,7 @@ const _enoughPayments = 10;
 const _worthIt = 50000; // ₹500 a year
 
 /// Banks quote fees before 18% GST.
-int _withGst(int paise) => paise * 118 ~/ 100;
+int withGst(int paise) => paise * 118 ~/ 100;
 
 /// Cards the user doesn't hold that would have earned more on [spends] than the
 /// best of their own cards, as ₹ a year after fees.
@@ -106,7 +106,7 @@ NewCards suggestNewCards(
     final waiver = rules.fee.waiverSpendPaise;
     final waived = fee > 0 && waiver != null && spend >= waiver;
     final more = yearly(gains.values.fold(0, (a, g) => a + g));
-    final cost = waived ? 0 : _withGst(fee);
+    final cost = waived ? 0 : withGst(fee);
     if (more - cost < _worthIt) continue;
     out.add(
       NewCard(
@@ -115,7 +115,7 @@ NewCards suggestNewCards(
         morePaisePerYear: more,
         feePaisePerYear: cost,
         feeWaived: waived,
-        joiningFeePaise: _withGst(rules.fee.joiningPaise ?? 0),
+        joiningFeePaise: withGst(rules.fee.joiningPaise ?? 0),
         bestFor:
             (gains.keys.toList()
                   ..sort((a, b) => gains[b]!.compareTo(gains[a]!)))

@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:clutch_engine/clutch_engine.dart';
-import 'package:clutch_engine/clutch_engine.dart' as engine show pointsAccuracy;
+import 'package:clutch_engine/clutch_engine.dart'
+    as engine
+    show pointsAccuracy, renewalAdvice;
 import 'package:cryptography/cryptography.dart';
 import 'package:drift/drift.dart';
 
@@ -838,6 +840,106 @@ mixin RealLedger {
     ];
   }
 
+  /// "Use it before you lose it": benefits that end within [_lastCall], only
+  /// ones this person has used before or spends like someone who would.
+  Future<List<ClutchAlert>> benefitAlerts(DateTime now) async {
+    final c = await catalogue.current();
+    final all = await _all();
+    final usedBefore = {
+      for (final u in await db.select(db.benefitUses).get()) u.benefitId,
+    };
+    return [
+      for (final card in (await wallet()).cards)
+        for (final b in await _benefits(
+          card,
+          c.card(card.catalogueCardId, at: now),
+          all,
+          now,
+        ))
+          if (b.claimSoon &&
+              (b.affinity >= 0.05 || usedBefore.contains(b.id)) &&
+              daysBetween(now, b.resetsOn!) <= _lastCall)
+            ClutchAlert(
+              id: 'benefit-${b.id}-${b.resetsOn!.toIso8601String().substring(0, 10)}',
+              kind: AlertKind.pointsExpiring,
+              title: '${b.title}: ${b.remaining} left on ${card.label}',
+              body: switch (daysBetween(now, b.resetsOn!)) {
+                0 => 'Today is the last day to use it.',
+                1 => 'Use it by tomorrow or it is gone.',
+                final d => 'Use it in the next $d days or it is gone.',
+              },
+              actionLabel: 'View card',
+              deepLink: '/cards/${card.id}',
+              createdAt: now,
+            ),
+    ];
+  }
+
+  static const _lastCall = 10;
+
+  Future<RenewalAdvice?> renewalAdvice(String cardId) async {
+    final w = await wallet();
+    final card = w.card(cardId);
+    if (card == null) return null;
+    final c = await catalogue.current();
+    final s = await tracker();
+    final now = clockNow();
+    // Only what can be valued and was checked in. Insurance is a cover, not a gain.
+    final worth = {
+      for (final b
+          in c.card(card.catalogueCardId, at: now)?.benefits ??
+              const <CardBenefit>[])
+        if (b.kind != 'insurance') '${card.id}:${b.id}': b.valuePaise ?? 0,
+    };
+    final yearAgo = now.subtract(const Duration(days: 365));
+    final used = (await db.select(db.benefitUses).get())
+        .where((u) => u.at.isAfter(yearAgo))
+        .fold(0, (a, u) => a + (worth[u.benefitId] ?? 0));
+    return engine.renewalAdvice(
+      card,
+      s,
+      w,
+      c,
+      now,
+      since: s.payments.firstOrNull?.at, // oldest first
+      benefitsUsed: used,
+    );
+  }
+
+  /// A keep / waive / close line for each card whose fee is under 60 days away.
+  Future<List<CardAdvice>> _renewalLines(DateTime now) async => [
+    for (final card in (await wallet()).cards)
+      if (await renewalAdvice(card.id) case final a?
+          when daysBetween(now, a.renewsOn) <= 60)
+        ?switch (a.verdict) {
+          RenewalVerdict.keep => CardAdvice(
+            kind: AdviceKind.keep,
+            cardId: card.id,
+            title: 'Keep ${card.label}',
+            detail:
+                'It gives you about ${formatRupees(a.worthPaise)} a year for a ${formatRupees(a.feePaise)} fee.',
+          ),
+          RenewalVerdict.reachWaiver => CardAdvice(
+            kind: AdviceKind.moveSpend,
+            cardId: card.id,
+            title:
+                'Spend ${formatRupees(a.leftToWaivePaise!)} more on ${card.label}',
+            detail:
+                'That waives its ${formatRupees(a.feePaise)} fee. Only if you would spend it anyway.',
+            savesPaisePerYear: a.feePaise,
+          ),
+          RenewalVerdict.askOrClose => CardAdvice(
+            kind: AdviceKind.downgrade,
+            cardId: card.id,
+            title: 'Ask to waive the fee on ${card.label}, or close it',
+            detail:
+                'It gives you about ${formatRupees(a.worthPaise)} a year for a ${formatRupees(a.feePaise)} fee.',
+            savesPaisePerYear: -a.netPaise,
+          ),
+          RenewalVerdict.free || RenewalVerdict.tooEarly => null,
+        },
+  ];
+
   // --- insights ---
 
   // --- Bank updates feed (SPEC §1.2) ---
@@ -957,6 +1059,7 @@ mixin RealLedger {
       changes: changes,
       offers: ranked,
       advice: [
+        ...await _renewalLines(now),
         for (final ch in changes)
           for (final a in ch.actions)
             if (a.recommended && (a.savesPaisePerYear ?? 0) > 0)

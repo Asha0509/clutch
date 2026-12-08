@@ -463,6 +463,40 @@ void main() {
     expect(await shown(), matches(amount));
   });
 
+  test(
+    'lounge visits about to lapse: only for someone who uses them',
+    () async {
+      final late = DateTime(2026, 12, 24, 10);
+      final r = RealClutchRepository(
+        db,
+        CatalogueStore(db, loadSeed: () async => _fixture),
+        clock: () => late,
+      );
+      Future<List<ClutchAlert>> lapsing() async => [
+        for (final a in await r.watchAlerts().first)
+          if (a.kind == AlertKind.pointsExpiring) a,
+      ];
+      expect(await lapsing(), isEmpty);
+      await r.logBenefitUse('cb:lounge');
+      final a = (await lapsing()).single;
+      expect(a.title, contains('1 left'));
+      expect(a.body, contains('7 days')); // 31 December
+      await r.dismissAlert(a.id);
+      expect(await lapsing(), isEmpty);
+    },
+  );
+
+  test(
+    'renewal advice: too early on day one, null for an unknown card',
+    () async {
+      expect(
+        (await repo.renewalAdvice('cb'))!.verdict,
+        RenewalVerdict.tooEarly,
+      );
+      expect(await repo.renewalAdvice('nope'), isNull);
+    },
+  );
+
   test('"Still using it?" is remembered', () async {
     await repo.addSubscription(
       Subscription(

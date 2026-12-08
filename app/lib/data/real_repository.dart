@@ -727,6 +727,8 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
             deepLink: '/insights',
             createdAt: now,
           ),
+      for (final a in await benefitAlerts(now))
+        if (!dismissed.contains(a.id)) a,
       for (final ap in await watchAutopays().first)
         if (ap.nextDebitOn != null &&
             daysBetween(dateOnly(now), ap.nextDebitOn!) == 1 &&
