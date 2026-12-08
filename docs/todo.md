@@ -180,7 +180,7 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 
 ## D. Needed from you
 - [ ] Say yes or change: the setup flow (SPEC §1.5)
-- [ ] Phone test of scan and pay on the test build 0.2.0-test2 (don't wait for the end)
+- [ ] Phone test of scan and pay on the test build 0.2.0-test3 (don't wait for the end)
 - [ ] From testers: EMI messages, unread bank SMS (Settings report), which debit cards they hold. Names and numbers removed
 - [ ] Accounts I can't create for you: server (0.1.9), Google project (0.1.10), Play Store ($25, later)
 - [ ] NSRCEL form
