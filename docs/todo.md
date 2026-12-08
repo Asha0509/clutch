@@ -90,7 +90,7 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [x] Its screen (issue #29) · AG
 - [x] Keep, waive or close before the fee, from your own payments (P5) · CC. Also in Insights from 60 days before the fee
 - [ ] Renewal screen shows it (issue #31, part 2): today it is the same text for everyone · AG · M
-- [ ] "Clutch gained you ₹X": only gains that can be checked (P4) · CC · M, AG · S
+- [x] "Clutch gained you ₹X": "Saved this month / year" on Home, only from confirmed payments (P4) · CC
 - [x] "Use it before you lose it": alert 10 days before counted benefits (lounge, movies, golf) lapse, only for people who use them or spend that way · CC
 - [ ] Points about to expire: needs expiry rules per card from the banks, not in the card data yet · CC · M, can wait
 - [ ] Free and Plus split, payments, refunds (R1, R4). **Only after T2 shows people will pay** · CC, AG, You · L
@@ -145,7 +145,8 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 
 **Card choice**
 - [ ] Simulation before and after each change: average, worst case, how often it loses to a simple card-per-shop note (P2)
-- [ ] A fixed list of 20 real situations with the right answer agreed by You (the Amex example is number 1)
+- [x] 20 real situations worked out by hand and checked with every change (`situations.md`) · CC
+- [ ] Read `situations.md` and say if an answer looks wrong, and decide the one disagreement · **You** · S
 
 **Without a credit card** (the founder has none, so the team's phones are the first real card test)
 - [x] Automatic: every screen opens on the real engine and card data, for someone with five cards and someone with only a bank account (`app/test/every_screen_test.dart`)
@@ -155,7 +156,7 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 **Real phone** (0.1.8 onwards; results in `docs/upi-handoff.md` and `docs/beta-test-plan.md`)
 - [ ] Scan and pay on GPay, PhonePe, Paytm: shop sticker, billing machine, person · You
 - [ ] Bank SMS confirms the payment, also when Clutch is closed · T
-- [ ] Update from 0.1.7 keeps all data · You
+- [ ] Update from 0.1.7 keeps all data (passes in the automatic test) · You
 - [ ] Alerts and widget overnight on each phone brand · T
 - [ ] Points estimate against real statements, two or more in a row (P1, P9) · T
 
@@ -168,7 +169,7 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 
 **Feed (0.1.11):** [ ] every update has a bank source and was approved · [x] unsigned or altered card data is refused · [ ] ₹ effect checked by hand for 5 changes
 
-**Analytics (0.1.12):** [x] fixed + variable = total · [ ] cards add up to the overall total · [ ] refunds and EMIs aren't counted twice
+**Analytics (0.1.12):** [x] fixed + variable = total · [x] cards add up to the overall total (was wrong after a refund, fixed) · [x] refunds and EMIs aren't counted twice
 
 **Security**
 - [x] Focused review of the app before 0.2.0 (source only): nothing serious, 5 small fixes (`tracker.md`, 2026-12-08) · CC
