@@ -55,13 +55,14 @@ A feed of bank changes: "This bank changed this. Here is what it does to you." R
 - **EMIs:** shop or loan, monthly amount, instalments left, end date, card.
 - Each payment counts once: an autopay that pays for a subscription or EMI isn't added twice.
 
-### 1.4 Sign-in, usage analytics and admin (founder asked 2026-12-08; design proposed, not approved)
+### 1.4 Sign-in, usage analytics and admin (what is collected: founder approved 2026-12-08; the rest is our design)
 
 Today there is no account and no server, so the founder can't see who uses the app. Proposed:
 
 - **Sign-in:** for the beta, just an email address (founder, 2026-12-08). It identifies testers but doesn't prove who they are, so nothing private may be shown from the server. Verified sign-in before public launch. The PIN/fingerprint stays as the lock on the phone.
-- **Sent to our server:** name and email, app version, opens, time in app, screens used, suggestions shown and followed, number of cards, setup steps
-  finished, crashes. With consent, shown before the first upload.
+- **Sent to our server:** email, opens, time in app, screens used, setup steps finished, suggestions shown and followed, "Was this right?" answers
+  (the answer and reason only, not the store or card that the phone's debug report keeps), crashes (redacted, with app and Android version).
+  With consent, shown before the first upload. Anything more needs a new yes.
 - **Never sent:** transactions, amounts, shops, SMS, statements, last 4 digits, balances, PIN.
 - **Admin (web page, founder only):** users and last seen, active per day and week, who stopped and where, feature use, errors by version. Also:
   approve bank changes for the feed (§1.2), and later Plus plans and support.

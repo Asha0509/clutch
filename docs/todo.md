@@ -8,7 +8,11 @@ It counts as *proven* only after the phone test in section C.
 
 Who: **CC** Claude Code · **AG** Antigravity (screens) · **You** founder · **T** testers. Size: S under 2 h · M about half a day · L a day or more.
 
-## A. Build, in release order
+## A. Build, in order
+
+**One release at the end (founder, 2026-12-08).** Everything from here to "more value from cards" ships to testers as a single version, **0.2.0**. The numbers
+0.1.8 to 0.1.12 below are only build steps: each is finished, checked and merged before the next, and none is released. Test builds go to the founder's
+phone only. Payments and Plus stay out until people say they will pay (T2). The savings coach comes after.
 
 ### 0.1.8: the core promise works
 - [x] Scanner keeps the shop's QR (P22) · CC
@@ -22,11 +26,11 @@ Who: **CC** Claude Code · **AG** Antigravity (screens) · **You** founder · **
 - [x] Instant discount named first in the reasons (P17) · CC
 - [x] "Was this right?": storage and debug report (P10) · CC
 - [ ] "Was this right?" buttons (issue #24) · AG · S
-- [ ] Release, then publish the 10 milestone values once all testers are on 0.1.8 (P12) · CC · S
+- [ ] Publish the 10 milestone values after 0.2.0 is out and testers are on it (P12) · CC · S
 - [ ] Amex "4 payments of ₹1,500" milestone, worth ₹333 at the same point value · CC · S
 
 ### 0.1.9: know who uses it (before inviting more testers)
-- [ ] Agree exactly what is collected (P21, SPEC §1.4) · **You**
+- [x] Agree what is collected (P21, SPEC §1.4): founder said yes 2026-12-08 · **You**
 - [ ] Privacy policy and consent text (R4) · CC drafts, You + lawyer before public launch
 - [ ] Server: testers, usage events, errors. No spending data · CC · L, account created by You
 - [ ] Email login, log out, delete my account · CC · M, AG · M
@@ -148,8 +152,8 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 **Do people want it?** [ ] T1 team beta · [ ] T2 five strangers · [ ] T3 thirty strangers · [ ] T4 same cards in rival apps (`tracker.md` §4)
 
 ## D. Needed from you
-- [ ] Say yes or change: what we collect (SPEC §1.4) and the setup flow (SPEC §1.5)
-- [ ] Phone test of scan and pay when 0.1.8 is ready
+- [ ] Say yes or change: the setup flow (SPEC §1.5)
+- [ ] Phone test of scan and pay on a test build, as soon as #23 and #24 are merged (don't wait for the end)
 - [ ] From testers: EMI messages, unread bank SMS (Settings report), which debit cards they hold. Names and numbers removed
 - [ ] Accounts I can't create for you: server (0.1.9), Google project (0.1.10), Play Store ($25, later)
 - [ ] NSRCEL form

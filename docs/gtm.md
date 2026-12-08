@@ -23,7 +23,7 @@ Founder's plan, 2026-12-08. Items marked **[P]** are our proposals, not yet agre
 - "Lifetime" in writing: Clutch Plus for as long as Clutch runs.
 - Privacy policy, refund terms, a payment account, and a CA on tax and whether a company is needed (R4).
 - Verified login (P21) with a "lifetime member" mark, or anyone could type a member's email.
-- The security review planned before 0.1.9.
+- The security review of login, server and admin, before 0.2.0 goes to testers.
 
 ## Rules for the voice agent and the page [P]
 - The agent never takes payment or "verifies details": an unknown AI call about credit cards that asks for money sounds like fraud. It asks permission to send a link.
