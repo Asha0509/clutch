@@ -390,9 +390,9 @@ void main() {
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
 
-    // Phase 2 · Step 1: Connect bank SMS.
-    expect(find.text('Allow bank SMS'), findsOneWidget);
-    await tester.tap(find.text('Continue'));
+    // Phase 2 · Step 1: Choice (automatic or manual).
+    expect(find.text('Set up automatically'), findsOneWidget);
+    await tester.tap(find.text("I'll add my cards myself"));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();

@@ -30,6 +30,8 @@ Future<void> openAddForDetectedMethod(
         builder: (_) => AddCardScreen(
           initialBank: method.bank,
           initialLast4: method.last4,
+          initialBillingDay: method.billingDay,
+          initialDueDay: method.dueDay,
           catalogueOptions: method.catalogueMatches,
         ),
       ),
