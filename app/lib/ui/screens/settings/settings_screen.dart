@@ -8,6 +8,7 @@ import '../../components/brand_logo.dart';
 import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
+import 'statement_import_sheet.dart';
 
 /// Profile & settings screen: data freshness, pilot stats summary, app lock,
 /// encrypted backup export/import, privacy statement, and "Delete all data".
@@ -293,125 +294,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _showImportStatement() async {
-    final cards = ref.read(cardsProvider).value ?? const <UserCard>[];
-    final passwordController = TextEditingController();
-    String? selectedCardId = cards.isNotEmpty ? cards.first.id : null;
-    String? error;
-    var busy = false;
-    final count = await showModalBottomSheet<int>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setSheetState) => SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              Space.screen,
-              Space.xs,
-              Space.screen,
-              MediaQuery.of(context).viewInsets.bottom + Space.lg,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Import statement PDF',
-                        style: context.type.title,
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: busy
-                          ? null
-                          : () => Navigator.of(context).maybePop(),
-                      tooltip: 'Close',
-                      icon: const Icon(ClutchIcons.close),
-                    ),
-                  ],
-                ),
-                if (cards.isNotEmpty) ...[
-                  const SizedBox(height: Space.item),
-                  DropdownButtonFormField<String>(
-                    initialValue: selectedCardId,
-                    decoration: const InputDecoration(labelText: 'Card'),
-                    items: [
-                      for (final c in cards)
-                        DropdownMenuItem(value: c.id, child: Text(c.label)),
-                    ],
-                    onChanged: busy
-                        ? null
-                        : (v) => setSheetState(() => selectedCardId = v),
-                  ),
-                ],
-                const SizedBox(height: Space.item),
-                TextField(
-                  controller: passwordController,
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    labelText: 'PDF password (if protected)',
-                    errorText: error,
-                  ),
-                ),
-                const SizedBox(height: Space.md),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: busy
-                        ? null
-                        : () async {
-                            setSheetState(() {
-                              busy = true;
-                              error = null;
-                            });
-                            try {
-                              final added = await ref
-                                  .read(clutchRepositoryProvider)
-                                  .pickAndImportStatement(
-                                    cardId: selectedCardId,
-                                    password:
-                                        passwordController.text.trim().isEmpty
-                                        ? null
-                                        : passwordController.text.trim(),
-                                  );
-                              if (context.mounted) {
-                                Navigator.of(context).pop(added);
-                              }
-                            } on FormatException {
-                              setSheetState(() {
-                                busy = false;
-                                error = 'Wrong PDF password. Try again.';
-                              });
-                            } on StateError catch (e) {
-                              setSheetState(() {
-                                busy = false;
-                                error = e.message;
-                              });
-                            } catch (_) {
-                              setSheetState(() {
-                                busy = false;
-                                error = 'Could not read this statement PDF. Try another file.';
-                              });
-                            }
-                          },
-                    child: const Text('Choose statement PDF'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    passwordController.dispose();
-    if (count != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Imported $count transactions from statement.')),
-      );
-    }
+    await showBatchStatementImportSheet(context, ref);
   }
 
   Future<void> _showPilotStats() async {
