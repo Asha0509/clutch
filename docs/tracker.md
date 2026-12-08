@@ -148,6 +148,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 - **2026-12-07 (night):** NSRCEL Women Startup Program (Kotak BizLabs): form answers drafted, deck built. Use "base case", not "cautious", for the SOM: 1.9% paying is where the region's top quarter starts.
 - **2026-12-07 (late):** Deck numbers reworked. Simulation gain (₹2,045) tried as a headline and removed: B4 says not to quote it, and a simple note does as well for a typical card set. Five-year projection added to `business-case.md` §2. Zenidhi now lists 186 cards.
 - **2026-12-07 (final deck pass):** Biggest remaining deck risk: the MVP link asks reviewers to pause Play Protect. Proposed, not decided: publish the Lite APK (no SMS or Accessibility) for reviewers, and a 60-90 s demo video.
+- **2026-12-08:** Founder asked about taking the full card number to fetch data and drop SMS. Finding: the number alone fetches no transactions, and storing it adds legal, security and trust risk (RBI lets non-issuers in the payment chain keep only last 4 + issuer name: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12159). The SMS-at-scale worry is valid. Proposed, not decided: make statements the base, add bank emails through Gmail, keep SMS optional.
 
 ### Sources for section 4b and M1
 - TRAI on automated calls: https://telanganatoday.com/trai-tightens-anti-spam-rules-brings-ai-detection-and-robocalls-under-framework ; 140 series: https://www.trai.gov.in/sites/default/files/2026-11/PR_No158of2026.pdf (read through search summaries, not in full)
