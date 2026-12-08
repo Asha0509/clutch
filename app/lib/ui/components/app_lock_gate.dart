@@ -33,6 +33,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   bool _checking = true;
   bool _checkFailed = false;
   bool _locked = false;
+  bool _hasUnlockedOnce = false;
   bool _hasPin = false;
   bool _unlocking = false;
   String? _pinError;
@@ -41,6 +42,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   DateTime? _pausedAt;
   final Stopwatch _pauseWatch = Stopwatch();
 
+  bool get _covered => _checking || _locked;
   bool get _pinLockedOut => _retryIn != null && _retryIn! > Duration.zero;
 
   @override
@@ -96,6 +98,14 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   }
 
   @override
+  Future<bool> didPopRoute() async {
+    // Intercept the system back button while covered so it never pops a page
+    // underneath (e.g. when AppLockGate sits in MaterialApp.router.builder).
+    if (_covered) return true;
+    return false;
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final now = ref.read(clockProvider)();
     if (state == AppLifecycleState.paused ||
@@ -127,7 +137,9 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   }
 
   Future<void> _checkAndPrompt() async {
-    // Cover the screen immediately before any async DB read.
+    // Cover the screen immediately and dismiss any open keyboard before any
+    // async DB read.
+    FocusManager.instance.primaryFocus?.unfocus();
     if (!_checking || _checkFailed) {
       setState(() {
         _checking = true;
@@ -146,11 +158,13 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
           _checking = false;
           _checkFailed = false;
           _locked = false;
+          _hasUnlockedOnce = true;
           _hasPin = false;
           _retryIn = null;
         });
         return;
       }
+      FocusManager.instance.primaryFocus?.unfocus();
       setState(() {
         _checking = false;
         _checkFailed = false;
@@ -185,7 +199,10 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
       setState(() {
         _unlocking = false;
         _locked = !ok;
-        if (ok) _retryIn = null;
+        if (ok) {
+          _hasUnlockedOnce = true;
+          _retryIn = null;
+        }
       });
     } catch (_) {
       if (!mounted) return;
@@ -232,6 +249,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
           _retryIn = null;
           _unlocking = false;
           _locked = false;
+          _hasUnlockedOnce = true;
         });
       } else {
         HapticFeedback.vibrate();
@@ -276,8 +294,8 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                 height: 56,
                 child: Center(
                   child: icon != null
-                      ? Tooltip(
-                          message: tooltip ?? label,
+                      ? Semantics(
+                          label: tooltip ?? label,
                           child: Icon(
                             icon,
                             color: onTap == null
@@ -365,56 +383,14 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
       child: BrandSplashOverlay(child: content),
     );
 
+    final covered = _covered;
+
+    Widget? cover;
     if (_checking) {
       if (_checkFailed) {
         final colors = activeTheme.extension<ClutchColors>()!;
         final type = activeTheme.extension<ClutchType>()!;
-        return wrap(
-          Scaffold(
-            backgroundColor: colors.background,
-            body: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(Space.screen),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Spacer(),
-                    const ClutchBrandWordmark(height: 36),
-                    const SizedBox(height: Space.lg),
-                    Text("Couldn't check app lock", style: type.title),
-                    const SizedBox(height: Space.tight),
-                    Text(
-                      'Clutch stayed covered to protect your data.',
-                      style: type.body.copyWith(color: colors.inkSecondary),
-                    ),
-                    const SizedBox(height: Space.lg),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: _checkAndPrompt,
-                        child: const Text('Try again'),
-                      ),
-                    ),
-                    const Spacer(),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      }
-      return wrap(
-        Scaffold(
-          backgroundColor: activeTheme.scaffoldBackgroundColor,
-          body: const SizedBox.shrink(),
-        ),
-      );
-    }
-    if (_locked) {
-      final colors = activeTheme.extension<ClutchColors>()!;
-      final type = activeTheme.extension<ClutchType>()!;
-      return wrap(
-        Scaffold(
+        cover = Scaffold(
           backgroundColor: colors.background,
           body: SafeArea(
             child: Padding(
@@ -425,100 +401,158 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                   const Spacer(),
                   const ClutchBrandWordmark(height: 36),
                   const SizedBox(height: Space.lg),
-                  Text('Clutch is locked', style: type.title),
+                  Text("Couldn't check app lock", style: type.title),
                   const SizedBox(height: Space.tight),
                   Text(
-                    _hasPin
-                        ? 'Enter your Clutch PIN or use your phone screen lock.'
-                        : 'Unlock with your fingerprint, face, or screen lock to view your cards and spend.',
+                    'Clutch stayed covered to protect your data.',
                     style: type.body.copyWith(color: colors.inkSecondary),
                   ),
-                  if (_hasPin) ...[
-                    const SizedBox(height: Space.lg),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (var i = 0; i < 6; i++) ...[
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 140),
-                            width: i < _pin.length ? 14 : 12,
-                            height: i < _pin.length ? 14 : 12,
-                            margin: const EdgeInsets.symmetric(
-                              horizontal: Space.tight,
-                            ),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: i < _pin.length
-                                  ? colors.primary
-                                  : Colors.transparent,
-                              border: Border.all(
-                                color: _pinError != null
-                                    ? colors.negative
-                                    : colors.inkSecondary,
-                                width: 1.5,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
+                  const SizedBox(height: Space.lg),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: _checkAndPrompt,
+                      child: const Text('Try again'),
                     ),
-                    if (_pinLockedOut) ...[
-                      const SizedBox(height: Space.tight),
-                      Center(
-                        child: Text(
-                          'Too many tries. Try again in ${_formatRetry(_retryIn!)}',
-                          style: type.caption.copyWith(color: colors.negative),
-                        ),
-                      ),
-                    ] else if (_pinError != null) ...[
-                      const SizedBox(height: Space.tight),
-                      Center(
-                        child: Text(
-                          _pinError!,
-                          style: type.caption.copyWith(color: colors.negative),
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: Space.md),
-                    _buildKeypad(colors, type),
-                    const SizedBox(height: Space.md),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed:
-                            _unlocking || _pinLockedOut || _pin.length < 4
-                            ? null
-                            : _attemptPinUnlock,
-                        child: const Text('Unlock with PIN'),
-                      ),
-                    ),
-                  ] else ...[
-                    const SizedBox(height: Space.lg),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: _unlocking ? null : _attemptUnlock,
-                        child: _unlocking
-                            ? SizedBox(
-                                width: Space.screen,
-                                height: Space.screen,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: Space.xxs,
-                                  color: colors.onPrimary,
-                                ),
-                              )
-                            : const Text('Unlock Clutch'),
-                      ),
-                    ),
-                  ],
+                  ),
                   const Spacer(),
                 ],
               ),
             ),
           ),
+        );
+      } else {
+        cover = Scaffold(
+          backgroundColor: activeTheme.scaffoldBackgroundColor,
+          body: const SizedBox.shrink(),
+        );
+      }
+    } else if (_locked) {
+      final colors = activeTheme.extension<ClutchColors>()!;
+      final type = activeTheme.extension<ClutchType>()!;
+      cover = Scaffold(
+        backgroundColor: colors.background,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(Space.screen),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Spacer(),
+                const ClutchBrandWordmark(height: 36),
+                const SizedBox(height: Space.lg),
+                Text('Clutch is locked', style: type.title),
+                const SizedBox(height: Space.tight),
+                Text(
+                  _hasPin
+                      ? 'Enter your Clutch PIN or use your phone screen lock.'
+                      : 'Unlock with your fingerprint, face, or screen lock to view your cards and spend.',
+                  style: type.body.copyWith(color: colors.inkSecondary),
+                ),
+                if (_hasPin) ...[
+                  const SizedBox(height: Space.lg),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < 6; i++) ...[
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 140),
+                          width: i < _pin.length ? 14 : 12,
+                          height: i < _pin.length ? 14 : 12,
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: Space.tight,
+                          ),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: i < _pin.length
+                                ? colors.primary
+                                : Colors.transparent,
+                            border: Border.all(
+                              color: _pinError != null
+                                  ? colors.negative
+                                  : colors.inkSecondary,
+                              width: 1.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  if (_pinLockedOut) ...[
+                    const SizedBox(height: Space.tight),
+                    Center(
+                      child: Text(
+                        'Too many tries. Try again in ${_formatRetry(_retryIn!)}',
+                        style: type.caption.copyWith(color: colors.negative),
+                      ),
+                    ),
+                  ] else if (_pinError != null) ...[
+                    const SizedBox(height: Space.tight),
+                    Center(
+                      child: Text(
+                        _pinError!,
+                        style: type.caption.copyWith(color: colors.negative),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: Space.md),
+                  _buildKeypad(colors, type),
+                  const SizedBox(height: Space.md),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: _unlocking || _pinLockedOut || _pin.length < 4
+                          ? null
+                          : _attemptPinUnlock,
+                      child: const Text('Unlock with PIN'),
+                    ),
+                  ),
+                ] else ...[
+                  const SizedBox(height: Space.lg),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: _unlocking ? null : _attemptUnlock,
+                      child: _unlocking
+                          ? SizedBox(
+                              width: Space.screen,
+                              height: Space.screen,
+                              child: CircularProgressIndicator(
+                                strokeWidth: Space.xxs,
+                                color: colors.onPrimary,
+                              ),
+                            )
+                          : const Text('Unlock Clutch'),
+                    ),
+                  ),
+                ],
+                const Spacer(),
+              ],
+            ),
+          ),
         ),
       );
     }
-    return wrap(widget.child);
+
+    return wrap(
+      Stack(
+        fit: StackFit.expand,
+        children: [
+          Offstage(
+            offstage: covered,
+            child: TickerMode(
+              enabled: !covered,
+              child: ExcludeFocus(
+                excluding: covered,
+                child: _hasUnlockedOnce
+                    ? widget.child
+                    : const SizedBox.shrink(),
+              ),
+            ),
+          ),
+          if (cover != null) PopScope(canPop: false, child: cover),
+        ],
+      ),
+    );
   }
 }
