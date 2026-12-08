@@ -55,6 +55,9 @@ class AppEntry {
 
   Future<void> deletePdf(String path) =>
       _call<void>('deletePdf', {'path': path});
+
+  /// Cached statements and photos, and the checkout helper's card hints.
+  Future<void> clearFiles() => _call<void>('clearFiles');
   Future<void> openAccessibility() => _call<void>('openAccessibility');
 
   /// Checkout helper: whether the Accessibility service is on, and per-app
@@ -96,7 +99,10 @@ class AppEntry {
 /// store and amount when found), a shared PDF to the statement import.
 String? routeForLaunch(Map<String, String> launch, Catalogue c) {
   final route = launch['route'];
-  if (route != null) return route;
+  // Any app can start Clutch with a route: only the one our tile and bubble use.
+  if (route != null) {
+    return Uri.tryParse(route)?.path == '/stores' ? route : null;
+  }
   if (launch.containsKey('pdf')) return '/settings?statement=shared';
   final text = launch['text'];
   if (text == null) return null;

@@ -2071,7 +2071,9 @@ mixin RealLedger {
   Future<Duration?> pinRetryIn() async {
     final f = await _pinFails();
     if (f.fails < 5 || f.last == null) return null;
-    final wait = Duration(seconds: math.min(3600, 30 << (f.fails - 5)));
+    final wait = Duration(
+      seconds: math.min(3600, 30 << math.min(7, f.fails - 5)),
+    );
     final left = f.last!.add(wait).difference(clockNow());
     return left > Duration.zero ? left : null;
   }

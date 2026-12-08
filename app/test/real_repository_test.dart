@@ -6,6 +6,7 @@ import 'package:clutch/data/catalogue_store.dart';
 import 'package:clutch/data/db.dart';
 import 'package:clutch/data/platform/error_log.dart';
 import 'package:clutch/data/platform/widget_data.dart';
+import 'package:clutch/data/platform/entry.dart';
 import 'package:clutch/data/real_repository.dart';
 import 'package:clutch_engine/clutch_engine.dart';
 import 'package:drift/drift.dart' show Value;
@@ -544,6 +545,30 @@ void main() {
     expect(await r.pinRetryIn(), isNull);
     expect(await r.unlockWithPin('0000'), isFalse); // count starts over
     expect(await r.pinRetryIn(), isNull);
+  });
+
+  test('the wait never runs out, however many wrong PINs', () async {
+    await repo.setPin('2468');
+    for (final fails in [12, 63, 64, 70, 500]) {
+      await db
+          .into(db.settings)
+          .insertOnConflictUpdate(
+            SettingsCompanion.insert(
+              key: 'pin_fails',
+              value: '$fails,${_now.toIso8601String()}',
+            ),
+          );
+      expect(await repo.pinRetryIn(), const Duration(hours: 1));
+    }
+  });
+
+  test('another app can only open the store search', () async {
+    final c = Catalogue.fromJson(jsonDecode(_fixture) as Map<String, dynamic>);
+    String? go(String r) => routeForLaunch({'route': r}, c);
+    expect(go('/stores?q=Amazon&amount=500'), '/stores?q=Amazon&amount=500');
+    expect(go('/settings'), isNull);
+    expect(go('/cards/cb'), isNull);
+    expect(go('/stores/../settings'), isNull);
   });
 
   test('typing an amount is one check, not one per digit', () async {

@@ -1392,6 +1392,8 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     });
     await db.rotateKey(); // SPEC §8: delete-all also replaces the key
     await ErrorLog.clear();
+    await closeStatements();
+    await entry.clearFiles();
   }
 
   // --- money left on the table ---
