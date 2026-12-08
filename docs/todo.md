@@ -13,13 +13,15 @@ Who: **CC** Claude Code · **AG** Antigravity (screens) · **You** founder · **
 ### 0.1.8: the core promise works
 - [x] Scanner keeps the shop's QR (P22) · CC
 - [x] "Spent so far": engine, storage, interface (P11) · CC
-- [ ] "Spent so far" input (issue #21) · AG · M
-- [ ] "UPI app refused it? Try again" (issue #22) · AG · S
-- [ ] Rebuild the spending simulation and keep it in the repo, so every change to the card choice is measured (P2) · CC · M
-- [ ] Unused cards stop winning: judge the chance of a milestone from the person's usual spend on that card (P14) · CC · M
-- [ ] "Closest to a reward": list, then used in suggestions (P13) · CC · L, screen AG · S
-- [ ] Instant discount named first in the reasons (P17) · CC · S
-- [ ] "Was this right?" after a payment, kept on the phone and in the debug report until 0.1.9 (P10) · CC · S, AG · S
+- [x] "Spent so far" input (issue #21) · AG
+- [x] "UPI app refused it? Try again" (issue #22) · AG
+- [x] Spending simulation in the repo: `packages/clutch_engine/tool/simulate.dart` (P2) · CC
+- [x] Unused cards (P14): measured, today's rule kept (`funding-readiness.md` B1c) · CC
+- [x] "Closest to a reward" list (P13) · CC. Counting near targets for more in suggestions was measured and rejected
+- [ ] "Closest to a reward" on Home (issue #23) · AG · S
+- [x] Instant discount named first in the reasons (P17) · CC
+- [x] "Was this right?": storage and debug report (P10) · CC
+- [ ] "Was this right?" buttons (issue #24) · AG · S
 - [ ] Release, then publish the 10 milestone values once all testers are on 0.1.8 (P12) · CC · S
 - [ ] Amex "4 payments of ₹1,500" milestone, worth ₹333 at the same point value · CC · S
 

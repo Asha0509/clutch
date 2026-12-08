@@ -104,6 +104,29 @@ on pace but full when uncertain (B); half when on pace (C); none until the payme
 against both comparisons at every level. C was within ₹80 of today's engine and left about as many losses. A real fix probably has to
 compare whole-period outcomes instead of adjusting one payment's credit.
 
+### B1c. Unused and near-target cards (2026-12-08)
+
+Tool: `packages/clutch_engine/tool/simulate.dart` (kept in the repo; two simulated years, 40 card sets per level, seeds 1 and 2 = 240 people).
+Numbers compare engine versions only; don't quote them as gains. They also differ from B1 and B1b, which used a different script.
+
+Clutch's average ₹ a year, with the 10 new milestone values, at ₹25,000 / ₹50,000 / ₹1,00,000 a month:
+
+| Rule | Seed 1 | Seed 2 |
+|---|---|---|
+| **Today: nothing spent = 50% chance** | 5,830 / 11,536 / 24,772 | 6,331 / 12,032 / 23,747 |
+| Zero spend: no credit | 5,633 / 11,394 / 24,117 | 6,302 / 11,746 / 23,086 |
+| Chance from the last 90 days on that card | 5,707 / 11,330 / 23,962 | 6,344 / 11,812 / 23,173 |
+| Last 90 days, only when nothing is spent yet | 5,631 / 11,411 / 24,116 | not run |
+| No credit if all spending couldn't reach it | 5,823 / 11,524 / 24,454 | not run |
+| Plan the period (best of three settings) | 5,635 / 11,527 / 23,889 | not run |
+| Near targets count for more (all) | 5,864 / 11,378 / 23,874 | 6,304 / 11,875 / 23,221 |
+| Near targets count for more (from 75%) | 5,844 / 11,414 / 24,162 | 6,304 / 11,961 / 23,607 |
+
+- **None adopted.** A few are ahead by up to ₹34 at ₹25,000; all are behind at the two higher levels.
+- **People whose spending Clutch can't see** (no SMS, statements or "Spent so far"): "no credit" loses to the simple note far less often (21 of 240 people, today 61) but
+  earns less on average at every level. A real trade-off; revisit with testers.
+- **The 10 milestone values** add ₹87 to ₹632 a year when spending is tracked. When it isn't: -₹36 to +₹386.
+
 ## B2. How likely is failure?
 
 **These are judgements, not measurements.** They are there to compare risks, not to quote.

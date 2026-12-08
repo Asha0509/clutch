@@ -55,9 +55,9 @@ Status: open / doing / waiting (on someone) / done / dropped.
 | P8 | 57 merchants, none with a merchant code | Only if the shop map goes ahead | Claude Code | open |
 | P9 | PDF points reading tested only on made-up text | Real statements on testers' own phones | Team | waiting |
 | P11 | Milestone progress starts at zero without SMS or statements | "Spent so far" per card and period: engine, data and contract done 12-08. Input screen: `ui` issue | Antigravity | in progress |
-| P12 | 24 of 37 milestones have no rupee value, so they don't affect suggestions | 10 sourced (Amex ×2, SBI Elite ×4, Diners, YES Essence, AU Altura Plus, Axis My Zone), 14 can't be (`clutch-data` GAPS.md). On branch `milestone-values`, **not published**: waits for P14 and for testers to be on that version | Claude Code | held |
-| P14 | With ₹0 tracked, the engine assumes a 50% chance of every milestone and fee waiver (`chanceHalves`), so an unused card can win. SBI Elite with the new values gets about 1.3% extra from zero spend | Choose the zero-spend rule, test it in the simulation, ship in 0.1.8 | Claude Code | open, needs founder's OK |
-| P13 | A card close to its target gets little credit unless this payment completes it | "Closest to a reward" list, then use it in suggestions (with P2) | Claude Code | open |
+| P12 | 24 of 37 milestones have no rupee value, so they don't affect suggestions | 10 sourced (Amex ×2, SBI Elite ×4, Diners, YES Essence, AU Altura Plus, Axis My Zone), 14 can't be (`clutch-data` GAPS.md). On branch `milestone-values`, **not published**: the simulation says they help or are about neutral (B1c); go out after 0.1.8 | Claude Code | held |
+| P14 | With ₹0 tracked, the engine assumes a 50% chance of every milestone and fee waiver, so an unused card can win | Alternatives measured on 240 simulated people, none better overall (`funding-readiness.md` B1c). Today's rule stays; check again with testers' real spending | Claude Code | closed for now |
+| P13 | People can't see which card is closest to a reward | List built (`closestRewards()`), screen is issue #23. Giving near targets extra weight in suggestions earned less in the simulation, so not done | Antigravity | screen open |
 | P15 | No suggestion of cards the user doesn't own: `AdviceKind.betterCard` exists but nothing produces it | Replay the user's last 90+ days on every catalogue card, net of fees; show the top ones with the reason. No commissions | Claude Code | open |
 | P16 | Discounts are per shop, not per product, and only 28 offers are loaded (none HDFC). Only 3 debit cards have rules | More offers and debit cards for the cards testers hold | Claude Code | open |
 | P17 | Reasons are sorted by rupees, so an instant discount isn't always named first (SPEC §1.1) | Small change in `_reasons` | Claude Code | open |
@@ -183,6 +183,7 @@ Moved to `docs/gtm.md` (steps, gates, rules for taking money).
 - **2026-12-08:** Founder prefers a simple email login for the beta instead of Google sign-in (P21). What is sent is still to be confirmed.
 - **2026-12-08:** `docs/todo.md` created: features by release, screens, tests, what the founder must do. Noted conflict: section 2 says "fewer features, one promise", while the new list is long. Resolved for now by small releases, core promise first; Plus only after T2.
 - **2026-12-08:** Founder added a savings coach that learns behaviour and unlocks later (P25), and is happy with the privacy approach.
+- **2026-12-08:** Seven changes to the card choice measured, none adopted. #21 and #22 merged; #23 and #24 sent to Antigravity.
 
 ### Sources for section 4b and M1
 - TRAI on automated calls: https://telanganatoday.com/trai-tightens-anti-spam-rules-brings-ai-detection-and-robocalls-under-framework ; 140 series: https://www.trai.gov.in/sites/default/files/2026-11/PR_No158of2026.pdf (read through search summaries, not in full)
