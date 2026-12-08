@@ -561,6 +561,17 @@ class WidgetSnapshot {
 }
 
 /// Counts for the pilot ("Share my pilot stats"). No merchants, no amounts.
+/// The tester's login (SPEC §1.4). The email isn't verified, so nothing private
+/// is ever shown from the server.
+class ClutchAccount {
+  const ClutchAccount({required this.email, required this.sharesUsage});
+
+  final String email;
+
+  /// Whether usage counts (never spending) are sent.
+  final bool sharesUsage;
+}
+
 class PilotStats {
   const PilotStats({
     required this.checksLast7Days,

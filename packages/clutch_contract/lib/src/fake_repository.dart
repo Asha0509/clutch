@@ -472,6 +472,44 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
   @override
   Future<BankChange> bankChange(String id) async => _bankChange(id);
 
+  ClutchAccount? _account;
+  final _accounts = StreamController<ClutchAccount?>.broadcast();
+
+  void _setAccount(ClutchAccount? a) => _accounts.add(_account = a);
+
+  @override
+  Future<bool> accountsAvailable() async => true;
+
+  @override
+  Stream<ClutchAccount?> watchAccount() async* {
+    yield _account;
+    yield* _accounts.stream;
+  }
+
+  @override
+  Future<void> signIn(String email, {required bool shareUsage}) async {
+    if (!email.contains('@')) {
+      throw ArgumentError('Enter a valid email address');
+    }
+    _setAccount(ClutchAccount(email: email.trim(), sharesUsage: shareUsage));
+  }
+
+  @override
+  Future<void> signOut() async => _setAccount(null);
+
+  @override
+  Future<void> deleteAccount() async => _setAccount(null);
+
+  @override
+  Future<void> setUsageSharing(bool on) async => _account == null
+      ? null
+      : _setAccount(ClutchAccount(email: _account!.email, sharesUsage: on));
+
+  @override
+  Future<List<String>> usageWaiting() async => const [
+    '{"kind":"screen","name":"/cards","count":1,"at":"2026-12-02T14:10:00Z"}',
+  ];
+
   FeedPrefs _feedPrefs = const FeedPrefs();
   final Set<String> _hiddenFeed = {};
 

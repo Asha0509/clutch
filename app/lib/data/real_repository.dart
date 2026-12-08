@@ -10,6 +10,7 @@ import 'package:clutch_engine/clutch_engine.dart'
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show appFlavor;
+import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'catalogue_store.dart';
@@ -19,6 +20,7 @@ import 'real_ledger.dart';
 import 'platform/app_lock.dart';
 import 'platform/entry.dart';
 import 'platform/error_log.dart';
+import 'usage.dart';
 import 'platform/sms.dart';
 import 'platform/upi_handoff.dart';
 
@@ -34,10 +36,18 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     this.sms = const SmsSource(),
     this.onPaymentStarted,
     this.entry = const AppEntry(),
+    this.usageServer = clutchServer,
+    this.usageQueue = _usageFile,
   }) : _clock = clock ?? DateTime.now,
        _unlockDevice = unlockDevice ?? deviceUnlock;
 
   final Future<bool> Function(String reason) _unlockDevice;
+
+  final String usageServer;
+  final Future<File> Function() usageQueue;
+
+  static Future<File> _usageFile() async =>
+      File('${(await getApplicationSupportDirectory()).path}/usage.jsonl');
 
   @override
   final bool isDemo;
@@ -1023,6 +1033,66 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     return risk;
   }
 
+  // --- account and usage (SPEC §1.4) ---
+
+  late final Usage usage = Usage(
+    db,
+    server: isDemo ? '' : usageServer,
+    clock: _clock,
+    version: () async {
+      try {
+        return await entry.version();
+      } on Object {
+        return null; // no platform channel (tests)
+      }
+    },
+    queueFile: usageQueue,
+  );
+
+  @override
+  Future<bool> accountsAvailable() async => usage.available;
+  @override
+  Stream<ClutchAccount?> watchAccount() => _watch(usage.account);
+  @override
+  Future<void> signIn(String email, {required bool shareUsage}) =>
+      usage.signIn(email, shareUsage: shareUsage);
+  @override
+  Future<void> signOut() => usage.signOut();
+  @override
+  Future<void> setUsageSharing(bool on) => usage.setSharing(on);
+  @override
+  Future<void> deleteAccount() => usage.deleteAccount();
+  @override
+  Future<List<String>> usageWaiting() => usage.waiting();
+
+  /// On opening the app: how far setup got and how many suggestions were shown
+  /// and followed so far, as running totals. Then sends what is waiting.
+  Future<void> reportUsage() async {
+    if ((await usage.account())?.sharesUsage == true) {
+      await usage.log(UsageKind.open, 'app');
+      final cards = await db.select(db.cards).get();
+      Future<void> step(String name, bool done) =>
+          done ? usage.log(UsageKind.setup, name) : Future.value();
+      await step('card_added', cards.isNotEmpty);
+      await step('default_card', cards.any((c) => c.isDefault));
+      await step('sms_read', (await db.select(db.smsSeen).get()).isNotEmpty);
+      await step(
+        'spent_so_far',
+        (await db.select(db.spendStarts).get()).isNotEmpty,
+      );
+      final shown = (await db.select(db.suggestions).get()).length;
+      // Payments read from SMS had no suggestion (best value 0).
+      final followed = (await db.select(db.payments).get())
+          .where(
+            (p) => p.bestValuePaise > 0 && p.usedValuePaise >= p.bestValuePaise,
+          )
+          .length;
+      await usage.log(UsageKind.suggestions, 'shown', count: shown);
+      await usage.log(UsageKind.suggestions, 'followed', count: followed);
+    }
+    await usage.flush();
+  }
+
   @override
   Future<PilotStats> pilotStats() async {
     final now = _clock();
@@ -1085,13 +1155,14 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     return row == null ? [] : (jsonDecode(row.value) as List).cast<String>();
   }
 
-  // ponytail: the last 50 as lines in settings; a table when 0.1.9 sends them.
+  // ponytail: the last 50 as lines in settings; the server gets only the answer.
   @override
   Future<void> rateSuggestion(
     Purchase purchase, {
     required String suggestedMethodId,
     SuggestionProblem? problem,
   }) async {
+    unawaited(usage.log(UsageKind.rating, problem?.name ?? 'right'));
     final c = await catalogue.current();
     final card = (await wallet()).card(suggestedMethodId);
     // Only stores in the public catalogue are named, never a payee.
@@ -1196,7 +1267,11 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       final rows = await db
           .customSelect('SELECT * FROM "${t.actualTableName}"')
           .get();
-      tables[t.actualTableName] = [for (final r in rows) r.data];
+      tables[t.actualTableName] = [
+        for (final r in rows)
+          // The login belongs to this phone, not to a file.
+          if (r.data['key'] != Usage.accountKey) r.data,
+      ];
     }
     return encryptBackup(
       jsonEncode({'version': 2, 'tables': tables}),
@@ -1230,6 +1305,9 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     final tables = j['version'] == 1
         ? _v1Tables(j)
         : (j['tables'] as Map).cast<String, dynamic>();
+    final login = await (db.select(
+      db.settings,
+    )..where((s) => s.key.equals(Usage.accountKey))).getSingleOrNull();
     await db.transaction(() async {
       for (final t in _backedUp) {
         await db.delete(t).go();
@@ -1247,6 +1325,9 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
             variables: [for (final v in row.values) Variable<Object>(v)],
           );
         }
+      }
+      if (login != null) {
+        await db.into(db.settings).insertOnConflictUpdate(login);
       }
     });
   }
@@ -1279,6 +1360,11 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   /// Keeps the cached catalogue: it is public data, not the user's.
   @override
   Future<void> deleteAllData() async {
+    await usage.deleteAccount();
+    // Offline: keep only what is needed to delete the server copy later.
+    final leaving = await (db.select(
+      db.settings,
+    )..where((s) => s.key.equals(Usage.accountKey))).getSingleOrNull();
     await db.transaction(() async {
       for (final t in <TableInfo<Table, dynamic>>[
         db.cards,
@@ -1298,6 +1384,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       ]) {
         await db.delete(t).go();
       }
+      if (leaving != null) await db.into(db.settings).insert(leaving);
     });
     await db.rotateKey(); // SPEC §8: delete-all also replaces the key
     await ErrorLog.clear();

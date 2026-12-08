@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
+import 'package:flutter/foundation.dart' show FlutterError;
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:home_widget/home_widget.dart';
@@ -13,6 +15,7 @@ import '../data/platform/entry.dart';
 import '../data/platform/notifications.dart';
 import '../data/platform/widget_data.dart';
 import '../data/real_repository.dart';
+import '../data/usage.dart';
 import '../ui/providers.dart';
 import 'demo.dart';
 import 'router.dart';
@@ -82,8 +85,32 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
   repo.watchConfirmations().listen(
     (c) => unawaited(notifier.showConfirmation(c)),
   );
+  final session = Stopwatch()..start();
+  unawaited(repo.reportUsage());
+  _countScreens(router, repo.usage);
+  final onError = FlutterError.onError;
+  FlutterError.onError = (d) {
+    onError?.call(d);
+    unawaited(repo.usage.crash(d.exception, d.stack));
+  };
+  final onAsyncError = PlatformDispatcher.instance.onError;
+  PlatformDispatcher.instance.onError = (e, s) {
+    unawaited(repo.usage.crash(e, s));
+    return onAsyncError?.call(e, s) ?? false;
+  };
   _lifecycle = AppLifecycleListener(
+    onPause: () {
+      final seconds = session.elapsed.inSeconds;
+      session
+        ..stop()
+        ..reset();
+      if (seconds > 0) {
+        unawaited(repo.usage.log(UsageKind.session, 'seconds', count: seconds));
+      }
+    },
     onResume: () {
+      session.start();
+      unawaited(repo.reportUsage());
       unawaited(repo.syncSms());
       repo.checkoutHelperMaybeChanged();
     },
@@ -96,6 +123,20 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
       clutchRepositoryProvider.overrideWithValue(repo),
     ],
   );
+}
+
+/// Counts screens by route pattern ("/card/:id"), never the actual address,
+/// which can hold a shop or card.
+void _countScreens(GoRouter router, Usage usage) {
+  String? last;
+  void count() {
+    final now = router.routerDelegate.currentConfiguration.fullPath;
+    if (now.isEmpty || now == last) return;
+    last = now;
+    unawaited(usage.log(UsageKind.screen, now));
+  }
+
+  router.routerDelegate.addListener(count);
 }
 
 // Kept alive for the app's lifetime.

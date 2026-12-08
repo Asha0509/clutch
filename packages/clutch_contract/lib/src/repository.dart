@@ -104,6 +104,25 @@ abstract interface class ClutchRepository {
   /// wrong passphrase or a damaged backup, and then changes nothing.
   Future<void> importBackup(String backup, String passphrase);
 
+  // Account and usage (SPEC §1.4)
+  /// False in builds without a server: then hide everything about login.
+  Future<bool> accountsAvailable();
+
+  /// Null when signed out.
+  Stream<ClutchAccount?> watchAccount();
+
+  /// Works offline. Throws [ArgumentError] on a bad email, and [StateError] when
+  /// an earlier account is still being deleted and there is no internet.
+  Future<void> signIn(String email, {required bool shareUsage});
+  Future<void> signOut();
+  Future<void> setUsageSharing(bool on);
+
+  /// Deletes the login and everything sent. The data on the phone stays.
+  Future<void> deleteAccount();
+
+  /// The exact lines waiting to be sent, for "See what is sent".
+  Future<List<String>> usageWaiting();
+
   // Settings and pilot
   /// Counts only, for "Share my pilot stats".
   Future<PilotStats> pilotStats();
