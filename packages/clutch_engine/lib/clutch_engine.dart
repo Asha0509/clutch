@@ -13,6 +13,7 @@ export 'src/recommend.dart' show recommend;
 export 'src/recurring.dart' show detectSubscriptions;
 export 'src/share.dart';
 export 'src/sms.dart';
+export 'src/spending.dart';
 export 'src/score.dart'
     show
         Method,

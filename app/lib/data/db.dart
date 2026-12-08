@@ -157,6 +157,9 @@ class Payments extends Table {
   TextColumn get splitOf => text().nullable()();
   TextColumn get note => text().nullable()();
 
+  /// v11: personal, work or savings.
+  TextColumn get tag => text().withDefault(const Constant('personal'))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -330,7 +333,7 @@ class ClutchDb extends _$ClutchDb {
   }
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -368,6 +371,7 @@ class ClutchDb extends _$ClutchDb {
       if (from < 8) await m.createTable(autopays);
       if (from < 9) await m.addColumn(cards, cards.conditionsOff);
       if (from < 10) await m.createTable(spendStarts);
+      if (from < 11) await m.addColumn(payments, payments.tag);
     },
   );
 }

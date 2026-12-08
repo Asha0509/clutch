@@ -138,6 +138,22 @@ abstract interface class ClutchRepository {
   Future<void> removeSubscription(String id);
   Stream<List<Autopay>> watchAutopays();
 
+  /// "Still using it?" Clutch can't see use inside other apps, so it asks when
+  /// [Subscription.stillUsing] is null.
+  Future<void> answerSubscription(String id, {required bool stillUsing});
+
+  /// Running and finished EMIs, next due first.
+  Stream<List<Emi>> watchEmis();
+
+  /// Adds or replaces one. Throws [ArgumentError] on amounts or counts below 1.
+  Future<void> saveEmi(Emi emi);
+  Future<void> removeEmi(String id);
+
+  Future<void> setTransactionTag(String transactionId, SpendTag tag);
+
+  /// "Count [merchant] as fixed / variable"; null goes back to Clutch's own rule.
+  Future<void> setFixedSpend(String merchant, bool? fixed);
+
   // Card detail and benefits
   Stream<CardDetail> watchCardDetail(String cardId);
   Future<void> logBenefitUse(String benefitId);

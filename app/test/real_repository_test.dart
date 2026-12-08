@@ -366,6 +366,100 @@ void main() {
     expect((await repo.watchAlerts().first).where(bank), isNotEmpty);
   });
 
+  test('fixed + variable = total; tags, own choices and EMIs stick', () async {
+    Transaction t(
+      String id,
+      String merchant,
+      int rs,
+      SpendCategory c, {
+      TxnDirection direction = TxnDirection.spend,
+    }) => Transaction(
+      id: id,
+      at: _now.subtract(const Duration(hours: 1)),
+      amountPaise: rupees(rs),
+      merchant: merchant,
+      category: c,
+      methodId: 'cb',
+      direction: direction,
+      source: TxnSource.manual,
+    );
+    await repo.addTransaction(t('a', 'Landlord', 10000, SpendCategory.rent));
+    await repo.addTransaction(t('b', 'Gym', 2000, SpendCategory.other));
+    await repo.addTransaction(t('c', 'Cafe', 500, SpendCategory.dining));
+    await repo.addTransaction(
+      t('d', 'Cafe', 100, SpendCategory.dining, direction: TxnDirection.refund),
+    );
+    Future<SpendsSummary> spends() => repo
+        .watchSpends(
+          _now.subtract(const Duration(days: 1)),
+          _now.add(const Duration(days: 1)),
+        )
+        .first;
+
+    // Total 10,000 + 2,000 + 500 − 100 = 12,400; fixed is the rent.
+    var s = await spends();
+    expect(s.totalPaise, rupees(12400));
+    expect(s.fixedPaise, rupees(10000));
+    expect(s.variablePaise, rupees(2400));
+    expect(s.byMethodCategory.values.single[SpendCategory.dining], rupees(500));
+
+    await repo.setFixedSpend('Gym', true);
+    await repo.setTransactionTag('b', SpendTag.work);
+    await repo.saveEmi(
+      Emi(
+        id: 'e',
+        name: 'Phone',
+        instalmentPaise: rupees(1000),
+        instalments: 12,
+        firstDueOn: _now.add(const Duration(days: 3)),
+      ),
+    );
+    // Editing the payment afterwards keeps its tag.
+    await repo.updateTransaction(t('b', 'Gym', 2000, SpendCategory.other));
+    s = await spends();
+    expect(s.fixedPaise, rupees(12000));
+    expect(s.variablePaise, rupees(400));
+    expect(s.byTag, {
+      SpendTag.personal: rupees(10400),
+      SpendTag.work: rupees(2000),
+    });
+    expect(s.emiMonthlyPaise, rupees(1000));
+    expect(s.totalPaise, rupees(12400));
+
+    expect(
+      () => repo.saveEmi(
+        Emi(
+          id: 'x',
+          name: 'Bad',
+          instalmentPaise: 0,
+          instalments: 1,
+          firstDueOn: _now,
+        ),
+      ),
+      throwsArgumentError,
+    );
+    await repo.removeEmi('e');
+    expect(await repo.watchEmis().first, isEmpty);
+  });
+
+  test('"Still using it?" is remembered', () async {
+    await repo.addSubscription(
+      Subscription(
+        id: 's',
+        merchant: 'Netflix',
+        amountPaise: rupees(649),
+        cadence: Cadence.monthly,
+        nextChargeOn: _now,
+        methodId: 'cb',
+      ),
+    );
+    Future<bool?> using() async =>
+        (await repo.watchSubscriptions().first).single.stillUsing;
+    expect(await using(), isNull);
+    await repo.answerSubscription('s', stillUsing: false);
+    expect(await using(), isFalse);
+  });
+
   test('error log redaction', () {
     expect(
       ErrorLog.redact('paid 12500 to shop@okaxis card 4111'),
@@ -585,6 +679,7 @@ void main() {
       final old = ClutchDb(NativeDatabase(file));
       await open(old).saveCard(_cashback);
       await old.customStatement('DROP TABLE spend_starts');
+      await old.customStatement('ALTER TABLE payments DROP COLUMN tag');
       await old.customStatement('PRAGMA user_version = 9');
       await old.close();
 
@@ -594,6 +689,10 @@ void main() {
       expect((await r.watchCards().first).single.id, 'cb');
       await r.setSpentSoFar('cb', year, rupees(5));
       expect(await upgraded.select(upgraded.spendStarts).get(), hasLength(1));
+      await r.confirmPayment(croma(500), methodId: 'cb');
+      final t =
+          (await r.watchTransactions(const TransactionQuery()).first).single;
+      expect(t.tag, SpendTag.personal);
     });
 
     test('nothing to ask without a target; bad input is rejected', () async {
@@ -624,7 +723,9 @@ void main() {
         'cards': [for (final r in await db.select(db.cards).get()) r.toJson()],
         'accounts': const [],
         'payments': [
-          for (final r in await db.select(db.payments).get()) r.toJson(),
+          // 0.1.0 had no tags
+          for (final r in await db.select(db.payments).get())
+            r.toJson()..remove('tag'),
         ],
         'overrides': const [],
       }),

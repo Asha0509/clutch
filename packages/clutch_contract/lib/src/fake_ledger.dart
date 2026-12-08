@@ -152,12 +152,24 @@ mixin FakeLedger {
         .toList();
     final byCategory = <SpendCategory, int>{};
     final byMethod = <String, int>{};
+    final byMethodCategory = <String, Map<SpendCategory, int>>{};
+    final fixed = <String, (int, int)>{};
+    const fixedNames = {'Netflix', 'Spotify', 'Amazon Prime'};
     final byMerchant = <String, (int, int)>{};
     final byMonth = <DateTime, int>{};
     for (final t in spends) {
       byCategory[t.category] = (byCategory[t.category] ?? 0) + t.amountPaise;
       final label = _label(t.methodId);
       byMethod[label] = (byMethod[label] ?? 0) + t.amountPaise;
+      final cats = byMethodCategory[label] ??= {};
+      cats[t.category] = (cats[t.category] ?? 0) + t.amountPaise;
+      if (_fixedChoices[t.merchant] ??
+          (fixedNames.contains(t.merchant) ||
+              t.category == SpendCategory.rent ||
+              t.category == SpendCategory.insurance)) {
+        final f = fixed[t.merchant] ?? (0, 0);
+        fixed[t.merchant] = (f.$1 + t.amountPaise, f.$2 + 1);
+      }
       final m = byMerchant[t.merchant] ?? (0, 0);
       byMerchant[t.merchant] = (m.$1 + t.amountPaise, m.$2 + 1);
       final month = DateTime(t.at.year, t.at.month);
@@ -168,11 +180,33 @@ mixin FakeLedger {
     final refunds = inRange
         .where((t) => t.direction != TxnDirection.spend)
         .fold(0, (a, t) => a + t.amountPaise);
+    final total = spends.fold(0, (a, t) => a + t.amountPaise) - refunds;
+    final fixedTotal = fixed.values.fold(0, (a, f) => a + f.$1);
+    final byTag = <SpendTag, int>{};
+    for (final t in inRange) {
+      final tag = _tags[t.id] ?? t.tag;
+      byTag[tag] = (byTag[tag] ?? 0) + t.signedPaise;
+    }
     return Stream.value(
       SpendsSummary(
         from: from,
         to: to,
-        totalPaise: spends.fold(0, (a, t) => a + t.amountPaise) - refunds,
+        totalPaise: total,
+        byMethodCategory: byMethodCategory,
+        fixedPaise: fixedTotal,
+        variablePaise: total - fixedTotal,
+        fixedMerchants: [
+          for (final e in fixed.entries)
+            MerchantTotal(
+              merchant: e.key,
+              totalPaise: e.value.$1,
+              count: e.value.$2,
+            ),
+        ]..sort((a, b) => b.totalPaise.compareTo(a.totalPaise)),
+        byTag: byTag,
+        emiMonthlyPaise: _emis
+            .where((e) => !e.isOver(fakeNow))
+            .fold(0, (a, e) => a + e.instalmentPaise),
         byCategory: byCategory,
         byMethod: byMethod,
         byMonth: [
@@ -209,6 +243,45 @@ mixin FakeLedger {
       ),
     );
   }
+
+  final Map<String, bool> _fixedChoices = {};
+  final Map<String, SpendTag> _tags = {};
+  final Map<String, bool> _stillUsing = {};
+
+  late final List<Emi> _emis = [
+    Emi(
+      id: 'e1',
+      name: 'Phone',
+      instalmentPaise: rupees(5500),
+      instalments: 12,
+      firstDueOn: DateTime(2026, 8, 5),
+      methodId: 'c1',
+      pricePaise: rupees(60000),
+      feesPaise: rupees(235),
+    ),
+  ];
+
+  Stream<List<Emi>> watchEmis() => Stream.value([..._emis]);
+
+  Future<void> saveEmi(Emi emi) async => _emis
+    ..removeWhere((e) => e.id == emi.id)
+    ..add(emi);
+
+  Future<void> removeEmi(String id) async =>
+      _emis.removeWhere((e) => e.id == id);
+
+  Future<void> setTransactionTag(String transactionId, SpendTag tag) async =>
+      _tags[transactionId] = tag;
+
+  Future<void> setFixedSpend(String merchant, bool? fixed) async =>
+      fixed == null
+      ? _fixedChoices.remove(merchant)
+      : _fixedChoices[merchant] = fixed;
+
+  Future<void> answerSubscription(
+    String id, {
+    required bool stillUsing,
+  }) async => _stillUsing[id] = stillUsing;
 
   late final List<Subscription> _subscriptions = [
     Subscription(
@@ -263,8 +336,21 @@ mixin FakeLedger {
     ),
   ];
 
-  Stream<List<Subscription>> watchSubscriptions() =>
-      Stream.value(_subscriptions);
+  Stream<List<Subscription>> watchSubscriptions() => Stream.value([
+    for (final s in _subscriptions)
+      Subscription(
+        id: s.id,
+        merchant: s.merchant,
+        amountPaise: s.amountPaise,
+        cadence: s.cadence,
+        nextChargeOn: s.nextChargeOn,
+        methodId: s.methodId,
+        lastChargedOn: s.lastChargedOn,
+        category: s.category,
+        cancelTip: s.cancelTip,
+        stillUsing: _stillUsing[s.id],
+      ),
+  ]);
 
   Stream<List<Autopay>> watchAutopays() => Stream.value(_autopays);
 

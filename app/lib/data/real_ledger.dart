@@ -105,6 +105,7 @@ mixin RealLedger {
     rewardsPaise: p.rewardsPaise,
     savedPaise: math.max(0, p.usedValuePaise - p.defaultValuePaise),
     methodLabel: label,
+    tag: SpendTag.values.asNameMap()[p.tag] ?? SpendTag.personal,
   );
 
   static bool _matches(Transaction t, TransactionQuery q) {
@@ -206,6 +207,7 @@ mixin RealLedger {
         excluded: Value(t.excluded),
         splitOf: Value(t.splitOfId),
         note: Value(t.note),
+        tag: Value(t.tag.name),
       );
 
   Future<void> addTransaction(Transaction t) async {
@@ -269,6 +271,7 @@ mixin RealLedger {
           refNo: t.refNo,
           splitOfId: transactionId,
           note: t.note,
+          tag: t.tag,
         );
         await db
             .into(db.payments)
@@ -310,12 +313,15 @@ mixin RealLedger {
       ];
       final byCategory = <SpendCategory, int>{};
       final byMethod = <String, int>{};
+      final byMethodCategory = <String, Map<SpendCategory, int>>{};
       final byMerchant = <String, (int, int)>{};
       final byMonth = <DateTime, int>{};
       for (final t in spends) {
         byCategory[t.category] = (byCategory[t.category] ?? 0) + t.amountPaise;
         final label = labels[t.methodId] ?? 'Removed card';
         byMethod[label] = (byMethod[label] ?? 0) + t.amountPaise;
+        final cats = byMethodCategory[label] ??= {};
+        cats[t.category] = (cats[t.category] ?? 0) + t.amountPaise;
         final m = byMerchant[t.merchant] ?? (0, 0);
         byMerchant[t.merchant] = (m.$1 + t.amountPaise, m.$2 + 1);
         final month = DateTime(t.at.year, t.at.month);
@@ -336,6 +342,22 @@ mixin RealLedger {
           ? null
           : prevInRange.fold(0, (a, t) => a + t.signedPaise);
       final subs = detectSubscriptions(all, clockNow());
+      final autopays = await db.select(db.autopays).get();
+      final emis = await _emis();
+      final split = splitFixed(
+        inRange,
+        recurring: {
+          for (final s in await watchSubscriptions().first)
+            s.merchant.toLowerCase(),
+          for (final a in autopays) a.payee.toLowerCase(),
+          for (final e in emis) e.name.toLowerCase(),
+        },
+        chosen: await _fixedChoices(),
+      );
+      final byTag = <SpendTag, int>{};
+      for (final t in inRange) {
+        byTag[t.tag] = (byTag[t.tag] ?? 0) + t.signedPaise;
+      }
       return SpendsSummary(
         from: from,
         to: to,
@@ -361,17 +383,126 @@ mixin RealLedger {
             ),
         ].take(5).toList(),
         subscriptionsYearlyPaise: subs.fold(0, (a, s) => a + s.yearlyCostPaise),
-        autopayCount: (await db.select(db.autopays).get()).length,
+        autopayCount: autopays.length,
         cashWithdrawalsPaise: spends
             .where((t) => t.mcc == '6010' || t.mcc == '6011')
             .fold(0, (a, t) => a + t.amountPaise),
         refundsPaise: refunds,
         previousPeriodSpendPaise: prevSpendPaise,
+        byMethodCategory: byMethodCategory,
+        fixedPaise: split.fixed,
+        variablePaise: split.variable,
+        fixedMerchants: split.fixedMerchants,
+        byTag: byTag,
+        emiMonthlyPaise: emis
+            .where((e) => !e.isOver(clockNow()))
+            .fold(0, (a, e) => a + e.instalmentPaise),
       );
     },
   );
 
+  // --- EMIs, tags and fixed spending ---
+
+  static const _emisKey = 'emis';
+  static const _fixedKey = 'fixed_spend';
+  static const _subsAnsweredKey = 'subs_answered';
+
+  Future<List<Emi>> _emis() async => [
+    for (final m in (jsonDecode(
+      await _setting(_emisKey) ?? '[]',
+    ) as List).cast<Map<String, dynamic>>())
+      Emi(
+        id: m['id'] as String,
+        name: m['name'] as String,
+        instalmentPaise: m['instalmentPaise'] as int,
+        instalments: m['instalments'] as int,
+        firstDueOn: DateTime.parse(m['firstDueOn'] as String),
+        methodId: m['methodId'] as String?,
+        pricePaise: m['pricePaise'] as int?,
+        feesPaise: m['feesPaise'] as int,
+      ),
+  ];
+
+  Stream<List<Emi>> watchEmis() => _live(() async {
+    final now = clockNow();
+    DateTime order(Emi e) => e.nextDueOn(now) ?? DateTime(9999);
+    return await _emis()
+      ..sort((a, b) => order(a).compareTo(order(b)));
+  });
+
+  Future<void> _putEmis(List<Emi> emis) => _putSetting(
+    _emisKey,
+    jsonEncode([
+      for (final e in emis)
+        {
+          'id': e.id,
+          'name': e.name,
+          'instalmentPaise': e.instalmentPaise,
+          'instalments': e.instalments,
+          'firstDueOn': dateOnly(e.firstDueOn).toIso8601String(),
+          'methodId': e.methodId,
+          'pricePaise': e.pricePaise,
+          'feesPaise': e.feesPaise,
+        },
+    ]),
+  );
+
+  Future<void> saveEmi(Emi emi) async {
+    if (emi.name.trim().isEmpty ||
+        emi.instalmentPaise < 1 ||
+        emi.instalments < 1 ||
+        emi.instalments > 600 ||
+        emi.feesPaise < 0 ||
+        (emi.pricePaise ?? 1) < 1) {
+      throw ArgumentError('EMI needs a name, an amount and 1 to 600 months');
+    }
+    await _putEmis([
+      for (final e in await _emis())
+        if (e.id != emi.id) e,
+      emi,
+    ]);
+  }
+
+  Future<void> removeEmi(String id) async => _putEmis([
+    for (final e in await _emis())
+      if (e.id != id) e,
+  ]);
+
+  Future<void> setTransactionTag(String transactionId, SpendTag tag) =>
+      (db.update(db.payments)..where((p) => p.id.equals(transactionId))).write(
+        PaymentsCompanion(tag: Value(tag.name)),
+      );
+
+  Future<Map<String, bool>> _fixedChoices() async =>
+      (jsonDecode(await _setting(_fixedKey) ?? '{}') as Map<String, dynamic>)
+          .cast<String, bool>();
+
+  Future<void> setFixedSpend(String merchant, bool? fixed) async {
+    final all = {...await _fixedChoices()};
+    final key = merchant.toLowerCase();
+    fixed == null ? all.remove(key) : all[key] = fixed;
+    await _putSetting(_fixedKey, jsonEncode(all));
+  }
+
+  Future<void> answerSubscription(String id, {required bool stillUsing}) async {
+    final all = jsonDecode(
+      await _setting(_subsAnsweredKey) ?? '{}',
+    ) as Map<String, dynamic>;
+    all[id] = {'using': stillUsing, 'on': clockNow().toIso8601String()};
+    await _putSetting(_subsAnsweredKey, jsonEncode(all));
+  }
+
   Stream<List<Subscription>> watchSubscriptions() => _live(() async {
+    final answered = jsonDecode(
+      await _setting(_subsAnsweredKey) ?? '{}',
+    ) as Map<String, dynamic>;
+    bool? using(String id) {
+      final a = answered[id] as Map<String, dynamic>?;
+      if (a == null) return null;
+      final days = daysBetween(DateTime.parse(a['on'] as String), clockNow());
+      return days > 182 ? null : a['using'] as bool;
+    }
+
     final hidden = ((jsonDecode(await _setting('subs_hidden') ?? '[]') as List)
         .cast<String>()
         .toSet());
@@ -379,7 +510,19 @@ mixin RealLedger {
         .cast<Map<String, dynamic>>();
     return [
       for (final s in detectSubscriptions(await _all(), clockNow()))
-        if (!hidden.contains(s.id)) s,
+        if (!hidden.contains(s.id))
+          Subscription(
+            id: s.id,
+            merchant: s.merchant,
+            amountPaise: s.amountPaise,
+            cadence: s.cadence,
+            nextChargeOn: s.nextChargeOn,
+            methodId: s.methodId,
+            lastChargedOn: s.lastChargedOn,
+            category: s.category,
+            cancelTip: s.cancelTip,
+            stillUsing: using(s.id),
+          ),
       for (final m in manual)
         Subscription(
           id: m['id'] as String,
@@ -393,6 +536,7 @@ mixin RealLedger {
           ),
           methodId: m['methodId'] as String,
           category: SpendCategory.values.byName(m['category'] as String),
+          stillUsing: using(m['id'] as String),
         ),
     ];
   });

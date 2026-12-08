@@ -1754,6 +1754,16 @@ class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _tagMeta = const VerificationMeta('tag');
+  @override
+  late final GeneratedColumn<String> tag = GeneratedColumn<String>(
+    'tag',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('personal'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1782,6 +1792,7 @@ class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
     excluded,
     splitOf,
     note,
+    tag,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1991,6 +2002,12 @@ class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('tag')) {
+      context.handle(
+        _tagMeta,
+        tag.isAcceptableOrUnknown(data['tag']!, _tagMeta),
+      );
+    }
     return context;
   }
 
@@ -2104,6 +2121,10 @@ class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      tag: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tag'],
+      )!,
     );
   }
 
@@ -2142,6 +2163,9 @@ class Payment extends DataClass implements Insertable<Payment> {
   final bool excluded;
   final String? splitOf;
   final String? note;
+
+  /// v11: personal, work or savings.
+  final String tag;
   const Payment({
     required this.id,
     required this.at,
@@ -2169,6 +2193,7 @@ class Payment extends DataClass implements Insertable<Payment> {
     required this.excluded,
     this.splitOf,
     this.note,
+    required this.tag,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2215,6 +2240,7 @@ class Payment extends DataClass implements Insertable<Payment> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    map['tag'] = Variable<String>(tag);
     return map;
   }
 
@@ -2258,6 +2284,7 @@ class Payment extends DataClass implements Insertable<Payment> {
           ? const Value.absent()
           : Value(splitOf),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      tag: Value(tag),
     );
   }
 
@@ -2293,6 +2320,7 @@ class Payment extends DataClass implements Insertable<Payment> {
       excluded: serializer.fromJson<bool>(json['excluded']),
       splitOf: serializer.fromJson<String?>(json['splitOf']),
       note: serializer.fromJson<String?>(json['note']),
+      tag: serializer.fromJson<String>(json['tag']),
     );
   }
   @override
@@ -2325,6 +2353,7 @@ class Payment extends DataClass implements Insertable<Payment> {
       'excluded': serializer.toJson<bool>(excluded),
       'splitOf': serializer.toJson<String?>(splitOf),
       'note': serializer.toJson<String?>(note),
+      'tag': serializer.toJson<String>(tag),
     };
   }
 
@@ -2355,6 +2384,7 @@ class Payment extends DataClass implements Insertable<Payment> {
     bool? excluded,
     Value<String?> splitOf = const Value.absent(),
     Value<String?> note = const Value.absent(),
+    String? tag,
   }) => Payment(
     id: id ?? this.id,
     at: at ?? this.at,
@@ -2382,6 +2412,7 @@ class Payment extends DataClass implements Insertable<Payment> {
     excluded: excluded ?? this.excluded,
     splitOf: splitOf.present ? splitOf.value : this.splitOf,
     note: note.present ? note.value : this.note,
+    tag: tag ?? this.tag,
   );
   Payment copyWithCompanion(PaymentsCompanion data) {
     return Payment(
@@ -2429,6 +2460,7 @@ class Payment extends DataClass implements Insertable<Payment> {
       excluded: data.excluded.present ? data.excluded.value : this.excluded,
       splitOf: data.splitOf.present ? data.splitOf.value : this.splitOf,
       note: data.note.present ? data.note.value : this.note,
+      tag: data.tag.present ? data.tag.value : this.tag,
     );
   }
 
@@ -2460,7 +2492,8 @@ class Payment extends DataClass implements Insertable<Payment> {
           ..write('refNo: $refNo, ')
           ..write('excluded: $excluded, ')
           ..write('splitOf: $splitOf, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('tag: $tag')
           ..write(')'))
         .toString();
   }
@@ -2493,6 +2526,7 @@ class Payment extends DataClass implements Insertable<Payment> {
     excluded,
     splitOf,
     note,
+    tag,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -2523,7 +2557,8 @@ class Payment extends DataClass implements Insertable<Payment> {
           other.refNo == this.refNo &&
           other.excluded == this.excluded &&
           other.splitOf == this.splitOf &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.tag == this.tag);
 }
 
 class PaymentsCompanion extends UpdateCompanion<Payment> {
@@ -2553,6 +2588,7 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
   final Value<bool> excluded;
   final Value<String?> splitOf;
   final Value<String?> note;
+  final Value<String> tag;
   final Value<int> rowid;
   const PaymentsCompanion({
     this.id = const Value.absent(),
@@ -2581,6 +2617,7 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     this.excluded = const Value.absent(),
     this.splitOf = const Value.absent(),
     this.note = const Value.absent(),
+    this.tag = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PaymentsCompanion.insert({
@@ -2610,6 +2647,7 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     this.excluded = const Value.absent(),
     this.splitOf = const Value.absent(),
     this.note = const Value.absent(),
+    this.tag = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        at = Value(at),
@@ -2649,6 +2687,7 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     Expression<bool>? excluded,
     Expression<String>? splitOf,
     Expression<String>? note,
+    Expression<String>? tag,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2678,6 +2717,7 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
       if (excluded != null) 'excluded': excluded,
       if (splitOf != null) 'split_of': splitOf,
       if (note != null) 'note': note,
+      if (tag != null) 'tag': tag,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2709,6 +2749,7 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     Value<bool>? excluded,
     Value<String?>? splitOf,
     Value<String?>? note,
+    Value<String>? tag,
     Value<int>? rowid,
   }) {
     return PaymentsCompanion(
@@ -2738,6 +2779,7 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
       excluded: excluded ?? this.excluded,
       splitOf: splitOf ?? this.splitOf,
       note: note ?? this.note,
+      tag: tag ?? this.tag,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2823,6 +2865,9 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (tag.present) {
+      map['tag'] = Variable<String>(tag.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2858,6 +2903,7 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
           ..write('excluded: $excluded, ')
           ..write('splitOf: $splitOf, ')
           ..write('note: $note, ')
+          ..write('tag: $tag, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7897,6 +7943,7 @@ typedef $$PaymentsTableCreateCompanionBuilder = PaymentsCompanion Function({
   Value<bool> excluded,
   Value<String?> splitOf,
   Value<String?> note,
+  Value<String> tag,
   Value<int> rowid,
 });
 typedef $$PaymentsTableUpdateCompanionBuilder = PaymentsCompanion Function({
@@ -7926,6 +7973,7 @@ typedef $$PaymentsTableUpdateCompanionBuilder = PaymentsCompanion Function({
   Value<bool> excluded,
   Value<String?> splitOf,
   Value<String?> note,
+  Value<String> tag,
   Value<int> rowid,
 });
 
@@ -8065,6 +8113,11 @@ class $$PaymentsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tag => $composableBuilder(
+    column: $table.tag,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -8207,6 +8260,11 @@ class $$PaymentsTableOrderingComposer
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get tag => $composableBuilder(
+    column: $table.tag,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PaymentsTableAnnotationComposer
@@ -8313,6 +8371,9 @@ class $$PaymentsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get tag =>
+      $composableBuilder(column: $table.tag, builder: (column) => column);
 }
 
 class $$PaymentsTableTableManager
@@ -8369,6 +8430,7 @@ class $$PaymentsTableTableManager
                 Value<bool> excluded = const Value.absent(),
                 Value<String?> splitOf = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String> tag = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PaymentsCompanion(
                 id: id,
@@ -8397,6 +8459,7 @@ class $$PaymentsTableTableManager
                 excluded: excluded,
                 splitOf: splitOf,
                 note: note,
+                tag: tag,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8427,6 +8490,7 @@ class $$PaymentsTableTableManager
                 Value<bool> excluded = const Value.absent(),
                 Value<String?> splitOf = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String> tag = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PaymentsCompanion.insert(
                 id: id,
@@ -8455,6 +8519,7 @@ class $$PaymentsTableTableManager
                 excluded: excluded,
                 splitOf: splitOf,
                 note: note,
+                tag: tag,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

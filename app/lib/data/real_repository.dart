@@ -1268,7 +1268,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
           .map((r) => sql(Account.fromJson(r)))
           .toList(),
       db.payments.actualTableName: rows('payments')
-          .map((r) => sql(Payment.fromJson(r)))
+          .map((r) => sql(Payment.fromJson({'tag': 'personal', ...r})))
           .toList(),
       db.merchantOverrides.actualTableName: rows('overrides')
           .map((r) => sql(MerchantOverride.fromJson(r)))

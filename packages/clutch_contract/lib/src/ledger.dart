@@ -29,6 +29,7 @@ class Transaction {
     this.rewardsPaise = 0,
     this.savedPaise = 0,
     this.methodLabel,
+    this.tag = SpendTag.personal,
   });
 
   final String id;
@@ -67,10 +68,16 @@ class Transaction {
   /// seen only in SMS. Filled by the repository.
   final String? methodLabel;
 
+  /// Change it with `setTransactionTag`; `updateTransaction` leaves it alone.
+  final SpendTag tag;
+
   /// Positive for spends, negative for refunds, reversals and credits.
   int get signedPaise =>
       direction == TxnDirection.spend ? amountPaise : -amountPaise;
 }
+
+/// What a payment was for.
+enum SpendTag { personal, work, savings }
 
 /// Filters for the Transactions screen. Empty or null = no filter.
 class TransactionQuery {
@@ -174,7 +181,12 @@ class Subscription {
     this.lastChargedOn,
     this.category = SpendCategory.entertainment,
     this.cancelTip,
+    this.stillUsing,
   });
+
+  /// The user's answer to "Still using it?" (`answerSubscription`). Null: not
+  /// asked yet, or asked over six months ago, so ask.
+  final bool? stillUsing;
 
   final String id;
   final String merchant;
@@ -192,6 +204,73 @@ class Subscription {
     Cadence.quarterly => amountPaise * 4,
     Cadence.yearly => amountPaise,
   };
+}
+
+/// A loan or purchase paid in monthly instalments, entered by the user.
+/// Facts only: what is left and what it costs in all.
+class Emi {
+  const Emi({
+    required this.id,
+    required this.name,
+    required this.instalmentPaise,
+    required this.instalments,
+    required this.firstDueOn,
+    this.methodId,
+    this.pricePaise,
+    this.feesPaise = 0,
+  });
+
+  final String id;
+
+  /// "iPhone", "Bike loan". The store or lender's name links its payments.
+  final String name;
+  final int instalmentPaise;
+
+  /// How many in all.
+  final int instalments;
+  final DateTime firstDueOn;
+
+  /// The card or account it is paid from.
+  final String? methodId;
+
+  /// The price, or the amount borrowed. Null if not known: then the extra cost
+  /// can't be shown.
+  final int? pricePaise;
+
+  /// Processing fee and other one-off charges, with GST.
+  final int feesPaise;
+
+  /// Due date of instalment [n] (0 = first), on the last day in short months.
+  DateTime dueOn(int n) {
+    final last = DateTime(firstDueOn.year, firstDueOn.month + n + 1, 0);
+    return DateTime(
+      last.year,
+      last.month,
+      firstDueOn.day < last.day ? firstDueOn.day : last.day,
+    );
+  }
+
+  DateTime get endsOn => dueOn(instalments - 1);
+
+  /// Instalments due before [now]'s day, taken as paid.
+  int paidBy(DateTime now) {
+    final today = DateTime(now.year, now.month, now.day);
+    var n = 0;
+    while (n < instalments && dueOn(n).isBefore(today)) {
+      n++;
+    }
+    return n;
+  }
+
+  int leftOn(DateTime now) => instalments - paidBy(now);
+  bool isOver(DateTime now) => leftOn(now) == 0;
+  DateTime? nextDueOn(DateTime now) => isOver(now) ? null : dueOn(paidBy(now));
+  int leftToPayPaise(DateTime now) => leftOn(now) * instalmentPaise;
+  int get totalPaise => instalmentPaise * instalments + feesPaise;
+
+  /// Interest and fees: what it costs above the price. Null without a price.
+  int? get extraCostPaise =>
+      pricePaise == null ? null : totalPaise - pricePaise!;
 }
 
 enum AutopayStatus { active, paused, cancelled }
@@ -358,7 +437,32 @@ class SpendsSummary {
     this.cashWithdrawalsPaise = 0,
     this.refundsPaise = 0,
     this.previousPeriodSpendPaise,
+    this.byMethodCategory = const {},
+    this.fixedPaise = 0,
+    this.variablePaise = 0,
+    this.fixedMerchants = const [],
+    this.byTag = const {},
+    this.emiMonthlyPaise = 0,
   });
+
+  /// Method label → category → spend. Each method adds up to [byMethod].
+  final Map<String, Map<SpendCategory, int>> byMethodCategory;
+
+  /// Rent, insurance, education, subscriptions, autopays and EMIs, and what the
+  /// user marked as fixed. Refunds are taken off on both sides, so
+  /// [fixedPaise] + [variablePaise] = [totalPaise].
+  final int fixedPaise;
+  final int variablePaise;
+
+  /// What counted as fixed, largest first (gross).
+  final List<MerchantTotal> fixedMerchants;
+
+  /// Adds up to [totalPaise].
+  final Map<SpendTag, int> byTag;
+
+  /// Instalments due every month on running EMIs. Not added to [totalPaise]:
+  /// their payments are already in it.
+  final int emiMonthlyPaise;
 
   final DateTime from;
   final DateTime to;
