@@ -16,12 +16,16 @@ class AddCardScreen extends ConsumerStatefulWidget {
     this.onSaved,
     this.initialBank,
     this.initialLast4,
+    this.initialBillingDay,
+    this.initialDueDay,
     this.catalogueOptions = const [],
   });
 
   final ValueChanged<UserCard>? onSaved;
   final String? initialBank;
   final String? initialLast4;
+  final int? initialBillingDay;
+  final int? initialDueDay;
   final List<CatalogueCardSummary> catalogueOptions;
 
   @override
@@ -105,6 +109,12 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
     super.initState();
     if (widget.initialLast4 != null) {
       _last4.text = widget.initialLast4!;
+    }
+    if (widget.initialBillingDay != null) {
+      _billingDay = widget.initialBillingDay!.clamp(1, 28);
+    }
+    if (widget.initialDueDay != null) {
+      _dueDay = widget.initialDueDay!.clamp(1, 28);
     }
     if (widget.initialBank != null && widget.catalogueOptions.isEmpty) {
       _search.text = widget.initialBank!;
@@ -691,33 +701,57 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
             Space.tight,
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: DropdownButtonFormField<int>(
-                  initialValue: _billingDay,
-                  decoration: const InputDecoration(labelText: 'Billing day'),
-                  items: [
-                    for (var d = 1; d <= 28; d++)
-                      DropdownMenuItem(value: d, child: Text('$d')),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) setState(() => _billingDay = v);
-                  },
-                ),
+                child: widget.initialBillingDay != null
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Billing day: $_billingDay',
+                            style: type.bodyStrong,
+                          ),
+                          const SizedBox(height: Space.xxs),
+                          Text("From your bank's message", style: type.caption),
+                        ],
+                      )
+                    : DropdownButtonFormField<int>(
+                        initialValue: _billingDay,
+                        decoration: const InputDecoration(
+                          labelText: 'Billing day',
+                        ),
+                        items: [
+                          for (var d = 1; d <= 28; d++)
+                            DropdownMenuItem(value: d, child: Text('$d')),
+                        ],
+                        onChanged: (v) {
+                          if (v != null) setState(() => _billingDay = v);
+                        },
+                      ),
               ),
               const SizedBox(width: Space.item),
               Expanded(
-                child: DropdownButtonFormField<int>(
-                  initialValue: _dueDay,
-                  decoration: const InputDecoration(labelText: 'Due day'),
-                  items: [
-                    for (var d = 1; d <= 28; d++)
-                      DropdownMenuItem(value: d, child: Text('$d')),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) setState(() => _dueDay = v);
-                  },
-                ),
+                child: widget.initialDueDay != null
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Due day: $_dueDay', style: type.bodyStrong),
+                          const SizedBox(height: Space.xxs),
+                          Text("From your bank's message", style: type.caption),
+                        ],
+                      )
+                    : DropdownButtonFormField<int>(
+                        initialValue: _dueDay,
+                        decoration: const InputDecoration(labelText: 'Due day'),
+                        items: [
+                          for (var d = 1; d <= 28; d++)
+                            DropdownMenuItem(value: d, child: Text('$d')),
+                        ],
+                        onChanged: (v) {
+                          if (v != null) setState(() => _dueDay = v);
+                        },
+                      ),
               ),
             ],
           ),
