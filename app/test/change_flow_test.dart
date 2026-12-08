@@ -5,11 +5,22 @@ import 'package:clutch/data/catalogue_store.dart';
 import 'package:clutch/data/db.dart';
 import 'package:clutch/data/real_repository.dart';
 import 'package:clutch_engine/clutch_engine.dart';
+import 'package:cryptography/cryptography.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // The plan's weeks 4–5 "done when": a real bank change flows from the
 // published catalogue to an alert on the phone, priced for this user.
+Future<String> _seal(String text, SimpleKeyPair key) async => jsonEncode({
+  'sig': base64Encode(
+    (await Ed25519().sign(utf8.encode(text), keyPair: key)).bytes,
+  ),
+  'catalogue': text,
+});
+
+Future<String> _public(SimpleKeyPair key) async =>
+    base64Encode((await key.extractPublicKey()).bytes);
+
 void main() {
   final fixture = File(
     '../packages/clutch_engine/test/fixtures/catalogue_example.json',
@@ -25,7 +36,8 @@ void main() {
   }
 
   test('new catalogue → conditional GET → priced bank-change alert', () async {
-    final body = changed();
+    final key = await Ed25519().newKeyPair();
+    final body = await _seal(changed(), key);
     var requests = 0;
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((req) {
@@ -47,6 +59,7 @@ void main() {
       db,
       loadSeed: () async => fixture,
       url: 'http://${server.address.host}:${server.port}/catalogue.json',
+      publicKey: await _public(key),
     );
     final repo = RealClutchRepository(db, store, clock: () => now);
     await repo.saveCard(
@@ -100,5 +113,51 @@ void main() {
     now = now.add(const Duration(hours: 7));
     expect(await store.refresh(now: now), isFalse);
     expect(requests, 2);
+  });
+
+  test(
+    'unsigned, altered, wrongly signed and old card data is refused',
+    () async {
+      final key = await Ed25519().newKeyPair();
+      final good = await _seal(changed(), key);
+      final older = jsonDecode(changed()) as Map<String, dynamic>;
+      older['generated_at'] = '2020-01-01T00:00:00Z';
+      var body = '';
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((r) => (r.response..write(body)).close());
+      addTearDown(() => server.close(force: true));
+      final db = ClutchDb(NativeDatabase.memory());
+      addTearDown(db.close);
+      final store = CatalogueStore(
+        db,
+        loadSeed: () async => fixture,
+        url: 'http://${server.address.host}:${server.port}/',
+        publicKey: await _public(key),
+      );
+      final before = (await store.current()).version;
+      for (final bad in [
+        changed(),
+        good.replaceFirst('2026.12.12-1', '2026.12.12-9'),
+        await _seal(changed(), await Ed25519().newKeyPair()),
+        await _seal(jsonEncode(older), key),
+        '',
+      ]) {
+        body = bad;
+        expect(await store.refresh(), isFalse);
+        expect((await store.current()).version, before);
+      }
+      body = good;
+      expect(await store.refresh(), isTrue);
+    },
+  );
+
+  test('the published file opens with the key in the app', () async {
+    final f = File('../../clutch-data/catalogue.signed.json');
+    if (!f.existsSync()) return markTestSkipped('clutch-data is not here');
+    final text = await openSigned(await f.readAsString(), cataloguePublicKey);
+    expect(
+      Catalogue.fromJson(jsonDecode(text) as Map<String, dynamic>).cards,
+      isNotEmpty,
+    );
   });
 }
