@@ -192,3 +192,10 @@ final pointsAccuracyProvider = FutureProvider<List<PointsAccuracy>>(
 final spendPeriodsProvider = FutureProvider.family<List<SpendPeriod>, String>(
   (ref, cardId) => ref.watch(clutchRepositoryProvider).spendPeriods(cardId),
 );
+
+/// Milestones and fee waivers already started on any card, sorted by least more
+/// spend first. Refreshes when Home dashboard data updates.
+final closestRewardsProvider = FutureProvider<List<MilestoneStatus>>((ref) {
+  ref.watch(dashboardProvider);
+  return ref.watch(clutchRepositoryProvider).closestRewards();
+});

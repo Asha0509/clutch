@@ -174,8 +174,15 @@ class _PayScreenState extends ConsumerState<PayScreen> {
       purchase: purchase,
       recommendation: rec,
       initialSelection: initialSelection,
-      onConfirm: (option) =>
-          repo.confirmPayment(purchase, methodId: option.methodId),
+      onConfirm: (option) async {
+        await repo.confirmPayment(purchase, methodId: option.methodId);
+        ref.invalidate(closestRewardsProvider);
+      },
+      onRate: (problem) => repo.rateSuggestion(
+        purchase,
+        suggestedMethodId: rec.best.methodId,
+        problem: problem,
+      ),
     );
   }
 

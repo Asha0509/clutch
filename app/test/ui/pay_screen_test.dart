@@ -1,3 +1,4 @@
+import 'package:clutch/ui/components/method_row.dart';
 import 'package:clutch/ui/screens/pay/confirm_sheet.dart';
 import 'package:clutch/ui/screens/pay/pay_screen.dart';
 import 'package:clutch_contract/clutch_contract.dart';
@@ -55,6 +56,22 @@ class _NoteRepo extends FakeClutchRepository {
   Future<bool> openPayApp(Merchant merchant, int amountPaise) async {
     openPayAppCalled = true;
     return false;
+  }
+}
+
+class _RatingPayRepo extends FakeClutchRepository {
+  _RatingPayRepo() : super(now: fixedTestNow);
+
+  final List<({String suggestedMethodId, SuggestionProblem? problem})> ratings =
+      [];
+
+  @override
+  Future<void> rateSuggestion(
+    Purchase purchase, {
+    required String suggestedMethodId,
+    SuggestionProblem? problem,
+  }) async {
+    ratings.add((suggestedMethodId: suggestedMethodId, problem: problem));
   }
 }
 
@@ -328,6 +345,168 @@ void main() {
     expect(find.text('Payment recorded'), findsOneWidget);
     expect(find.text('Done'), findsOneWidget);
   });
+
+  testWidgets(
+    'ConfirmSheet rates suggestion (Yes, all 4 No choices, Done without answering, skips person)',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+
+      // 1. Done works without answering.
+      final repo1 = _RatingPayRepo();
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: repo1,
+          child: PayScreen(
+            initialMerchant: _croma,
+            initialAmountPaise: rupees(24999),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Already paid? Record it now'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ConfirmSheet),
+          matching: find.text('Paid with HDFC Millennia'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Was this suggestion right?'), findsOneWidget);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(repo1.ratings, isEmpty);
+
+      // 2. Yes saves once with suggested method even if user picked another card.
+      final repo2 = _RatingPayRepo();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: repo2,
+          child: PayScreen(
+            initialMerchant: _croma,
+            initialAmountPaise: rupees(24999),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Already paid? Record it now'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(ConfirmSheet),
+              matching: find.byType(MethodRow),
+            )
+            .at(1),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ConfirmSheet),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Yes'));
+      await tester.pumpAndSettle();
+      expect(find.text('Thanks'), findsOneWidget);
+      expect(find.text('Yes'), findsNothing);
+      expect(repo2.ratings, hasLength(1));
+      expect(repo2.ratings.single.suggestedMethodId, 'c1');
+      expect(repo2.ratings.single.problem, isNull);
+
+      // 3. Each of the 4 No choices calls rateSuggestion once with suggested method.
+      const cases = <(String, SuggestionProblem)>[
+        ("The discount didn't apply", SuggestionProblem.discountMissing),
+        ('Rewards or fees were different', SuggestionProblem.rewardsWrong),
+        ("The card wasn't accepted", SuggestionProblem.cardNotAccepted),
+        ('Something else', SuggestionProblem.other),
+      ];
+      for (final (label, expectedProblem) in cases) {
+        final repo = _RatingPayRepo();
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          buildTestApp(
+            repository: repo,
+            child: PayScreen(
+              initialMerchant: _croma,
+              initialAmountPaise: rupees(24999),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Already paid? Record it now'));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.descendant(
+            of: find.byType(ConfirmSheet),
+            matching: find.text('Paid with HDFC Millennia'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('No'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Thanks'), findsOneWidget);
+        expect(find.text(label), findsNothing);
+        expect(repo.ratings, hasLength(1));
+        expect(repo.ratings.single.suggestedMethodId, 'c1');
+        expect(repo.ratings.single.problem, expectedProblem);
+      }
+
+      // 4. Skips rating when purchase is to a person.
+      final personRatings = <SuggestionProblem?>[];
+      final rec = Recommendation(
+        best: const PayOption(
+          methodId: 'b1:upi',
+          kind: MethodKind.upiFromAccount,
+          label: 'HDFC Savings (UPI)',
+          valuePaise: 0,
+          savedVsDefaultPaise: 0,
+          reasonLines: ['Personal UPI transfer'],
+        ),
+        others: const [],
+        catalogueVersion: '2026.12.02-1',
+        checkedAt: fixedTestNow,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        buildTestApp(
+          child: Scaffold(
+            body: ConfirmSheet(
+              purchase: Purchase(
+                merchant: const Merchant(
+                  name: 'Rohan',
+                  category: SpendCategory.other,
+                  upiId: 'rohan@okaxis',
+                  confidence: 1.0,
+                  isPerson: true,
+                ),
+                amountPaise: rupees(500),
+                channel: PayChannel.upiQr,
+                at: fixedTestNow,
+              ),
+              recommendation: rec,
+              onConfirm: (_) async {},
+              onRate: (p) async => personRatings.add(p),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Paid with HDFC Savings (UPI)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Payment recorded'), findsOneWidget);
+      expect(find.text('Was this suggestion right?'), findsNothing);
+      expect(personRatings, isEmpty);
+    },
+  );
 
   for (final size in const [Size(390, 844), Size(360, 800)]) {
     for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
