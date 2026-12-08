@@ -68,13 +68,24 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
   Future<void> _openEditSheet(Transaction tx) async {
     final repo = ref.read(clutchRepositoryProvider);
+    final now = ref.read(clockProvider)();
+    final monthStart = DateTime(now.year, now.month);
+    final monthEnd = DateTime(now.year, now.month + 1);
+    final summary = ref
+        .read(spendsProvider((from: monthStart, to: monthEnd)))
+        .value;
+    final initiallyFixed =
+        summary?.fixedMerchants.any((m) => m.merchant == tx.merchant) ?? false;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       builder: (context) => _EditTransactionSheet(
         transaction: tx,
+        initiallyFixed: initiallyFixed,
         onUpdate: repo.updateTransaction,
+        onSetTag: (tag) => repo.setTransactionTag(tx.id, tag),
+        onSetFixed: (fixed) => repo.setFixedSpend(tx.merchant, fixed),
         onSplit: (parts) => repo.splitTransaction(tx.id, parts),
         onDelete: () => repo.deleteTransaction(tx.id),
       ),
@@ -323,13 +334,19 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 class _EditTransactionSheet extends StatefulWidget {
   const _EditTransactionSheet({
     required this.transaction,
+    required this.initiallyFixed,
     required this.onUpdate,
+    required this.onSetTag,
+    required this.onSetFixed,
     required this.onSplit,
     required this.onDelete,
   });
 
   final Transaction transaction;
+  final bool initiallyFixed;
   final Future<void> Function(Transaction t) onUpdate;
+  final Future<void> Function(SpendTag tag) onSetTag;
+  final Future<void> Function(bool fixed) onSetFixed;
   final Future<void> Function(List<int> partsPaise) onSplit;
   final Future<void> Function() onDelete;
 
@@ -339,6 +356,8 @@ class _EditTransactionSheet extends StatefulWidget {
 
 class _EditTransactionSheetState extends State<_EditTransactionSheet> {
   late SpendCategory _category = widget.transaction.category;
+  late SpendTag _tag = widget.transaction.tag;
+  late bool _fixed = widget.initiallyFixed;
   late bool _excluded = widget.transaction.excluded;
   late final TextEditingController _note = TextEditingController(
     text: widget.transaction.note ?? '',
@@ -470,6 +489,37 @@ class _EditTransactionSheetState extends State<_EditTransactionSheet> {
               },
             ),
             const SizedBox(height: Space.item),
+            Text('Tag', style: type.caption),
+            const SizedBox(height: Space.xs),
+            SegmentedButton<SpendTag>(
+              segments: const [
+                ButtonSegment(
+                  value: SpendTag.personal,
+                  label: Text('Personal'),
+                ),
+                ButtonSegment(value: SpendTag.work, label: Text('Work')),
+                ButtonSegment(value: SpendTag.savings, label: Text('Savings')),
+              ],
+              selected: {_tag},
+              onSelectionChanged: (s) async {
+                final next = s.first;
+                setState(() => _tag = next);
+                await widget.onSetTag(next);
+              },
+            ),
+            const SizedBox(height: Space.tight),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Fixed every month'),
+              subtitle: const Text(
+                'Applies to every payment to this merchant.',
+              ),
+              value: _fixed,
+              onChanged: (v) async {
+                setState(() => _fixed = v);
+                await widget.onSetFixed(v);
+              },
+            ),
             TextField(
               controller: _note,
               decoration: const InputDecoration(labelText: 'Note'),
