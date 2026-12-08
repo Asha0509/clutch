@@ -12,6 +12,7 @@ import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
 import 'bank_updates_screen.dart';
 import 'missed_savings_screen.dart';
+import 'new_cards_screen.dart';
 
 /// SPEC §5 Insights screen powered by [ClutchRepository.watchInsightsFeed]:
 /// policy changes, bank tie-ups & offers ranked by your 90-day spend,
@@ -631,6 +632,31 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                           ],
                         ),
                       ],
+                      const SizedBox(height: Space.section),
+                      InsetGroup(
+                        children: [
+                          ListTile(
+                            title: Text(
+                              'Cards worth getting',
+                              style: type.bodyStrong,
+                            ),
+                            subtitle: Text(
+                              'See if another card earns more on your own spending, after fees',
+                              style: type.caption,
+                            ),
+                            trailing: Icon(
+                              ClutchIcons.chevronRight,
+                              size: Space.screen,
+                              color: colors.inkSecondary,
+                            ),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const NewCardsScreen(),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 );
