@@ -2,6 +2,7 @@ import 'package:clutch_contract/clutch_contract.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../components/components.dart';
 import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
@@ -153,6 +154,20 @@ class _OfferDetailScreenState extends ConsumerState<OfferDetailScreen> {
                       Text(
                         sourceLabel(offer.sourceUrl),
                         style: type.caption.copyWith(color: colors.ink),
+                      ),
+                      const SizedBox(height: Space.tight),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: () => openBankLink(
+                          context,
+                          ref.read(clutchRepositoryProvider),
+                          offer.sourceUrl,
+                        ),
+                        child: const Text("Read it on the bank's site"),
                       ),
                     ],
                   ),

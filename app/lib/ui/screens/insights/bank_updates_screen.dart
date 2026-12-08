@@ -503,14 +503,11 @@ class _BankUpdateDetailScreenState
           SizedBox(
             width: double.infinity,
             child: OutlinedButton(
-              onPressed: () {
-                Clipboard.setData(
-                  ClipboardData(text: item.sourceUrl.toString()),
-                );
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Copied link: ${item.sourceUrl}')),
-                );
-              },
+              onPressed: () => openBankLink(
+                context,
+                ref.read(clutchRepositoryProvider),
+                item.sourceUrl,
+              ),
               child: const Text("Read it on the bank's site"),
             ),
           ),

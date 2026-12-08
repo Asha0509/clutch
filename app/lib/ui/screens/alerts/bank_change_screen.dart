@@ -197,6 +197,20 @@ class _BankChangeScreenState extends ConsumerState<BankChangeScreen> {
                         sourceLabel(change.sourceUrl),
                         style: type.caption.copyWith(color: colors.ink),
                       ),
+                      const SizedBox(height: Space.tight),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: () => openBankLink(
+                          context,
+                          ref.read(clutchRepositoryProvider),
+                          change.sourceUrl,
+                        ),
+                        child: const Text("Read it on the bank's site"),
+                      ),
                     ],
                   ),
                 ),
