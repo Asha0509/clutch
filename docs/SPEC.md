@@ -53,7 +53,7 @@ A feed of bank changes: "This bank changed this. Here is what it does to you." R
 
 Today there is no account and no server, so the founder can't see who uses the app. Proposed:
 
-- **Sign-in:** Google sign-in creates the account. The PIN/fingerprint stays as the lock on the phone.
+- **Sign-in:** for the beta, just an email address (founder, 2026-12-08). It identifies testers but doesn't prove who they are, so nothing private may be shown from the server. Verified sign-in before public launch. The PIN/fingerprint stays as the lock on the phone.
 - **Sent to our server:** name and email, app version, opens, time in app, screens used, suggestions shown and followed, number of cards, setup steps
   finished, crashes. With consent, shown before the first upload.
 - **Never sent:** transactions, amounts, shops, SMS, statements, last 4 digits, balances, PIN.
