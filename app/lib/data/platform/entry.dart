@@ -31,6 +31,10 @@ class AppEntry {
   /// A statement PDF copied into the app's private cache, or null.
   Future<String?> pickPdf() => _call<String>('pickPdf');
 
+  /// Like [pickPdf], several at once.
+  Future<List<String>> pickPdfs() async =>
+      (await _call<List<Object?>>('pickPdfs'))?.cast<String>() ?? const [];
+
   /// An image copied into the app's private cache (scan from gallery), or null.
   Future<String?> pickImage() => _call<String>('pickImage');
   Future<String?> version() => _call<String>('version');

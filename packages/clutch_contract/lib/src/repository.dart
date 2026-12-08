@@ -227,6 +227,22 @@ abstract interface class ClutchRepository {
   /// transactions added; throws [FormatException] on a wrong password.
   Future<int> pickAndImportStatement({String? cardId, String? password});
 
+  /// Picks several statement PDFs at once (24 at most) and reads each into its
+  /// own card. Saved passwords are tried first. Never throws: files that need an
+  /// answer come back with a [StatementProblem]. Empty when nothing was picked.
+  Future<List<StatementImport>> pickStatements();
+
+  /// Answers one file's problem. Returns the whole batch again: a new password
+  /// also opens the other files it fits.
+  Future<List<StatementImport>> answerStatement(
+    String id, {
+    String? cardId,
+    String? password,
+  });
+
+  /// Call when the user leaves: deletes the files still waiting.
+  Future<void> closeStatements();
+
   /// Scan from gallery: opens the system image picker, returns a local file
   /// path for the scanner to read (e.g. `MobileScannerController.analyzeImage`),
   /// or null if the user cancelled.

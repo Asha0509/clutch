@@ -76,6 +76,41 @@ class Transaction {
       direction == TxnDirection.spend ? amountPaise : -amountPaise;
 }
 
+enum StatementProblem {
+  /// Protected, and no saved password opens it.
+  password,
+
+  /// The statement doesn't show which of the user's cards it is for.
+  whichCard,
+  unreadable,
+}
+
+/// One file of a batch import.
+class StatementImport {
+  const StatementImport({
+    required this.id,
+    required this.number,
+    this.cardId,
+    this.added = 0,
+    this.problem,
+  });
+
+  final String id;
+
+  /// 1, 2, 3… in the order picked: "Statement 2". File names aren't kept, they
+  /// can hold card numbers.
+  final int number;
+
+  /// The card it was read into, when done.
+  final String? cardId;
+
+  /// New transactions.
+  final int added;
+
+  /// Null = done.
+  final StatementProblem? problem;
+}
+
 /// What a payment was for.
 enum SpendTag { personal, work, savings }
 

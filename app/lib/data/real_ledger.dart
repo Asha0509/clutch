@@ -1420,12 +1420,131 @@ mixin RealLedger {
     }
     _statementPdf = null;
     await entry.deletePdf(path);
-    final now = clockNow();
-    final s = parseStatementText(text, now: now);
+    final s = parseStatementText(text, now: clockNow());
     final card =
         w.cards.where((c) => c.id == cardId).firstOrNull ??
         w.cards.where((c) => c.last4 == s.last4).firstOrNull;
     if (card == null) throw StateError('Which card is this statement for?');
+    return _importStatement(s, card, password);
+  }
+
+  // --- several statements at once ---
+
+  /// The files of the batch on screen; [path] is null once read or dropped.
+  final List<({StatementImport result, String? path})> _batch = [];
+
+  List<StatementImport> get _results => [for (final b in _batch) b.result];
+
+  Future<List<StatementImport>> pickStatements() async {
+    await closeStatements();
+    final paths = await entry.pickPdfs();
+    for (final (i, path) in paths.indexed) {
+      _batch.add((
+        result: StatementImport(
+          id: '$i',
+          number: i + 1,
+          problem: StatementProblem.unreadable,
+        ),
+        path: path,
+      ));
+    }
+    for (var i = 0; i < _batch.length; i++) {
+      await _readStatement(i);
+    }
+    return _results;
+  }
+
+  Future<List<StatementImport>> answerStatement(
+    String id, {
+    String? cardId,
+    String? password,
+  }) async {
+    final i = _batch.indexWhere((b) => b.result.id == id);
+    if (i < 0) return _results;
+    await _readStatement(i, cardId: cardId, password: password);
+    if (password != null) {
+      for (var j = 0; j < _batch.length; j++) {
+        if (j != i && _batch[j].result.problem == StatementProblem.password) {
+          await _readStatement(j, password: password);
+        }
+      }
+    }
+    return _results;
+  }
+
+  Future<void> closeStatements() async {
+    for (final b in _batch) {
+      if (b.path != null) await entry.deletePdf(b.path!);
+    }
+    _batch.clear();
+    _batchPasswords.clear();
+  }
+
+  /// Passwords typed in this batch, for a file whose card is still unknown.
+  final Map<String, String> _batchPasswords = {};
+
+  Future<void> _readStatement(int i, {String? cardId, String? password}) async {
+    final (:result, :path) = _batch[i];
+    if (path == null) return;
+    void done({String? card, int added = 0, StatementProblem? problem}) =>
+        _batch[i] = (
+          result: StatementImport(
+            id: result.id,
+            number: result.number,
+            cardId: card,
+            added: added,
+            problem: problem,
+          ),
+          path:
+              problem == StatementProblem.password ||
+                  problem == StatementProblem.whichCard
+              ? path
+              : null,
+        );
+    final w = await wallet();
+    try {
+      String? text;
+      String? opened;
+      for (final p in <String?>{
+        password ?? _batchPasswords[path],
+        null,
+        for (final c in w.cards) await _setting('pdfpw:${c.id}'),
+      }) {
+        try {
+          text = await entry.pdfText(path, password: p);
+          opened = p;
+          break;
+        } on FormatException {
+          // next one
+        }
+      }
+      if (text == null) return done(problem: StatementProblem.password);
+      final s = parseStatementText(text, now: clockNow());
+      // Two cards can share their last 4: then ask.
+      final fits = w.cards.where((c) => c.last4 == s.last4).toList();
+      final card = cardId != null
+          ? w.card(cardId)
+          : fits.length == 1
+          ? fits.single
+          : null;
+      if (card == null) {
+        if (opened != null) _batchPasswords[path] = opened;
+        return done(problem: StatementProblem.whichCard);
+      }
+      final added = await _importStatement(s, card, opened);
+      done(card: card.id, added: added);
+    } on Object {
+      done(problem: StatementProblem.unreadable);
+    }
+    _batchPasswords.remove(path);
+    await entry.deletePdf(path);
+  }
+
+  Future<int> _importStatement(
+    ParsedStatement s,
+    UserCard card,
+    String? password,
+  ) async {
     if (password != null) await _putSetting('pdfpw:${card.id}', password);
     // Older statements fill in history; only the newest sets the card's
     // current balance and cycle.

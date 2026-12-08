@@ -3,7 +3,7 @@ import 'dart:async';
 import 'catalogue.dart' show CardCondition, MilestonePeriod;
 import 'fake_ledger.dart';
 import 'feed.dart';
-import 'ledger.dart' show PointsAccuracy;
+import 'ledger.dart' show PointsAccuracy, StatementImport, StatementProblem;
 import 'models.dart';
 import 'money.dart';
 import 'repository.dart';
@@ -471,6 +471,36 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
 
   @override
   Future<BankChange> bankChange(String id) async => _bankChange(id);
+
+  List<StatementImport> _batch = const [];
+
+  @override
+  Future<List<StatementImport>> pickStatements() async => _batch = const [
+    StatementImport(id: 'p1', number: 1, cardId: 'c1', added: 14),
+    StatementImport(id: 'p2', number: 2, problem: StatementProblem.password),
+    StatementImport(id: 'p3', number: 3, problem: StatementProblem.whichCard),
+    StatementImport(id: 'p4', number: 4, problem: StatementProblem.unreadable),
+  ];
+
+  @override
+  Future<List<StatementImport>> answerStatement(
+    String id, {
+    String? cardId,
+    String? password,
+  }) async => _batch = [
+    for (final s in _batch)
+      s.id == id && (cardId ?? password ?? '').isNotEmpty
+          ? StatementImport(
+              id: s.id,
+              number: s.number,
+              cardId: cardId ?? 'c2',
+              added: 9,
+            )
+          : s,
+  ];
+
+  @override
+  Future<void> closeStatements() async => _batch = const [];
 
   ClutchAccount? _account;
   final _accounts = StreamController<ClutchAccount?>.broadcast();

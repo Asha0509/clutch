@@ -63,6 +63,15 @@ class MainActivity : FlutterFragmentActivity() {
                             43,
                         )
                     }
+                    "pickPdfs" -> {
+                        if (picking != null) return@setMethodCallHandler result.error("busy", null, null)
+                        picking = result
+                        startActivityForResult(
+                            Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                                .setType("application/pdf").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true),
+                            44,
+                        )
+                    }
                     "pickImage" -> {
                         if (picking != null) return@setMethodCallHandler result.error("busy", null, null)
                         picking = result
@@ -142,6 +151,19 @@ class MainActivity : FlutterFragmentActivity() {
     @Deprecated("Activity result API needs a ComponentActivity rewrite; this is enough here")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 44) {
+            val clip = data?.clipData
+            val uris = if (resultCode != RESULT_OK) emptyList()
+                else if (clip != null) (0 until minOf(clip.itemCount, 24)).map { clip.getItemAt(it).uri }
+                else listOfNotNull(data?.data)
+            val reply = picking
+            picking = null
+            Thread {
+                val paths = uris.mapIndexedNotNull { i, u -> copyToCache(u, "statement-$i.pdf") }
+                runOnUiThread { reply?.success(paths) }
+            }.start()
+            return
+        }
         if (requestCode != 43) return
         val uri = data?.data
         picking?.success(if (resultCode == RESULT_OK && uri != null) copyToCache(uri, pickingAs) else null)
