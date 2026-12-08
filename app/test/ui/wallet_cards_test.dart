@@ -79,6 +79,33 @@ class _AccuracyOverrideRepo extends FakeClutchRepository {
       );
 }
 
+class _SpentTrackingRepo extends FakeClutchRepository {
+  _SpentTrackingRepo({this.returnPeriodsForNewCards = false})
+    : super(now: fixedTestNow);
+
+  final bool returnPeriodsForNewCards;
+  final List<({String cardId, MilestonePeriod period, int? amountPaise})>
+  writes = [];
+
+  @override
+  Future<List<SpendPeriod>> spendPeriods(String cardId) async {
+    if (returnPeriodsForNewCards) {
+      return super.spendPeriods('c1');
+    }
+    return super.spendPeriods(cardId);
+  }
+
+  @override
+  Future<void> setSpentSoFar(
+    String cardId,
+    MilestonePeriod period,
+    int? amountPaise,
+  ) async {
+    writes.add((cardId: cardId, period: period, amountPaise: amountPaise));
+    await super.setSpentSoFar(cardId, period, amountPaise);
+  }
+}
+
 void main() {
   setUpAll(loadBundledFonts);
 
@@ -464,6 +491,105 @@ void main() {
       expect(find.textContaining('off your statements'), findsNothing);
       expect(find.textContaining('matched your statements'), findsNothing);
       expect(find.textContaining('predicted 0 · statement 0'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Spent so far: hidden when empty, Skip saves nothing, saves only changed periods, and clears',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+
+      // Hidden when empty on CardDetailScreen (c2 has no spend periods).
+      await tester.pumpWidget(
+        buildTestApp(
+          child: CardDetailScreen(cardId: 'c2', onNavigate: (_) {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Update spent so far'), findsNothing);
+
+      // Shown after adding a card when spendPeriods is non-empty; Skip saves nothing.
+      final addRepo = _SpentTrackingRepo(returnPeriodsForNewCards: true);
+      UserCard? savedCard;
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: addRepo,
+          child: AddCardScreen(onSaved: (c) => savedCard = c),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('HDFC Millennia'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '9876');
+      await tester.tap(find.text('Save HDFC Millennia'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Spent so far'), findsOneWidget);
+      expect(find.text('Skip'), findsOneWidget);
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+      expect(savedCard?.last4, '9876');
+      expect(addRepo.writes, isEmpty);
+
+      // CardDetailScreen for c1 shows "Update spent so far".
+      final detailRepo = _SpentTrackingRepo();
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: detailRepo,
+          child: CardDetailScreen(cardId: 'c1', onNavigate: (_) {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Update spent so far'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Update spent so far'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Update spent so far'));
+      await tester.pumpAndSettle();
+
+      // Quarter is prefilled (> 0), feeYear is empty (spentPaise == 0).
+      final fields = find.byType(TextField);
+      expect(fields, findsNWidgets(2));
+      expect(
+        tester.widget<TextField>(fields.at(0)).controller!.text,
+        isNotEmpty,
+      );
+      expect(tester.widget<TextField>(fields.at(1)).controller!.text, isEmpty);
+      expect(
+        find.text('Counts towards: ₹1,000 annual fee waived'),
+        findsOneWidget,
+      );
+
+      // Change only the second field (feeYear) -> unchanged quarter is NOT saved.
+      await tester.enterText(fields.at(1), '120000');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(detailRepo.writes, hasLength(1));
+      expect(detailRepo.writes.single.cardId, 'c1');
+      expect(detailRepo.writes.single.period, MilestonePeriod.feeYear);
+      expect(detailRepo.writes.single.amountPaise, 12000000);
+
+      // Re-open -> shows "You entered this on ..." + Clear; clearing saves null.
+      await tester.ensureVisible(find.text('Update spent so far'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Update spent so far'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('You entered this on'), findsOneWidget);
+      await tester.tap(find.text('Clear'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(detailRepo.writes, hasLength(2));
+      expect(detailRepo.writes.last.period, MilestonePeriod.feeYear);
+      expect(detailRepo.writes.last.amountPaise, isNull);
     },
   );
 

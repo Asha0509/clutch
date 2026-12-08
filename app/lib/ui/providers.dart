@@ -187,3 +187,8 @@ final isLiteBuildProvider = FutureProvider<bool>(
 final pointsAccuracyProvider = FutureProvider<List<PointsAccuracy>>(
   (ref) => ref.watch(clutchRepositoryProvider).pointsAccuracy(),
 );
+
+/// Spend periods with milestones/fee waivers for a card, for "Spent so far".
+final spendPeriodsProvider = FutureProvider.family<List<SpendPeriod>, String>(
+  (ref, cardId) => ref.watch(clutchRepositoryProvider).spendPeriods(cardId),
+);
