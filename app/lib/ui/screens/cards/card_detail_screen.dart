@@ -9,6 +9,7 @@ import '../../components/components.dart';
 import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
+import 'spent_so_far_sheet.dart';
 
 /// SPEC §5 Card detail screen powered by [ClutchRepository.watchCardDetail]:
 /// due amount & date, billing cycle & spend, statements, estimated + statement
@@ -27,6 +28,23 @@ class CardDetailScreen extends ConsumerStatefulWidget {
 class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
   Future<void> _updateCard(UserCard updated) async {
     await ref.read(clutchRepositoryProvider).saveCard(updated);
+    ref.invalidate(spendPeriodsProvider(widget.cardId));
+    ref.invalidate(cardDetailProvider(widget.cardId));
+  }
+
+  Future<void> _openSpentSoFar(UserCard card, List<SpendPeriod> periods) async {
+    final repo = ref.read(clutchRepositoryProvider);
+    final changed = await showSpentSoFarSheet(
+      context,
+      cardId: card.id,
+      cardLabel: card.label,
+      periods: periods,
+      onSavePeriod: repo.setSpentSoFar,
+    );
+    if (changed && mounted) {
+      ref.invalidate(spendPeriodsProvider(widget.cardId));
+      ref.invalidate(cardDetailProvider(widget.cardId));
+    }
   }
 
   Future<void> _openEditCard(UserCard card) async {
@@ -119,6 +137,9 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
           final conditions =
               ref.watch(cardConditionsProvider(card.catalogueCardId)).value ??
               const <CardCondition>[];
+          final spendPeriods =
+              ref.watch(spendPeriodsProvider(widget.cardId)).value ??
+              const <SpendPeriod>[];
           final claimSoon = detail.claimSoon;
           final useMost = detail.useMost;
 
@@ -137,6 +158,7 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
               HapticFeedback.lightImpact();
               ref.invalidate(cardDetailProvider(widget.cardId));
               ref.invalidate(cardConditionsProvider(card.catalogueCardId));
+              ref.invalidate(spendPeriodsProvider(widget.cardId));
             },
             child: ListView(
               padding: const EdgeInsets.only(
@@ -445,7 +467,19 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
                       Space.screen,
                       Space.tight,
                     ),
-                    child: Text('Milestones', style: type.section),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text('Milestones', style: type.section),
+                        ),
+                        if (spendPeriods.isNotEmpty)
+                          TextButton(
+                            onPressed: () =>
+                                _openSpentSoFar(card, spendPeriods),
+                            child: const Text('Update spent so far'),
+                          ),
+                      ],
+                    ),
                   ),
                   InsetGroup(
                     children: [
@@ -460,6 +494,21 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
                               ProgressLine.fromMilestone(m, now: now),
                           ],
                         ),
+                      ),
+                    ],
+                  ),
+                ] else if (spendPeriods.isNotEmpty) ...[
+                  const SizedBox(height: Space.section),
+                  InsetGroup(
+                    children: [
+                      ListTile(
+                        title: const Text('Update spent so far'),
+                        trailing: Icon(
+                          ClutchIcons.chevronRight,
+                          size: Space.screen,
+                          color: colors.inkSecondary,
+                        ),
+                        onTap: () => _openSpentSoFar(card, spendPeriods),
                       ),
                     ],
                   ),

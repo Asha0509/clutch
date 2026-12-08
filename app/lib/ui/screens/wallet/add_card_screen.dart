@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
+import '../cards/spent_so_far_sheet.dart';
 
 /// Add card flow: search the card catalogue, pick a card, choose network (when
 /// multiple or when the catalogue card has none), toggle RuPay UPI linkage
@@ -47,6 +48,8 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
   bool _saving = false;
   bool _confirmedDummy = false;
   String? _error;
+  UserCard? _savedCard;
+  List<SpendPeriod> _spendPeriods = const [];
 
   static const _dummyLast4 = {
     '0000',
@@ -197,14 +200,20 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
       conditionsOff: Set.unmodifiable(_conditionsOff),
     );
     try {
-      await ref.read(clutchRepositoryProvider).saveCard(card);
+      final repo = ref.read(clutchRepositoryProvider);
+      await repo.saveCard(card);
+      final periods = await repo.spendPeriods(card.id);
       if (!mounted) return;
-      setState(() => _saving = false);
-      if (widget.onSaved != null) {
-        widget.onSaved!(card);
-      } else {
-        Navigator.of(context).pop(card);
+      if (periods.isNotEmpty) {
+        setState(() {
+          _saving = false;
+          _savedCard = card;
+          _spendPeriods = periods;
+        });
+        return;
       }
+      setState(() => _saving = false);
+      _finishSaved(card);
     } on StateError catch (e) {
       if (!mounted) return;
       setState(() {
@@ -217,6 +226,14 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
         _saving = false;
         _error = 'Could not save this card. Try again.';
       });
+    }
+  }
+
+  void _finishSaved(UserCard card) {
+    if (widget.onSaved != null) {
+      widget.onSaved!(card);
+    } else {
+      Navigator.of(context).pop(card);
     }
   }
 
@@ -240,6 +257,35 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
     ref.watch(cardsProvider);
     final colors = context.colors;
     final type = context.type;
+    final savedCard = _savedCard;
+    if (savedCard != null && _spendPeriods.isNotEmpty) {
+      final repo = ref.read(clutchRepositoryProvider);
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Spent so far'),
+          automaticallyImplyLeading: false,
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(Space.screen),
+          children: [
+            Text(savedCard.label, style: type.title),
+            const SizedBox(height: Space.xs),
+            SpentSoFarForm(
+              cardId: savedCard.id,
+              periods: _spendPeriods,
+              onSavePeriod: repo.setSpentSoFar,
+              onDone: (changed) {
+                if (changed) {
+                  ref.invalidate(spendPeriodsProvider(savedCard.id));
+                  ref.invalidate(cardDetailProvider(savedCard.id));
+                }
+                _finishSaved(savedCard);
+              },
+            ),
+          ],
+        ),
+      );
+    }
     final selected = _selected;
 
     return Scaffold(
