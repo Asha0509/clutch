@@ -74,6 +74,23 @@ Today there is no account and no server, so the founder can't see who uses the a
 
 Statements are often password-protected: ask once per card, keep it encrypted on the phone. Gmail needs a Google project; public use needs Google's review.
 
+### 1.6 Savings coach (founder, 2026-12-08; after 0.2.0)
+
+Learns how the person spends and says what to cut, what to stop and what isn't worth it. Learning starts at install; advice unlocks when there is
+enough evidence, **not after a number of days in the app**: someone who imports 180 days of SMS may unlock it on day one.
+
+| Advice | Unlocks when (starting values, to tune on testers) |
+|---|---|
+| "You're paying for this subscription. Still using it?" | Charged at least twice. Clutch can't see use inside other apps, so it asks; "no" → how to cancel and ₹ a year saved |
+| "Food delivery is ₹2,000 above your usual" | 3 full months of history and at least 80% of spend has a known category |
+| "Cut this by ₹X a month to save ₹Y a year" | As above, and the category is variable and above the person's own normal in 2 of the last 3 months |
+| "This EMI costs ₹X in interest and fees" | Amount, instalments left and interest rate or price are known. Show the cost and closing charges; the person decides |
+
+- Until then: a progress line ("2 of 3 months learned"), never a guess.
+- Compare people with themselves, not with others. Rent, health, education and insurance are never named as things to cut.
+- At most 2 tips a month, each with its ₹ effect and the payments behind it. "Not useful" teaches it to stop.
+- Runs on the phone with clear rules first. A trained model only if the rules prove too weak. No investment or loan advice.
+
 ## 2. What is and isn't possible, and what we do instead
 
 | You asked for | Reality | What we build |

@@ -62,6 +62,13 @@ Who: **CC** Claude Code · **AG** Antigravity (screens) · **You** founder · **
 - [ ] "Use it before you lose it": points, lounge visits, vouchers; check which alerts already exist · CC · S
 - [ ] Free and Plus split, payments, refunds (R1, R4). **Only after T2 shows people will pay** · CC, AG, You · L
 
+### After 0.2.0: savings coach (SPEC §1.6, P25)
+- [ ] Subscription check: "Still using it?" (can come early, with 0.1.12: subscriptions are already detected) · CC · S, AG · S
+- [ ] Each person's normal per category, and what is above it · CC · M
+- [ ] What to cut, with ₹ a year, and a "2 of 3 months learned" progress line · CC · M, AG · M
+- [ ] True cost of each EMI (needs EMIs from 0.1.12) · CC · M, AG · S
+- [ ] Test: tips judged useful by testers at least half the time; none for rent, health, education or insurance · T
+
 ### Card data, alongside every release
 - [ ] Cards and debit cards testers hold but we lack (P6, P16) · CC
 - [ ] HDFC offers (needs sign-in, so You), IDFC, YES, AU offers (P16) · CC, You

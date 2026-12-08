@@ -68,6 +68,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 | P22 | Scan to UPI app has never been tested on a real phone | Fixed on main 12-08: the shop's QR is kept (order reference, signature, own name and code), and "open without amount" exists for refusals (its button is a `ui` issue). Ships in 0.1.8; then fill the table in `docs/upi-handoff.md` | Antigravity, founder's phone | waiting for UI and test |
 | P24 | First setup is too much work | SPEC §1.5 (proposed): one "Set up automatically" button, SMS and Gmail each with its own consent, cards found by Clutch, manual as fallback | Founder to approve | needs decision |
 | P23 | Card history without SMS needs many PDFs, picked one at a time | Gmail import of past statements, read on the phone (SPEC §2: up to 100 named test users, consent renewed every 7 days). Later, with a company: dues through Bharat Connect | Claude Code | proposed |
+| P25 | No advice on what to cut, which subscriptions to stop or whether an EMI is worth it | SPEC §1.6: savings coach that unlocks on evidence, not days. Needs P19 and P20 | Claude Code, Antigravity | later |
 | P10 | Security: unsigned catalogue, widget amounts visible, 4-digit PIN, no "wrong suggestion" button | Before strangers use it widely | Claude Code, Antigravity | open |
 
 ### Marketing and distribution
@@ -173,6 +174,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 - **2026-12-08:** How other apps show dues: Bharat Connect's credit card category takes the registered mobile number + last 4 digits and returns total billed, minimum due and due date, not transactions (circular NPCI/2022-23/BBPS/007, https://www.bharat-connect.com/strapi/uploads/007_Bharat_Bill_Payment_System_Introduction_of_Retail_Credit_Card_Category_05_12_2022_fa3f817284.pdf). Paytm's pages ask for the card number and fetch the same three things. No evidence found that Account Aggregator carries credit card data. So the full card number still isn't needed.
 - **2026-12-08:** Founder prefers a simple email login for the beta instead of Google sign-in (P21). What is sent is still to be confirmed.
 - **2026-12-08:** `docs/todo.md` created: features by release, screens, tests, what the founder must do. Noted conflict: section 2 says "fewer features, one promise", while the new list is long. Resolved for now by small releases, core promise first; Plus only after T2.
+- **2026-12-08:** Founder added a savings coach that learns behaviour and unlocks later (P25), and is happy with the privacy approach.
 
 ### Sources for section 4b and M1
 - TRAI on automated calls: https://telanganatoday.com/trai-tightens-anti-spam-rules-brings-ai-detection-and-robocalls-under-framework ; 140 series: https://www.trai.gov.in/sites/default/files/2026-11/PR_No158of2026.pdf (read through search summaries, not in full)
