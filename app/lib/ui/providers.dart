@@ -199,3 +199,23 @@ final closestRewardsProvider = FutureProvider<List<MilestoneStatus>>((ref) {
   ref.watch(dashboardProvider);
   return ref.watch(clutchRepositoryProvider).closestRewards();
 });
+
+/// Bank, RBI and UPI updates feed ("For you" and "Latest").
+final bankFeedProvider = StreamProvider<BankFeed>(
+  (ref) => ref.watch(clutchRepositoryProvider).watchBankFeed(),
+);
+
+/// User's bank updates feed preferences.
+final feedPrefsProvider = FutureProvider<FeedPrefs>(
+  (ref) => ref.watch(clutchRepositoryProvider).feedPrefs(),
+);
+
+/// Banks available to filter/pick in the bank updates feed.
+final feedBanksProvider = FutureProvider<List<String>>(
+  (ref) => ref.watch(clutchRepositoryProvider).feedBanks(),
+);
+
+/// Running and finished EMIs, next due first.
+final emisProvider = StreamProvider<List<Emi>>(
+  (ref) => ref.watch(clutchRepositoryProvider).watchEmis(),
+);

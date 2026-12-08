@@ -10,6 +10,7 @@ import '../../components/components.dart';
 import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
+import 'bank_updates_screen.dart';
 import 'missed_savings_screen.dart';
 
 /// SPEC §5 Insights screen powered by [ClutchRepository.watchInsightsFeed]:
@@ -61,7 +62,23 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Insights')),
+      appBar: AppBar(
+        title: const Text('Insights'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: Space.tight),
+            child: TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      BankUpdatesScreen(onNavigate: widget.onNavigate),
+                ),
+              ),
+              child: const Text('Bank updates'),
+            ),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
