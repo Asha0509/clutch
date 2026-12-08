@@ -68,12 +68,19 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
   Future<void> _openEditSheet(Transaction tx) async {
     final repo = ref.read(clutchRepositoryProvider);
-    final now = ref.read(clockProvider)();
-    final monthStart = DateTime(now.year, now.month);
-    final monthEnd = DateTime(now.year, now.month + 1);
-    final summary = ref
-        .read(spendsProvider((from: monthStart, to: monthEnd)))
-        .value;
+    final monthStart = DateTime(tx.at.year, tx.at.month);
+    final monthEnd = DateTime(tx.at.year, tx.at.month + 1);
+    final provider = spendsProvider((from: monthStart, to: monthEnd));
+    final sub = ref.listenManual(provider, (_, _) {});
+    SpendsSummary? summary;
+    try {
+      summary = await ref.read(provider.future);
+    } catch (_) {
+      summary = null;
+    } finally {
+      sub.close();
+    }
+    if (!mounted) return;
     final initiallyFixed =
         summary?.fixedMerchants.any((m) => m.merchant == tx.merchant) ?? false;
     await showModalBottomSheet<void>(

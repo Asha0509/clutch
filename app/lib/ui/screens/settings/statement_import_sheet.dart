@@ -10,15 +10,16 @@ import '../../theme/clutch_theme.dart';
 /// path (Done button, Close icon, swipe-to-dismiss, or back button).
 Future<void> showBatchStatementImportSheet(
   BuildContext context,
-  WidgetRef ref,
-) async {
+  WidgetRef ref, {
+  bool autoStart = false,
+}) async {
   final repo = ref.read(clutchRepositoryProvider);
   try {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => const _BatchStatementImportSheet(),
+      builder: (_) => _BatchStatementImportSheet(autoStart: autoStart),
     );
   } finally {
     await repo.closeStatements();
@@ -26,7 +27,9 @@ Future<void> showBatchStatementImportSheet(
 }
 
 class _BatchStatementImportSheet extends ConsumerStatefulWidget {
-  const _BatchStatementImportSheet();
+  const _BatchStatementImportSheet({this.autoStart = false});
+
+  final bool autoStart;
 
   @override
   ConsumerState<_BatchStatementImportSheet> createState() =>
@@ -36,10 +39,22 @@ class _BatchStatementImportSheet extends ConsumerStatefulWidget {
 class _BatchStatementImportSheetState
     extends ConsumerState<_BatchStatementImportSheet> {
   List<StatementImport>? _batch;
-  bool _loading = false;
+  late bool _loading = widget.autoStart;
   bool _answering = false;
+  String? _error;
   final Map<String, TextEditingController> _pwControllers = {};
   final Set<String> _wrongPasswords = {};
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autoStart) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _pick(fromAutoStart: true);
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -52,56 +67,89 @@ class _BatchStatementImportSheetState
   TextEditingController _controllerFor(String id) =>
       _pwControllers.putIfAbsent(id, TextEditingController.new);
 
-  Future<void> _pick() async {
-    if (_loading) return;
-    setState(() => _loading = true);
-    final batch = await ref.read(clutchRepositoryProvider).pickStatements();
-    if (!mounted) return;
-    if (batch.isEmpty) {
-      Navigator.of(context).pop();
-      return;
-    }
+  Future<void> _pick({bool fromAutoStart = false}) async {
+    if (!fromAutoStart && _loading) return;
     setState(() {
-      _loading = false;
-      _batch = batch;
-      _wrongPasswords.clear();
+      _loading = true;
+      _error = null;
     });
+    try {
+      final batch = await ref.read(clutchRepositoryProvider).pickStatements();
+      if (!mounted) return;
+      if (batch.isEmpty) {
+        Navigator.of(context).pop();
+        return;
+      }
+      setState(() {
+        _loading = false;
+        _batch = batch;
+        _wrongPasswords.clear();
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = "Couldn't read these files";
+      });
+    }
   }
 
   Future<void> _answerPassword(String id) async {
     if (_answering) return;
     final pw = _controllerFor(id).text.trim();
     if (pw.isEmpty) return;
-    setState(() => _answering = true);
-    final updated = await ref
-        .read(clutchRepositoryProvider)
-        .answerStatement(id, password: pw);
-    if (!mounted) return;
-    final stillNeedsPassword = updated.any(
-      (s) => s.id == id && s.problem == StatementProblem.password,
-    );
     setState(() {
-      _answering = false;
-      _batch = updated;
-      if (stillNeedsPassword) {
-        _wrongPasswords.add(id);
-      } else {
-        _wrongPasswords.remove(id);
-      }
+      _answering = true;
+      _error = null;
     });
+    try {
+      final updated = await ref
+          .read(clutchRepositoryProvider)
+          .answerStatement(id, password: pw);
+      if (!mounted) return;
+      final stillNeedsPassword = updated.any(
+        (s) => s.id == id && s.problem == StatementProblem.password,
+      );
+      setState(() {
+        _answering = false;
+        _batch = updated;
+        if (stillNeedsPassword) {
+          _wrongPasswords.add(id);
+        } else {
+          _wrongPasswords.remove(id);
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _answering = false;
+        _error = "Couldn't read these files";
+      });
+    }
   }
 
   Future<void> _answerCard(String id, String cardId) async {
     if (_answering) return;
-    setState(() => _answering = true);
-    final updated = await ref
-        .read(clutchRepositoryProvider)
-        .answerStatement(id, cardId: cardId);
-    if (!mounted) return;
     setState(() {
-      _answering = false;
-      _batch = updated;
+      _answering = true;
+      _error = null;
     });
+    try {
+      final updated = await ref
+          .read(clutchRepositoryProvider)
+          .answerStatement(id, cardId: cardId);
+      if (!mounted) return;
+      setState(() {
+        _answering = false;
+        _batch = updated;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _answering = false;
+        _error = "Couldn't read these files";
+      });
+    }
   }
 
   @override
@@ -153,6 +201,13 @@ class _BatchStatementImportSheetState
                 'Pick up to a year of bank statement PDFs at once. Saved passwords are tried automatically — we only ask about files that need help.',
                 style: type.caption,
               ),
+              if (_error != null) ...[
+                const SizedBox(height: Space.tight),
+                Text(
+                  _error!,
+                  style: type.caption.copyWith(color: colors.negative),
+                ),
+              ],
               const SizedBox(height: Space.lg),
               SizedBox(
                 width: double.infinity,
@@ -162,6 +217,13 @@ class _BatchStatementImportSheetState
                 ),
               ),
             ] else ...[
+              if (_error != null) ...[
+                const SizedBox(height: Space.tight),
+                Text(
+                  _error!,
+                  style: type.caption.copyWith(color: colors.negative),
+                ),
+              ],
               const SizedBox(height: Space.tight),
               for (var i = 0; i < _batch!.length; i++) ...[
                 if (i > 0) const Divider(),

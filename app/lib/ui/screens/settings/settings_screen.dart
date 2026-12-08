@@ -25,7 +25,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _loadingLock = true;
   bool _togglingLock = false;
   bool _importingSms = false;
-  bool _handledSharedStatement = false;
+  String? _lastStatementParam;
   bool _showHelperRestrictedHelp = false;
 
   @override
@@ -37,15 +37,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_handledSharedStatement) return;
+    _checkSharedStatement();
+  }
+
+  @override
+  void didUpdateWidget(covariant SettingsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _checkSharedStatement();
+  }
+
+  void _checkSharedStatement() {
     final statementParam = GoRouter.maybeOf(context) == null
         ? null
         : GoRouterState.of(context).uri.queryParameters['statement'];
-    if (statementParam == 'shared') {
-      _handledSharedStatement = true;
+    final isNewShare =
+        statementParam == 'shared' && _lastStatementParam != 'shared';
+    _lastStatementParam = statementParam;
+    if (isNewShare) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        _showImportStatement();
+        _showImportStatement(autoStart: true);
       });
     }
   }
@@ -293,8 +304,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Future<void> _showImportStatement() async {
-    await showBatchStatementImportSheet(context, ref);
+  Future<void> _showImportStatement({bool autoStart = false}) async {
+    await showBatchStatementImportSheet(context, ref, autoStart: autoStart);
+    if (!mounted) return;
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      final uri = GoRouterState.of(context).uri;
+      if (uri.queryParameters['statement'] == 'shared') {
+        router.replace(uri.path);
+      }
+    }
   }
 
   Future<void> _showPilotStats() async {

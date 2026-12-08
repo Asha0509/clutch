@@ -4,6 +4,7 @@ export 'brand_logo.dart';
 export 'inset_group.dart';
 export 'method_row.dart';
 export 'money.dart';
+export 'open_bank_link.dart';
 export 'progress_line.dart';
 export 'savings_share_sheet.dart';
 export 'suggestion_panel.dart';

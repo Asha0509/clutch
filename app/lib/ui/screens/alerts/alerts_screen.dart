@@ -26,7 +26,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     AlertKind.dueDate => 'Bill due',
     AlertKind.renewalFee => 'Renewal fee',
     AlertKind.milestoneClose => 'Milestone',
-    AlertKind.pointsExpiring => 'Points',
+    AlertKind.pointsExpiring => 'Use it soon',
     AlertKind.bankChange => 'Policy change',
     AlertKind.capNearlyUsed => 'Caps',
   };

@@ -246,8 +246,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Renewal decision'), findsOneWidget);
-    expect(find.text('HDFC Millennia · 4321'), findsOneWidget);
-    expect(find.text('Options before renewal'), findsOneWidget);
+    expect(find.textContaining('HDFC Millennia · 4321'), findsOneWidget);
+    expect(find.text('Spend ₹14,500 more to waive the fee'), findsOneWidget);
+    expect(find.text('Only if you would spend it anyway'), findsOneWidget);
+    expect(find.text('The working'), findsOneWidget);
   });
 
   testWidgets('AddCardScreen saves switched-off card conditions', (

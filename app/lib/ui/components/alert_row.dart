@@ -5,10 +5,10 @@ import '../theme/clutch_theme.dart';
 
 /// Severity tone for the 4px left accent dot on [AlertRow].
 enum AlertSeverity {
-  /// Immediate action (bill due, points expiring).
+  /// Immediate action (bill due).
   high,
 
-  /// Needs attention (bank change, renewal fee, cap nearly used).
+  /// Needs attention (bank change, renewal fee, cap nearly used, use it soon).
   attention,
 
   /// Positive or informational (milestone close).
@@ -47,7 +47,8 @@ class AlertRow extends StatelessWidget {
     VoidCallback? onAction,
   }) {
     final severity = switch (alert.kind) {
-      AlertKind.dueDate || AlertKind.pointsExpiring => AlertSeverity.high,
+      AlertKind.dueDate => AlertSeverity.high,
+      AlertKind.pointsExpiring ||
       AlertKind.bankChange ||
       AlertKind.renewalFee ||
       AlertKind.capNearlyUsed => AlertSeverity.attention,

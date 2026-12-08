@@ -1,5 +1,4 @@
 import 'package:clutch_contract/clutch_contract.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -178,6 +177,11 @@ class _NewCardsScreenState extends ConsumerState<NewCardsScreen> {
                 _NewCardTile(
                   card: data.cards[i],
                   categoryLabel: _categoryLabel,
+                  onOpenLink: (url) => openBankLink(
+                    context,
+                    ref.read(clutchRepositoryProvider),
+                    url,
+                  ),
                 ),
               ],
               const SizedBox(height: Space.lg),
@@ -194,10 +198,15 @@ class _NewCardsScreenState extends ConsumerState<NewCardsScreen> {
 }
 
 class _NewCardTile extends StatelessWidget {
-  const _NewCardTile({required this.card, required this.categoryLabel});
+  const _NewCardTile({
+    required this.card,
+    required this.categoryLabel,
+    required this.onOpenLink,
+  });
 
   final NewCard card;
   final String Function(SpendCategory) categoryLabel;
+  final ValueChanged<Uri> onOpenLink;
 
   @override
   Widget build(BuildContext context) {
@@ -245,23 +254,23 @@ class _NewCardTile extends StatelessWidget {
               ),
             ],
             const SizedBox(height: Space.md),
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: Space.tight,
+              runSpacing: Space.xxs,
               children: [
-                Expanded(
-                  child: Text(
-                    'Checked on ${shortDate(card.checkedAt)}',
-                    style: type.caption,
-                  ),
+                Text(
+                  'Checked on ${shortDate(card.checkedAt)}',
+                  style: type.caption,
                 ),
                 TextButton(
-                  onPressed: () {
-                    Clipboard.setData(
-                      ClipboardData(text: card.sourceUrl.toString()),
-                    );
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Copied link: ${card.sourceUrl}')),
-                    );
-                  },
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: () => onOpenLink(card.sourceUrl),
                   child: const Text("Read it on the bank's site"),
                 ),
               ],

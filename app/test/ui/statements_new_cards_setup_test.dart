@@ -103,6 +103,14 @@ class _SetupRepo extends FakeClutchRepository {
   );
 
   @override
+  Stream<List<UserCard>> watchCards() =>
+      detected.isEmpty ? Stream.value(const []) : super.watchCards();
+
+  @override
+  Stream<List<BankAccount>> watchAccounts() =>
+      detected.isEmpty ? Stream.value(const []) : super.watchAccounts();
+
+  @override
   Stream<List<DetectedMethod>> watchDetectedMethods() => Stream.value(detected);
 
   @override

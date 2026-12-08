@@ -110,149 +110,203 @@ class WalletScreen extends ConsumerWidget {
                 ),
               ),
             ],
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.screen),
-              child: Text('Credit cards', style: type.section),
-            ),
-            const SizedBox(height: Space.tight),
-            cardsAsync.when(
-              loading: () => const _WalletSkeleton(),
-              error: (_, _) => Padding(
-                padding: const EdgeInsets.all(Space.screen),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            if (cardsAsync.hasValue &&
+                accountsAsync.hasValue &&
+                (cardsAsync.value?.isEmpty ?? false) &&
+                (accountsAsync.value?.isNotEmpty ?? false)) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+                child: Row(
                   children: [
-                    Text('Could not load your cards.', style: type.body),
-                    const SizedBox(height: Space.tight),
-                    OutlinedButton(
-                      onPressed: () => ref.invalidate(cardsProvider),
-                      child: const Text('Try again'),
+                    Expanded(
+                      child: Text(
+                        'Debit cards & bank accounts',
+                        style: type.section,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => _openAddAccount(context, ref),
+                      child: const Text('Add account'),
                     ),
                   ],
                 ),
               ),
-              data: (cards) {
-                if (cards.isEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.all(Space.screen),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Add the cards you hold so Clutch can compare rewards and track milestones.',
-                          style: type.body.copyWith(color: colors.inkSecondary),
-                        ),
-                        const SizedBox(height: Space.md),
-                        FilledButton(
-                          onPressed: () => _openAddCard(context),
-                          child: const Text('Add your first card'),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-                return Column(
-                  children: [
-                    InsetGroup(
-                      children: [
-                        for (final card in cards)
-                          _CardRow(
-                            card: card,
-                            onTap: () => _push(context, Routes.card(card.id)),
-                          ),
-                      ],
-                    ),
-                    if (sources != null &&
-                        sources.importedCount == 0 &&
-                        sources.statementImports == 0)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          Space.screen,
-                          Space.item,
-                          Space.screen,
-                          0,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                isLite
-                                    ? 'Import a statement PDF to see due amounts.'
-                                    : 'Allow bank SMS or import a statement PDF to see due amounts.',
-                                style: type.caption,
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () => _push(context, Routes.settings),
-                              child: Text(isLite ? 'Import PDF' : 'Allow SMS'),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: Space.section),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.screen),
-              child: Row(
+              InsetGroup(
                 children: [
-                  Expanded(
-                    child: Text(
-                      'Debit cards & bank accounts',
-                      style: type.section,
+                  for (final account in accountsAsync.value!)
+                    _AccountRow(
+                      account: account,
+                      fallbackCapabilities: _accountCapabilities(account),
+                      onTap: () {
+                        final repo = ref.read(clutchRepositoryProvider);
+                        showAddAccountSheet(
+                          context,
+                          initialAccount: account,
+                          onSave: repo.saveAccount,
+                          onDelete: () => repo.removeAccount(account.id),
+                        );
+                      },
                     ),
-                  ),
-                  TextButton(
-                    onPressed: () => _openAddAccount(context, ref),
-                    child: const Text('Add account'),
-                  ),
                 ],
               ),
-            ),
-            accountsAsync.when(
-              loading: () => const SizedBox.shrink(),
-              error: (_, _) => Padding(
+              const SizedBox(height: Space.section),
+              Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Space.screen),
                 child: Text(
-                  'Could not load bank accounts.',
-                  style: type.caption,
+                  'Add a credit card when you get one',
+                  style: type.body.copyWith(color: colors.inkSecondary),
                 ),
               ),
-              data: (accounts) {
-                if (accounts.isEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Space.screen,
-                      vertical: Space.tight,
-                    ),
-                    child: Text(
-                      'No bank accounts added yet. Add one to compare UPI and debit card payments.',
-                      style: type.caption,
-                    ),
-                  );
-                }
-                return InsetGroup(
-                  children: [
-                    for (final account in accounts)
-                      _AccountRow(
-                        account: account,
-                        fallbackCapabilities: _accountCapabilities(account),
-                        onTap: () {
-                          final repo = ref.read(clutchRepositoryProvider);
-                          showAddAccountSheet(
-                            context,
-                            initialAccount: account,
-                            onSave: repo.saveAccount,
-                            onDelete: () => repo.removeAccount(account.id),
-                          );
-                        },
+            ] else ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+                child: Text('Credit cards', style: type.section),
+              ),
+              const SizedBox(height: Space.tight),
+              cardsAsync.when(
+                loading: () => const _WalletSkeleton(),
+                error: (_, _) => Padding(
+                  padding: const EdgeInsets.all(Space.screen),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Could not load your cards.', style: type.body),
+                      const SizedBox(height: Space.tight),
+                      OutlinedButton(
+                        onPressed: () => ref.invalidate(cardsProvider),
+                        child: const Text('Try again'),
                       ),
+                    ],
+                  ),
+                ),
+                data: (cards) {
+                  if (cards.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.all(Space.screen),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Add the cards you hold so Clutch can compare rewards and track milestones.',
+                            style: type.body.copyWith(
+                              color: colors.inkSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: Space.md),
+                          FilledButton(
+                            onPressed: () => _openAddCard(context),
+                            child: const Text('Add your first card'),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  return Column(
+                    children: [
+                      InsetGroup(
+                        children: [
+                          for (final card in cards)
+                            _CardRow(
+                              card: card,
+                              onTap: () => _push(context, Routes.card(card.id)),
+                            ),
+                        ],
+                      ),
+                      if (sources != null &&
+                          sources.importedCount == 0 &&
+                          sources.statementImports == 0)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            Space.screen,
+                            Space.item,
+                            Space.screen,
+                            0,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  isLite
+                                      ? 'Import a statement PDF to see due amounts.'
+                                      : 'Allow bank SMS or import a statement PDF to see due amounts.',
+                                  style: type.caption,
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () =>
+                                    _push(context, Routes.settings),
+                                child: Text(
+                                  isLite ? 'Import PDF' : 'Allow SMS',
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: Space.section),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Debit cards & bank accounts',
+                        style: type.section,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => _openAddAccount(context, ref),
+                      child: const Text('Add account'),
+                    ),
                   ],
-                );
-              },
-            ),
+                ),
+              ),
+              accountsAsync.when(
+                loading: () => const SizedBox.shrink(),
+                error: (_, _) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+                  child: Text(
+                    'Could not load bank accounts.',
+                    style: type.caption,
+                  ),
+                ),
+                data: (accounts) {
+                  if (accounts.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Space.screen,
+                        vertical: Space.tight,
+                      ),
+                      child: Text(
+                        'No bank accounts added yet. Add one to compare UPI and debit card payments.',
+                        style: type.caption,
+                      ),
+                    );
+                  }
+                  return InsetGroup(
+                    children: [
+                      for (final account in accounts)
+                        _AccountRow(
+                          account: account,
+                          fallbackCapabilities: _accountCapabilities(account),
+                          onTap: () {
+                            final repo = ref.read(clutchRepositoryProvider);
+                            showAddAccountSheet(
+                              context,
+                              initialAccount: account,
+                              onSave: repo.saveAccount,
+                              onDelete: () => repo.removeAccount(account.id),
+                            );
+                          },
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ],
           ],
         ),
       ),

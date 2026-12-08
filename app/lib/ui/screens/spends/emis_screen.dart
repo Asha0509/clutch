@@ -406,13 +406,47 @@ class _EmiFormSheet extends StatefulWidget {
   State<_EmiFormSheet> createState() => _EmiFormSheetState();
 }
 
+String _formatPaiseForInput(int paise) {
+  final whole = paise ~/ 100;
+  final frac = paise % 100;
+  if (frac == 0) return '$whole';
+  return '$whole.${frac.toString().padLeft(2, '0')}';
+}
+
+/// Parses a rupee string with up to 2 decimal places into integer paise,
+/// without using `double`. Returns null if invalid or empty.
+int? _parseRupeesToPaise(String raw) {
+  final s = raw.trim().replaceAll(',', '');
+  if (s.isEmpty) return null;
+  final parts = s.split('.');
+  if (parts.length > 2) return null;
+  if (parts[0].isEmpty && (parts.length < 2 || parts[1].isEmpty)) return null;
+  final wholeStr = parts[0].isEmpty ? '0' : parts[0];
+  final whole = int.tryParse(wholeStr);
+  if (whole == null || whole < 0) return null;
+  var frac = 0;
+  if (parts.length == 2 && parts[1].isNotEmpty) {
+    final fracStr = parts[1];
+    if (fracStr.length > 2) return null;
+    final padded = fracStr.length == 1 ? '${fracStr}0' : fracStr;
+    final parsed = int.tryParse(padded);
+    if (parsed == null || parsed < 0) return null;
+    frac = parsed;
+  }
+  return whole * 100 + frac;
+}
+
+final _rupeeInputFormatter = FilteringTextInputFormatter.allow(
+  RegExp(r'^\d*\.?\d{0,2}'),
+);
+
 class _EmiFormSheetState extends State<_EmiFormSheet> {
   late final TextEditingController _name = TextEditingController(
     text: widget.existing?.name ?? '',
   );
   late final TextEditingController _instalment = TextEditingController(
     text: widget.existing != null
-        ? '${widget.existing!.instalmentPaise ~/ 100}'
+        ? _formatPaiseForInput(widget.existing!.instalmentPaise)
         : '',
   );
   late final TextEditingController _count = TextEditingController(
@@ -420,12 +454,12 @@ class _EmiFormSheetState extends State<_EmiFormSheet> {
   );
   late final TextEditingController _price = TextEditingController(
     text: widget.existing?.pricePaise != null
-        ? '${widget.existing!.pricePaise! ~/ 100}'
+        ? _formatPaiseForInput(widget.existing!.pricePaise!)
         : '',
   );
   late final TextEditingController _fees = TextEditingController(
     text: widget.existing != null && widget.existing!.feesPaise > 0
-        ? '${widget.existing!.feesPaise ~/ 100}'
+        ? _formatPaiseForInput(widget.existing!.feesPaise)
         : '',
   );
   late DateTime _firstDue = widget.existing?.firstDueOn ?? widget.now;
@@ -463,12 +497,16 @@ class _EmiFormSheetState extends State<_EmiFormSheet> {
   Future<void> _submit() async {
     if (_saving) return;
     final name = _name.text.trim();
-    final instRupees = int.tryParse(_instalment.text.trim()) ?? 0;
+    final instPaise = _parseRupeesToPaise(_instalment.text) ?? 0;
     final count = int.tryParse(_count.text.trim()) ?? 0;
     final priceText = _price.text.trim();
-    final priceRupees = priceText.isEmpty ? null : int.tryParse(priceText);
+    final pricePaise = priceText.isEmpty
+        ? null
+        : (_parseRupeesToPaise(priceText) ?? -1);
     final feesText = _fees.text.trim();
-    final feesRupees = feesText.isEmpty ? 0 : (int.tryParse(feesText) ?? -1);
+    final feesPaise = feesText.isEmpty
+        ? 0
+        : (_parseRupeesToPaise(feesText) ?? -1);
 
     setState(() {
       _saving = true;
@@ -481,12 +519,12 @@ class _EmiFormSheetState extends State<_EmiFormSheet> {
               widget.existing?.id ??
               'emi-${DateTime.now().microsecondsSinceEpoch}',
           name: name,
-          instalmentPaise: rupees(instRupees),
+          instalmentPaise: instPaise,
           instalments: count,
           firstDueOn: _firstDue,
           methodId: _methodId,
-          pricePaise: priceRupees == null ? null : rupees(priceRupees),
-          feesPaise: rupees(feesRupees),
+          pricePaise: pricePaise,
+          feesPaise: feesPaise,
         ),
       );
       if (!mounted) return;
@@ -551,8 +589,10 @@ class _EmiFormSheetState extends State<_EmiFormSheet> {
             const SizedBox(height: Space.item),
             TextField(
               controller: _instalment,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [_rupeeInputFormatter],
               decoration: const InputDecoration(
                 labelText: 'Monthly instalment (₹)',
                 prefixText: '₹ ',
@@ -602,8 +642,10 @@ class _EmiFormSheetState extends State<_EmiFormSheet> {
             ],
             TextField(
               controller: _price,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [_rupeeInputFormatter],
               decoration: const InputDecoration(
                 labelText: 'Price or loan amount (₹, optional)',
                 prefixText: '₹ ',
@@ -612,8 +654,10 @@ class _EmiFormSheetState extends State<_EmiFormSheet> {
             const SizedBox(height: Space.item),
             TextField(
               controller: _fees,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [_rupeeInputFormatter],
               decoration: const InputDecoration(
                 labelText: 'Processing fees & GST (₹, optional)',
                 prefixText: '₹ ',
