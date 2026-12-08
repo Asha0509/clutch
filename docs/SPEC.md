@@ -57,6 +57,8 @@ A feed of bank changes: "This bank changed this. Here is what it does to you." R
 
 ### 1.4 Sign-in, usage analytics and admin (what is collected: founder approved 2026-12-08; the rest is our design)
 
+**On hold (founder, 2026-12-08):** not in the 2-5 friends test, where nothing is sent to us. Supabase before about 25 outside users.
+
 Today there is no account and no server, so the founder can't see who uses the app. Proposed:
 
 - **Sign-in:** for the beta, just an email address (founder, 2026-12-08). It identifies testers but doesn't prove who they are, so nothing private may be shown from the server. Verified sign-in before public launch. The PIN/fingerprint stays as the lock on the phone.

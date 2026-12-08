@@ -115,9 +115,9 @@ worktree of it, and it holds `key.properties`. Antigravity stays in `C:\Users\as
 ## 4d. Towards 0.2.0 (2026-12-08, on main, not released)
 
 - One release at the end, **0.2.0**. Engine, data and contract are done for: feed (`feed.dart`), spending split (`spending.dart`), EMIs, tags, several PDFs,
-  new cards (`new_cards.dart`), login and usage (`app/lib/data/usage.dart`). Screens are issues #25 to #29. What is left: `docs/todo.md`.
+  new cards (`new_cards.dart`), login and usage (`app/lib/data/usage.dart`). Screens are issues #25, #26, #28, #29 (#27 login is on hold). What is left: `docs/todo.md`.
 - Database is now **schema v11** (`payments.tag`).
-- Login exists only in builds with `--dart-define=CLUTCH_SERVER=https://…`. Server setup: `server/README.md` (not yet run on a real PocketBase).
+- **Login and usage are on hold and off** (no `CLUTCH_SERVER` in the build). Supabase before about 25 outside users; `server/` (PocketBase) is only a reference for its tables and rules.
 - The login is not in backups. Delete-all keeps only the phone's key until the server copy is deleted.
 - Feed news goes in `clutch-data/catalogue/updates.json`; pushing it to `main` publishes to phones, so only after the founder approves.
 - Test builds: the release steps above plus `--build-name 0.2.0-testN --build-number 9`, never published. The real 0.2.0 needs a higher number.

@@ -1,6 +1,6 @@
 # Clutch server (PocketBase)
 
-For the first 2-25 testers. Move to Supabase before 100 (founder, 2026-12-08). It holds emails and usage counts only, never spending (SPEC §1.4).
+**Not used (founder, 2026-12-08): we go straight to Supabase before about 25 outside users. Kept as a reference for the tables and rules.** It holds emails and usage counts only, never spending (SPEC §1.4).
 
 **Not yet run against a real PocketBase.** The app side is tested against a stand-in (`app/test/usage_test.dart`). Run the checks below first.
 

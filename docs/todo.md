@@ -29,14 +29,16 @@ phone only. Payments and Plus stay out until people say they will pay (T2). The 
 - [ ] Publish the 10 milestone values after 0.2.0 is out and testers are on it (P12) · CC · S
 - [ ] Amex "4 payments of ₹1,500" milestone, worth ₹333 at the same point value · CC · S
 
-### 0.1.9: know who uses it (before inviting more testers)
+### Later, before about 25 outside users: know who uses it
+**On hold (founder, 2026-12-08, later the same day).** The 2-5 friends test has no server, login or monitoring: they give feedback directly. Then Supabase, not PocketBase.
+The app side is built and switched off (no `CLUTCH_SERVER` in the build); its server calls are written for PocketBase and need changing for Supabase.
 - [x] Agree what is collected (P21, SPEC §1.4): founder said yes 2026-12-08 · **You**
 - [x] Privacy policy and consent text drafted: `docs/privacy.md` (R4) · CC. **You** add a contact address; a lawyer checks it before public launch
-- [x] Server chosen: PocketBase for 2-25 testers, Supabase before 100 (founder 12-08)
-- [ ] Server setup written (`server/`), **not yet run on a real PocketBase**: run it and do the checks in `server/README.md` · CC · S, after You approve the download
+- [x] Server chosen: Supabase, when we go to about 25 outside users (founder 12-08)
+- [ ] Supabase tables and access rules, and the app's calls to it · CC · M
 - [ ] A computer that stays on and a fixed https address for it · **You**, guided
 - [x] Email login, log out, delete my account: app side, tested against a stand-in server · CC
-- [ ] Login, consent and account screens (issue #27) · AG · M
+- [ ] Login, consent and account screens (issue #27, on hold) · AG · M
 - [x] Usage events: opens, time, screens, suggestions shown/followed, setup steps, "wrong suggestion", crashes. Saved offline, sent later; off switch · CC · M
 - [ ] Admin: PocketBase's own dashboard with three reports (written, not yet run). Own page only if that isn't enough: testers, last active, active per day/week, where people stop, feature use, wrong suggestions, errors by version · CC · L
 - [ ] Admin has its own strong login (PocketBase superuser; You set the password) · You · S
@@ -165,7 +167,6 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 ## D. Needed from you
 - [ ] Say yes or change: the setup flow (SPEC §1.5)
 - [ ] Phone test of scan and pay on the test build 0.2.0-test1 (don't wait for the end)
-- [ ] Say yes to downloading PocketBase, so the server can be tested for real
 - [ ] From testers: EMI messages, unread bank SMS (Settings report), which debit cards they hold. Names and numbers removed
 - [ ] Accounts I can't create for you: server (0.1.9), Google project (0.1.10), Play Store ($25, later)
 - [ ] NSRCEL form
