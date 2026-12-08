@@ -108,7 +108,7 @@ void main() {
 
       for (final path in [
         Routes.home,
-        // TODO(issue #32): Routes.onboarding, its first page overflows here.
+        Routes.onboarding,
         Routes.pay,
         Routes.stores,
         Routes.offers,

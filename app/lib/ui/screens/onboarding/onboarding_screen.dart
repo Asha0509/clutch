@@ -45,7 +45,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   bool _choseAutomatic = false;
   bool _manualMode = false;
   bool _skippedDetected = false;
+  bool _everFoundDetected = false;
   ImportProgress? _progress;
+  String? _importError;
   StreamSubscription<ImportProgress>? _importSub;
 
   bool get _inIntro => _phase == 0;
@@ -165,14 +167,49 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return 'We found ${parts.join(' and ')}';
   }
 
+  String _addedSummary(List<UserCard> cards, List<BankAccount> accounts) {
+    final parts = <String>[
+      if (cards.isNotEmpty)
+        '${cards.length} ${cards.length == 1 ? 'card' : 'cards'}',
+      if (accounts.isNotEmpty)
+        '${accounts.length} ${accounts.length == 1 ? 'account' : 'accounts'}',
+    ];
+    return 'All set: ${parts.join(' and ')} added';
+  }
+
   void _startImport() {
     _importSub?.cancel();
-    _importSub = ref.read(clutchRepositoryProvider).importSmsHistory().listen((
-      p,
-    ) {
-      if (!mounted) return;
-      setState(() => _progress = p);
+    setState(() {
+      _importError = null;
+      _skippedDetected = false;
     });
+    try {
+      _importSub = ref
+          .read(clutchRepositoryProvider)
+          .importSmsHistory()
+          .listen(
+            (p) {
+              if (!mounted) return;
+              setState(() {
+                _progress = p;
+                if (p.cards > 0) _everFoundDetected = true;
+              });
+            },
+            onError: (Object _, StackTrace _) {
+              if (!mounted) return;
+              setState(() {
+                _progress = null;
+                _importError = "Couldn't read your messages";
+              });
+            },
+          );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _progress = null;
+        _importError = "Couldn't read your messages";
+      });
+    }
   }
 
   Future<void> _setDefaultCard(List<UserCard> cards, String selectedId) async {
@@ -231,6 +268,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final accounts = ref.watch(accountsProvider).value ?? const <BankAccount>[];
     final detected =
         ref.watch(detectedMethodsProvider).value ?? const <DetectedMethod>[];
+    if (detected.isNotEmpty) {
+      _everFoundDetected = true;
+    }
     final isLite = ref.watch(isLiteBuildProvider).value ?? false;
     final colors = context.colors;
     final type = context.type;
@@ -271,7 +311,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     const _IntroFrame(
                       preview: _LeakPreviewVisual(),
                       title: 'Catch slow leaks early.',
-                      subtitle: 'Automatic tracking for monthly caps, milestones, renewal fees, expiring points and silent bank devaluations.',
+                      subtitle: 'Automatic tracking for monthly caps, milestones, renewal fees and silent bank devaluations.',
                     ),
                     _IntroFrame(
                       preview: const _PrivacyPreviewVisual(),
@@ -403,6 +443,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           ),
                           _ => _buildSecurityStep(
                             cards,
+                            accounts,
                             colors,
                             type,
                             isLite: true,
@@ -412,7 +453,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           0 => _buildChoiceStep(colors, type),
                           1 =>
                             _choseAutomatic
-                                ? _buildSmsStep(cards, detected, colors, type)
+                                ? _buildSmsStep(
+                                    cards,
+                                    accounts,
+                                    detected,
+                                    colors,
+                                    type,
+                                  )
                                 : _buildWalletStep(
                                     cards,
                                     accounts,
@@ -422,6 +469,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                   ),
                           _ => _buildSecurityStep(
                             cards,
+                            accounts,
                             colors,
                             type,
                             isLite: false,
@@ -508,7 +556,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return ListView(
       padding: const EdgeInsets.all(Space.screen),
       children: [
-        Text('Which cards do you use?', style: type.title),
+        Text('Which cards and accounts do you use?', style: type.title),
         const SizedBox(height: Space.xs),
         Text(
           isLite
@@ -595,6 +643,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Widget _buildSmsStep(
     List<UserCard> cards,
+    List<BankAccount> accounts,
     List<DetectedMethod> detected,
     ClutchColors colors,
     ClutchType type,
@@ -660,6 +709,28 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
           ),
         ],
+        if (_importError != null) ...[
+          const SizedBox(height: Space.md),
+          Text(
+            _importError!,
+            style: type.section.copyWith(color: colors.negative),
+          ),
+          const SizedBox(height: Space.tight),
+          Wrap(
+            spacing: Space.tight,
+            runSpacing: Space.tight,
+            children: [
+              FilledButton.tonal(
+                onPressed: _startImport,
+                child: const Text('Try again'),
+              ),
+              OutlinedButton(
+                onPressed: _startManualSetup,
+                child: const Text('Add cards by hand'),
+              ),
+            ],
+          ),
+        ],
         if (_progress != null) ...[
           const SizedBox(height: Space.md),
           LinearProgressIndicator(
@@ -689,7 +760,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               onPressed: () => _importStatementPdf(cards),
               child: const Text('Add statement PDFs'),
             ),
-          ] else if (_progress!.done && detected.isEmpty) ...[
+          ] else if (_progress!.done &&
+              detected.isEmpty &&
+              _progress!.transactions == 0 &&
+              !_everFoundDetected &&
+              cards.isEmpty &&
+              accounts.isEmpty) ...[
             const SizedBox(height: Space.md),
             Text('No bank messages found', style: type.section),
             const SizedBox(height: Space.xs),
@@ -712,6 +788,31 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
               ],
             ),
+          ] else if (_progress!.done) ...[
+            const SizedBox(height: Space.md),
+            if (cards.isNotEmpty || accounts.isNotEmpty)
+              Text(_addedSummary(cards, accounts), style: type.section)
+            else
+              Text(
+                'You can add your cards by hand or import bank statement PDFs.',
+                style: type.caption,
+              ),
+            const SizedBox(height: Space.tight),
+            Wrap(
+              spacing: Space.tight,
+              runSpacing: Space.tight,
+              children: [
+                if (cards.isEmpty && accounts.isEmpty)
+                  FilledButton.tonal(
+                    onPressed: _startManualSetup,
+                    child: const Text('Add cards by hand'),
+                  ),
+                OutlinedButton(
+                  onPressed: () => _importStatementPdf(cards),
+                  child: const Text('Add statement PDFs'),
+                ),
+              ],
+            ),
           ],
         ],
         if (_smsAccess == SmsAccess.denied || _manualMode) ...[
@@ -727,12 +828,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Widget _buildSecurityStep(
     List<UserCard> cards,
+    List<BankAccount> accounts,
     ClutchColors colors,
     ClutchType type, {
     required bool isLite,
   }) {
     final skippedNotes = <String>[
-      if (cards.isEmpty) 'Cards — add anytime in the Cards tab.',
+      if (cards.isEmpty && accounts.isEmpty)
+        'Cards — add anytime in the Cards tab.',
       if (!isLite && _smsAccess != SmsAccess.granted)
         'Bank SMS — turn on anytime in Settings → Data sources.',
       if (!_lockEnabled && !_hasPin)
@@ -927,7 +1030,10 @@ class _PayPreviewVisual extends StatelessWidget {
               style: type.title.copyWith(color: ClutchColors.light.onPrimary),
             ),
             const SizedBox(height: Space.tight),
-            Row(
+            Wrap(
+              spacing: Space.tight,
+              runSpacing: Space.xxs,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
                   '+₹120 saved',
@@ -935,7 +1041,6 @@ class _PayPreviewVisual extends StatelessWidget {
                     color: ClutchColors.dark.positive,
                   ),
                 ),
-                const SizedBox(width: Space.tight),
                 Text(
                   '· 10% cashback vs 1% default',
                   style: type.caption.copyWith(
@@ -995,7 +1100,10 @@ class _LeakPreviewVisual extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Milestone voucher', style: type.bodyStrong),
+                Expanded(
+                  child: Text('Milestone voucher', style: type.bodyStrong),
+                ),
+                const SizedBox(width: Space.tight),
                 Text(
                   '75% · On track',
                   style: type.caption.copyWith(color: colors.positive),
