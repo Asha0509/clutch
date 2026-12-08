@@ -42,8 +42,8 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
     onPaymentStarted: () => unawaited(scheduleDidYouPay()),
   );
   final notifier = AlertNotifier();
-  // A notification tap opens its screen; a first launch (no cards) opens onboarding.
-  final firstRun = (await repo.watchCards().first).isEmpty;
+  // A notification tap opens its screen; a first launch opens onboarding.
+  final firstRun = await repo.needsSetup();
   final fromWidget = widgetRoute(
     await HomeWidget.initiallyLaunchedFromHomeWidget(),
   );
@@ -67,6 +67,14 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
     final route = await landing(l);
     if (route != null) router.go(route);
   });
+  if (firstRun) {
+    var inSetup = false;
+    router.routerDelegate.addListener(() {
+      final at = router.routerDelegate.currentConfiguration.uri.path;
+      if (inSetup && at == Routes.home) unawaited(repo.setupDone());
+      inSetup = at == Routes.onboarding;
+    });
+  }
   // A widget tap while the app is running.
   HomeWidget.widgetClicked.listen((uri) {
     final route = widgetRoute(uri);

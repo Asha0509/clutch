@@ -203,6 +203,7 @@ Moved to `docs/gtm.md` (steps, gates, rules for taking money).
   matched by bank name, so a registered sender with such a name could plant a payment.
 - **2026-12-08:** Renewal advice compares a card with the person's **other cards**, not with zero: extra rewards + milestones reached + benefits marked as used, against the fee
   with GST. Offers and unused benefits don't count. No verdict under 60 days of payments.
+- **2026-12-08:** **The founder has no credit card.** So credit card SMS, statements and points are first proven on the team's phones. Until then: Clutch Demo (sample cards) for the screens, and the founder's bank account for scan and pay and SMS.
 
 ### Sources for section 4b and M1
 - TRAI on automated calls: https://telanganatoday.com/trai-tightens-anti-spam-rules-brings-ai-detection-and-robocalls-under-framework ; 140 series: https://www.trai.gov.in/sites/default/files/2026-11/PR_No158of2026.pdf (read through search summaries, not in full)

@@ -8,7 +8,7 @@ import '../data/platform/sms.dart';
 import '../data/real_repository.dart';
 
 /// The real app on sample data: real engine, real catalogue, an in-memory
-/// database seeded with a wallet and two months of payments. Nothing is saved.
+/// database seeded with a wallet and six months of payments. Nothing is saved.
 Future<RealClutchRepository> demoRepository({DateTime? now}) async {
   final db = ClutchDb(NativeDatabase.memory());
   final repo = RealClutchRepository(
@@ -133,7 +133,10 @@ Future<void> seedDemo(RealClutchRepository repo, DateTime now) async {
   final power = m('BESCOM', SpendCategory.utilities, '4900');
   final cafe = m('Third Wave Coffee', SpendCategory.dining, '5814');
 
-  // (days ago, rupees, merchant, method, channel)
+  final netflix = m('Netflix', SpendCategory.entertainment, '4899');
+  final train = m('IRCTC', SpendCategory.travel, '4112');
+
+  // One 60-day stretch: (days ago, rupees, merchant, method, channel)
   final history = <(int, int, Merchant, String, PayChannel)>[
     (58, 2400, amazon, 'd-amazon', PayChannel.online),
     (55, 640, swiggy, 'd-swiggy', PayChannel.online),
@@ -155,7 +158,15 @@ Future<void> seedDemo(RealClutchRepository repo, DateTime now) async {
     (3, 2999, flipkart, 'd-cashback', PayChannel.online),
     (1, 350, cafe, 'd-myzone', PayChannel.upiQr),
   ];
-  for (final (days, rupeesAmount, merchant, method, channel) in history) {
+  final all = [
+    for (final back in [120, 60, 0])
+      for (final (d, r, m, id, ch) in history) (d + back, r, m, id, ch),
+    for (var i = 5; i >= 0; i--)
+      (2 + 30 * i, 649, netflix, 'd-cashback', PayChannel.online),
+    for (final d in [150, 95, 33])
+      (d, 2850, train, 'd-amazon', PayChannel.online),
+  ]..sort((a, b) => b.$1.compareTo(a.$1));
+  for (final (days, rupeesAmount, merchant, method, channel) in all) {
     await repo.confirmPayment(
       Purchase(
         amountPaise: rupees(rupeesAmount),
@@ -166,4 +177,16 @@ Future<void> seedDemo(RealClutchRepository repo, DateTime now) async {
       methodId: method,
     );
   }
+  await repo.saveEmi(
+    Emi(
+      id: 'd-emi',
+      name: 'Laptop',
+      instalmentPaise: 458333,
+      instalments: 12,
+      firstDueOn: DateTime(now.year, now.month - 4, 5),
+      methodId: 'd-live',
+      pricePaise: rupees(50000),
+      feesPaise: rupees(235),
+    ),
+  );
 }

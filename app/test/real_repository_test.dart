@@ -547,6 +547,20 @@ void main() {
     expect(await r.pinRetryIn(), isNull);
   });
 
+  test('setup: not again for a bank account only, or once finished', () async {
+    expect(await repo.needsSetup(), isFalse);
+    await repo.removeCard('cb');
+    await repo.removeCard('fl');
+    expect(await repo.needsSetup(), isTrue);
+    await repo.saveAccount(
+      const BankAccount(id: 'a1', bank: 'Testbank', label: 'Savings'),
+    );
+    expect(await repo.needsSetup(), isFalse);
+    await repo.removeAccount('a1');
+    await repo.setupDone();
+    expect(await repo.needsSetup(), isFalse);
+  });
+
   test('the wait never runs out, however many wrong PINs', () async {
     await repo.setPin('2468');
     for (final fails in [12, 63, 64, 70, 500]) {

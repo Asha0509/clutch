@@ -445,6 +445,39 @@ $line
     },
   );
 
+  test('a shared PDF is read; closing early stops and deletes', () async {
+    const text = '''
+Card No: 4321 XXXX XXXX 1111
+Statement Date : 10/12/2026
+Payment Due Date : 30/12/2026
+Total Amount Due : Rs. 500.00
+05/12/2026  SWIGGY BANGALORE  250.00
+''';
+    final files = _Files({
+      'x': (null, text),
+      'y': ('pw', text),
+      'shared': (null, text),
+    });
+    final r = RealClutchRepository(
+      db,
+      CatalogueStore(db, loadSeed: () async => _fixture),
+      clock: () => _now,
+      sms: inbox,
+      entry: files,
+    );
+    final reading = r.pickStatements();
+    await Future<void>.delayed(Duration.zero);
+    await r.closeStatements();
+    await reading; // doesn't throw
+    expect(files.deleted.toSet(), {'x', 'y', 'shared'});
+    files.deleted.clear();
+
+    r.sharedStatementPath = 'shared';
+    expect(await r.pickStatements(), hasLength(1));
+    expect(files.deleted, contains('shared'));
+    expect(r.sharedStatementPath, isNull);
+  });
+
   test(
     'PDF statement import preserves repeat same-day spends and imports refunds',
     () async {
