@@ -30,6 +30,7 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
     await ref.read(clutchRepositoryProvider).saveCard(updated);
     ref.invalidate(spendPeriodsProvider(widget.cardId));
     ref.invalidate(cardDetailProvider(widget.cardId));
+    ref.invalidate(closestRewardsProvider);
   }
 
   Future<void> _openSpentSoFar(UserCard card, List<SpendPeriod> periods) async {
@@ -44,6 +45,7 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
     if (changed && mounted) {
       ref.invalidate(spendPeriodsProvider(widget.cardId));
       ref.invalidate(cardDetailProvider(widget.cardId));
+      ref.invalidate(closestRewardsProvider);
     }
   }
 

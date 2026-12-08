@@ -7,4 +7,5 @@ export 'money.dart';
 export 'progress_line.dart';
 export 'savings_share_sheet.dart';
 export 'suggestion_panel.dart';
+export 'suggestion_rating_card.dart';
 export 'working_sheet.dart';

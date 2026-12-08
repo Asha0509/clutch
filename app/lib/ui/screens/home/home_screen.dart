@@ -49,28 +49,87 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       p.purchase.channel == PayChannel.upiQr &&
       p.purchase.merchant.upiId != null;
 
-  Future<void> _retryUpiWithoutAmount(PendingPayment pending) async {
+  Future<String?> _retryUpiWithoutAmount(
+    PendingPayment pending, {
+    bool showSnackBar = true,
+  }) async {
     final merchant = pending.purchase.merchant;
     final opened = await ref
         .read(clutchRepositoryProvider)
         .openPayAppWithoutAmount(merchant);
-    if (!mounted) return;
+    if (!mounted) return null;
     if (!opened) {
       final upi = merchant.upiId;
       if (upi != null) {
         await Clipboard.setData(ClipboardData(text: upi));
       }
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            upi != null
-                ? 'No UPI app opened. Copied $upi — open your UPI app to pay.'
-                : 'No UPI app opened on this device.',
+      if (!mounted) return null;
+      final notice = upi != null
+          ? 'No UPI app opened. Copied $upi — open your UPI app to pay.'
+          : 'No UPI app opened on this device.';
+      if (showSnackBar) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(notice)));
+      }
+      return notice;
+    }
+    return null;
+  }
+
+  Future<void> _openAllClosestRewards(
+    List<MilestoneStatus> rewards,
+    DateTime now,
+  ) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetCtx) => SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            Space.screen,
+            Space.xs,
+            Space.screen,
+            Space.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Closest to a reward',
+                      style: sheetCtx.type.title,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(sheetCtx).maybePop(),
+                    tooltip: 'Close',
+                    icon: const Icon(ClutchIcons.close),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Space.tight),
+              for (var i = 0; i < rewards.length; i++) ...[
+                if (i > 0) const Divider(height: 1),
+                ProgressLine.fromMilestone(
+                  rewards[i],
+                  now: now,
+                  closestStyle: true,
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    _push(context, Routes.card(rewards[i].cardId));
+                  },
+                ),
+              ],
+            ],
           ),
         ),
-      );
-    }
+      ),
+    );
   }
 
   Future<void> _openPendingSheet(
@@ -90,14 +149,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           pending: pending,
           cards: cards,
           accounts: accounts,
-          onResolve: ({required bool paid, String? methodId}) =>
-              repo.resolvePendingPayment(
-                pending.id,
-                paid: paid,
-                methodId: methodId,
-              ),
+          onResolve: ({required bool paid, String? methodId}) async {
+            await repo.resolvePendingPayment(
+              pending.id,
+              paid: paid,
+              methodId: methodId,
+            );
+            ref.invalidate(closestRewardsProvider);
+          },
+          onRate: (problem) => repo.rateSuggestion(
+            pending.purchase,
+            suggestedMethodId: pending.suggestedMethodId,
+            problem: problem,
+          ),
           onRetryWithoutAmount: _canRetryUpiWithoutAmount(pending)
-              ? () => _retryUpiWithoutAmount(pending)
+              ? () => _retryUpiWithoutAmount(pending, showSnackBar: false)
               : null,
         ),
       );
@@ -173,6 +239,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final cards = ref.watch(cardsProvider).value ?? const <UserCard>[];
     final accounts = ref.watch(accountsProvider).value ?? const <BankAccount>[];
     final updateInfo = ref.watch(updateInfoProvider).value;
+    final closestRewards =
+        ref.watch(closestRewardsProvider).value ?? const <MilestoneStatus>[];
     final now = ref.watch(clockProvider)();
     final missedReport = ref
         .watch(
@@ -227,6 +295,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ref.invalidate(dashboardProvider);
             ref.invalidate(recentTransactionsProvider);
             ref.invalidate(pendingPaymentsProvider);
+            ref.invalidate(closestRewardsProvider);
             ref.invalidate(
               missedSavingsProvider(
                 missedSavingsRange(MissedSavingsPeriod.lastMonth, now),
@@ -235,6 +304,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           },
           child: _HomeBody(
             summary: summary,
+            closestRewards: closestRewards,
             recentTransactions: recentTxns,
             pendingPayments: pendingPayments,
             updateInfo: updateInfo,
@@ -246,6 +316,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               savedThisMonthPaise: summary.savedThisMonthPaise,
               savedThisYearPaise: summary.savedThisYearPaise,
             ),
+            onSeeAllClosestRewards: () =>
+                _openAllClosestRewards(closestRewards, now),
             onOpenUpdate: () {
               if (updateInfo != null) repo.openUpdate(updateInfo);
             },
@@ -277,6 +349,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 class _HomeBody extends StatelessWidget {
   const _HomeBody({
     required this.summary,
+    required this.closestRewards,
     required this.recentTransactions,
     required this.pendingPayments,
     required this.updateInfo,
@@ -284,6 +357,7 @@ class _HomeBody extends StatelessWidget {
     required this.now,
     required this.isDemo,
     required this.onShareSavings,
+    required this.onSeeAllClosestRewards,
     required this.onOpenUpdate,
     required this.onTapUpdateNotes,
     required this.onOpenMissedSavings,
@@ -294,6 +368,7 @@ class _HomeBody extends StatelessWidget {
   });
 
   final DashboardSummary summary;
+  final List<MilestoneStatus> closestRewards;
   final List<Transaction> recentTransactions;
   final List<PendingPayment> pendingPayments;
   final UpdateInfo? updateInfo;
@@ -301,6 +376,7 @@ class _HomeBody extends StatelessWidget {
   final DateTime now;
   final bool isDemo;
   final VoidCallback onShareSavings;
+  final VoidCallback onSeeAllClosestRewards;
   final VoidCallback onOpenUpdate;
   final VoidCallback onTapUpdateNotes;
   final VoidCallback onOpenMissedSavings;
@@ -752,7 +828,41 @@ class _HomeBody extends StatelessWidget {
                 ),
             ],
           ),
-        if (summary.nextMilestone != null) ...[
+        if (closestRewards.isNotEmpty) ...[
+          const SizedBox(height: Space.section),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              Space.screen,
+              0,
+              Space.screen,
+              closestRewards.length > 3 ? 0 : Space.tight,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text('Closest to a reward', style: type.section),
+                ),
+                if (closestRewards.length > 3)
+                  TextButton(
+                    onPressed: onSeeAllClosestRewards,
+                    child: const Text('See all'),
+                  ),
+              ],
+            ),
+          ),
+          InsetGroup(
+            padding: const EdgeInsets.symmetric(horizontal: Space.md),
+            children: [
+              for (final milestone in closestRewards.take(3))
+                ProgressLine.fromMilestone(
+                  milestone,
+                  now: now,
+                  closestStyle: true,
+                  onTap: () => onPush(Routes.card(milestone.cardId)),
+                ),
+            ],
+          ),
+        ] else if (summary.nextMilestone != null) ...[
           const SizedBox(height: Space.section),
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -871,6 +981,7 @@ class _DidYouPaySheet extends StatefulWidget {
     required this.cards,
     required this.accounts,
     required this.onResolve,
+    required this.onRate,
     this.onRetryWithoutAmount,
   });
 
@@ -878,7 +989,8 @@ class _DidYouPaySheet extends StatefulWidget {
   final List<UserCard> cards;
   final List<BankAccount> accounts;
   final Future<void> Function({required bool paid, String? methodId}) onResolve;
-  final Future<void> Function()? onRetryWithoutAmount;
+  final Future<void> Function(SuggestionProblem? problem) onRate;
+  final Future<String?> Function()? onRetryWithoutAmount;
 
   @override
   State<_DidYouPaySheet> createState() => _DidYouPaySheetState();
@@ -887,17 +999,35 @@ class _DidYouPaySheet extends StatefulWidget {
 class _DidYouPaySheetState extends State<_DidYouPaySheet> {
   bool _pickingDifferent = false;
   bool _busy = false;
+  bool _confirmed = false;
+  String? _retryNotice;
 
   Future<void> _submit({required bool paid, String? methodId}) async {
     if (_busy) return;
     setState(() => _busy = true);
     await widget.onResolve(paid: paid, methodId: methodId);
     if (!mounted) return;
+    if (paid && !widget.pending.purchase.merchant.isPerson) {
+      setState(() {
+        _busy = false;
+        _confirmed = true;
+      });
+      return;
+    }
     Navigator.of(context).pop();
+  }
+
+  Future<void> _retry() async {
+    final cb = widget.onRetryWithoutAmount;
+    if (_busy || cb == null) return;
+    final notice = await cb();
+    if (!mounted) return;
+    setState(() => _retryNotice = notice);
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final type = context.type;
     final p = widget.pending;
     return SafeArea(
@@ -909,114 +1039,165 @@ class _DidYouPaySheetState extends State<_DidYouPaySheet> {
           Space.screen,
           Space.lg,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Did you pay ${p.purchase.merchant.name} ${formatRupees(p.purchase.amountPaise)}?',
-                    style: type.title,
+        child: _confirmed
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        ClutchIcons.checkCircle,
+                        size: Space.lg,
+                        color: colors.positive,
+                      ),
+                      const SizedBox(width: Space.tight),
+                      Expanded(
+                        child: Text('Payment recorded', style: type.title),
+                      ),
+                    ],
                   ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  tooltip: 'Close',
-                  icon: const Icon(ClutchIcons.close),
-                ),
-              ],
-            ),
-            const SizedBox(height: Space.md),
-            if (!_pickingDifferent) ...[
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _busy ? null : () => _submit(paid: true),
-                  child: const Text('Yes'),
-                ),
-              ),
-              const SizedBox(height: Space.tight),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: _busy
-                      ? null
-                      : () => setState(() => _pickingDifferent = true),
-                  child: const Text('Yes, with another card'),
-                ),
-              ),
-              const SizedBox(height: Space.tight),
-              SizedBox(
-                width: double.infinity,
-                child: TextButton(
-                  onPressed: _busy ? null : () => _submit(paid: false),
-                  child: const Text('No'),
-                ),
-              ),
-              if (widget.onRetryWithoutAmount != null) ...[
-                const SizedBox(height: Space.tight),
-                const Divider(),
-                const SizedBox(height: Space.tight),
-                Center(
-                  child: Text(
-                    'Type ${formatRupees(p.purchase.amountPaise)} in your UPI app.',
-                    style: type.caption,
-                    textAlign: TextAlign.center,
+                  const SizedBox(height: Space.tight),
+                  Text(
+                    '${formatRupees(p.purchase.amountPaise)} at ${p.purchase.merchant.name}',
+                    style: type.body.copyWith(color: colors.inkSecondary),
                   ),
-                ),
-                SizedBox(
-                  width: double.infinity,
-                  child: TextButton(
-                    onPressed: _busy
-                        ? null
-                        : () => widget.onRetryWithoutAmount!(),
-                    style: TextButton.styleFrom(
-                      foregroundColor: context.colors.inkSecondary,
+                  const SizedBox(height: Space.md),
+                  SuggestionRatingCard(onRate: widget.onRate),
+                  const SizedBox(height: Space.lg),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text('Done'),
                     ),
-                    child: const Text('UPI app refused it? Try again'),
                   ),
-                ),
-              ],
-            ] else ...[
-              Text('Which card or account did you use?', style: type.section),
-              const SizedBox(height: Space.tight),
-              for (final card in widget.cards)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(card.label),
-                  subtitle: Text('Ends in ${card.last4}'),
-                  onTap: _busy
-                      ? null
-                      : () => _submit(paid: true, methodId: card.id),
-                ),
-              for (final acct in widget.accounts) ...[
-                if (acct.upiEnabled)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text('${acct.label} (UPI)'),
-                    onTap: _busy
-                        ? null
-                        : () => _submit(paid: true, methodId: '${acct.id}:upi'),
+                ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Did you pay ${p.purchase.merchant.name} ${formatRupees(p.purchase.amountPaise)}?',
+                          style: type.title,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        tooltip: 'Close',
+                        icon: const Icon(ClutchIcons.close),
+                      ),
+                    ],
                   ),
-                if (acct.hasDebitCard)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      acct.debitLast4 != null
-                          ? '${acct.label} Debit · ${acct.debitLast4}'
-                          : '${acct.label} Debit card',
+                  const SizedBox(height: Space.md),
+                  if (!_pickingDifferent) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: _busy ? null : () => _submit(paid: true),
+                        child: const Text('Yes'),
+                      ),
                     ),
-                    onTap: _busy
-                        ? null
-                        : () =>
-                              _submit(paid: true, methodId: '${acct.id}:debit'),
-                  ),
-              ],
-            ],
-          ],
-        ),
+                    const SizedBox(height: Space.tight),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: _busy
+                            ? null
+                            : () => setState(() => _pickingDifferent = true),
+                        child: const Text('Yes, with another card'),
+                      ),
+                    ),
+                    const SizedBox(height: Space.tight),
+                    SizedBox(
+                      width: double.infinity,
+                      child: TextButton(
+                        onPressed: _busy ? null : () => _submit(paid: false),
+                        child: const Text('No'),
+                      ),
+                    ),
+                    if (widget.onRetryWithoutAmount != null) ...[
+                      const SizedBox(height: Space.tight),
+                      const Divider(),
+                      const SizedBox(height: Space.tight),
+                      Center(
+                        child: Text(
+                          'Type ${formatRupees(p.purchase.amountPaise)} in your UPI app.',
+                          style: type.caption,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: TextButton(
+                          onPressed: _busy ? null : _retry,
+                          style: TextButton.styleFrom(
+                            foregroundColor: colors.inkSecondary,
+                          ),
+                          child: const Text('UPI app refused it? Try again'),
+                        ),
+                      ),
+                      if (_retryNotice != null) ...[
+                        const SizedBox(height: Space.xs),
+                        Center(
+                          child: Text(
+                            _retryNotice!,
+                            style: type.caption.copyWith(color: colors.warning),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ] else ...[
+                    Text(
+                      'Which card or account did you use?',
+                      style: type.section,
+                    ),
+                    const SizedBox(height: Space.tight),
+                    for (final card in widget.cards)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(card.label),
+                        subtitle: Text('Ends in ${card.last4}'),
+                        onTap: _busy
+                            ? null
+                            : () => _submit(paid: true, methodId: card.id),
+                      ),
+                    for (final acct in widget.accounts) ...[
+                      if (acct.upiEnabled)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text('${acct.label} (UPI)'),
+                          onTap: _busy
+                              ? null
+                              : () => _submit(
+                                  paid: true,
+                                  methodId: '${acct.id}:upi',
+                                ),
+                        ),
+                      if (acct.hasDebitCard)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            acct.debitLast4 != null
+                                ? '${acct.label} Debit · ${acct.debitLast4}'
+                                : '${acct.label} Debit card',
+                          ),
+                          onTap: _busy
+                              ? null
+                              : () => _submit(
+                                  paid: true,
+                                  methodId: '${acct.id}:debit',
+                                ),
+                        ),
+                    ],
+                  ],
+                ],
+              ),
       ),
     );
   }

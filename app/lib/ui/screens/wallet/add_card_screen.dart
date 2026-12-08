@@ -278,6 +278,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
                 if (changed) {
                   ref.invalidate(spendPeriodsProvider(savedCard.id));
                   ref.invalidate(cardDetailProvider(savedCard.id));
+                  ref.invalidate(closestRewardsProvider);
                 }
                 _finishSaved(savedCard);
               },

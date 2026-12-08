@@ -19,32 +19,57 @@ class ProgressLine extends StatelessWidget {
 
   /// Builds a [ProgressLine] directly from a [MilestoneStatus] without any
   /// money arithmetic in the UI.
+  ///
+  /// When [closestStyle] is true (used in Home's "Closest to a reward" list),
+  /// formats the remaining target neutrally as "₹5,000 more by 31 Dec" or
+  /// "2 more payments of ₹1,500+ by 31 Dec".
   factory ProgressLine.fromMilestone(
     MilestoneStatus milestone, {
     Key? key,
     required DateTime now,
+    bool closestStyle = false,
     VoidCallback? onTap,
   }) {
-    if (milestone.paymentsNeeded != null) {
+    if (milestone.isCount) {
       final done = milestone.paymentsDone ?? 0;
       final needed = milestone.paymentsNeeded!;
-      final remaining = (needed - done).clamp(0, needed);
+      final remaining = milestone.remainingCount;
       final minPart =
           milestone.minPaymentPaise != null && milestone.minPaymentPaise! > 0
           ? ' of ${formatRupees(milestone.minPaymentPaise!)}+'
           : '';
+      final payWord = remaining == 1 ? 'payment' : 'payments';
       final right = remaining == 0
           ? 'Reached'
+          : closestStyle
+          ? '$remaining more $payWord$minPart by ${shortDate(milestone.endsOn)}'
           : '$done of $needed payments$minPart · by ${shortDate(milestone.endsOn)}';
       final caption = remaining == 0
           ? '${milestone.rewardLabel} unlocked'
           : milestone.rewardLabel;
-      final progress = needed == 0 ? 0.0 : (done / needed).clamp(0.0, 1.0);
       return ProgressLine(
         key: key,
         label: milestone.cardLabel,
         rightLabel: right,
-        progress: progress,
+        progress: milestone.progress,
+        caption: caption,
+        onTrack: milestone.onTrack,
+        onTap: onTap,
+      );
+    }
+
+    if (closestStyle) {
+      final right = milestone.remainingPaise == 0
+          ? 'Reached'
+          : '${formatRupees(milestone.remainingPaise)} more by ${shortDate(milestone.endsOn)}';
+      final caption = milestone.remainingPaise == 0
+          ? '${milestone.rewardLabel} unlocked'
+          : milestone.rewardLabel;
+      return ProgressLine(
+        key: key,
+        label: milestone.cardLabel,
+        rightLabel: right,
+        progress: milestone.progress,
         caption: caption,
         onTrack: milestone.onTrack,
         onTap: onTap,

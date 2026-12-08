@@ -12,6 +12,7 @@ Future<PayOption?> showConfirmSheet(
   required Purchase purchase,
   required Recommendation recommendation,
   required Future<void> Function(PayOption selected) onConfirm,
+  Future<void> Function(SuggestionProblem? problem)? onRate,
   PayOption? initialSelection,
 }) {
   return showModalBottomSheet<PayOption>(
@@ -22,6 +23,7 @@ Future<PayOption?> showConfirmSheet(
       purchase: purchase,
       recommendation: recommendation,
       onConfirm: onConfirm,
+      onRate: onRate,
       initialSelection: initialSelection,
     ),
   );
@@ -37,12 +39,14 @@ class ConfirmSheet extends StatefulWidget {
     required this.purchase,
     required this.recommendation,
     required this.onConfirm,
+    this.onRate,
     this.initialSelection,
   });
 
   final Purchase purchase;
   final Recommendation recommendation;
   final Future<void> Function(PayOption selected) onConfirm;
+  final Future<void> Function(SuggestionProblem? problem)? onRate;
   final PayOption? initialSelection;
 
   @override
@@ -120,6 +124,7 @@ class _ConfirmSheetState extends State<ConfirmSheet>
                 purchase: widget.purchase,
                 selected: _selected,
                 animation: _countCurve,
+                onRate: widget.onRate,
                 onDone: () => Navigator.of(context).pop(_selected),
               )
             : Column(
@@ -233,12 +238,14 @@ class _ConfirmedBody extends StatelessWidget {
     required this.selected,
     required this.animation,
     required this.onDone,
+    this.onRate,
   });
 
   final Purchase purchase;
   final PayOption selected;
   final Animation<double> animation;
   final VoidCallback onDone;
+  final Future<void> Function(SuggestionProblem? problem)? onRate;
 
   @override
   Widget build(BuildContext context) {
@@ -293,6 +300,10 @@ class _ConfirmedBody extends StatelessWidget {
             '${formatRupees(purchase.amountPaise)} at ${purchase.merchant.name} · ${selected.label}',
             style: type.body.copyWith(color: colors.inkSecondary),
           ),
+          if (!purchase.merchant.isPerson && onRate != null) ...[
+            const SizedBox(height: Space.md),
+            SuggestionRatingCard(onRate: onRate!),
+          ],
           const SizedBox(height: Space.lg),
           SizedBox(
             width: double.infinity,
