@@ -3,6 +3,7 @@ import 'package:clutch/ui/screens/home/home_screen.dart';
 import 'package:clutch/ui/screens/scan/scan_screen.dart';
 import 'package:clutch/ui/screens/stores/store_search_screen.dart';
 import 'package:clutch_contract/clutch_contract.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,6 +29,45 @@ class _ErrorDashboardRepo extends FakeClutchRepository {
 
   @override
   Stream<DashboardSummary> watchDashboard() => Stream.error(Exception('boom'));
+}
+
+class _UpiPendingRepo extends FakeClutchRepository {
+  _UpiPendingRepo({required this.pending, this.openWithoutAmountResult = true})
+    : super(now: fixedTestNow);
+
+  final PendingPayment pending;
+  bool openWithoutAmountResult;
+  final List<Merchant> retriedMerchants = [];
+  int resolveCalls = 0;
+  int startPaymentCalls = 0;
+
+  @override
+  Stream<List<PendingPayment>> watchPendingPayments() =>
+      Stream.value([pending]);
+
+  @override
+  Future<bool> openPayAppWithoutAmount(Merchant merchant) async {
+    retriedMerchants.add(merchant);
+    return openWithoutAmountResult;
+  }
+
+  @override
+  Future<String> startPayment(
+    Purchase purchase, {
+    required String suggestedMethodId,
+  }) async {
+    startPaymentCalls++;
+    return super.startPayment(purchase, suggestedMethodId: suggestedMethodId);
+  }
+
+  @override
+  Future<void> resolvePendingPayment(
+    String id, {
+    required bool paid,
+    String? methodId,
+  }) async {
+    resolveCalls++;
+  }
 }
 
 void main() {
@@ -206,6 +246,118 @@ void main() {
     expect(find.text('Copy summary'), findsOneWidget);
     expect(find.text('Your cards owe you money. We collect.'), findsOneWidget);
   });
+
+  testWidgets(
+    'HomeScreen UPI retry without amount: hidden for non-UPI, calls once, copies on false, keeps pending',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+
+      // Non-UPI card tap pending payment: must NOT show UPI retry action.
+      final cardPendingRepo = _UpiPendingRepo(
+        pending: PendingPayment(
+          id: 'p-card',
+          purchase: Purchase(
+            merchant: const Merchant(
+              name: 'Croma',
+              category: SpendCategory.electronics,
+              confidence: 0.98,
+            ),
+            amountPaise: 25000,
+            channel: PayChannel.cardTap,
+            at: fixedTestNow.subtract(const Duration(minutes: 15)),
+          ),
+          suggestedMethodId: 'c1',
+          startedAt: fixedTestNow.subtract(const Duration(minutes: 15)),
+        ),
+      );
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: cardPendingRepo,
+          child: HomeScreen(onNavigate: (_) {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('UPI app refused it? Try again'), findsNothing);
+
+      // Tear down first HomeScreen cleanly so the second mounts fresh.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+
+      // UPI QR pending payment WITH upiId: shows retry + amount hint.
+      String? copiedText;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+            if (call.method == 'Clipboard.setData') {
+              copiedText = (call.arguments as Map)['text'] as String?;
+            }
+            return null;
+          });
+      addTearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(SystemChannels.platform, null);
+      });
+
+      final upiPendingRepo = _UpiPendingRepo(
+        pending: PendingPayment(
+          id: 'p-upi',
+          purchase: Purchase(
+            merchant: const Merchant(
+              name: 'Chai Point',
+              category: SpendCategory.dining,
+              upiId: 'chai@okaxis',
+              confidence: 0.95,
+            ),
+            amountPaise: 25000,
+            channel: PayChannel.upiQr,
+            at: fixedTestNow.subtract(const Duration(minutes: 12)),
+          ),
+          suggestedMethodId: 'c3',
+          startedAt: fixedTestNow.subtract(const Duration(minutes: 12)),
+        ),
+        openWithoutAmountResult: true,
+      );
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: upiPendingRepo,
+          child: HomeScreen(onNavigate: (_) {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Type ₹250 in your UPI app.'), findsWidgets);
+      expect(find.text('UPI app refused it? Try again'), findsWidgets);
+
+      // Tap the visible retry button inside the open Did-you-pay sheet.
+      await tester.tap(
+        find.text('UPI app refused it? Try again').hitTestable().first,
+      );
+      await tester.pumpAndSettle();
+
+      expect(upiPendingRepo.retriedMerchants, hasLength(1));
+      expect(upiPendingRepo.retriedMerchants.single.upiId, 'chai@okaxis');
+      expect(upiPendingRepo.resolveCalls, 0);
+      expect(upiPendingRepo.startPaymentCalls, 0);
+      expect(find.text('Did you pay Chai Point ₹250?'), findsWidgets);
+
+      // False case copies UPI ID, shows SnackBar, and keeps pending payment.
+      upiPendingRepo.openWithoutAmountResult = false;
+      await tester.tap(
+        find.text('UPI app refused it? Try again').hitTestable().first,
+      );
+      await tester.pumpAndSettle();
+
+      expect(upiPendingRepo.retriedMerchants, hasLength(2));
+      expect(copiedText, 'chai@okaxis');
+      expect(
+        find.text(
+          'No UPI app opened. Copied chai@okaxis — open your UPI app to pay.',
+        ),
+        findsOneWidget,
+      );
+      expect(upiPendingRepo.resolveCalls, 0);
+      expect(upiPendingRepo.startPaymentCalls, 0);
+    },
+  );
 
   for (final size in const [Size(390, 844), Size(360, 800)]) {
     for (final mode in const [ThemeMode.light, ThemeMode.dark]) {

@@ -45,6 +45,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     context.push(location);
   }
 
+  bool _canRetryUpiWithoutAmount(PendingPayment p) =>
+      p.purchase.channel == PayChannel.upiQr &&
+      p.purchase.merchant.upiId != null;
+
+  Future<void> _retryUpiWithoutAmount(PendingPayment pending) async {
+    final merchant = pending.purchase.merchant;
+    final opened = await ref
+        .read(clutchRepositoryProvider)
+        .openPayAppWithoutAmount(merchant);
+    if (!mounted) return;
+    if (!opened) {
+      final upi = merchant.upiId;
+      if (upi != null) {
+        await Clipboard.setData(ClipboardData(text: upi));
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            upi != null
+                ? 'No UPI app opened. Copied $upi — open your UPI app to pay.'
+                : 'No UPI app opened on this device.',
+          ),
+        ),
+      );
+    }
+  }
+
   Future<void> _openPendingSheet(
     PendingPayment pending,
     List<UserCard> cards,
@@ -68,6 +96,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 paid: paid,
                 methodId: methodId,
               ),
+          onRetryWithoutAmount: _canRetryUpiWithoutAmount(pending)
+              ? () => _retryUpiWithoutAmount(pending)
+              : null,
         ),
       );
     } finally {
@@ -227,6 +258,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
             onResolvePending: (p) => _openPendingSheet(p, cards, accounts),
+            onRetryPendingUpi: _retryUpiWithoutAmount,
             onGo: (loc) => _go(context, loc),
             onPush: (loc) => _push(context, loc),
           ),
@@ -256,6 +288,7 @@ class _HomeBody extends StatelessWidget {
     required this.onTapUpdateNotes,
     required this.onOpenMissedSavings,
     required this.onResolvePending,
+    required this.onRetryPendingUpi,
     required this.onGo,
     required this.onPush,
   });
@@ -272,6 +305,7 @@ class _HomeBody extends StatelessWidget {
   final VoidCallback onTapUpdateNotes;
   final VoidCallback onOpenMissedSavings;
   final ValueChanged<PendingPayment> onResolvePending;
+  final Future<void> Function(PendingPayment) onRetryPendingUpi;
   final ValueChanged<String> onGo;
   final ValueChanged<String> onPush;
 
@@ -390,14 +424,52 @@ class _HomeBody extends StatelessWidget {
                   ),
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: ListTile(
-                  title: Text(
-                    'Did you pay ${pending.purchase.merchant.name} ${formatRupees(pending.purchase.amountPaise)}?',
-                    style: type.bodyStrong,
-                  ),
-                  subtitle: const Text('Tap to confirm card or dismiss'),
-                  trailing: const Icon(ClutchIcons.chevronRight),
-                  onTap: () => onResolvePending(pending),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ListTile(
+                      title: Text(
+                        'Did you pay ${pending.purchase.merchant.name} ${formatRupees(pending.purchase.amountPaise)}?',
+                        style: type.bodyStrong,
+                      ),
+                      subtitle: const Text('Tap to confirm card or dismiss'),
+                      trailing: const Icon(ClutchIcons.chevronRight),
+                      onTap: () => onResolvePending(pending),
+                    ),
+                    if (pending.purchase.channel == PayChannel.upiQr &&
+                        pending.purchase.merchant.upiId != null) ...[
+                      const Divider(height: 1),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          Space.md,
+                          Space.xs,
+                          Space.md,
+                          Space.xs,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Type ${formatRupees(pending.purchase.amountPaise)} in your UPI app.',
+                              style: type.caption,
+                            ),
+                            TextButton(
+                              onPressed: () => onRetryPendingUpi(pending),
+                              style: TextButton.styleFrom(
+                                foregroundColor: colors.inkSecondary,
+                                padding: EdgeInsets.zero,
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: const Text(
+                                'UPI app refused it? Try again',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ),
@@ -799,12 +871,14 @@ class _DidYouPaySheet extends StatefulWidget {
     required this.cards,
     required this.accounts,
     required this.onResolve,
+    this.onRetryWithoutAmount,
   });
 
   final PendingPayment pending;
   final List<UserCard> cards;
   final List<BankAccount> accounts;
   final Future<void> Function({required bool paid, String? methodId}) onResolve;
+  final Future<void> Function()? onRetryWithoutAmount;
 
   @override
   State<_DidYouPaySheet> createState() => _DidYouPaySheetState();
@@ -881,6 +955,30 @@ class _DidYouPaySheetState extends State<_DidYouPaySheet> {
                   child: const Text('No'),
                 ),
               ),
+              if (widget.onRetryWithoutAmount != null) ...[
+                const SizedBox(height: Space.tight),
+                const Divider(),
+                const SizedBox(height: Space.tight),
+                Center(
+                  child: Text(
+                    'Type ${formatRupees(p.purchase.amountPaise)} in your UPI app.',
+                    style: type.caption,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton(
+                    onPressed: _busy
+                        ? null
+                        : () => widget.onRetryWithoutAmount!(),
+                    style: TextButton.styleFrom(
+                      foregroundColor: context.colors.inkSecondary,
+                    ),
+                    child: const Text('UPI app refused it? Try again'),
+                  ),
+                ),
+              ],
             ] else ...[
               Text('Which card or account did you use?', style: type.section),
               const SizedBox(height: Space.tight),
