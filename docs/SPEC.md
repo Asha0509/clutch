@@ -192,10 +192,10 @@ Only the cards and banks the core team actually holds, but complete and verified
 | Threat | Control |
 |---|---|
 | Lost or borrowed unlocked phone | App lock (PIN/biometric, relock after 30 s, lockout after 5 tries); screenshots and recents blocked |
-| Someone glancing at a locked phone | Private notifications; widgets can hide amounts while app lock is on (to build) |
+| Someone glancing at a locked phone | Private notifications; widgets hide amounts while a PIN or app lock is on |
 | Stolen backup file | Encrypted, 8+ character passphrase, offline guessing slowed by PBKDF2 |
 | Fake bank SMS | Sender filter above; phone-number senders ignored; amounts only from parsed templates |
-| Tampered catalogue (compromised `clutch-data` account or CDN) | **To build:** `catalogue.json` signed with an offline key; the app rejects unsigned or wrongly signed files and keeps the last good one |
+| Tampered catalogue (compromised `clutch-data` account or CDN) | Built (0.2.0): the card data is signed with an offline key; the app rejects unsigned, wrongly signed or older files and keeps the last good one |
 | Malicious app sharing into Clutch | Only text and PDF shares are accepted; no deep links into screens |
 | Data leaving the phone | Only email and usage counts, with consent; there is no field an amount, shop or message could travel in (`app/lib/data/usage.dart`, tested); the debug report and unparsed-SMS report are redacted and shared only by the user |
 

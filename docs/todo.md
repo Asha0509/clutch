@@ -46,7 +46,8 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 
 ### 0.1.10: easy setup
 - [ ] Approve the setup flow (P24, SPEC §1.5) · **You**
-- [ ] "Set up automatically" flow: SMS, found cards, confirm, ask only what is missing · AG · L, CC · S
+- [x] Statement SMS of cards not added yet are kept, so billing and due days needn't be asked · CC (was a bug: they were lost)
+- [ ] "Set up automatically" flow (issue #30, without email) · AG · L
 - [x] Import several statement PDFs at once: engine and storage (P23) · CC
 - [ ] Its screen (issue #28) · AG · S
 - [ ] Gmail: Google project and named testers · **You**, guided
@@ -54,11 +55,13 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [ ] SMS formats for IDBI, IndusInd, Standard Chartered, SBI, HDFC, Axis (needs samples) · CC · M
 
 ### 0.1.11: bank updates feed
-- [ ] Signed card data, so nobody can push a fake bank update (P10, SPEC §8.1) · CC · M
+- [x] Signed card data: the app refuses anything not signed with the offline key (P10, SPEC §8.1) · CC
+- [ ] **Back up the signing key** (`~/.clutch/catalogue.key` in Ubuntu) with the app keystore, offline · **You** · S
 - [ ] Load real recent bank changes, testers' cards first (P3) · CC · L
 - [x] Ignore noise in the daily crawl (P18) · CC. Replayed on 6 days: 57 flagged pages became 25. Watch the first scheduled run; PDFs still flag on any text change
 - [x] Announcement pages are in the daily crawl (P18) · CC: ICICI ×2, HDFC, IndusInd, RBI ×2; SBI Card from India only. First scheduled run still to check. Details in `clutch-data-feed/drafts/sources.md` (local branch `feed-drafts`): ICICI notices (best), HDFC, IndusInd, RBI feeds, SBI Card (from India). NPCI, AU, YES, Federal refuse
-- [ ] Draft changes from the daily crawl, approve them in the admin page (P18) · CC · L
+- [x] Approval step: `tools/sign_catalogue.py` in clutch-data lists what would change on phones; nothing reaches 0.2.0 unsigned (P18) · CC
+- [ ] Draft changes from the daily crawl automatically (P18) · CC · L. Until then: read the flagged pages by hand
 - [ ] SBI Card and YES are outside the daily crawl (last read 12-01 and 12-03), AU web pages too: a regular run from India or by hand (P18) · CC, You · S
 - [x] HDFC and ICICI terms of 12-08 read (P3): no reward rate, cap, annual fee or lounge rule changed. Drafts in `clutch-data-feed/drafts/changes-2026-12-08.json`, **not published**
 - [ ] Founder approves or rejects the 5 updates in `catalogue/updates.json` on local branch `feed-drafts` (ICICI 11 and 15 December, Kotak 811 1 December) · You · S
@@ -153,14 +156,14 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 
 **Setup (0.1.10):** [ ] a new person finishes in under 5 minutes without help · [ ] every "no" to a permission still leads to a working app · [ ] importing the same payments from SMS, PDF and Gmail counts them once
 
-**Feed (0.1.11):** [ ] every update has a bank source and was approved · [ ] unsigned or altered card data is refused · [ ] ₹ effect checked by hand for 5 changes
+**Feed (0.1.11):** [ ] every update has a bank source and was approved · [x] unsigned or altered card data is refused · [ ] ₹ effect checked by hand for 5 changes
 
 **Analytics (0.1.12):** [x] fixed + variable = total · [ ] cards add up to the overall total · [ ] refunds and EMIs aren't counted twice
 
 **Security**
 - [ ] Focused review of login, server and admin with the Cloudflare `security-audit` skill, before 0.1.9 goes out
 - [ ] Full audit with the same skill before public launch, then fix and run again
-- [ ] 6-digit PIN option; widget hides amounts when the app lock is on (P10)
+- [x] 6-digit PIN (4 to 6 digits already worked); widget hides amounts when a PIN or app lock is on (P10)
 
 **Do people want it?** [ ] T1 team beta · [ ] T2 five strangers · [ ] T3 thirty strangers · [ ] T4 same cards in rival apps (`tracker.md` §4)
 
