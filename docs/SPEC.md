@@ -191,7 +191,7 @@ Only the cards and banks the core team actually holds, but complete and verified
 
 | Threat | Control |
 |---|---|
-| Lost or borrowed unlocked phone | App lock (PIN/biometric, relock after 30 s, lockout after 5 tries); screenshots and recents blocked |
+| Lost or borrowed unlocked phone | App lock (PIN/biometric, relock after 30 s, lockout after 5 tries, timed by the phone's uptime and not its clock); screenshots and recents blocked |
 | Someone glancing at a locked phone | Private notifications; widgets hide amounts while a PIN or app lock is on |
 | Stolen backup file | Encrypted, 8+ character passphrase, offline guessing slowed by PBKDF2 |
 | Fake bank SMS | Sender filter above; phone-number senders ignored; amounts only from parsed templates; only a known bank sender, or one naming the card's own bank, can change dates, dues or points |

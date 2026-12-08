@@ -478,6 +478,51 @@ $line
     expect(await dueAfter('VM-HDFCBN', DateTime(2026, 12, 8, 2)), 28);
   });
 
+  test('a lookalike sender lists a payment but never confirms one', () async {
+    const shop = Merchant(name: 'Shop', category: SpendCategory.other);
+    await repo.startPayment(
+      Purchase(
+        merchant: shop,
+        amountPaise: rupees(777),
+        channel: PayChannel.upiQr,
+        at: _now,
+      ),
+      suggestedMethodId: 'cb',
+    );
+    RawSms paid(String from) => _sms(
+      'Rs.777.00 spent on your credit card XX1111 at SHOP on 11-12-26.',
+      _now,
+      from,
+    );
+    Future<int> pending() async =>
+        (await db.select(db.pendingPayments).get()).length;
+    inbox.msgs.add(paid('VM-RBLXYZ'));
+    await repo.importSmsHistory().last;
+    expect(await pending(), 1);
+    inbox.msgs.add(paid('VM-TSTBNK'));
+    await repo.importSmsHistory().last;
+    expect(await pending(), 0);
+  });
+
+  test('deleting everything stops an SMS read that is still running', () async {
+    for (var i = 1; i <= 60; i++) {
+      inbox.msgs.add(
+        _sms(
+          'Rs.$i.00 spent on your credit card XX1111 at SHOP on 05-12-26.',
+          DateTime(2026, 12, 5, 13, i % 60),
+        ),
+      );
+    }
+    var first = true;
+    await for (final _ in repo.importSmsHistory()) {
+      if (first) await repo.deleteAllData();
+      first = false;
+    }
+    expect(await db.select(db.payments).get(), isEmpty);
+    expect(await db.select(db.smsSeen).get(), isEmpty);
+    expect(await db.select(db.settings).get(), isEmpty);
+  });
+
   test('an SMS between scan and Pay keeps the shop\'s order number', () async {
     final m = await repo.resolveScan('upi://pay?pa=shop@ybl&pn=Shop&tr=B42');
     inbox.msgs.add(

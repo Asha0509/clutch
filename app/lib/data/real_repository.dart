@@ -1392,6 +1392,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       db.settings,
     )..where((s) => s.key.equals(Usage.accountKey))).getSingleOrNull();
     await db.transaction(() async {
+      wipes++;
       for (final t in <TableInfo<Table, dynamic>>[
         db.cards,
         db.accounts,

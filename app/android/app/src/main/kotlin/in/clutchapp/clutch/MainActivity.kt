@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import android.provider.Telephony
 import android.view.WindowManager
@@ -55,6 +56,7 @@ class MainActivity : FlutterFragmentActivity() {
                 when (call.method) {
                     "takeLaunch" -> { result.success(launch); launch = null }
                     "version" -> result.success(packageManager.getPackageInfo(packageName, 0).versionName)
+                    "uptime" -> result.success(SystemClock.elapsedRealtime())
                     "pickPdf" -> {
                         if (picking != null) return@setMethodCallHandler result.error("busy", null, null)
                         picking = result

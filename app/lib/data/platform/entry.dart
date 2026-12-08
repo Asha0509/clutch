@@ -39,6 +39,9 @@ class AppEntry {
   Future<String?> pickImage() => _call<String>('pickImage');
   Future<String?> version() => _call<String>('version');
 
+  /// Milliseconds since the phone started, whatever its clock says.
+  Future<int?> uptime() => _call<int>('uptime');
+
   /// The PDF's text. Throws [FormatException] on a wrong or missing password,
   /// [StateError] if it can't be read.
   Future<String> pdfText(String path, {String? password}) async {

@@ -537,6 +537,8 @@ final _stmtLineRe = _re(
 /// Reads a card statement's text (from the PDF). Any field it can't find is
 /// null; transaction lines are those that look like "date  description  amount [Cr]".
 ParsedStatement parseStatementText(String text, {required DateTime now}) {
+  // A real statement is far smaller; a made-up one must not stall the phone.
+  if (text.length > 2000000) text = text.substring(0, 2000000);
   final statementDate = _date(_stmtDateRe.firstMatch(text)?.group(1), now);
   final ref = statementDate ?? now;
   final points = _stmtPointsRe.firstMatch(text);
@@ -551,14 +553,16 @@ ParsedStatement parseStatementText(String text, {required DateTime now}) {
     ),
     lines: [
       for (final l in text.split('\n'))
-        if (_stmtLineRe.firstMatch(l) case final m?)
-          if (_date(m[1], ref) case final at?)
-            StatementLine(
-              at: DateTime(at.year, at.month, at.day),
-              description: m[2]!.trim(),
-              amountPaise: _paise(m[3])!,
-              isCredit: (m[4] ?? '').toLowerCase().startsWith('c'),
-            ),
+        if (l.length <= 500)
+          if (_stmtLineRe.firstMatch(l) case final m?)
+            if (_date(m[1], ref) case final at?)
+              if (_paise(m[3]) case final paise?)
+                StatementLine(
+                  at: DateTime(at.year, at.month, at.day),
+                  description: m[2]!.trim(),
+                  amountPaise: paise,
+                  isCredit: (m[4] ?? '').toLowerCase().startsWith('c'),
+                ),
     ],
   );
 }

@@ -10,6 +10,7 @@ import 'package:clutch/data/platform/entry.dart';
 import 'package:clutch/data/platform/notifications.dart';
 import 'package:clutch/data/real_repository.dart';
 import 'package:clutch_engine/clutch_engine.dart';
+import 'package:cryptography/cryptography.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +52,13 @@ const _croma = Merchant(
   mcc: '5732',
   confidence: 0.95,
 );
+
+class _Phone extends AppEntry {
+  int up = 0;
+
+  @override
+  Future<int?> uptime() async => up;
+}
 
 void main() {
   late ClutchDb db;
@@ -575,6 +583,44 @@ void main() {
           );
       expect(await repo.pinRetryIn(), const Duration(hours: 1));
     }
+  });
+
+  test('moving the clock forward does not end the PIN wait', () async {
+    final phone = _Phone()..up = 5000000;
+    var now = _now;
+    final r = RealClutchRepository(
+      db,
+      CatalogueStore(db, loadSeed: () async => _fixture),
+      clock: () => now,
+      entry: phone,
+    );
+    await r.setPin('2468');
+    for (var i = 0; i < 5; i++) {
+      expect(await r.unlockWithPin('1111'), isFalse);
+    }
+    now = now.add(const Duration(days: 1));
+    expect(await r.pinRetryIn(), const Duration(seconds: 30));
+    expect(await r.unlockWithPin('2468'), isFalse);
+    phone.up = 10000; // restarted 10 s ago
+    expect(await r.pinRetryIn(), const Duration(seconds: 20));
+    phone.up = 31000;
+    expect(await r.unlockWithPin('2468'), isTrue);
+  });
+
+  test('a backup made by 0.1.7 (fewer rounds) still opens', () async {
+    final salt = List.filled(16, 7);
+    final key = await Pbkdf2(
+      macAlgorithm: Hmac.sha256(),
+      iterations: 100000,
+      bits: 256,
+    ).deriveKeyFromPassword(password: 'passphrase', nonce: salt);
+    final box = await AesGcm.with256bits().encrypt(
+      utf8.encode('{"a":1}'),
+      secretKey: key,
+    );
+    final text =
+        'clutch-backup-1:${base64.encode([...salt, ...box.nonce, ...box.cipherText, ...box.mac.bytes])}';
+    expect(await decryptBackup(text, 'passphrase'), '{"a":1}');
   });
 
   test('another app can only open the store search', () async {

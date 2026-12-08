@@ -121,6 +121,9 @@ def main():
         except Exception as e:
             failed.append((path.name, f"model: {e}"))
             continue
+        if new.get("id") != old.get("id") or cited_urls(new) != urls:
+            failed.append((path.name, "the model changed the id or a source link"))
+            continue
         changes = diff(old, new)
         if not changes:
             continue
@@ -141,7 +144,8 @@ def main():
         name = f"{old.get('bank', '')} {old.get('name', old.get('title', ''))}".strip()
         src = old["source"]["url"]
         lines.append(f"### {name}  ([source]({src}))")
-        lines += [f"- {c}" for c in changes]
+        # A code block: text from a page can't hide the lines after it.
+        lines += ["````text", *[c.replace("`", "'") for c in changes], "````"]
     if failed:
         lines.append("\n### Needs manual entry")
         lines += [f"- `{n}`: {why}" for n, why in failed]

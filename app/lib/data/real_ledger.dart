@@ -12,6 +12,7 @@ import 'package:drift/drift.dart';
 import 'catalogue_store.dart';
 import 'db.dart';
 import 'platform/entry.dart';
+import 'platform/error_log.dart';
 import 'platform/sms.dart';
 
 /// Contract v1 (SPEC) on the real database: transactions, spends,
@@ -1123,7 +1124,7 @@ mixin RealLedger {
       return;
     }
     final msgs = await sms.inbox(clockNow().subtract(Duration(days: days)));
-    final r = _SmsRun();
+    final r = _SmsRun(wipes);
     for (var i = 0; i < msgs.length; i++) {
       await _ingestOne(msgs[i], r);
       if (i % 25 == 24) {
@@ -1135,7 +1136,9 @@ mixin RealLedger {
         );
       }
     }
-    await _putSetting(_smsSyncKey, clockNow().toIso8601String());
+    if (r.wipes == wipes) {
+      await _putSetting(_smsSyncKey, clockNow().toIso8601String());
+    }
     yield ImportProgress(
       scanned: msgs.length,
       total: msgs.length,
@@ -1152,11 +1155,13 @@ mixin RealLedger {
     final last = await _setting(_smsSyncKey);
     if (last == null) return 0; // history import hasn't run yet
     final since = DateTime.parse(last).subtract(const Duration(days: 1));
-    final r = _SmsRun();
+    final r = _SmsRun(wipes);
     for (final m in await sms.inbox(since)) {
       await _ingestOne(m, r);
     }
-    await _putSetting(_smsSyncKey, clockNow().toIso8601String());
+    if (r.wipes == wipes) {
+      await _putSetting(_smsSyncKey, clockNow().toIso8601String());
+    }
     return r.transactions;
   }
 
@@ -1169,13 +1174,40 @@ mixin RealLedger {
         .join('\n');
   }
 
+  /// Goes up when everything is deleted: an SMS read still running stops.
+  int wipes = 0;
+
+  /// One message, all or nothing. One that fails is logged and not tried again,
+  /// so it can't block the ones after it.
   Future<void> _ingestOne(RawSms m, _SmsRun run) async {
-    final c = await catalogue.current();
-    if (!isFinancialSender(m.sender, templates: c.smsTemplates)) return;
+    try {
+      await db.transaction(() async {
+        if (run.wipes == wipes) await _ingest(m, run);
+      });
+    } on Object catch (e, st) {
+      await ErrorLog.add(e, st);
+      await db.transaction(() async {
+        if (run.wipes != wipes) return;
+        await db
+            .into(db.smsSeen)
+            .insertOnConflictUpdate(
+              SmsSeenCompanion.insert(hash: await _smsHash(m)),
+            );
+      });
+    }
+  }
+
+  static Future<String> _smsHash(RawSms m) async {
     final digest = await Sha256().hash(
       utf8.encode('${m.sender}|${m.at.millisecondsSinceEpoch}|${m.body}'),
     );
-    final hash = base64Url.encode(digest.bytes);
+    return base64Url.encode(digest.bytes);
+  }
+
+  Future<void> _ingest(RawSms m, _SmsRun run) async {
+    final c = await catalogue.current();
+    if (!isFinancialSender(m.sender, templates: c.smsTemplates)) return;
+    final hash = await _smsHash(m);
     final seen = await (db.select(
       db.smsSeen,
     )..where((s) => s.hash.equals(hash))).getSingleOrNull();
@@ -1278,10 +1310,7 @@ mixin RealLedger {
       case SmsKind.upiCredit || SmsKind.accountCredit:
         return; // income and P2P credits aren't spending
       case SmsKind.mandate:
-        await _recordMandate(
-          p,
-          _methodFor(p, w, card, smsSenderCode(m.sender)),
-        );
+        await _recordMandate(p, _methodFor(p, w, card, senderCode, smsBank));
         return;
       case SmsKind.cardSpend ||
           SmsKind.cardRefund ||
@@ -1290,15 +1319,19 @@ mixin RealLedger {
           SmsKind.accountDebit ||
           SmsKind.mandateDebit:
         if (p.amountPaise == null) return;
-        final methodId = _methodFor(p, w, card, smsSenderCode(m.sender));
+        final methodId = _methodFor(p, w, card, senderCode, smsBank);
         if (p.kind == SmsKind.mandateDebit) await _recordMandate(p, methodId);
+        // "Paid with …" needs a known bank, or the bank of that very card or
+        // account. Anyone else's message is only listed, to be checked.
+        bool speaksFor(String? bank) =>
+            senderSpeaksFor(senderCode, bank ?? '', templates: c.smsTemplates);
         // A refund of the same amount doesn't confirm a payment.
         final paid = p.kind != SmsKind.cardRefund && p.kind != SmsKind.reversal;
-        if (paid && await _matchPending(p, methodId, w)) {
+        if (paid && await _matchPending(p, methodId, w, speaksFor)) {
           run.methods.add(methodId);
           return;
         }
-        if (paid && await _confirmsClutchPayment(p, methodId)) {
+        if (paid && await _confirmsClutchPayment(p, methodId, w, speaksFor)) {
           run.methods.add(methodId);
           return;
         }
@@ -1334,14 +1367,22 @@ mixin RealLedger {
   /// Last 4 digits → the user's card, else an account (its debit card or the
   /// account itself). Unknown → `unknown:kind:SENDER:last4`, so it still shows
   /// and can be adopted when the user adds that card or account.
-  static String _methodFor(ParsedSms p, Wallet w, UserCard? card, String code) {
+  static String _methodFor(
+    ParsedSms p,
+    Wallet w,
+    UserCard? card,
+    String code,
+    String bank,
+  ) {
     if (card != null) return card.id;
     final l4 = p.last4;
     final isCard = switch (p.kind) {
       SmsKind.cardSpend || SmsKind.cardRefund || SmsKind.reversal => true,
       _ => false,
     };
-    for (final a in w.accounts) {
+    // Two accounts can share digits: the one at the sender's bank first.
+    final here = w.accounts.where((a) => bankKey(a.bank) == bankKey(bank));
+    for (final a in [...here, ...w.accounts]) {
       if (l4 != null && a.debitLast4 == l4) return '${a.id}:debit';
       if (l4 != null && a.accountLast4 == l4) {
         return p.kind == SmsKind.upiDebit
@@ -1356,6 +1397,13 @@ mixin RealLedger {
         : 'netbanking';
     return 'unknown:$kind:$code:${l4 ?? '????'}';
   }
+
+  static String? _bankOf(String methodId, Wallet w) =>
+      w.card(methodId)?.bank ??
+      w.accounts
+          .where((a) => methodId.startsWith('${a.id}:'))
+          .firstOrNull
+          ?.bank;
 
   /// Matches a card by (bank, last4) first; falls back to last4 alone only
   /// when exactly one card in the wallet ends in [last4].
@@ -1568,7 +1616,12 @@ mixin RealLedger {
 
   /// A payment Clutch started (same amount, within 10 min, not yet matched)
   /// gets the bank's details instead of a second row.
-  Future<bool> _confirmsClutchPayment(ParsedSms p, String methodId) async {
+  Future<bool> _confirmsClutchPayment(
+    ParsedSms p,
+    String methodId,
+    Wallet w,
+    bool Function(String? bank) speaksFor,
+  ) async {
     final lo = p.at.subtract(const Duration(minutes: 10));
     final hi = p.at.add(const Duration(minutes: 10));
     final match =
@@ -1583,6 +1636,8 @@ mixin RealLedger {
               ..limit(1))
             .getSingleOrNull();
     if (match == null) return false;
+    final named = methodId.startsWith('unknown:') ? match.methodId : methodId;
+    if (!speaksFor(_bankOf(named, w))) return false;
     await (db.update(db.payments)..where((x) => x.id.equals(match.id))).write(
       PaymentsCompanion(
         last4: Value(p.last4),
@@ -1612,8 +1667,7 @@ mixin RealLedger {
   /// recorded the same amount that day. The PDF is deleted afterwards; the
   /// password is saved per card (inside the app's database) for next month.
   Future<int> pickAndImportStatement({String? cardId, String? password}) async {
-    final path = _statementPdf ??= sharedStatementPath ?? await entry.pickPdf();
-    sharedStatementPath = null;
+    final path = _statementPdf ??= await entry.pickPdf();
     if (path == null) return 0;
     final w = await wallet();
     password ??= cardId == null ? null : await _setting('pdfpw:$cardId');
@@ -2033,7 +2087,12 @@ mixin RealLedger {
 
   /// An SMS for a pending payment (same amount, from 2 min before the Pay
   /// tap to 30 min after) records it under the method the bank names.
-  Future<bool> _matchPending(ParsedSms p, String smsMethodId, Wallet w) async {
+  Future<bool> _matchPending(
+    ParsedSms p,
+    String smsMethodId,
+    Wallet w,
+    bool Function(String? bank) speaksFor,
+  ) async {
     if (p.amountPaise == null) return false;
     final rows =
         await (db.select(db.pendingPayments)..where(
@@ -2057,6 +2116,7 @@ mixin RealLedger {
     final methodId = smsMethodId.startsWith('unknown:')
         ? row.suggestedMethodId
         : smsMethodId;
+    if (!speaksFor(_bankOf(methodId, w))) return false;
     final purchase = Purchase(
       merchant: pending.purchase.merchant,
       amountPaise: pending.purchase.amountPaise,
@@ -2138,11 +2198,15 @@ mixin RealLedger {
 
   /// 5 wrong PINs free, then 30 s, doubling per wrong PIN, up to 1 hour.
   /// Kept in the database, so restarting the app doesn't reset it.
-  Future<({int fails, DateTime? last})> _pinFails() async {
+  Future<({int fails, DateTime? last, int? up})> _pinFails() async {
     final v = await _setting(_pinFailsKey);
-    if (v == null) return (fails: 0, last: null);
+    if (v == null) return (fails: 0, last: null, up: null);
     final p = v.split(',');
-    return (fails: int.parse(p[0]), last: DateTime.parse(p[1]));
+    return (
+      fails: int.parse(p[0]),
+      last: DateTime.parse(p[1]),
+      up: p.length > 2 ? int.tryParse(p[2]) : null,
+    );
   }
 
   Future<Duration?> pinRetryIn() async {
@@ -2151,7 +2215,12 @@ mixin RealLedger {
     final wait = Duration(
       seconds: math.min(3600, 30 << math.min(7, f.fails - 5)),
     );
-    final left = f.last!.add(wait).difference(clockNow());
+    // Time since the phone started can't be changed in its settings. After a
+    // restart it begins again, and so does the wait.
+    final up = await entry.uptime();
+    final left = up != null && f.up != null
+        ? wait - Duration(milliseconds: up >= f.up! ? up - f.up! : up)
+        : f.last!.add(wait).difference(clockNow());
     return left > Duration.zero ? left : null;
   }
 
@@ -2180,7 +2249,7 @@ mixin RealLedger {
     final f = await _pinFails();
     await _putSetting(
       _pinFailsKey,
-      '${f.fails + 1},${clockNow().toIso8601String()}',
+      '${f.fails + 1},${clockNow().toIso8601String()},${await entry.uptime() ?? ''}',
     );
     return false;
   }
@@ -2189,6 +2258,8 @@ mixin RealLedger {
 }
 
 class _SmsRun {
+  _SmsRun(this.wipes);
+  final int wipes;
   int transactions = 0;
   final methods = <String>{};
 }

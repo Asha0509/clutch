@@ -134,4 +134,15 @@ void main() {
     expect(r, isNotNull);
     expect(r!.at, DateTime(2026, 12, 11, 23, 59));
   });
+
+  test(
+    'an absurd amount or line in a statement is skipped, the rest is read',
+    () {
+      final s = parseStatementText(
+        '05/12/2026  SHOP  ${'9' * 400}.00\n05/12/2026  ${'x ' * 5000} 1.00\n05/12/2026  SWIGGY  250.00',
+        now: DateTime(2026, 12, 11),
+      );
+      expect(s.lines.single.amountPaise, 25000);
+    },
+  );
 }

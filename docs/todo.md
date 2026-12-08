@@ -176,9 +176,9 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 - [x] Focused review of the app before 0.2.0 (source only): nothing serious, 5 small fixes (`tracker.md`, 2026-12-08) · CC
 - [x] Audit of the app and card data with the security-audit skill, quick profile (partial, source only): 7 leads, 6 fixed, lock is the other (`tracker.md`, 2026-12-08) · CC
 - [ ] **Before 0.2.0:** app lock can be skipped by moving the phone's clock back (issue #33) · AG
-- [ ] Not checked yet: whether a fake SMS can confirm or add a payment · CC
+- [x] A fake SMS can't confirm a payment any more. One from a lookalike name can still add a line to the list, marked "check the details" · CC
 - [ ] On a phone: open a password-protected PDF (its encryption library was updated); the checkout bubble disappears on leaving the shop and on locking
-- [ ] Crawl with a read-only token; `pipeline/extract.py`: refuse a changed id or source link · CC
+- [x] Crawl with a read-only token; `pipeline/extract.py` refuses a changed id or source link · CC
 - [ ] The same for login, server and admin, when Supabase is added
 - [ ] Full audit with the same skill before public launch, then fix and run again
 - [x] 6-digit PIN (4 to 6 digits already worked); widget hides amounts when a PIN or app lock is on (P10)
