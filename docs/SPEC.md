@@ -49,6 +49,20 @@ A feed of bank changes: "This bank changed this. Here is what it does to you." R
 - **EMIs:** shop or loan, monthly amount, instalments left, end date, card.
 - Each payment counts once: an autopay that pays for a subscription or EMI isn't added twice.
 
+### 1.4 Sign-in, usage analytics and admin (founder asked 2026-12-08; design proposed, not approved)
+
+Today there is no account and no server, so the founder can't see who uses the app. Proposed:
+
+- **Sign-in:** Google sign-in creates the account. The PIN/fingerprint stays as the lock on the phone.
+- **Sent to our server:** name and email, app version, opens, time in app, screens used, suggestions shown and followed, number of cards, setup steps
+  finished, crashes. With consent, shown before the first upload.
+- **Never sent:** transactions, amounts, shops, SMS, statements, last 4 digits, balances, PIN.
+- **Admin (web page, founder only):** users and last seen, active per day and week, who stopped and where, feature use, errors by version. Also:
+  approve bank changes for the feed (§1.2), and later Plus plans and support.
+- **User rights:** see what is sent, turn analytics off, delete the account.
+- **Must change with it:** SPEC §8 ("No server receives user data"), the onboarding line "Everything stays on your phone", settings text, and the pitch
+  deck's "No account". New wording: "Your spending stays on your phone."
+
 ## 2. What is and isn't possible, and what we do instead
 
 | You asked for | Reality | What we build |
