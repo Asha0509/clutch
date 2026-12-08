@@ -59,6 +59,9 @@ Status: open / doing / waiting (on someone) / done / dropped.
 | P15 | No suggestion of cards the user doesn't own: `AdviceKind.betterCard` exists but nothing produces it | Replay the user's last 90+ days on every catalogue card, net of fees; show the top ones with the reason. No commissions | Claude Code | open |
 | P16 | Discounts are per shop, not per product, and only 28 offers are loaded (none HDFC). Only 3 debit cards have rules | More offers and debit cards for the cards testers hold | Claude Code | open |
 | P17 | Reasons are sorted by rupees, so an instant discount isn't always named first (SPEC §1.1) | Small change in `_reasons` | Claude Code | open |
+| P18 | Bank-updates feed (SPEC §1.2): pricing a change for the user is built, but 0 changes are loaded (P3), and there is no general feed or personal ranking | Load real changes first, then the general feed, then ranking on the phone | Claude Code, Antigravity | open |
+| P19 | Spending analytics (SPEC §1.3): no category split per card, no fixed/variable split, no work/personal tag | Contract + data, then a `ui` issue | Claude Code, Antigravity | open |
+| P20 | EMIs aren't tracked at all | Needs redacted EMI SMS and statement lines from testers; manual entry first | Claude Code, team | open |
 | P10 | Security: unsigned catalogue, widget amounts visible, 4-digit PIN, no "wrong suggestion" button | Before strangers use it widely | Claude Code, Antigravity | open |
 
 ### Marketing and distribution
@@ -159,6 +162,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 - **2026-12-08:** Founder's direction: suggest by usage so each card reaches its milestones and fee waivers. Checked on the real engine: Amex ₹100 from its ₹4,500 waiver beats a higher-cashback card on a ₹500 payment. Order agreed: "Spent so far" first; P12 and P13 proposed next.
 - **2026-12-08:** Milestone values researched. Near-target cases work on the real catalogue (Amex ₹500 short: ₹345 on a ₹600 payment; SBI Elite ₹1,000 short: ₹2,522 on ₹1,500). Held back because of P14.
 - **2026-12-08:** Founder restated the core proposition; now SPEC §1.1. Already in the engine: steps 1, 2 and 4, and step 3 except "closest to a milestone" (P13, P14). Missing: new-card suggestions (P15).
+- **2026-12-08:** Founder added the personal bank-updates feed and fuller spending analytics (SPEC §1.2, §1.3). Proposed split: feed free, personal ₹ effect in Plus; fits strategy §4.4. Founder's reference for analytics: Budget Karo (a free Indian budgeting web app; its EMI and fixed/variable features not confirmed).
 
 ### Sources for section 4b and M1
 - TRAI on automated calls: https://telanganatoday.com/trai-tightens-anti-spam-rules-brings-ai-detection-and-robocalls-under-framework ; 140 series: https://www.trai.gov.in/sites/default/files/2026-11/PR_No158of2026.pdf (read through search summaries, not in full)

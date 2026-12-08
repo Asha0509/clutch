@@ -31,6 +31,24 @@ From the person's own spending it also suggests **cards they don't have yet** (s
 **How the steps combine:** everything is compared in rupees, so a ₹50 discount doesn't beat a payment that saves a ₹4,500 fee
 (the founder's Amex example). An instant discount is named first in the reasons, because it is money off now.
 
+### 1.2 Personal bank-updates feed (founder, 2026-12-08)
+
+A feed of bank changes: "This bank changed this. Here is what it does to you." Ranked for each person, like a social feed.
+
+- **Source:** the daily crawl of bank pages finds changes; a person checks each one before it is published. So "within a day or so", not live.
+- **Order:** cards you hold first, then rupee effect on your spending, then how soon it starts, then your top categories. Opened and dismissed
+  items adjust the order. All of this runs on the phone; no spending data leaves it.
+- **Each item:** what changed, from when, the effect on you in ₹ a year, what to do, link to the bank's page.
+- **Plans (proposed):** Free: the full feed, with changes to your own cards marked. Plus: the ₹ effect on you, what to do, and personal ranking.
+
+### 1.3 Spending analytics (founder, 2026-12-08)
+
+- **Each card, each month:** total and split by category (groceries, food, travel, work...). Also one overall chart for all cards.
+- **Fixed spending:** EMIs, subscriptions and autopays, with the card or account each one uses and the monthly total.
+- **Variable spending:** everything else, and how it moves month to month.
+- **EMIs:** shop or loan, monthly amount, instalments left, end date, card.
+- Each payment counts once: an autopay that pays for a subscription or EMI isn't added twice.
+
 ## 2. What is and isn't possible, and what we do instead
 
 | You asked for | Reality | What we build |
