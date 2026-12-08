@@ -47,9 +47,11 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 ### 0.1.10: easy setup
 - [ ] Approve the setup flow (P24, SPEC §1.5) · **You**
 - [x] Statement SMS of cards not added yet are kept, so billing and due days needn't be asked · CC (was a bug: they were lost)
-- [ ] "Set up automatically" flow (issue #30, without email) · AG · L
+- [x] "Set up automatically" flow (issue #30, without email) · AG
+- [ ] Setup fixes: wrong message after success, shared PDFs, people without a credit card (issue #32) · AG · M
+- [x] Someone with only a bank account no longer gets the setup again on every open · CC
 - [x] Import several statement PDFs at once: engine and storage (P23) · CC
-- [ ] Its screen (issue #28) · AG · S
+- [x] Its screen (issue #28) · AG
 - [ ] Gmail: Google project and named testers · **You**, guided
 - [ ] Gmail: find bank statements for 12 months, read on the phone, ask each PDF password once (P23) · CC · L, AG · M
 - [ ] SMS formats for IDBI, IndusInd, Standard Chartered, SBI, HDFC, Axis (needs samples) · CC · M
@@ -85,7 +87,7 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 
 ### 0.2.0: more value from cards
 - [x] New-card suggestions from your own spending, net of fees, no commissions (P15) · CC
-- [ ] Its screen (issue #29) · AG · M
+- [x] Its screen (issue #29) · AG
 - [x] Keep, waive or close before the fee, from your own payments (P5) · CC. Also in Insights from 60 days before the fee
 - [ ] Renewal screen shows it (issue #31, part 2): today it is the same text for everyone · AG · M
 - [ ] "Clutch gained you ₹X": only gains that can be checked (P4) · CC · M, AG · S
@@ -145,6 +147,11 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 - [ ] Simulation before and after each change: average, worst case, how often it loses to a simple card-per-shop note (P2)
 - [ ] A fixed list of 20 real situations with the right answer agreed by You (the Amex example is number 1)
 
+**Without a credit card** (the founder has none, so the team's phones are the first real card test)
+- [x] Automatic: every screen opens on the real engine and card data, for someone with five cards and someone with only a bank account (`app/test/every_screen_test.dart`)
+- [ ] Clutch Demo on the founder's phone: sample cards, sits beside the real app (`make demo-apk`) · You
+- [ ] Real app on the founder's phone with a bank account and debit card: scan and pay, bank SMS, spends · You
+
 **Real phone** (0.1.8 onwards; results in `docs/upi-handoff.md` and `docs/beta-test-plan.md`)
 - [ ] Scan and pay on GPay, PhonePe, Paytm: shop sticker, billing machine, person · You
 - [ ] Bank SMS confirms the payment, also when Clutch is closed · T
@@ -173,7 +180,7 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 
 ## D. Needed from you
 - [ ] Say yes or change: the setup flow (SPEC §1.5)
-- [ ] Phone test of scan and pay on the test build 0.2.0-test2 (don't wait for the end)
+- [ ] Phone test of scan and pay on the test build 0.2.0-test3 (don't wait for the end)
 - [ ] From testers: EMI messages, unread bank SMS (Settings report), which debit cards they hold. Names and numbers removed
 - [ ] Accounts I can't create for you: server (0.1.9), Google project (0.1.10), Play Store ($25, later)
 - [ ] NSRCEL form

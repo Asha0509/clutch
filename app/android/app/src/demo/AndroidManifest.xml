@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Clutch Demo": sample cards and payments (lib/main_demo.dart). Its own app id, so it
+     sits beside the real Clutch. Reads no SMS and has no checkout helper. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.READ_SMS" tools:node="remove"/>
+    <uses-permission android:name="android.permission.RECEIVE_SMS" tools:node="remove"/>
+    <application android:label="Clutch Demo" tools:replace="android:label">
+        <service android:name=".CheckoutHelperService" tools:node="remove"/>
+    </application>
+</manifest>

@@ -1608,8 +1608,17 @@ mixin RealLedger {
   List<StatementImport> get _results => [for (final b in _batch) b.result];
 
   Future<List<StatementImport>> pickStatements() async {
+    final shared = sharedStatementPath; // Share → Clutch: already chosen
+    sharedStatementPath = null;
     await closeStatements();
-    final paths = await entry.pickPdfs();
+    final run = _run;
+    final paths = shared != null ? [shared] : await entry.pickPdfs();
+    if (run != _run) {
+      for (final p in paths) {
+        await entry.deletePdf(p);
+      }
+      return const [];
+    }
     for (final (i, path) in paths.indexed) {
       _batch.add((
         result: StatementImport(
@@ -1620,7 +1629,7 @@ mixin RealLedger {
         path: path,
       ));
     }
-    for (var i = 0; i < _batch.length; i++) {
+    for (var i = 0; run == _run && i < _batch.length; i++) {
       await _readStatement(i);
     }
     return _results;
@@ -1635,7 +1644,8 @@ mixin RealLedger {
     if (i < 0) return _results;
     await _readStatement(i, cardId: cardId, password: password);
     if (password != null) {
-      for (var j = 0; j < _batch.length; j++) {
+      final run = _run;
+      for (var j = 0; run == _run && j < _batch.length; j++) {
         if (j != i && _batch[j].result.problem == StatementProblem.password) {
           await _readStatement(j, password: password);
         }
@@ -1644,12 +1654,31 @@ mixin RealLedger {
     return _results;
   }
 
+  static const _setupKey = 'setup_done';
+
+  /// Show the setup? Not for someone who finished or skipped it, or who has
+  /// only a bank account: not everyone has a credit card.
+  Future<bool> needsSetup() async {
+    final w = await wallet();
+    return w.cards.isEmpty &&
+        w.accounts.isEmpty &&
+        await _setting(_setupKey) == null;
+  }
+
+  Future<void> setupDone() => _putSetting(_setupKey, '1');
+
+  /// Goes up when the list is closed: whatever was still being read stops.
+  int _run = 0;
+
   Future<void> closeStatements() async {
-    for (final b in _batch) {
-      if (b.path != null) await entry.deletePdf(b.path!);
-    }
+    _run++;
+    final waiting = [?sharedStatementPath, for (final b in _batch) ?b.path];
+    sharedStatementPath = null;
     _batch.clear();
     _batchPasswords.clear();
+    for (final p in waiting) {
+      await entry.deletePdf(p);
+    }
   }
 
   /// Passwords typed in this batch, for a file whose card is still unknown.
@@ -1658,21 +1687,25 @@ mixin RealLedger {
   Future<void> _readStatement(int i, {String? cardId, String? password}) async {
     final (:result, :path) = _batch[i];
     if (path == null) return;
-    void done({String? card, int added = 0, StatementProblem? problem}) =>
-        _batch[i] = (
-          result: StatementImport(
-            id: result.id,
-            number: result.number,
-            cardId: card,
-            added: added,
-            problem: problem,
-          ),
-          path:
-              problem == StatementProblem.password ||
-                  problem == StatementProblem.whichCard
-              ? path
-              : null,
-        );
+    final run = _run;
+    void done({String? card, int added = 0, StatementProblem? problem}) {
+      if (run != _run) return;
+      _batch[i] = (
+        result: StatementImport(
+          id: result.id,
+          number: result.number,
+          cardId: card,
+          added: added,
+          problem: problem,
+        ),
+        path:
+            problem == StatementProblem.password ||
+                problem == StatementProblem.whichCard
+            ? path
+            : null,
+      );
+    }
+
     final w = await wallet();
     try {
       String? text;
@@ -1708,6 +1741,7 @@ mixin RealLedger {
     } on Object {
       done(problem: StatementProblem.unreadable);
     }
+    if (run != _run) return; // closed: deleted there
     _batchPasswords.remove(path);
     await entry.deletePdf(path);
   }
