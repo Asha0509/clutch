@@ -41,6 +41,28 @@ class _PdfEntry extends AppEntry {
   Future<void> deletePdf(String path) async {}
 }
 
+/// Files by path: (password or null, text).
+class _Files extends AppEntry {
+  _Files(this.files);
+  final Map<String, (String?, String)> files;
+  final deleted = <String>[];
+
+  @override
+  Future<List<String>> pickPdfs() async => files.keys.toList();
+
+  @override
+  Future<String> pdfText(String path, {String? password}) async {
+    final (lock, text) = files[path]!;
+    if (lock != null && lock != password) {
+      throw const FormatException('password');
+    }
+    return text == 'bad' ? throw StateError('bad') : text;
+  }
+
+  @override
+  Future<void> deletePdf(String path) async => deleted.add(path);
+}
+
 RawSms _sms(String body, DateTime at, [String from = 'VM-TSTBNK-S']) =>
     RawSms(from, body, at);
 
@@ -226,6 +248,57 @@ void main() {
     expect(await repo.watchPendingPayments().first, isEmpty);
   });
 
+  test('statements read before the card is added are not lost', () async {
+    const from = 'VM-HDFCBK-S';
+    inbox.msgs.addAll([
+      _sms(
+        'Rs.2,400.00 spent on your credit card XX2222 at AMAZON on 05-12-26.',
+        DateTime(2026, 11, 5, 13),
+        from,
+      ),
+      _sms(
+        'Statement for card XX2222: Total amount due Rs.2,400.00, Minimum due Rs.120.00. Pay by 28-11-2026.',
+        DateTime(2026, 11, 8, 8),
+        from,
+      ),
+      _sms(
+        'Payment of Rs.2,400.00 received towards your credit card XX2222. Thank you.',
+        DateTime(2026, 11, 20, 10),
+        from,
+      ),
+      _sms(
+        'Statement for card XX2222: Total amount due Rs.900.00, Minimum due Rs.45.00. Pay by 29-12-2026.',
+        DateTime(2026, 12, 9, 8),
+        from,
+      ),
+    ]);
+    await repo.importSmsHistory().last;
+    final found = (await repo.watchDetectedMethods().first).single;
+    expect((found.billingDay, found.dueDay), (9, 29));
+
+    await repo.saveCard(
+      const UserCard(
+        id: 'new',
+        catalogueCardId: 'testbank-cashback',
+        bank: 'HDFC Bank',
+        name: 'Cashback',
+        last4: '2222',
+        network: CardNetwork.visa,
+        billingDay: 1,
+        dueDay: 20,
+        anniversaryMonth: 1,
+      ),
+    );
+    final card = (await repo.watchCards().first).firstWhere(
+      (c) => c.id == 'new',
+    );
+    expect((card.billingDay, card.dueDay), (9, 29));
+    final st = (await repo.watchCardDetail('new').first).statements;
+    expect(st.map((s) => s.totalDuePaise), [rupees(900), rupees(2400)]);
+    expect(st.last.paidOn, DateTime(2026, 11, 20, 10));
+    expect(st.first.paidOn, isNull);
+  });
+
   test('a card found in SMS moves to the wallet when added', () async {
     inbox.msgs.add(
       _sms(
@@ -309,6 +382,66 @@ void main() {
       final t =
           (await repo.watchTransactions(const TransactionQuery()).first).single;
       expect(t.methodId, 'hdfc-1111');
+    },
+  );
+
+  test(
+    'several statements: each into its card, questions only when needed',
+    () async {
+      String pdf(String last4, String line) =>
+          '''
+Card No: 4321 XXXX XXXX $last4
+Statement Date : 10/12/2026
+Payment Due Date : 30/12/2026
+Total Amount Due : Rs. 500.00
+$line
+''';
+      const swiggy = '05/12/2026  SWIGGY BANGALORE  250.00';
+      final files = _Files({
+        'a': (null, pdf('1111', swiggy)),
+        'b': (null, pdf('1111', swiggy)), // the same one picked twice
+        'c': ('pw', pdf('1111', '06/12/2026  AMAZON  300.00')),
+        'd': ('pw', pdf('9999', '07/12/2026  AMAZON  400.00')),
+        'e': (null, 'bad'),
+      });
+      final r = RealClutchRepository(
+        db,
+        CatalogueStore(db, loadSeed: () async => _fixture),
+        clock: () => _now,
+        sms: inbox,
+        entry: files,
+      );
+      List<StatementProblem?> problems(List<StatementImport> b) => [
+        for (final x in b) x.problem,
+      ];
+
+      var batch = await r.pickStatements();
+      expect(problems(batch), [
+        null,
+        null,
+        StatementProblem.password,
+        StatementProblem.password,
+        StatementProblem.unreadable,
+      ]);
+      expect([batch[0].added, batch[1].added], [1, 0]);
+      final card = batch[0].cardId!;
+
+      batch = await r.answerStatement(batch[2].id, password: 'no');
+      expect(batch[2].problem, StatementProblem.password);
+      // One right password opens both files; the second is for an unknown card.
+      batch = await r.answerStatement(batch[2].id, password: 'pw');
+      expect(problems(batch).sublist(2, 4), [null, StatementProblem.whichCard]);
+      batch = await r.answerStatement(batch[3].id, cardId: card);
+      expect(batch[3].problem, isNull);
+      expect(batch[3].added, 1);
+
+      final all = await r.watchTransactions(const TransactionQuery()).first;
+      expect(
+        all.map((t) => t.amountPaise),
+        unorderedEquals([rupees(250), rupees(300), rupees(400)]),
+      );
+      await r.closeStatements();
+      expect(files.deleted.toSet(), files.files.keys.toSet());
     },
   );
 

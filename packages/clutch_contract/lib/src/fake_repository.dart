@@ -3,7 +3,8 @@ import 'dart:async';
 import 'catalogue.dart' show CardCondition, MilestonePeriod;
 import 'fake_ledger.dart';
 import 'feed.dart';
-import 'ledger.dart' show PointsAccuracy;
+import 'ledger.dart'
+    show NewCard, NewCards, PointsAccuracy, StatementImport, StatementProblem;
 import 'models.dart';
 import 'money.dart';
 import 'repository.dart';
@@ -471,6 +472,101 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
 
   @override
   Future<BankChange> bankChange(String id) async => _bankChange(id);
+
+  @override
+  Future<NewCards> newCards() async => NewCards(
+    daysKnown: 90,
+    paymentsChecked: 64,
+    cards: [
+      NewCard(
+        catalogueCardId: 'sample-1',
+        label: 'Sample Bank Cashback',
+        morePaisePerYear: rupees(4250),
+        feePaisePerYear: rupees(1180),
+        joiningFeePaise: rupees(1180),
+        bestFor: const [SpendCategory.dining, SpendCategory.grocery],
+        sourceUrl: Uri.parse('https://example.com/card'),
+        checkedAt: _now,
+      ),
+      NewCard(
+        catalogueCardId: 'sample-2',
+        label: 'Sample Bank Free',
+        morePaisePerYear: rupees(1300),
+        feePaisePerYear: 0,
+        bestFor: const [SpendCategory.electronics],
+        sourceUrl: Uri.parse('https://example.com/card2'),
+        checkedAt: _now,
+      ),
+    ],
+  );
+
+  List<StatementImport> _batch = const [];
+
+  @override
+  Future<List<StatementImport>> pickStatements() async => _batch = const [
+    StatementImport(id: 'p1', number: 1, cardId: 'c1', added: 14),
+    StatementImport(id: 'p2', number: 2, problem: StatementProblem.password),
+    StatementImport(id: 'p3', number: 3, problem: StatementProblem.whichCard),
+    StatementImport(id: 'p4', number: 4, problem: StatementProblem.unreadable),
+  ];
+
+  @override
+  Future<List<StatementImport>> answerStatement(
+    String id, {
+    String? cardId,
+    String? password,
+  }) async => _batch = [
+    for (final s in _batch)
+      s.id == id && (cardId ?? password ?? '').isNotEmpty
+          ? StatementImport(
+              id: s.id,
+              number: s.number,
+              cardId: cardId ?? 'c2',
+              added: 9,
+            )
+          : s,
+  ];
+
+  @override
+  Future<void> closeStatements() async => _batch = const [];
+
+  ClutchAccount? _account;
+  final _accounts = StreamController<ClutchAccount?>.broadcast();
+
+  void _setAccount(ClutchAccount? a) => _accounts.add(_account = a);
+
+  @override
+  Future<bool> accountsAvailable() async => true;
+
+  @override
+  Stream<ClutchAccount?> watchAccount() async* {
+    yield _account;
+    yield* _accounts.stream;
+  }
+
+  @override
+  Future<void> signIn(String email, {required bool shareUsage}) async {
+    if (!email.contains('@')) {
+      throw ArgumentError('Enter a valid email address');
+    }
+    _setAccount(ClutchAccount(email: email.trim(), sharesUsage: shareUsage));
+  }
+
+  @override
+  Future<void> signOut() async => _setAccount(null);
+
+  @override
+  Future<void> deleteAccount() async => _setAccount(null);
+
+  @override
+  Future<void> setUsageSharing(bool on) async => _account == null
+      ? null
+      : _setAccount(ClutchAccount(email: _account!.email, sharesUsage: on));
+
+  @override
+  Future<List<String>> usageWaiting() async => const [
+    '{"kind":"screen","name":"/cards","count":1,"at":"2026-12-02T14:10:00Z"}',
+  ];
 
   FeedPrefs _feedPrefs = const FeedPrefs();
   final Set<String> _hiddenFeed = {};

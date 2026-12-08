@@ -23,8 +23,8 @@ const widgetProviders = [
   'in.clutchapp.clutch.DashboardWidgetProvider',
 ];
 
-/// Writes the snapshot for the home-screen widgets and asks them to redraw.
-Future<void> writeWidget(WidgetSnapshot s, DateTime now) async {
+/// What the widgets get to show, by [WidgetKeys].
+Map<String, Object?> widgetData(WidgetSnapshot s, DateTime now) {
   final m = s.nextMilestone;
   final data = <String, Object?>{
     WidgetKeys.picks: jsonEncode([
@@ -55,6 +55,18 @@ Future<void> writeWidget(WidgetSnapshot s, DateTime now) async {
     WidgetKeys.topAlert: s.topAlertTitle,
     WidgetKeys.updatedAt: s.updatedAt.toIso8601String(),
   };
+  if (!s.hideAmounts) return data;
+  return data.map(
+    (k, v) => MapEntry(
+      k,
+      v is String ? v.replaceAll(RegExp(r'₹\s?[\d,.]*\d'), '₹•••') : v,
+    ),
+  );
+}
+
+/// Writes the snapshot for the home-screen widgets and asks them to redraw.
+Future<void> writeWidget(WidgetSnapshot s, DateTime now) async {
+  final data = widgetData(s, now);
   for (final e in data.entries) {
     await HomeWidget.saveWidgetData<Object>(e.key, e.value);
   }

@@ -1086,16 +1086,21 @@ mixin RealLedger {
     final smsBank =
         p.bank ?? bankForSender(senderCode, templates: c.smsTemplates);
     final card = _matchCard(w, p.last4, smsBank);
+    // SMS is read before cards are added: a statement of a card we don't know
+    // yet waits under its "unknown" id, and [adoptDetected] moves it.
+    final statementOf =
+        card?.id ??
+        (p.last4 == null ? null : 'unknown:card:$senderCode:${p.last4}');
 
     switch (p.kind) {
       case SmsKind.statement || SmsKind.dueReminder:
-        if (card == null || p.dueDate == null) return;
+        if (statementOf == null || p.dueDate == null) return;
         if (p.kind == SmsKind.statement && p.totalDuePaise != null) {
           await db
               .into(db.statements)
               .insertOnConflictUpdate(
                 StatementsCompanion.insert(
-                  cardId: card.id,
+                  cardId: statementOf,
                   statementDate: dateOnly(p.at),
                   dueDate: dateOnly(p.dueDate!),
                   totalDuePaise: p.totalDuePaise!,
@@ -1103,6 +1108,7 @@ mixin RealLedger {
                 ),
               );
         }
+        if (card == null) return;
         // Learn the cycle from what the bank says.
         await (db.update(db.cards)..where((x) => x.id.equals(card.id))).write(
           CardsCompanion(
@@ -1113,17 +1119,19 @@ mixin RealLedger {
           ),
         );
       case SmsKind.paymentReceived:
-        if (card == null) return;
+        if (statementOf == null) return;
         final open =
             await (db.select(db.statements)
-                  ..where((s) => s.cardId.equals(card.id) & s.paidOn.isNull())
+                  ..where(
+                    (s) => s.cardId.equals(statementOf) & s.paidOn.isNull(),
+                  )
                   ..orderBy([(s) => OrderingTerm.desc(s.statementDate)])
                   ..limit(1))
                 .getSingleOrNull();
         if (open == null) return;
         await (db.update(db.statements)..where(
               (s) =>
-                  s.cardId.equals(card.id) &
+                  s.cardId.equals(statementOf) &
                   s.statementDate.equals(open.statementDate),
             ))
             .write(StatementsCompanion(paidOn: Value(p.at)));
@@ -1231,6 +1239,7 @@ mixin RealLedger {
   Future<void> adoptDetected() async {
     final w = await wallet();
     final c = await catalogue.current();
+    await _adoptStatements(w, c);
     final rows = await (db.select(
       db.payments,
     )..where((p) => p.methodId.like('unknown:%'))).get();
@@ -1310,6 +1319,56 @@ mixin RealLedger {
     });
   }
 
+  /// Statements that arrived by SMS before their card was added. The newest
+  /// one also sets the card's billing and due day.
+  Future<void> _adoptStatements(Wallet w, Catalogue c) async {
+    final waiting =
+        await (db.select(db.statements)
+              ..where((s) => s.cardId.like('unknown:%'))
+              ..orderBy([(s) => OrderingTerm.asc(s.statementDate)]))
+            .get();
+    await db.transaction(() async {
+      for (final s in waiting) {
+        final d = _parseUnknown(s.cardId);
+        final card = _matchCard(
+          w,
+          d.last4,
+          bankForSender(d.code, templates: c.smsTemplates),
+        );
+        if (card == null) continue;
+        await (db.delete(db.statements)..where(
+              (x) =>
+                  x.cardId.equals(s.cardId) &
+                  x.statementDate.equals(s.statementDate),
+            ))
+            .go();
+        // A statement already there (from its PDF) knows more: keep it.
+        await db
+            .into(db.statements)
+            .insert(
+              s.copyWith(cardId: card.id),
+              mode: InsertMode.insertOrIgnore,
+            );
+        final newer =
+            await (db.select(db.statements)
+                  ..where(
+                    (x) =>
+                        x.cardId.equals(card.id) &
+                        x.statementDate.isBiggerThanValue(s.statementDate),
+                  )
+                  ..limit(1))
+                .get();
+        if (newer.isNotEmpty) continue;
+        await (db.update(db.cards)..where((x) => x.id.equals(card.id))).write(
+          CardsCompanion(
+            billingDay: Value(s.statementDate.day),
+            dueDay: Value(s.dueDate.day),
+          ),
+        );
+      }
+    });
+  }
+
   static const _dismissedKey = 'dismissed_detected';
 
   Stream<List<DetectedMethod>> watchDetectedMethods() => _live(() async {
@@ -1318,6 +1377,14 @@ mixin RealLedger {
       db.payments,
     )..where((p) => p.methodId.like('unknown:%'))).get();
     final c = await catalogue.current();
+    final bills = {
+      for (final s
+          in await (db.select(db.statements)
+                ..where((s) => s.cardId.like('unknown:%'))
+                ..orderBy([(s) => OrderingTerm.asc(s.statementDate)]))
+              .get())
+        s.cardId: s, // the newest wins
+    };
     final groups = <String, List<Payment>>{};
     for (final r in rows) {
       if (!dismissed.contains(r.methodId)) {
@@ -1341,6 +1408,8 @@ mixin RealLedger {
             lastSeen: e.value
                 .map((r) => r.at)
                 .reduce((a, b) => a.isAfter(b) ? a : b),
+            billingDay: bills[e.key]?.statementDate.day,
+            dueDay: bills[e.key]?.dueDate.day,
             catalogueMatches: d.kind != 'card'
                 ? const []
                 : [
@@ -1420,12 +1489,131 @@ mixin RealLedger {
     }
     _statementPdf = null;
     await entry.deletePdf(path);
-    final now = clockNow();
-    final s = parseStatementText(text, now: now);
+    final s = parseStatementText(text, now: clockNow());
     final card =
         w.cards.where((c) => c.id == cardId).firstOrNull ??
         w.cards.where((c) => c.last4 == s.last4).firstOrNull;
     if (card == null) throw StateError('Which card is this statement for?');
+    return _importStatement(s, card, password);
+  }
+
+  // --- several statements at once ---
+
+  /// The files of the batch on screen; [path] is null once read or dropped.
+  final List<({StatementImport result, String? path})> _batch = [];
+
+  List<StatementImport> get _results => [for (final b in _batch) b.result];
+
+  Future<List<StatementImport>> pickStatements() async {
+    await closeStatements();
+    final paths = await entry.pickPdfs();
+    for (final (i, path) in paths.indexed) {
+      _batch.add((
+        result: StatementImport(
+          id: '$i',
+          number: i + 1,
+          problem: StatementProblem.unreadable,
+        ),
+        path: path,
+      ));
+    }
+    for (var i = 0; i < _batch.length; i++) {
+      await _readStatement(i);
+    }
+    return _results;
+  }
+
+  Future<List<StatementImport>> answerStatement(
+    String id, {
+    String? cardId,
+    String? password,
+  }) async {
+    final i = _batch.indexWhere((b) => b.result.id == id);
+    if (i < 0) return _results;
+    await _readStatement(i, cardId: cardId, password: password);
+    if (password != null) {
+      for (var j = 0; j < _batch.length; j++) {
+        if (j != i && _batch[j].result.problem == StatementProblem.password) {
+          await _readStatement(j, password: password);
+        }
+      }
+    }
+    return _results;
+  }
+
+  Future<void> closeStatements() async {
+    for (final b in _batch) {
+      if (b.path != null) await entry.deletePdf(b.path!);
+    }
+    _batch.clear();
+    _batchPasswords.clear();
+  }
+
+  /// Passwords typed in this batch, for a file whose card is still unknown.
+  final Map<String, String> _batchPasswords = {};
+
+  Future<void> _readStatement(int i, {String? cardId, String? password}) async {
+    final (:result, :path) = _batch[i];
+    if (path == null) return;
+    void done({String? card, int added = 0, StatementProblem? problem}) =>
+        _batch[i] = (
+          result: StatementImport(
+            id: result.id,
+            number: result.number,
+            cardId: card,
+            added: added,
+            problem: problem,
+          ),
+          path:
+              problem == StatementProblem.password ||
+                  problem == StatementProblem.whichCard
+              ? path
+              : null,
+        );
+    final w = await wallet();
+    try {
+      String? text;
+      String? opened;
+      for (final p in <String?>{
+        password ?? _batchPasswords[path],
+        null,
+        for (final c in w.cards) await _setting('pdfpw:${c.id}'),
+      }) {
+        try {
+          text = await entry.pdfText(path, password: p);
+          opened = p;
+          break;
+        } on FormatException {
+          // next one
+        }
+      }
+      if (text == null) return done(problem: StatementProblem.password);
+      final s = parseStatementText(text, now: clockNow());
+      // Two cards can share their last 4: then ask.
+      final fits = w.cards.where((c) => c.last4 == s.last4).toList();
+      final card = cardId != null
+          ? w.card(cardId)
+          : fits.length == 1
+          ? fits.single
+          : null;
+      if (card == null) {
+        if (opened != null) _batchPasswords[path] = opened;
+        return done(problem: StatementProblem.whichCard);
+      }
+      final added = await _importStatement(s, card, opened);
+      done(card: card.id, added: added);
+    } on Object {
+      done(problem: StatementProblem.unreadable);
+    }
+    _batchPasswords.remove(path);
+    await entry.deletePdf(path);
+  }
+
+  Future<int> _importStatement(
+    ParsedStatement s,
+    UserCard card,
+    String? password,
+  ) async {
     if (password != null) await _putSetting('pdfpw:${card.id}', password);
     // Older statements fill in history; only the newest sets the card's
     // current balance and cycle.

@@ -104,6 +104,25 @@ abstract interface class ClutchRepository {
   /// wrong passphrase or a damaged backup, and then changes nothing.
   Future<void> importBackup(String backup, String passphrase);
 
+  // Account and usage (SPEC §1.4)
+  /// False in builds without a server: then hide everything about login.
+  Future<bool> accountsAvailable();
+
+  /// Null when signed out.
+  Stream<ClutchAccount?> watchAccount();
+
+  /// Works offline. Throws [ArgumentError] on a bad email, and [StateError] when
+  /// an earlier account is still being deleted and there is no internet.
+  Future<void> signIn(String email, {required bool shareUsage});
+  Future<void> signOut();
+  Future<void> setUsageSharing(bool on);
+
+  /// Deletes the login and everything sent. The data on the phone stays.
+  Future<void> deleteAccount();
+
+  /// The exact lines waiting to be sent, for "See what is sent".
+  Future<List<String>> usageWaiting();
+
   // Settings and pilot
   /// Counts only, for "Share my pilot stats".
   Future<PilotStats> pilotStats();
@@ -161,6 +180,10 @@ abstract interface class ClutchRepository {
   // Insights: policy changes, offers ranked by your spend, advice
   Stream<InsightsFeed> watchInsightsFeed();
 
+  /// New cards worth getting for this person's own spending, after fees. Clutch
+  /// earns no commission on them. Takes a moment: load it when opened.
+  Future<NewCards> newCards();
+
   // Bank updates feed (SPEC §1.2)
   /// "For you" (filtered and ranked on the phone) and "Latest" (everything).
   Stream<BankFeed> watchBankFeed();
@@ -207,6 +230,22 @@ abstract interface class ClutchRepository {
   /// Opens the system file picker for a statement PDF. Returns the number of
   /// transactions added; throws [FormatException] on a wrong password.
   Future<int> pickAndImportStatement({String? cardId, String? password});
+
+  /// Picks several statement PDFs at once (24 at most) and reads each into its
+  /// own card. Saved passwords are tried first. Never throws: files that need an
+  /// answer come back with a [StatementProblem]. Empty when nothing was picked.
+  Future<List<StatementImport>> pickStatements();
+
+  /// Answers one file's problem. Returns the whole batch again: a new password
+  /// also opens the other files it fits.
+  Future<List<StatementImport>> answerStatement(
+    String id, {
+    String? cardId,
+    String? password,
+  });
+
+  /// Call when the user leaves: deletes the files still waiting.
+  Future<void> closeStatements();
 
   /// Scan from gallery: opens the system image picker, returns a local file
   /// path for the scanner to read (e.g. `MobileScannerController.analyzeImage`),

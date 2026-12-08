@@ -22,63 +22,76 @@ phone only. Payments and Plus stay out until people say they will pay (T2). The 
 - [x] Spending simulation in the repo: `packages/clutch_engine/tool/simulate.dart` (P2) · CC
 - [x] Unused cards (P14): measured, today's rule kept (`funding-readiness.md` B1c) · CC
 - [x] "Closest to a reward" list (P13) · CC. Counting near targets for more in suggestions was measured and rejected
-- [ ] "Closest to a reward" on Home (issue #23) · AG · S
+- [x] "Closest to a reward" on Home (issue #23) · AG
 - [x] Instant discount named first in the reasons (P17) · CC
 - [x] "Was this right?": storage and debug report (P10) · CC
-- [ ] "Was this right?" buttons (issue #24) · AG · S
+- [x] "Was this right?" buttons (issue #24) · AG
 - [ ] Publish the 10 milestone values after 0.2.0 is out and testers are on it (P12) · CC · S
 - [ ] Amex "4 payments of ₹1,500" milestone, worth ₹333 at the same point value · CC · S
 
-### 0.1.9: know who uses it (before inviting more testers)
+### Later, before about 25 outside users: know who uses it
+**On hold (founder, 2026-12-08, later the same day).** The 2-5 friends test has no server, login or monitoring: they give feedback directly. Then Supabase, not PocketBase.
+The app side is built and switched off (no `CLUTCH_SERVER` in the build); its server calls are written for PocketBase and need changing for Supabase.
 - [x] Agree what is collected (P21, SPEC §1.4): founder said yes 2026-12-08 · **You**
-- [ ] Privacy policy and consent text (R4) · CC drafts, You + lawyer before public launch
-- [ ] Server: testers, usage events, errors. No spending data · CC · L, account created by You
-- [ ] Email login, log out, delete my account · CC · M, AG · M
-- [ ] Usage events: opens, time, screens, suggestions shown/followed, setup steps, "wrong suggestion", crashes. Saved offline, sent later; off switch · CC · M
-- [ ] Admin page: testers, last active, active per day/week, where people stop, feature use, wrong suggestions, errors by version · CC · L
-- [ ] Admin has its own strong login (not the email-only one) · CC · S
+- [x] Privacy policy and consent text drafted: `docs/privacy.md` (R4) · CC. **You** add a contact address; a lawyer checks it before public launch
+- [x] Server chosen: Supabase, when we go to about 25 outside users (founder 12-08)
+- [ ] Supabase tables and access rules, and the app's calls to it · CC · M
+- [ ] A computer that stays on and a fixed https address for it · **You**, guided
+- [x] Email login, log out, delete my account: app side, tested against a stand-in server · CC
+- [ ] Login, consent and account screens (issue #27, on hold) · AG · M
+- [x] Usage events: opens, time, screens, suggestions shown/followed, setup steps, "wrong suggestion", crashes. Saved offline, sent later; off switch · CC · M
+- [ ] Admin: PocketBase's own dashboard with three reports (written, not yet run). Own page only if that isn't enough: testers, last active, active per day/week, where people stop, feature use, wrong suggestions, errors by version · CC · L
+- [ ] Admin has its own strong login (PocketBase superuser; You set the password) · You · S
 - [ ] New privacy wording in onboarding, settings, SPEC §8, install guide, pitch deck · CC, AG · S
 
 ### 0.1.10: easy setup
 - [ ] Approve the setup flow (P24, SPEC §1.5) · **You**
-- [ ] "Set up automatically" flow: SMS, found cards, confirm, ask only what is missing · AG · L, CC · S
-- [ ] Import several statement PDFs at once (P23) · CC · S, AG · S
+- [x] Statement SMS of cards not added yet are kept, so billing and due days needn't be asked · CC (was a bug: they were lost)
+- [ ] "Set up automatically" flow (issue #30, without email) · AG · L
+- [x] Import several statement PDFs at once: engine and storage (P23) · CC
+- [ ] Its screen (issue #28) · AG · S
 - [ ] Gmail: Google project and named testers · **You**, guided
 - [ ] Gmail: find bank statements for 12 months, read on the phone, ask each PDF password once (P23) · CC · L, AG · M
 - [ ] SMS formats for IDBI, IndusInd, Standard Chartered, SBI, HDFC, Axis (needs samples) · CC · M
 
 ### 0.1.11: bank updates feed
-- [ ] Signed card data, so nobody can push a fake bank update (P10, SPEC §8.1) · CC · M
+- [x] Signed card data: the app refuses anything not signed with the offline key (P10, SPEC §8.1) · CC
+- [ ] **Back up the signing key** (`~/.clutch/catalogue.key` in Ubuntu) with the app keystore, offline · **You** · S
 - [ ] Load real recent bank changes, testers' cards first (P3) · CC · L
 - [x] Ignore noise in the daily crawl (P18) · CC. Replayed on 6 days: 57 flagged pages became 25. Watch the first scheduled run; PDFs still flag on any text change
-- [ ] Add the announcement pages to the daily crawl (P18) · CC · M. Found, in `clutch-data-feed/drafts/sources.md` (local branch `feed-drafts`): ICICI notices (best), HDFC, IndusInd, RBI feeds, SBI Card (from India). NPCI, AU, YES, Federal refuse
-- [ ] Draft changes from the daily crawl, approve them in the admin page (P18) · CC · L
+- [x] Announcement pages are in the daily crawl (P18) · CC: ICICI ×2, HDFC, IndusInd, RBI ×2; SBI Card from India only. First scheduled run still to check. Details in `clutch-data-feed/drafts/sources.md` (local branch `feed-drafts`): ICICI notices (best), HDFC, IndusInd, RBI feeds, SBI Card (from India). NPCI, AU, YES, Federal refuse
+- [x] Approval step: `tools/sign_catalogue.py` in clutch-data lists what would change on phones; nothing reaches 0.2.0 unsigned (P18) · CC
+- [ ] Draft changes from the daily crawl automatically (P18) · CC · L. Until then: read the flagged pages by hand
 - [ ] SBI Card and YES are outside the daily crawl (last read 12-01 and 12-03), AU web pages too: a regular run from India or by hand (P18) · CC, You · S
 - [x] HDFC and ICICI terms of 12-08 read (P3): no reward rate, cap, annual fee or lounge rule changed. Drafts in `clutch-data-feed/drafts/changes-2026-12-08.json`, **not published**
-- [ ] Founder approves or rejects the drafts, once the feed exists (ICICI 11 and 15 December, Kotak 811 1 December) · You · S
-- [ ] Feed record for changes the engine can't price (replacement fee, ended perk, no date given): today's `changes` entry needs a card field and a date (P18) · CC · M
-- [ ] Price a change to the minimum spend per cycle (`min_cycle_spend_inr` in `applyChange`, Kotak 811) · CC · S
-- [ ] General feed: every bank, newest first, filter by bank (P18) · CC · M, AG · M
-- [ ] Personal feed: your cards first, ₹ effect, what to do, ranking that learns on the phone (P18) · CC · M, AG · S
-- [ ] "Why you see this" and "what it does to your money" on every item, per year and month. Pricing for reward rates and fees exists (`priceChanges`); lounge and other perks are shown without ₹ · CC · M, AG · M
-- [ ] Customise the feed: banks, cards, topics, hide, smallest ₹ for a notification · CC · M, AG · M
-- [ ] Alert when a change affects your card: connect to the feed · CC · S
+- [ ] Founder approves or rejects the 5 updates in `catalogue/updates.json` on local branch `feed-drafts` (ICICI 11 and 15 December, Kotak 811 1 December) · You · S
+- [x] Feed record (`updates`) for changes the engine can't price (replacement fee, ended perk, no date given): today's `changes` entry needs a card field and a date (P18) · CC · M
+- [x] Price a change to the minimum spend per cycle (`min_cycle_spend_inr` in `applyChange`, Kotak 811) · CC · S
+- [x] General feed: every bank, newest first (P18) · CC
+- [ ] Feed screens: for you, latest, customise (issue #25) · AG · M
+- [x] Personal feed: your cards first, ₹ effect, what to do, ranking that learns on the phone (P18) · CC
+- [x] "Why you see this" and "what it does to your money" on every item, per year and month. Pricing for reward rates and fees exists (`priceChanges`); lounge and other perks are shown without ₹ · CC
+- [x] Customise the feed: banks, cards, topics, hide, smallest ₹ for a notification · CC
+- [x] Alert when a change affects your card: connected to the feed · CC
 
 ### 0.1.12: where my money goes
-- [ ] Each card by month and category; overall chart (P19) · CC · M, AG · M
-- [ ] Fixed and variable spending, each payment counted once (P19) · CC · M, AG · M
-- [ ] Work / personal / savings tags (P19) · CC · S, AG · S
-- [ ] EMIs: add by hand, then from SMS and statements (P20) · CC · L, AG · M
+- [x] Each card by category, for any period (P19) · CC
+- [ ] Screens for this whole section (issue #26) · AG · L
+- [x] Fixed and variable spending, each payment counted once (P19) · CC
+- [x] Work / personal / savings tags (P19) · CC
+- [x] EMIs added by hand, with what is left and the extra cost (P20) · CC
+- [ ] EMIs from SMS and statements (P20, needs samples) · CC · M
 
 ### 0.2.0: more value from cards
-- [ ] New-card suggestions from your own spending, net of fees, no commissions (P15) · CC · L, AG · M
+- [x] New-card suggestions from your own spending, net of fees, no commissions (P15) · CC
+- [ ] Its screen (issue #29) · AG · M
 - [ ] Keep / downgrade / close before the fee: the renewal screen exists, check it uses real numbers (P5) · CC · M
 - [ ] "Clutch gained you ₹X": only gains that can be checked (P4) · CC · M, AG · S
 - [ ] "Use it before you lose it": points, lounge visits, vouchers; check which alerts already exist · CC · S
 - [ ] Free and Plus split, payments, refunds (R1, R4). **Only after T2 shows people will pay** · CC, AG, You · L
 
 ### After 0.2.0: savings coach (SPEC §1.6, P25)
-- [ ] Subscription check: "Still using it?" (can come early, with 0.1.12: subscriptions are already detected) · CC · S, AG · S
+- [x] Subscription check: "Still using it?" · CC (screen in issue #26)
 - [ ] Each person's normal per category, and what is above it · CC · M
 - [ ] What to cut, with ₹ a year, and a "2 of 3 months learned" progress line · CC · M, AG · M
 - [ ] True cost of each EMI (needs EMIs from 0.1.12) · CC · M, AG · S
@@ -137,26 +150,26 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 - [ ] Points estimate against real statements, two or more in a row (P1, P9) · T
 
 **Server and login (0.1.9)**
-- [ ] Automatic test that no amount, shop, SMS text or card digits can be in anything sent
+- [x] Automatic test that no amount, shop, SMS text or card digits can be in anything sent
 - [ ] One tester can't read another's data; the admin is closed to everyone else
-- [ ] Offline use works; delete account removes the server data
+- [ ] Offline use works; delete account removes the server data (passes on the stand-in server, repeat on PocketBase)
 
 **Setup (0.1.10):** [ ] a new person finishes in under 5 minutes without help · [ ] every "no" to a permission still leads to a working app · [ ] importing the same payments from SMS, PDF and Gmail counts them once
 
-**Feed (0.1.11):** [ ] every update has a bank source and was approved · [ ] unsigned or altered card data is refused · [ ] ₹ effect checked by hand for 5 changes
+**Feed (0.1.11):** [ ] every update has a bank source and was approved · [x] unsigned or altered card data is refused · [ ] ₹ effect checked by hand for 5 changes
 
-**Analytics (0.1.12):** [ ] fixed + variable = total · [ ] cards add up to the overall total · [ ] refunds and EMIs aren't counted twice
+**Analytics (0.1.12):** [x] fixed + variable = total · [ ] cards add up to the overall total · [ ] refunds and EMIs aren't counted twice
 
 **Security**
 - [ ] Focused review of login, server and admin with the Cloudflare `security-audit` skill, before 0.1.9 goes out
 - [ ] Full audit with the same skill before public launch, then fix and run again
-- [ ] 6-digit PIN option; widget hides amounts when the app lock is on (P10)
+- [x] 6-digit PIN (4 to 6 digits already worked); widget hides amounts when a PIN or app lock is on (P10)
 
 **Do people want it?** [ ] T1 team beta · [ ] T2 five strangers · [ ] T3 thirty strangers · [ ] T4 same cards in rival apps (`tracker.md` §4)
 
 ## D. Needed from you
 - [ ] Say yes or change: the setup flow (SPEC §1.5)
-- [ ] Phone test of scan and pay on a test build, as soon as #23 and #24 are merged (don't wait for the end)
+- [ ] Phone test of scan and pay on the test build 0.2.0-test1 (don't wait for the end)
 - [ ] From testers: EMI messages, unread bank SMS (Settings report), which debit cards they hold. Names and numbers removed
 - [ ] Accounts I can't create for you: server (0.1.9), Google project (0.1.10), Play Store ($25, later)
 - [ ] NSRCEL form

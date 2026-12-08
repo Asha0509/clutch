@@ -27,3 +27,6 @@ categoriser/data/raw/
 pipeline/build/
 __pycache__/
 .pytest_cache/
+
+pb_data/
+server/pocketbase*

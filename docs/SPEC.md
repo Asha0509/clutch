@@ -57,6 +57,8 @@ A feed of bank changes: "This bank changed this. Here is what it does to you." R
 
 ### 1.4 Sign-in, usage analytics and admin (what is collected: founder approved 2026-12-08; the rest is our design)
 
+**On hold (founder, 2026-12-08):** not in the 2-5 friends test, where nothing is sent to us. Supabase before about 25 outside users.
+
 Today there is no account and no server, so the founder can't see who uses the app. Proposed:
 
 - **Sign-in:** for the beta, just an email address (founder, 2026-12-08). It identifies testers but doesn't prove who they are, so nothing private may be shown from the server. Verified sign-in before public launch. The PIN/fingerprint stays as the lock on the phone.
@@ -176,7 +178,7 @@ Only the cards and banks the core team actually holds, but complete and verified
 
 ## 8. Privacy and security
 
-- Everything on the phone. No server receives user data.
+- Spending stays on the phone: payments, amounts, shops, SMS, statements and card digits are never sent. If the user signs in, our server gets their email and, if they allow it, usage counts (§1.4, `docs/privacy.md`).
 - Database encrypted (SQLCipher via drift), key in Android Keystore; app lock with PIN/biometric; screenshots blocked on sensitive screens.
 - SMS: only financial senders read; raw text discarded after parsing.
 - Accessibility helper: only active on the listed shopping apps, only reads the payment page amount and store, nothing stored.
@@ -190,12 +192,12 @@ Only the cards and banks the core team actually holds, but complete and verified
 | Threat | Control |
 |---|---|
 | Lost or borrowed unlocked phone | App lock (PIN/biometric, relock after 30 s, lockout after 5 tries); screenshots and recents blocked |
-| Someone glancing at a locked phone | Private notifications; widgets can hide amounts while app lock is on (to build) |
+| Someone glancing at a locked phone | Private notifications; widgets hide amounts while a PIN or app lock is on |
 | Stolen backup file | Encrypted, 8+ character passphrase, offline guessing slowed by PBKDF2 |
 | Fake bank SMS | Sender filter above; phone-number senders ignored; amounts only from parsed templates |
-| Tampered catalogue (compromised `clutch-data` account or CDN) | **To build:** `catalogue.json` signed with an offline key; the app rejects unsigned or wrongly signed files and keeps the last good one |
+| Tampered catalogue (compromised `clutch-data` account or CDN) | Built (0.2.0): the card data is signed with an offline key; the app rejects unsigned, wrongly signed or older files and keeps the last good one |
 | Malicious app sharing into Clutch | Only text and PDF shares are accepted; no deep links into screens |
-| Data leaving the phone | No server; the debug report and unparsed-SMS report are redacted and shared only by the user |
+| Data leaving the phone | Only email and usage counts, with consent; there is no field an amount, shop or message could travel in (`app/lib/data/usage.dart`, tested); the debug report and unparsed-SMS report are redacted and shared only by the user |
 
 ## 9. Distribution
 

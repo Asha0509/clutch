@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:clutch_engine/clutch_engine.dart';
+import 'package:cryptography/cryptography.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
@@ -9,7 +10,31 @@ import 'db.dart';
 
 /// Where phones fetch the catalogue: the public clutch-data repo.
 const catalogueUrl =
-    'https://raw.githubusercontent.com/Asha0509/clutch-data/main/catalogue.json';
+    'https://raw.githubusercontent.com/Asha0509/clutch-data/main/catalogue.signed.json';
+
+/// Public half of the offline key that signs the card data (clutch-data
+/// `tools/sign_catalogue.py`). Whoever takes over the repo or the network still
+/// can't change a rule on a phone.
+const cataloguePublicKey = 'qPXYrCfW9Bl2jV12xMnYqbtV+dGo2mU9YO9YXEg6Ljk=';
+
+/// The card data inside a signed file. Throws [FormatException] unless the
+/// signature fits the exact text.
+Future<String> openSigned(String file, String publicKey) async {
+  final j = jsonDecode(file) as Map<String, dynamic>;
+  final text = j['catalogue'] as String;
+  final ok = await Ed25519().verify(
+    utf8.encode(text),
+    signature: Signature(
+      base64Decode(j['sig'] as String),
+      publicKey: SimplePublicKey(
+        base64Decode(publicKey),
+        type: KeyPairType.ed25519,
+      ),
+    ),
+  );
+  if (!ok) throw const FormatException('Card data is not signed by Clutch');
+  return text;
+}
 
 /// Seed shipped inside the APK, used until the first fetch succeeds.
 const seedAsset = 'lib/data/seed/catalogue.json';
@@ -20,10 +45,12 @@ class CatalogueStore {
     this.db, {
     Future<String> Function()? loadSeed,
     this.url = catalogueUrl,
+    this.publicKey = cataloguePublicKey,
   }) : _loadSeed = loadSeed ?? (() => rootBundle.loadString(seedAsset));
 
   /// Where to fetch from (tests point it at a local server).
   final String url;
+  final String publicKey;
 
   final ClutchDb db;
   final Future<String> Function() _loadSeed;
@@ -94,8 +121,14 @@ class CatalogueStore {
         await res.drain<void>();
         return false;
       }
-      final body = await res.transform(utf8.decoder).join();
-      final next = _parse(body); // throws on a bad file: keep the old one
+      // Unsigned, altered or unreadable: throws, and the old one stays.
+      final body = await openSigned(
+        await res.transform(utf8.decoder).join(),
+        publicKey,
+      );
+      final next = _parse(body);
+      // An old file is still rightly signed: never go back to its rules.
+      if (next.generatedAt.isBefore(_current!.generatedAt)) return false;
       if (next.version == _current!.version) {
         await _touch(t, etag: res.headers.value('etag'));
         return false;
