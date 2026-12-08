@@ -56,20 +56,16 @@ Key code:
 
 ## 4. How to do things (the commands that actually work here)
 
-Everything is slow because the repo is on `/mnt/c`. Don't edit files while `make check` or a build runs.
+**Work in Ubuntu: `~/code/clutch` and `~/code/clutch-data` (since 2026-12-08).** Ubuntu's disk is on D: (`D:\WSL\Ubuntu`).
+The Windows folder `C:\Users\ashaj\code\clutch` is now only for release builds. Don't edit or delete it: `clutch-ui` is a git
+worktree of it, and it holds `key.properties`. Antigravity stays in `C:\Users\ashaj\code\clutch-ui`.
 
-- **Check:** `make check` (format + analyze + tests, ~13–20 min). `make sync-ui` = merge `origin/ui/main` + check.
-  - `flutter analyze` on the app sometimes **hangs** (its worker exits, the parent sits idle) and, if killed,
-    `make` treats it as a pass. Watch for "Analyzing app..." with no CPU. Fallback: `cd app && dart analyze --fatal-infos`,
-    or the Dart MCP tool `analyze_files` on `file:///mnt/c/users/ashaj/code/clutch/app` (worked in ~2 min).
-  - **Much faster (2026-12-07):** check a clone on the Linux disk: commit, `git clone . <linux dir>`, run
-    `flutter pub get` in `app/` and each `packages/*` (without it the format step fails falsely), then `make check`
-    there. App analysis took 8 s instead of ~19 min. Run it with `setsid nohup` so closing the session can't kill it,
-    and push only if the clone's HEAD equals yours.
+- **Check:** `make check`. `make sync-ui` = merge `origin/ui/main` + check. If `pub get` hangs on the network, run the same
+  steps with `flutter pub get --offline` and `flutter analyze --no-pub` / `flutter test --no-pub`.
 - **Drift codegen** after `db.dart` changes: `cd app && dart run build_runner build --delete-conflicting-outputs`.
 - **Release** (no PRs; push straight to main after the check passes):
   1. Bump `version:` in `app/pubspec.yaml` (`0.1.N+M`; versionCode becomes 2000+M), commit, push.
-  2. Build on Windows Flutter: temporarily set `flutter.sdk=C:\\dev\\flutter` in `app/android/local.properties`
+  2. In the Windows folder (`/mnt/c/users/ashaj/code/clutch`), `git pull --ff-only` first. Build on Windows Flutter: temporarily set `flutter.sdk=C:\\dev\\flutter` in `app/android/local.properties`
      (back it up first), run
      `cmd.exe /c "cd /d C:\users\ashaj\code\clutch\app && C:\dev\flutter\bin\flutter.bat build apk --release --flavor full --split-per-abi"`,
      then restore `local.properties` and run `flutter pub get` on Linux (otherwise package resolution breaks).
