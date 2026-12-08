@@ -203,7 +203,7 @@ Moved to `docs/gtm.md` (steps, gates, rules for taking money).
   matched by bank name, so a registered sender with such a name could plant a payment.
 - **2026-12-08 (evening):** **Security audit (quick profile, source only, partial).** 0 confirmed, 7 leads, each re-checked by a second reviewer. Fixed: a QR could carry a hidden second amount into the
   UPI app; a lookalike sender could change a card's dates and points; another app could leave a PDF that got imported; the checkout bubble could stay after leaving the shop; card data saved
-  unsigned by 0.1.7 stayed trusted; the signing tool ran from the public repo. Open: moving the clock back skips the relock (issue #33). Also fixed: restoring a backup could switch the lock off, refunds could
+  unsigned by 0.1.7 stayed trusted; the signing tool ran from the public repo. The seventh, moving the clock back to skip the relock, is fixed in issue #33; its side effect (lost input) is issue #34. Also fixed: restoring a backup could switch the lock off, refunds could
   confirm a payment, an SMS between scan and Pay dropped the shop's order number, Bouncy Castle 1.72 → 1.87 (10 published vulnerabilities). 174 package versions checked against OSV; no others affected.
   Second round, fixed: the PIN wait uses time since the phone started, not its clock; only a known bank, or the bank of that card, can confirm a payment; deleting everything stops an SMS read
   still running; backups are 3 times slower to guess (old ones still open). Known and left: a lookalike sender can still add a payment to the list, where it can be deleted. Reports: `~/security-audit-skill/clutch/run-1/` (not in the repo).

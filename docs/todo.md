@@ -175,7 +175,8 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 **Security**
 - [x] Focused review of the app before 0.2.0 (source only): nothing serious, 5 small fixes (`tracker.md`, 2026-12-08) · CC
 - [x] Audit of the app and card data with the security-audit skill, quick profile (partial, source only): 7 leads, 6 fixed, lock is the other (`tracker.md`, 2026-12-08) · CC
-- [ ] **Before 0.2.0:** app lock can be skipped by moving the phone's clock back (issue #33) · AG
+- [x] App lock can't be skipped by moving the phone's clock back (issue #33) · AG
+- [ ] **Before 0.2.0:** coming back after 30 s loses what was typed or open, also without a PIN (issue #34) · AG
 - [x] A fake SMS can't confirm a payment any more. One from a lookalike name can still add a line to the list, marked "check the details" · CC
 - [ ] On a phone: open a password-protected PDF (its encryption library was updated); the checkout bubble disappears on leaving the shop and on locking
 - [x] Crawl with a read-only token; `pipeline/extract.py` refuses a changed id or source link · CC
