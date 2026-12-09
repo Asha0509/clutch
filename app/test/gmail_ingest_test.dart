@@ -1,0 +1,249 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:clutch/data/catalogue_store.dart';
+import 'package:clutch/data/db.dart';
+import 'package:clutch/data/platform/gmail.dart';
+import 'package:clutch/data/platform/sms.dart';
+import 'package:clutch/data/real_repository.dart';
+import 'package:clutch_engine/clutch_engine.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final _fixture = File(
+  '../packages/clutch_engine/test/fixtures/catalogue_example.json',
+).readAsStringSync();
+final _now = DateTime(2026, 12, 11, 19, 40);
+
+class _Inbox extends SmsSource {
+  final msgs = <RawSms>[];
+  @override
+  Future<SmsAccess> status() async => SmsAccess.granted;
+  @override
+  Future<List<RawSms>> inbox(DateTime since) async =>
+      msgs.where((m) => !m.at.isBefore(since)).toList();
+}
+
+class _Gmail extends GmailSource {
+  final mail = <RawSms>[];
+  bool lost = false;
+  final revoked = <String>[];
+  @override
+  Future<String?> token({required bool interactive}) async => 'pass';
+  @override
+  Future<void> revoke(String token) async => revoked.add(token);
+  @override
+  Future<List<RawSms>> bankMail(
+    String token, {
+    DateTime? since,
+    int max = 400,
+  }) async {
+    if (lost) throw GmailAccessLost();
+    return mail.where((m) => since == null || !m.at.isBefore(since)).toList();
+  }
+}
+
+String _alert(int rupees, {String shop = 'AMAZON'}) =>
+    'Rs.$rupees.00 has been debited from your HDFC Bank Credit Card ending 1111 towards $shop on 11 Dec, 2026';
+
+RawSms _sms(int rupees, DateTime at) =>
+    RawSms('VM-HDFCBK-S', _alert(rupees), at);
+RawSms _mail(int rupees, DateTime at) =>
+    RawSms('ML-HDFCBK', 'Alert. ${_alert(rupees)}', at);
+
+void main() {
+  late ClutchDb db;
+  late RealClutchRepository repo;
+  late _Inbox inbox;
+  late _Gmail gmail;
+
+  setUp(() async {
+    db = ClutchDb(NativeDatabase.memory());
+    inbox = _Inbox();
+    gmail = _Gmail();
+    repo = RealClutchRepository(
+      db,
+      CatalogueStore(db, loadSeed: () async => _fixture),
+      clock: () => _now,
+      sms: inbox,
+      gmail: gmail,
+    );
+    await repo.saveCard(
+      const UserCard(
+        id: 'cb',
+        catalogueCardId: 'testbank-cashback',
+        bank: 'HDFC Bank',
+        name: 'Cashback',
+        last4: '1111',
+        network: CardNetwork.visa,
+        billingDay: 10,
+        dueDay: 30,
+        anniversaryMonth: 3,
+      ),
+    );
+    await repo.importSmsHistory().last; // sets the SMS sync point
+  });
+  tearDown(() => db.close());
+
+  Future<List<Transaction>> txns() =>
+      repo.watchTransactions(const TransactionQuery()).first;
+
+  final t0 = DateTime(2026, 12, 11, 10);
+
+  test('the SMS and the email of one payment count once', () async {
+    inbox.msgs.add(_sms(250, t0));
+    await repo.syncSms();
+    gmail.mail.add(_mail(250, t0.add(const Duration(minutes: 3))));
+    expect(await repo.connectGmail(), isTrue);
+    final all = await txns();
+    expect(all, hasLength(1));
+    expect(all.single.id, startsWith('sms-'));
+    expect(all.single.methodId, 'cb');
+  });
+
+  test('email first, then the SMS: still one', () async {
+    gmail.mail.add(_mail(250, t0));
+    await repo.connectGmail();
+    inbox.msgs.add(_sms(250, t0.add(const Duration(minutes: 2))));
+    await repo.syncSms();
+    final all = await txns();
+    expect(all, hasLength(1));
+    expect(all.single.id, startsWith('mail-'));
+  });
+
+  test('two ₹20 teas stay two, by SMS and by email', () async {
+    inbox.msgs
+      ..add(_sms(20, t0))
+      ..add(_sms(20, t0.add(const Duration(minutes: 5))));
+    await repo.syncSms();
+    gmail.mail
+      ..add(_mail(20, t0.add(const Duration(minutes: 1))))
+      ..add(_mail(20, t0.add(const Duration(minutes: 6))));
+    await repo.connectGmail();
+    expect(await txns(), hasLength(2));
+  });
+
+  test('a small payment with no SMS comes in by email', () async {
+    gmail.mail.add(_mail(150, t0));
+    await repo.connectGmail();
+    final all = await txns();
+    expect(all.single.amountPaise, 15000);
+    expect(all.single.methodId, 'cb');
+    // Syncing again reads nothing twice.
+    await repo.syncGmail();
+    expect(await txns(), hasLength(1));
+  });
+
+  test('a Pay tap confirmed by SMS isn\'t added again by its email', () async {
+    final at = _now.subtract(const Duration(minutes: 1));
+    await repo.startPayment(
+      Purchase(
+        merchant: const Merchant(
+          name: 'Swiggy',
+          category: SpendCategory.dining,
+          confidence: 0.95,
+        ),
+        amountPaise: rupees(560),
+        channel: PayChannel.upiQr,
+        at: at,
+      ),
+      suggestedMethodId: 'cb',
+    );
+    inbox.msgs.add(_sms(560, _now));
+    await repo.syncSms();
+    expect(await txns(), hasLength(1));
+    gmail.mail.add(_mail(560, _now.add(const Duration(minutes: 4))));
+    await repo.connectGmail();
+    expect(await txns(), hasLength(1));
+  });
+
+  test(
+    'a Pay tap confirmed by email isn\'t added again by a late SMS',
+    () async {
+      await repo.startPayment(
+        Purchase(
+          merchant: const Merchant(
+            name: 'Swiggy',
+            category: SpendCategory.dining,
+            confidence: 0.95,
+          ),
+          amountPaise: rupees(560),
+          channel: PayChannel.upiQr,
+          at: _now,
+        ),
+        suggestedMethodId: 'cb',
+      );
+      gmail.mail.add(_mail(560, _now.add(const Duration(minutes: 1))));
+      await repo.connectGmail();
+      expect(await txns(), hasLength(1));
+      inbox.msgs.add(_sms(560, _now.add(const Duration(minutes: 9))));
+      await repo.syncSms();
+      expect(await txns(), hasLength(1));
+    },
+  );
+
+  test('status, losing access, and disconnecting', () async {
+    expect((await repo.watchDataSources().first).gmailConnected, isFalse);
+    await repo.connectGmail();
+    final s = await repo.watchDataSources().first;
+    expect(s.gmailConnected, isTrue);
+    expect(s.lastGmailSyncAt, _now);
+    gmail.lost = true;
+    await repo.syncGmail();
+    expect((await repo.watchDataSources().first).gmailConnected, isFalse);
+    gmail.lost = false;
+    await repo.connectGmail();
+    await repo.disconnectGmail();
+    expect(gmail.revoked, ['pass']);
+    expect(await repo.gmailConnected(), isFalse);
+  });
+
+  group('Gmail API message', () {
+    Map<String, Object?> msg(String auth, String from, String html) => {
+      'internalDate': '${t0.millisecondsSinceEpoch}',
+      'payload': {
+        'mimeType': 'multipart/alternative',
+        'headers': [
+          {'name': 'Authentication-Results', 'value': auth},
+          {'name': 'From', 'value': from},
+          {'name': 'Subject', 'value': 'Alert: card used'},
+        ],
+        'parts': [
+          {
+            'mimeType': 'text/plain',
+            'body': {'data': base64Url.encode(utf8.encode('View in browser'))},
+          },
+          {
+            'mimeType': 'text/html',
+            'body': {'data': base64Url.encode(utf8.encode(html))},
+          },
+        ],
+      },
+    };
+    const pass =
+        'mx.google.com; dmarc=pass (p=REJECT) header.from=hdfcbank.net';
+
+    test('a checked bank email becomes a bank message', () {
+      final m = GmailSource.fromGmail(
+        msg(pass, 'HDFC Bank <alerts@hdfcbank.net>', '<p>${_alert(99)}</p>'),
+      )!;
+      expect(m.sender, 'ML-HDFCBK');
+      expect(m.at, t0);
+      expect(m.body, startsWith('Alert: card used. Rs.99.00 has been debited'));
+      expect(parseSms(m.sender, m.body, m.at)!.amountPaise, 9900);
+    });
+
+    test('a forged one is dropped', () {
+      expect(
+        GmailSource.fromGmail(
+          msg(
+            'mx.google.com; dmarc=fail header.from=hdfcbank.net',
+            'alerts@hdfcbank.net',
+            _alert(99),
+          ),
+        ),
+        isNull,
+      );
+    });
+  });
+}

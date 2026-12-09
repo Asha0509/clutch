@@ -1,6 +1,9 @@
 # Gmail: read bank emails on the phone
 
-**Status:** founder approved Gmail as the next big feature after 0.2.0 (2026-12-08). This plan is proposed; nothing is built. Target: **0.3.0**.
+**Status (2026-12-09):** data side built on main for **0.2.1**, screens are issue #38.
+- Built: Google's permission (`MainActivity.gmailToken`, gmail.readonly, pass kept in memory), fetch of bank mail (`app/lib/data/platform/gmail.dart`), sender check (topmost Gmail Authentication-Results, DMARC pass, From on a bank domain: `packages/clutch_engine/lib/src/mail.dart`), each email read by the SMS templates as sender `ML-<bank code>`, SMS/email pairing one to one (same method, amount, direction, ±30 min), on open and resume, disconnect revokes at Google, delete-all disconnects. Tests: `mail_test.dart`, `gmail_ingest_test.dart`.
+- Not yet: statements from attachments (step 5), background reading (Google's pass needs the app's own engine), bank-specific email templates (need testers' samples; the generic reader handles the usual wording), the bank domain list confirmed with real mail.
+- The Gmail trial activity and its shortcut are removed.
 
 ## Why now
 From **1 January 2027** banks must send SMS only for payments above ₹500; smaller ones are each bank's choice. Email alerts are compulsory for **every** amount if the bank has the

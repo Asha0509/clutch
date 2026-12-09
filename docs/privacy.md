@@ -25,6 +25,8 @@ fix it led to has shipped.
 except access logs, kept 1 year"; a breach plan (tell affected users and the Data Protection Board, detailed report within 72 h); an "I am 18 or
 older" line at sign-in; the server provider's terms and region recorded here.
 
+**Gmail (optional):** if you connect it, Clutch reads only emails from your banks' own addresses, on your phone, to record payments and statements. The email text is not kept and nothing is sent to us. Disconnecting takes Google's permission back.
+
 **Also good to know:** Clutch downloads public card rules from GitHub and checks there for updates. GitHub sees your internet address, as any website does.
 
 **Contact:** [to fill in]
