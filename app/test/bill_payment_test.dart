@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:clutch/data/catalogue_store.dart';
 import 'package:clutch/data/db.dart';
+import 'package:clutch/data/platform/entry.dart';
 import 'package:clutch/data/platform/sms.dart';
 import 'package:clutch/data/real_repository.dart';
 import 'package:clutch_contract/clutch_contract.dart';
@@ -34,6 +35,17 @@ class _Inbox extends SmsSource {
   @override
   Future<List<RawSms>> inbox(DateTime since) async =>
       msgs.where((m) => !m.at.isBefore(since)).toList();
+}
+
+class _Pdf extends AppEntry {
+  _Pdf(this.text);
+  final String text;
+  @override
+  Future<List<String>> pickPdfs() async => ['s'];
+  @override
+  Future<String> pdfText(String path, {String? password}) async => text;
+  @override
+  Future<void> deletePdf(String path) async {}
 }
 
 void main() {
@@ -106,5 +118,38 @@ void main() {
       ..add(RawSms('VM-AXISBK-S', cardCredit.replaceAll('20000', '19000'), d2));
     await repo.importSmsHistory().last;
     expect((await spends()).single.amountPaise, 2000000);
+  });
+
+  test('a card statement: the bill payment credit is no refund, the bank debit no spend', () async {
+    final r = RealClutchRepository(
+      db,
+      CatalogueStore(db, loadSeed: () async => _fixture),
+      clock: () => _now,
+      sms: inbox,
+      entry: _Pdf(
+        [
+          'Card No: 4321 XXXX XXXX 1111',
+          'Statement Date : 10/12/2026',
+          'Payment Due Date : 30/12/2026',
+          'Total Amount Due : Rs. 500.00',
+          '05/12/2026  SWIGGY BANGALORE  500.00',
+          '09/12/2026  UPI PAYMENT RECEIVED  20,000.00 Cr',
+          '09/12/2026  AMAZON REFUND  150.00 Cr',
+        ].join('\n'),
+      ),
+    );
+    await r.saveCard(_axis);
+    inbox.msgs.add(RawSms('VM-KOTAKB-S', debit, d1));
+    await r.importSmsHistory().last;
+    expect((await r.pickStatements()).single.added, 2); // Swiggy + refund
+    final all = await r.watchTransactions(const TransactionQuery()).first;
+    expect(
+      [
+        for (final t in all)
+          if (t.direction != TxnDirection.spend) t.amountPaise,
+      ],
+      [15000],
+    );
+    expect(all.firstWhere((t) => t.amountPaise == 2000000).excluded, isTrue);
   });
 }

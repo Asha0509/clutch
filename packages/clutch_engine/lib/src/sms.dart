@@ -556,7 +556,8 @@ final _stmtLast4Re = _re(
 );
 // "12/11/2026  AMAZON PAY INDIA  1,249.00 Cr", "12 Nov 26 SWIGGY 349.00"
 final _stmtLineRe = _re(
-  r'^\s*([0-9]{1,2}[-/ ](?:[0-9]{1,2}|[a-z]{3})[-/ ][0-9]{2,4})\s+(?:[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?\s+)?(.+?)\s+(?:rs\.?|inr|₹)?\s*([0-9][0-9,]*\.[0-9]{2})\s*(cr|dr|c|d)?\s*$',
+  // A credit is marked "Cr"/"C", or by a sign: "-150.00", "150.00-", "(150.00)".
+  r'^\s*([0-9]{1,2}[-/ ](?:[0-9]{1,2}|[a-z]{3})[-/ ][0-9]{2,4})\s+(?:[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?\s+)?(.+?)\s+([-(]?)\s*(?:rs\.?|inr|₹)?\s*([0-9][0-9,]*\.[0-9]{2})\s*([-)]?)\s*(?:(cr|dr|c|d)\.?)?\s*$',
 );
 
 /// Reads a card statement's text (from the PDF). Any field it can't find is
@@ -581,12 +582,15 @@ ParsedStatement parseStatementText(String text, {required DateTime now}) {
         if (l.length <= 500)
           if (_stmtLineRe.firstMatch(l) case final m?)
             if (_date(m[1], ref) case final at?)
-              if (_paise(m[3]) case final paise?)
+              if (_paise(m[4]) case final paise?)
                 StatementLine(
                   at: DateTime(at.year, at.month, at.day),
                   description: m[2]!.trim(),
                   amountPaise: paise,
-                  isCredit: (m[4] ?? '').toLowerCase().startsWith('c'),
+                  isCredit:
+                      (m[6] ?? '').toLowerCase().startsWith('c') ||
+                      m[3]!.isNotEmpty ||
+                      m[5]!.isNotEmpty,
                 ),
     ],
   );

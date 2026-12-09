@@ -224,4 +224,32 @@ void main() {
       );
     });
   });
+
+  test('card statement credits: Cr, Cr., a minus or brackets', () {
+    final s = parseStatementText(
+      [
+        'Card No: 4321 XXXX XXXX 1111',
+        '01/12/2026  SWIGGY  250.00',
+        '02/12/2026  AMAZON REFUND  150.00 Cr',
+        '03/12/2026  UPI PAYMENT  5,000.00 Cr.',
+        '04/12/2026  REVERSAL FLIPKART  -99.00',
+        '05/12/2026  CASHBACK  10.00-',
+        '06/12/2026  BBPS PAYMENT  (2,000.00)',
+        '07/12/2026  ZOMATO  320.00 Dr',
+      ].join('\n'),
+      now: DateTime(2026, 12, 9),
+    );
+    expect(
+      [for (final l in s.lines) (l.amountPaise, l.isCredit)],
+      [
+        (25000, false),
+        (15000, true),
+        (500000, true),
+        (9900, true),
+        (1000, true),
+        (200000, true),
+        (32000, false),
+      ],
+    );
+  });
 }
