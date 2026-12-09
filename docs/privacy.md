@@ -17,6 +17,14 @@ card digits, balances and your PIN are never sent to us.
 **Your choices** (Settings → Account): see what is waiting to be sent, turn usage off, log out, or delete your account. Deleting removes your email and
 everything we received. If you are offline, it is removed the next time Clutch connects.
 
+**Reports you send us:** "Share debug report" and "Share unreadable SMS" only leave the phone if you send them. The debug report lists your cards
+(bank and card name), settings and redacted errors. Unreadable SMS have digits, UPI ids and payee or shop names masked. We delete a report once the
+fix it led to has shipped.
+
+**Not before the server is switched on:** a 1-year access log (DPDP Rules, Rule 6) means "deleting removes everything" must become "everything
+except access logs, kept 1 year"; a breach plan (tell affected users and the Data Protection Board, detailed report within 72 h); an "I am 18 or
+older" line at sign-in; the server provider's terms and region recorded here.
+
 **Also good to know:** Clutch downloads public card rules from GitHub and checks there for updates. GitHub sees your internet address, as any website does.
 
 **Contact:** [to fill in]

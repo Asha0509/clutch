@@ -117,6 +117,7 @@ class MainActivity : FlutterFragmentActivity() {
                         val e = cp.edit()
                         cp.all.keys.filter { it.startsWith("hint:") }.forEach { e.remove(it) }
                         e.apply()
+                        getSharedPreferences("clutch_gmail_trial", MODE_PRIVATE).edit().clear().apply()
                         result.success(null)
                     }
                     "deletePdf" -> { File(call.argument<String>("path")!!).delete(); result.success(null) }

@@ -425,10 +425,22 @@ DateTime? _date(String? s, DateTime ref) {
   return t.difference(ref).inDays.abs() > 400 ? null : t;
 }
 
-/// For the shareable "unparsed" report: digits → X, VPA names hidden.
+/// For the shareable "unparsed" report: digits → X, VPA names hidden, and
+/// the words after to/from/at/by (payees, shops) replaced, so the kept text
+/// names nobody. The bank's own wording stays, so a format can still be added.
 String redactSms(String body) => body
     .replaceAllMapped(_vpaRe, (m) => '***@${m[1]!.split('@').last}')
-    .replaceAll(RegExp(r'\d'), 'X');
+    .replaceAllMapped(_payeeRe, (m) => '${m[1]}[name] ')
+    .replaceAll(RegExp(r'\d'), 'X')
+    .replaceAll(RegExp(r' +'), ' ')
+    .trim();
+
+final _payeeRe = RegExp(
+  r"(\b(?:to|from|at|by|towards|info:?)\s+)"
+  r"((?:(?!(?:on|ref|your|a/c|ac|acct|account|card|avl|upi|via|for|the|is|was|has|rs\.?|inr)\b)"
+  r"[A-Za-z][A-Za-z&'.-]*\s*){1,4})",
+  caseSensitive: false,
+);
 
 final _noise = RegExp(
   r'\b(pvt|private|ltd|limited|llp|inc|india|in|technologies|retail|services|payments?|online|com|www)\b|[*_.]+',

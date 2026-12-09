@@ -77,7 +77,11 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
     var inSetup = false;
     router.routerDelegate.addListener(() {
       final at = router.routerDelegate.currentConfiguration.uri.path;
-      if (inSetup && at == Routes.home) unawaited(repo.setupDone());
+      if (inSetup && at == Routes.home) {
+        unawaited(repo.setupDone());
+        // Ask once the cards are in, so the reason (due dates) is clear.
+        unawaited(notifier.requestPermission());
+      }
       inSetup = at == Routes.onboarding;
     });
   }
@@ -88,7 +92,7 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
   });
 
   await notifier.init(onTap: router.go);
-  unawaited(notifier.requestPermission());
+  if (!firstRun) unawaited(notifier.requestPermission());
   unawaited(scheduleBackgroundWork());
   // On app open: fetch the catalogue if the last check is over 6 h old,
   // then notify and redraw the widget.

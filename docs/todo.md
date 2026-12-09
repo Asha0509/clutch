@@ -126,6 +126,9 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [ ] HDFC offers (needs sign-in, so You), IDFC, YES, AU offers (P16) · CC, You
 - [ ] Values the banks don't publish: ICICI Coral, IDBI, IndusInd Legend (`clutch-data` GAPS.md) · T can check their bank app
 - [ ] YES Kiwi PDFs · CC · S
+- [x] Compliance review 12-09 (data protection, Play policy, financial/ad claims): SMS kept for reporting now masks payee and shop names; delete-all also clears the Gmail trial; notification permission asked after setup, not at first start; privacy.md covers sent reports and the duties before any server; deck says "No bank logins". Wording for screens: issue #37 · CC
+- [ ] Before Plus or public launch: host privacy.md with a contact address (needs the founder's choice of address), terms + refund terms, GST-inclusive price and one-tap cancel, a lawyer's read · CC + founder · M
+- [ ] Before the Play Store: a `play` flavor without the checkout helper; SMS, Data safety and Financial features forms (drafts in the 12-09 review notes, tracker §8) · CC · M
 
 ## B. Screens (Antigravity)
 
