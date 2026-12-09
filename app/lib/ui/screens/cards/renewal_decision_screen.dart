@@ -86,8 +86,8 @@ class _RenewalDecisionScreenState extends ConsumerState<RenewalDecisionScreen> {
       if (hasFee) 'Annual fee ${formatRupees(annualFeePaise)}',
       if (feeDueOn != null)
         '${hasFee ? 'due' : 'Due'} ${shortDate(feeDueOn)}'
-      else if (card != null)
-        '${hasFee ? 'renews' : 'Renews'} in ${_monthName(card.anniversaryMonth)}',
+      else if (card != null && (detail?.asksRenewalMonth ?? true) && hasFee)
+        'renews in ${_monthName(card.anniversaryMonth)}',
     ].join(' · ');
 
     return Scaffold(
@@ -284,7 +284,9 @@ class _AdviceHero extends StatelessWidget {
                     const SizedBox(width: Space.tight),
                     Expanded(
                       child: Text(
-                        '${card!.label} · ${card!.last4} · Renews ${shortDate(advice.renewsOn)}',
+                        advice.verdict == RenewalVerdict.free
+                            ? '${card!.label} · ${card!.last4}'
+                            : '${card!.label} · ${card!.last4} · Renews ${shortDate(advice.renewsOn)}',
                         style: type.caption,
                       ),
                     ),

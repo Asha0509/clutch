@@ -186,11 +186,22 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Account last 4 digits'),
+      '1234',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Debit card last 4 digits'),
+      '5678',
+    );
+    await tester.ensureVisible(find.text('Save account'));
     await tester.tap(find.text('Save account'));
     await tester.pumpAndSettle();
 
     expect(saved?.bank, 'HDFC');
     expect(saved?.label, 'HDFC Savings');
+    expect(saved?.accountLast4, '1234');
+    expect(saved?.debitLast4, '5678');
     expect(saved?.upiEnabled, isTrue);
     expect(saved?.hasDebitCard, isTrue);
   });

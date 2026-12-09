@@ -756,35 +756,40 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Space.screen,
-            Space.tight,
-            Space.screen,
-            0,
+        if (_selected?.asksRenewalMonth ?? true)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Space.screen,
+              Space.tight,
+              Space.screen,
+              0,
+            ),
+            child: DropdownButtonFormField<int>(
+              initialValue: _anniversaryMonth,
+              decoration: InputDecoration(
+                labelText: (_selected != null && _selected!.annualFeePaise == 0)
+                    ? 'Month you got the card'
+                    : 'Renewal month',
+              ),
+              items: const [
+                DropdownMenuItem(value: 1, child: Text('January')),
+                DropdownMenuItem(value: 2, child: Text('February')),
+                DropdownMenuItem(value: 3, child: Text('March')),
+                DropdownMenuItem(value: 4, child: Text('April')),
+                DropdownMenuItem(value: 5, child: Text('May')),
+                DropdownMenuItem(value: 6, child: Text('June')),
+                DropdownMenuItem(value: 7, child: Text('July')),
+                DropdownMenuItem(value: 8, child: Text('August')),
+                DropdownMenuItem(value: 9, child: Text('September')),
+                DropdownMenuItem(value: 10, child: Text('October')),
+                DropdownMenuItem(value: 11, child: Text('November')),
+                DropdownMenuItem(value: 12, child: Text('December')),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _anniversaryMonth = v);
+              },
+            ),
           ),
-          child: DropdownButtonFormField<int>(
-            initialValue: _anniversaryMonth,
-            decoration: const InputDecoration(labelText: 'Renewal month'),
-            items: const [
-              DropdownMenuItem(value: 1, child: Text('January')),
-              DropdownMenuItem(value: 2, child: Text('February')),
-              DropdownMenuItem(value: 3, child: Text('March')),
-              DropdownMenuItem(value: 4, child: Text('April')),
-              DropdownMenuItem(value: 5, child: Text('May')),
-              DropdownMenuItem(value: 6, child: Text('June')),
-              DropdownMenuItem(value: 7, child: Text('July')),
-              DropdownMenuItem(value: 8, child: Text('August')),
-              DropdownMenuItem(value: 9, child: Text('September')),
-              DropdownMenuItem(value: 10, child: Text('October')),
-              DropdownMenuItem(value: 11, child: Text('November')),
-              DropdownMenuItem(value: 12, child: Text('December')),
-            ],
-            onChanged: (v) {
-              if (v != null) setState(() => _anniversaryMonth = v);
-            },
-          ),
-        ),
         if (_error != null) ...[
           const SizedBox(height: Space.item),
           Padding(

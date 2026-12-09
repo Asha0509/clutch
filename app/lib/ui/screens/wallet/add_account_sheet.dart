@@ -168,15 +168,15 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
       return;
     }
     final acctLast4 = _cleanLast4(_accountLast4.text);
-    final debLast4 = _hasDebitCard ? _cleanLast4(_debitLast4.text) : null;
-    if (acctLast4 != null && acctLast4.length != 4) {
-      setState(() => _error = 'Account last 4 must be 4 digits or left blank.');
+    if (acctLast4 == null || acctLast4.length != 4) {
+      setState(
+        () => _error = "Enter the last 4 digits of your account number. They're on your passbook, cheque book or bank app.",
+      );
       return;
     }
-    if (debLast4 != null && debLast4.length != 4) {
-      setState(
-        () => _error = 'Debit card last 4 must be 4 digits or left blank.',
-      );
+    final debLast4 = _hasDebitCard ? _cleanLast4(_debitLast4.text) : null;
+    if (_hasDebitCard && (debLast4 == null || debLast4.length != 4)) {
+      setState(() => _error = 'Enter the last 4 digits on your debit card.');
       return;
     }
     setState(() {
@@ -296,7 +296,7 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
               ],
               maxLength: 4,
               decoration: const InputDecoration(
-                labelText: 'Account last 4 digits (optional)',
+                labelText: 'Account last 4 digits',
                 hintText: '1234 · matches bank SMS only',
                 counterText: '',
               ),
@@ -349,7 +349,7 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
                 ],
                 maxLength: 4,
                 decoration: const InputDecoration(
-                  labelText: 'Debit card last 4 digits (optional)',
+                  labelText: 'Debit card last 4 digits',
                   hintText: '5678',
                   counterText: '',
                 ),
