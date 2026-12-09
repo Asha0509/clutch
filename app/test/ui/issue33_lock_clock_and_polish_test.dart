@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clutch/ui/components/app_lock_gate.dart';
+import 'package:clutch/ui/components/brand_logo.dart';
 import 'package:clutch/ui/providers.dart';
 import 'package:clutch/ui/screens/pay/pay_screen.dart';
 import 'package:clutch/ui/screens/settings/statement_import_sheet.dart';
@@ -18,6 +19,11 @@ class _LockTestRepo extends FakeClutchRepository {
   bool pinEnabled;
   bool throwOnCheck = false;
   Completer<bool>? pendingLockCheck;
+  Duration? Function()? customSinceBoot;
+
+  @override
+  Future<Duration?> sinceBoot() async =>
+      customSinceBoot != null ? customSinceBoot!() : super.sinceBoot();
 
   @override
   Future<bool> appLockEnabled() async {
@@ -229,6 +235,92 @@ void main() {
 
         expect(find.text('Shared from another app'), findsOneWidget);
         expect(find.text('Which card is this for?'), findsOneWidget);
+      },
+    );
+  });
+
+  group('Issue #35 — sinceBoot() relock & BrandSplashOverlay tagline', () {
+    testWidgets(
+      'sinceBoot() jumping 31s relocks even when wall clock shows 5s',
+      (tester) async {
+        await setViewport(tester, const Size(390, 844));
+        var now = DateTime(2026, 12, 8, 12, 0, 0);
+        var boot = const Duration(minutes: 10);
+        final repo = _LockTestRepo(pinEnabled: true)
+          ..customSinceBoot = () => boot;
+
+        await tester.pumpWidget(_wrapLockGate(repo: repo, clock: () => now));
+        await tester.pumpAndSettle();
+        await _unlockWithPin1234(tester);
+        expect(find.text('SECRET_CONTENT'), findsOneWidget);
+
+        // Pause, move wall clock forward only 5s, but sinceBoot jumps 31s.
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        await tester.pump();
+        now = now.add(const Duration(seconds: 5));
+        boot += const Duration(seconds: 31);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Clutch is locked'), findsOneWidget);
+        expect(find.text('SECRET_CONTENT'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'sinceBoot() returning null relocks even when wall clock is 5s',
+      (tester) async {
+        await setViewport(tester, const Size(390, 844));
+        var now = DateTime(2026, 12, 8, 12, 0, 0);
+        final repo = _LockTestRepo(pinEnabled: true)
+          ..customSinceBoot = () => null;
+
+        await tester.pumpWidget(_wrapLockGate(repo: repo, clock: () => now));
+        await tester.pumpAndSettle();
+        await _unlockWithPin1234(tester);
+        expect(find.text('SECRET_CONTENT'), findsOneWidget);
+
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        await tester.pump();
+        now = now.add(const Duration(seconds: 5));
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Clutch is locked'), findsOneWidget);
+        expect(find.text('SECRET_CONTENT'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'BrandSplashOverlay renders tagline inside Material with no underline and larger size',
+      (tester) async {
+        await setViewport(tester, const Size(390, 844));
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ClutchTheme.light,
+            builder: (_, child) =>
+                BrandSplashOverlay(child: child ?? const SizedBox.shrink()),
+            home: const Scaffold(body: SizedBox.shrink()),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 250));
+
+        final taglineFinder = find.text(
+          'Your cards owe you money. We collect.',
+        );
+        expect(taglineFinder, findsOneWidget);
+        expect(
+          find.ancestor(of: taglineFinder, matching: find.byType(Material)),
+          findsWidgets,
+        );
+        final text = tester.widget<Text>(taglineFinder);
+        expect(text.style?.decoration, TextDecoration.none);
+        expect(text.style?.fontSize, greaterThanOrEqualTo(17));
+        await tester.pumpAndSettle();
       },
     );
   });

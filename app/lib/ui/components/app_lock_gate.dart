@@ -40,7 +40,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   Duration? _retryIn;
   Timer? _retryTimer;
   DateTime? _pausedAt;
-  final Stopwatch _pauseWatch = Stopwatch();
+  Future<Duration?>? _pausedBootFuture;
 
   bool get _covered => _checking || _locked;
   bool get _pinLockedOut => _retryIn != null && _retryIn! > Duration.zero;
@@ -105,6 +105,28 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     return false;
   }
 
+  Future<Duration?> _readSinceBoot() async {
+    try {
+      return await ref.read(clutchRepositoryProvider).sinceBoot();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _checkBootAndMaybeRelock(
+    Future<Duration?>? pausedBootFuture,
+  ) async {
+    final pausedBoot = pausedBootFuture == null ? null : await pausedBootFuture;
+    final resumedBoot = await _readSinceBoot();
+    if (!mounted) return;
+    if (pausedBoot == null ||
+        resumedBoot == null ||
+        resumedBoot < pausedBoot ||
+        resumedBoot - pausedBoot >= widget.relockAfter) {
+      await _checkAndPrompt();
+    }
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final now = ref.read(clockProvider)();
@@ -112,25 +134,19 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
         state == AppLifecycleState.hidden) {
       if (_pausedAt == null) {
         _pausedAt = now;
-        _pauseWatch
-          ..reset()
-          ..start();
+        _pausedBootFuture = _readSinceBoot();
       }
     } else if (state == AppLifecycleState.resumed) {
       final paused = _pausedAt;
-      final elapsed = _pauseWatch.isRunning
-          ? _pauseWatch.elapsed
-          : Duration.zero;
+      final pausedBootFuture = _pausedBootFuture;
       _pausedAt = null;
-      _pauseWatch
-        ..stop()
-        ..reset();
+      _pausedBootFuture = null;
       if (paused != null) {
         final wallDiff = now.difference(paused);
-        if (wallDiff.isNegative ||
-            wallDiff >= widget.relockAfter ||
-            elapsed >= widget.relockAfter) {
+        if (wallDiff.isNegative || wallDiff >= widget.relockAfter) {
           _checkAndPrompt();
+        } else {
+          _checkBootAndMaybeRelock(pausedBootFuture);
         }
       }
     }

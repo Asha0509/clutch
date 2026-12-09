@@ -138,8 +138,10 @@ class _BrandSplashOverlayState extends State<BrandSplashOverlay>
         IgnorePointer(
           child: FadeTransition(
             opacity: _overlayOpacity,
-            child: ColoredBox(
-              // Matches Android native splash brand navy (#15213D).
+            child: Material(
+              // Matches Android native splash brand navy (#15213D) and provides
+              // a Material ancestor so Text never falls back to yellow double
+              // underlines above the Navigator.
               color: ClutchColors.light.primary,
               child: SafeArea(
                 child: Center(
@@ -160,6 +162,7 @@ class _BrandSplashOverlayState extends State<BrandSplashOverlay>
                               'clutch.',
                               style: context.type.hero.copyWith(
                                 color: ClutchColors.light.onPrimary,
+                                decoration: TextDecoration.none,
                               ),
                             ),
                           ),
@@ -169,10 +172,13 @@ class _BrandSplashOverlayState extends State<BrandSplashOverlay>
                           opacity: _taglineOpacity,
                           child: Text(
                             'Your cards owe you money. We collect.',
-                            style: context.type.body.copyWith(
+                            style: context.type.section.copyWith(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w500,
                               color: ClutchColors.light.onPrimary.withValues(
-                                alpha: 0.84,
+                                alpha: 0.94,
                               ),
+                              decoration: TextDecoration.none,
                             ),
                             textAlign: TextAlign.center,
                           ),
