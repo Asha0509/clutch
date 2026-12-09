@@ -12,11 +12,13 @@ class _SpendsTrackingRepo extends FakeClutchRepository {
     this.customSummary,
     this.customSubscriptions,
     this.customEmis,
+    this.customTransactions,
   }) : super(now: fixedTestNow);
 
   final SpendsSummary? customSummary;
   final List<Subscription>? customSubscriptions;
   final List<Emi>? customEmis;
+  final List<Transaction>? customTransactions;
 
   final List<({String merchant, bool? fixed})> fixedCalls = [];
   final List<({String id, SpendTag tag})> tagCalls = [];
@@ -37,6 +39,12 @@ class _SpendsTrackingRepo extends FakeClutchRepository {
   @override
   Stream<List<Emi>> watchEmis() =>
       customEmis != null ? Stream.value(customEmis!) : super.watchEmis();
+
+  @override
+  Stream<List<Transaction>> watchTransactions(TransactionQuery query) =>
+      customTransactions != null
+      ? Stream.value(customTransactions!)
+      : super.watchTransactions(query);
 
   @override
   Future<void> setFixedSpend(String merchant, bool? fixed) async {
@@ -332,6 +340,101 @@ void main() {
       expect(repo.savedEmis, hasLength(1));
       expect(repo.savedEmis.single.name, 'Laptop');
       expect(repo.savedEmis.single.pricePaise, isNull);
+    },
+  );
+
+  testWidgets(
+    'SpendsScreen explains refunds vs spending and when refunds exceed spending (issue #43)',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+
+      // 1. Refunds > 0 but <= spentPaise.
+      final partialRefundRepo = _SpendsTrackingRepo(
+        customSummary: SpendsSummary(
+          from: DateTime(2026, 12, 1),
+          to: DateTime(2027, 1, 1),
+          totalPaise: rupees(7000),
+          spentPaise: rupees(10000),
+          refundsPaise: rupees(3000),
+        ),
+      );
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: partialRefundRepo,
+          child: const SpendsScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('₹7,000'), findsWidgets);
+      expect(find.text('₹10,000 spent · ₹3,000 refunded'), findsOneWidget);
+      expect(
+        find.text(
+          'More came back than you spent this period (refunds for earlier purchases)',
+        ),
+        findsNothing,
+      );
+
+      // 2. Refunds > spentPaise -> total is ₹0 with clear explanation, not empty state.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      final moreRefundedRepo = _SpendsTrackingRepo(
+        customSummary: SpendsSummary(
+          from: DateTime(2026, 12, 1),
+          to: DateTime(2027, 1, 1),
+          totalPaise: 0,
+          spentPaise: rupees(2000),
+          refundsPaise: rupees(5500),
+        ),
+      );
+      await tester.pumpWidget(
+        buildTestApp(repository: moreRefundedRepo, child: const SpendsScreen()),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('₹0'), findsWidgets);
+      expect(find.text('₹2,000 spent · ₹5,500 refunded'), findsOneWidget);
+      expect(
+        find.text(
+          'More came back than you spent this period (refunds for earlier purchases)',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('No spends tracked yet'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'TransactionsScreen shows excluded card bill payment with its note (issue #43)',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+      final repo = _SpendsTrackingRepo(
+        customTransactions: [
+          Transaction(
+            id: 'tx-bill',
+            at: DateTime(2026, 12, 1, 10, 0),
+            amountPaise: rupees(18450),
+            merchant: 'HDFC Card Bill',
+            category: SpendCategory.other,
+            methodId: 'a1',
+            methodLabel: 'HDFC Savings',
+            excluded: true,
+            note: 'Card bill payment: not counted as spending',
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        buildTestApp(repository: repo, child: const TransactionsScreen()),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('HDFC Card Bill'), findsOneWidget);
+      expect(find.textContaining('Excluded'), findsOneWidget);
+      expect(
+        find.text('Card bill payment: not counted as spending'),
+        findsOneWidget,
+      );
     },
   );
 }

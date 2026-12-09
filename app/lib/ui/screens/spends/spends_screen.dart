@@ -459,6 +459,27 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
                               color: ClutchColors.light.onPrimary,
                             ),
                           ),
+                          if (summary.refundsPaise > 0) ...[
+                            const SizedBox(height: Space.xs),
+                            Text(
+                              '${formatRupees(summary.spentPaise)} spent · ${formatRupees(summary.refundsPaise)} refunded',
+                              style: type.caption.copyWith(
+                                color: ClutchColors.light.onPrimary.withValues(
+                                  alpha: 0.84,
+                                ),
+                              ),
+                            ),
+                            if (summary.refundsPaise > summary.spentPaise) ...[
+                              const SizedBox(height: Space.xxs),
+                              Text(
+                                'More came back than you spent this period (refunds for earlier purchases)',
+                                style: type.caption.copyWith(
+                                  color: ClutchColors.light.onPrimary
+                                      .withValues(alpha: 0.72),
+                                ),
+                              ),
+                            ],
+                          ],
                           if (prevSpends != null) ...[
                             const SizedBox(height: Space.xs),
                             Text(
@@ -531,6 +552,8 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
                   ),
                 ),
                 if (summary.totalPaise == 0 &&
+                    summary.spentPaise == 0 &&
+                    summary.refundsPaise == 0 &&
                     categories.isEmpty &&
                     methods.isEmpty) ...[
                   const SizedBox(height: Space.md),
