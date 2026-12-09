@@ -1330,6 +1330,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     db.smsSeen, // without it, re-importing SMS after a restore double-counts
     db.seenAlerts,
     db.settings,
+    db.paymentQuestions,
   ];
 
   /// The user's own data only: the catalogue is public and re-downloads.
@@ -1480,6 +1481,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
         db.unparsedSms,
         db.pendingPayments,
         db.autopays,
+        db.paymentQuestions,
       ]) {
         await db.delete(t).go();
       }

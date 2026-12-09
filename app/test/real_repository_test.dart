@@ -911,6 +911,9 @@ void main() {
       await open(old).saveCard(_cashback);
       await old.customStatement('DROP TABLE spend_starts');
       await old.customStatement('ALTER TABLE payments DROP COLUMN tag');
+      await old.customStatement('ALTER TABLE payments DROP COLUMN needs_check');
+      await old.customStatement('ALTER TABLE payments DROP COLUMN refund_of');
+      await old.customStatement('DROP TABLE payment_questions');
       // Its saved card data was never checked for a signature.
       await old
           .into(old.catalogueCache)

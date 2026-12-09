@@ -175,6 +175,14 @@ void main() {
         )!.kind,
         SmsKind.cardRefund,
       );
+      expect(
+        parseSms(
+          'VM-HDFCBK-S',
+          'Rs.500.00 refund credited to your HDFC Bank Card x1234 from AMAZON on 08-12-26',
+          at,
+        )!.merchant,
+        'AMAZON',
+      );
     });
   });
 
@@ -191,10 +199,13 @@ void main() {
             now: DateTime(2026, 12, 9),
           )!;
           expect(s.accountLast4, '5678');
-          // Row 7's balance doesn't follow from row 6: left out, not guessed.
+          // Row 7's balance doesn't follow from row 6: flagged, not guessed.
           // Row 8 follows from row 7's balance, so it is read.
           expect(
-            [for (final l in s.lines) (l.amountPaise, l.isCredit)],
+            [
+              for (final l in s.lines)
+                (l.amountPaise, l.directionKnown ? l.isCredit : null),
+            ],
             [
               (25000, false),
               (900, false),
@@ -202,6 +213,7 @@ void main() {
               (9900, false),
               (300000, false),
               (12000, true),
+              (5000, null),
               (2000, false),
             ],
           );

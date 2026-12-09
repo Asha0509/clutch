@@ -1764,6 +1764,32 @@ class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
     requiredDuringInsert: false,
     defaultValue: const Constant('personal'),
   );
+  static const VerificationMeta _needsCheckMeta = const VerificationMeta(
+    'needsCheck',
+  );
+  @override
+  late final GeneratedColumn<bool> needsCheck = GeneratedColumn<bool>(
+    'needs_check',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("needs_check" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _refundOfMeta = const VerificationMeta(
+    'refundOf',
+  );
+  @override
+  late final GeneratedColumn<String> refundOf = GeneratedColumn<String>(
+    'refund_of',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1793,6 +1819,8 @@ class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
     splitOf,
     note,
     tag,
+    needsCheck,
+    refundOf,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2008,6 +2036,18 @@ class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
         tag.isAcceptableOrUnknown(data['tag']!, _tagMeta),
       );
     }
+    if (data.containsKey('needs_check')) {
+      context.handle(
+        _needsCheckMeta,
+        needsCheck.isAcceptableOrUnknown(data['needs_check']!, _needsCheckMeta),
+      );
+    }
+    if (data.containsKey('refund_of')) {
+      context.handle(
+        _refundOfMeta,
+        refundOf.isAcceptableOrUnknown(data['refund_of']!, _refundOfMeta),
+      );
+    }
     return context;
   }
 
@@ -2125,6 +2165,14 @@ class $PaymentsTable extends Payments with TableInfo<$PaymentsTable, Payment> {
         DriftSqlType.string,
         data['${effectivePrefix}tag'],
       )!,
+      needsCheck: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}needs_check'],
+      )!,
+      refundOf: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}refund_of'],
+      ),
     );
   }
 
@@ -2166,6 +2214,12 @@ class Payment extends DataClass implements Insertable<Payment> {
 
   /// v11: personal, work or savings.
   final String tag;
+
+  /// v13: a question is open about it (see [PaymentQuestions]).
+  final bool needsCheck;
+
+  /// v13: a refund's purchase.
+  final String? refundOf;
   const Payment({
     required this.id,
     required this.at,
@@ -2194,6 +2248,8 @@ class Payment extends DataClass implements Insertable<Payment> {
     this.splitOf,
     this.note,
     required this.tag,
+    required this.needsCheck,
+    this.refundOf,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2241,6 +2297,10 @@ class Payment extends DataClass implements Insertable<Payment> {
       map['note'] = Variable<String>(note);
     }
     map['tag'] = Variable<String>(tag);
+    map['needs_check'] = Variable<bool>(needsCheck);
+    if (!nullToAbsent || refundOf != null) {
+      map['refund_of'] = Variable<String>(refundOf);
+    }
     return map;
   }
 
@@ -2285,6 +2345,10 @@ class Payment extends DataClass implements Insertable<Payment> {
           : Value(splitOf),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       tag: Value(tag),
+      needsCheck: Value(needsCheck),
+      refundOf: refundOf == null && nullToAbsent
+          ? const Value.absent()
+          : Value(refundOf),
     );
   }
 
@@ -2321,6 +2385,8 @@ class Payment extends DataClass implements Insertable<Payment> {
       splitOf: serializer.fromJson<String?>(json['splitOf']),
       note: serializer.fromJson<String?>(json['note']),
       tag: serializer.fromJson<String>(json['tag']),
+      needsCheck: serializer.fromJson<bool>(json['needsCheck']),
+      refundOf: serializer.fromJson<String?>(json['refundOf']),
     );
   }
   @override
@@ -2354,6 +2420,8 @@ class Payment extends DataClass implements Insertable<Payment> {
       'splitOf': serializer.toJson<String?>(splitOf),
       'note': serializer.toJson<String?>(note),
       'tag': serializer.toJson<String>(tag),
+      'needsCheck': serializer.toJson<bool>(needsCheck),
+      'refundOf': serializer.toJson<String?>(refundOf),
     };
   }
 
@@ -2385,6 +2453,8 @@ class Payment extends DataClass implements Insertable<Payment> {
     Value<String?> splitOf = const Value.absent(),
     Value<String?> note = const Value.absent(),
     String? tag,
+    bool? needsCheck,
+    Value<String?> refundOf = const Value.absent(),
   }) => Payment(
     id: id ?? this.id,
     at: at ?? this.at,
@@ -2413,6 +2483,8 @@ class Payment extends DataClass implements Insertable<Payment> {
     splitOf: splitOf.present ? splitOf.value : this.splitOf,
     note: note.present ? note.value : this.note,
     tag: tag ?? this.tag,
+    needsCheck: needsCheck ?? this.needsCheck,
+    refundOf: refundOf.present ? refundOf.value : this.refundOf,
   );
   Payment copyWithCompanion(PaymentsCompanion data) {
     return Payment(
@@ -2461,6 +2533,10 @@ class Payment extends DataClass implements Insertable<Payment> {
       splitOf: data.splitOf.present ? data.splitOf.value : this.splitOf,
       note: data.note.present ? data.note.value : this.note,
       tag: data.tag.present ? data.tag.value : this.tag,
+      needsCheck: data.needsCheck.present
+          ? data.needsCheck.value
+          : this.needsCheck,
+      refundOf: data.refundOf.present ? data.refundOf.value : this.refundOf,
     );
   }
 
@@ -2493,7 +2569,9 @@ class Payment extends DataClass implements Insertable<Payment> {
           ..write('excluded: $excluded, ')
           ..write('splitOf: $splitOf, ')
           ..write('note: $note, ')
-          ..write('tag: $tag')
+          ..write('tag: $tag, ')
+          ..write('needsCheck: $needsCheck, ')
+          ..write('refundOf: $refundOf')
           ..write(')'))
         .toString();
   }
@@ -2527,6 +2605,8 @@ class Payment extends DataClass implements Insertable<Payment> {
     splitOf,
     note,
     tag,
+    needsCheck,
+    refundOf,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -2558,7 +2638,9 @@ class Payment extends DataClass implements Insertable<Payment> {
           other.excluded == this.excluded &&
           other.splitOf == this.splitOf &&
           other.note == this.note &&
-          other.tag == this.tag);
+          other.tag == this.tag &&
+          other.needsCheck == this.needsCheck &&
+          other.refundOf == this.refundOf);
 }
 
 class PaymentsCompanion extends UpdateCompanion<Payment> {
@@ -2589,6 +2671,8 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
   final Value<String?> splitOf;
   final Value<String?> note;
   final Value<String> tag;
+  final Value<bool> needsCheck;
+  final Value<String?> refundOf;
   final Value<int> rowid;
   const PaymentsCompanion({
     this.id = const Value.absent(),
@@ -2618,6 +2702,8 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     this.splitOf = const Value.absent(),
     this.note = const Value.absent(),
     this.tag = const Value.absent(),
+    this.needsCheck = const Value.absent(),
+    this.refundOf = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PaymentsCompanion.insert({
@@ -2648,6 +2734,8 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     this.splitOf = const Value.absent(),
     this.note = const Value.absent(),
     this.tag = const Value.absent(),
+    this.needsCheck = const Value.absent(),
+    this.refundOf = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        at = Value(at),
@@ -2688,6 +2776,8 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     Expression<String>? splitOf,
     Expression<String>? note,
     Expression<String>? tag,
+    Expression<bool>? needsCheck,
+    Expression<String>? refundOf,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2718,6 +2808,8 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
       if (splitOf != null) 'split_of': splitOf,
       if (note != null) 'note': note,
       if (tag != null) 'tag': tag,
+      if (needsCheck != null) 'needs_check': needsCheck,
+      if (refundOf != null) 'refund_of': refundOf,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2750,6 +2842,8 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     Value<String?>? splitOf,
     Value<String?>? note,
     Value<String>? tag,
+    Value<bool>? needsCheck,
+    Value<String?>? refundOf,
     Value<int>? rowid,
   }) {
     return PaymentsCompanion(
@@ -2780,6 +2874,8 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
       splitOf: splitOf ?? this.splitOf,
       note: note ?? this.note,
       tag: tag ?? this.tag,
+      needsCheck: needsCheck ?? this.needsCheck,
+      refundOf: refundOf ?? this.refundOf,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2868,6 +2964,12 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
     if (tag.present) {
       map['tag'] = Variable<String>(tag.value);
     }
+    if (needsCheck.present) {
+      map['needs_check'] = Variable<bool>(needsCheck.value);
+    }
+    if (refundOf.present) {
+      map['refund_of'] = Variable<String>(refundOf.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2904,6 +3006,8 @@ class PaymentsCompanion extends UpdateCompanion<Payment> {
           ..write('splitOf: $splitOf, ')
           ..write('note: $note, ')
           ..write('tag: $tag, ')
+          ..write('needsCheck: $needsCheck, ')
+          ..write('refundOf: $refundOf, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7187,6 +7291,361 @@ class SpendStartsCompanion extends UpdateCompanion<SpendStart> {
   }
 }
 
+class $PaymentQuestionsTable extends PaymentQuestions
+    with TableInfo<$PaymentQuestionsTable, PaymentQuestionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PaymentQuestionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paymentIdMeta = const VerificationMeta(
+    'paymentId',
+  );
+  @override
+  late final GeneratedColumn<String> paymentId = GeneratedColumn<String>(
+    'payment_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dataMeta = const VerificationMeta('data');
+  @override
+  late final GeneratedColumn<String> data = GeneratedColumn<String>(
+    'data',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, kind, paymentId, data, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'payment_questions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PaymentQuestionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('payment_id')) {
+      context.handle(
+        _paymentIdMeta,
+        paymentId.isAcceptableOrUnknown(data['payment_id']!, _paymentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_paymentIdMeta);
+    }
+    if (data.containsKey('data')) {
+      context.handle(
+        _dataMeta,
+        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PaymentQuestionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PaymentQuestionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      paymentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payment_id'],
+      )!,
+      data: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}data'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PaymentQuestionsTable createAlias(String alias) {
+    return $PaymentQuestionsTable(attachedDatabase, alias);
+  }
+}
+
+class PaymentQuestionRow extends DataClass
+    implements Insertable<PaymentQuestionRow> {
+  final String id;
+  final String kind;
+  final String paymentId;
+
+  /// whatIsPayee: the payee key. refundFor: candidate purchase ids, comma
+  /// separated. cardBill: the card's label.
+  final String? data;
+  final DateTime createdAt;
+  const PaymentQuestionRow({
+    required this.id,
+    required this.kind,
+    required this.paymentId,
+    this.data,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['kind'] = Variable<String>(kind);
+    map['payment_id'] = Variable<String>(paymentId);
+    if (!nullToAbsent || data != null) {
+      map['data'] = Variable<String>(data);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  PaymentQuestionsCompanion toCompanion(bool nullToAbsent) {
+    return PaymentQuestionsCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      paymentId: Value(paymentId),
+      data: data == null && nullToAbsent ? const Value.absent() : Value(data),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PaymentQuestionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PaymentQuestionRow(
+      id: serializer.fromJson<String>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      paymentId: serializer.fromJson<String>(json['paymentId']),
+      data: serializer.fromJson<String?>(json['data']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'kind': serializer.toJson<String>(kind),
+      'paymentId': serializer.toJson<String>(paymentId),
+      'data': serializer.toJson<String?>(data),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  PaymentQuestionRow copyWith({
+    String? id,
+    String? kind,
+    String? paymentId,
+    Value<String?> data = const Value.absent(),
+    DateTime? createdAt,
+  }) => PaymentQuestionRow(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    paymentId: paymentId ?? this.paymentId,
+    data: data.present ? data.value : this.data,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PaymentQuestionRow copyWithCompanion(PaymentQuestionsCompanion data) {
+    return PaymentQuestionRow(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      paymentId: data.paymentId.present ? data.paymentId.value : this.paymentId,
+      data: data.data.present ? data.data.value : this.data,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PaymentQuestionRow(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('paymentId: $paymentId, ')
+          ..write('data: $data, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, kind, paymentId, data, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PaymentQuestionRow &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.paymentId == this.paymentId &&
+          other.data == this.data &&
+          other.createdAt == this.createdAt);
+}
+
+class PaymentQuestionsCompanion extends UpdateCompanion<PaymentQuestionRow> {
+  final Value<String> id;
+  final Value<String> kind;
+  final Value<String> paymentId;
+  final Value<String?> data;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const PaymentQuestionsCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.paymentId = const Value.absent(),
+    this.data = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PaymentQuestionsCompanion.insert({
+    required String id,
+    required String kind,
+    required String paymentId,
+    this.data = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       kind = Value(kind),
+       paymentId = Value(paymentId),
+       createdAt = Value(createdAt);
+  static Insertable<PaymentQuestionRow> custom({
+    Expression<String>? id,
+    Expression<String>? kind,
+    Expression<String>? paymentId,
+    Expression<String>? data,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (paymentId != null) 'payment_id': paymentId,
+      if (data != null) 'data': data,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PaymentQuestionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? kind,
+    Value<String>? paymentId,
+    Value<String?>? data,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return PaymentQuestionsCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      paymentId: paymentId ?? this.paymentId,
+      data: data ?? this.data,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (paymentId.present) {
+      map['payment_id'] = Variable<String>(paymentId.value);
+    }
+    if (data.present) {
+      map['data'] = Variable<String>(data.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PaymentQuestionsCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('paymentId: $paymentId, ')
+          ..write('data: $data, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ClutchDb extends GeneratedDatabase {
   _$ClutchDb(QueryExecutor e) : super(e);
   $ClutchDbManager get managers => $ClutchDbManager(this);
@@ -7208,6 +7667,9 @@ abstract class _$ClutchDb extends GeneratedDatabase {
   );
   late final $AutopaysTable autopays = $AutopaysTable(this);
   late final $SpendStartsTable spendStarts = $SpendStartsTable(this);
+  late final $PaymentQuestionsTable paymentQuestions = $PaymentQuestionsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -7228,6 +7690,7 @@ abstract class _$ClutchDb extends GeneratedDatabase {
     pendingPayments,
     autopays,
     spendStarts,
+    paymentQuestions,
   ];
 }
 
@@ -7944,6 +8407,8 @@ typedef $$PaymentsTableCreateCompanionBuilder = PaymentsCompanion Function({
   Value<String?> splitOf,
   Value<String?> note,
   Value<String> tag,
+  Value<bool> needsCheck,
+  Value<String?> refundOf,
   Value<int> rowid,
 });
 typedef $$PaymentsTableUpdateCompanionBuilder = PaymentsCompanion Function({
@@ -7974,6 +8439,8 @@ typedef $$PaymentsTableUpdateCompanionBuilder = PaymentsCompanion Function({
   Value<String?> splitOf,
   Value<String?> note,
   Value<String> tag,
+  Value<bool> needsCheck,
+  Value<String?> refundOf,
   Value<int> rowid,
 });
 
@@ -8118,6 +8585,16 @@ class $$PaymentsTableFilterComposer
 
   ColumnFilters<String> get tag => $composableBuilder(
     column: $table.tag,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get needsCheck => $composableBuilder(
+    column: $table.needsCheck,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get refundOf => $composableBuilder(
+    column: $table.refundOf,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -8265,6 +8742,16 @@ class $$PaymentsTableOrderingComposer
     column: $table.tag,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get needsCheck => $composableBuilder(
+    column: $table.needsCheck,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get refundOf => $composableBuilder(
+    column: $table.refundOf,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PaymentsTableAnnotationComposer
@@ -8374,6 +8861,14 @@ class $$PaymentsTableAnnotationComposer
 
   GeneratedColumn<String> get tag =>
       $composableBuilder(column: $table.tag, builder: (column) => column);
+
+  GeneratedColumn<bool> get needsCheck => $composableBuilder(
+    column: $table.needsCheck,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get refundOf =>
+      $composableBuilder(column: $table.refundOf, builder: (column) => column);
 }
 
 class $$PaymentsTableTableManager
@@ -8431,6 +8926,8 @@ class $$PaymentsTableTableManager
                 Value<String?> splitOf = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String> tag = const Value.absent(),
+                Value<bool> needsCheck = const Value.absent(),
+                Value<String?> refundOf = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PaymentsCompanion(
                 id: id,
@@ -8460,6 +8957,8 @@ class $$PaymentsTableTableManager
                 splitOf: splitOf,
                 note: note,
                 tag: tag,
+                needsCheck: needsCheck,
+                refundOf: refundOf,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8491,6 +8990,8 @@ class $$PaymentsTableTableManager
                 Value<String?> splitOf = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String> tag = const Value.absent(),
+                Value<bool> needsCheck = const Value.absent(),
+                Value<String?> refundOf = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PaymentsCompanion.insert(
                 id: id,
@@ -8520,6 +9021,8 @@ class $$PaymentsTableTableManager
                 splitOf: splitOf,
                 note: note,
                 tag: tag,
+                needsCheck: needsCheck,
+                refundOf: refundOf,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -10979,6 +11482,223 @@ typedef $$SpendStartsTableProcessedTableManager =
       SpendStart,
       PrefetchHooks Function()
     >;
+typedef $$PaymentQuestionsTableCreateCompanionBuilder =
+    PaymentQuestionsCompanion Function({
+      required String id,
+      required String kind,
+      required String paymentId,
+      Value<String?> data,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$PaymentQuestionsTableUpdateCompanionBuilder =
+    PaymentQuestionsCompanion Function({
+      Value<String> id,
+      Value<String> kind,
+      Value<String> paymentId,
+      Value<String?> data,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$PaymentQuestionsTableFilterComposer
+    extends Composer<_$ClutchDb, $PaymentQuestionsTable> {
+  $$PaymentQuestionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get paymentId => $composableBuilder(
+    column: $table.paymentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PaymentQuestionsTableOrderingComposer
+    extends Composer<_$ClutchDb, $PaymentQuestionsTable> {
+  $$PaymentQuestionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paymentId => $composableBuilder(
+    column: $table.paymentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PaymentQuestionsTableAnnotationComposer
+    extends Composer<_$ClutchDb, $PaymentQuestionsTable> {
+  $$PaymentQuestionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get paymentId =>
+      $composableBuilder(column: $table.paymentId, builder: (column) => column);
+
+  GeneratedColumn<String> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$PaymentQuestionsTableTableManager
+    extends
+        RootTableManager<
+          _$ClutchDb,
+          $PaymentQuestionsTable,
+          PaymentQuestionRow,
+          $$PaymentQuestionsTableFilterComposer,
+          $$PaymentQuestionsTableOrderingComposer,
+          $$PaymentQuestionsTableAnnotationComposer,
+          $$PaymentQuestionsTableCreateCompanionBuilder,
+          $$PaymentQuestionsTableUpdateCompanionBuilder,
+          (
+            PaymentQuestionRow,
+            BaseReferences<
+              _$ClutchDb,
+              $PaymentQuestionsTable,
+              PaymentQuestionRow
+            >,
+          ),
+          PaymentQuestionRow,
+          PrefetchHooks Function()
+        > {
+  $$PaymentQuestionsTableTableManager(
+    _$ClutchDb db,
+    $PaymentQuestionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PaymentQuestionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PaymentQuestionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PaymentQuestionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> paymentId = const Value.absent(),
+                Value<String?> data = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PaymentQuestionsCompanion(
+                id: id,
+                kind: kind,
+                paymentId: paymentId,
+                data: data,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String kind,
+                required String paymentId,
+                Value<String?> data = const Value.absent(),
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PaymentQuestionsCompanion.insert(
+                id: id,
+                kind: kind,
+                paymentId: paymentId,
+                data: data,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PaymentQuestionsTable, PaymentQuestionRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$ClutchDb,
+                    $PaymentQuestionsTable,
+                    PaymentQuestionRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PaymentQuestionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ClutchDb,
+      $PaymentQuestionsTable,
+      PaymentQuestionRow,
+      $$PaymentQuestionsTableFilterComposer,
+      $$PaymentQuestionsTableOrderingComposer,
+      $$PaymentQuestionsTableAnnotationComposer,
+      $$PaymentQuestionsTableCreateCompanionBuilder,
+      $$PaymentQuestionsTableUpdateCompanionBuilder,
+      (
+        PaymentQuestionRow,
+        BaseReferences<_$ClutchDb, $PaymentQuestionsTable, PaymentQuestionRow>,
+      ),
+      PaymentQuestionRow,
+      PrefetchHooks Function()
+    >;
 
 class $ClutchDbManager {
   final _$ClutchDb _db;
@@ -11013,4 +11733,6 @@ class $ClutchDbManager {
       $$AutopaysTableTableManager(_db, _db.autopays);
   $$SpendStartsTableTableManager get spendStarts =>
       $$SpendStartsTableTableManager(_db, _db.spendStarts);
+  $$PaymentQuestionsTableTableManager get paymentQuestions =>
+      $$PaymentQuestionsTableTableManager(_db, _db.paymentQuestions);
 }

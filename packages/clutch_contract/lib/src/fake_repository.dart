@@ -7,7 +7,10 @@ import 'ledger.dart'
     show
         NewCard,
         NewCards,
+        PaymentQuestion,
+        PaymentQuestionKind,
         PointsAccuracy,
+        QuestionChoice,
         RenewalAdvice,
         RenewalVerdict,
         StatementImport,
@@ -529,6 +532,50 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
   );
 
   List<StatementImport> _batch = const [];
+
+  final _questions = StreamController<List<PaymentQuestion>>.broadcast();
+  List<PaymentQuestion> _openQuestions = [
+    PaymentQuestion(
+      id: 'payee:ravi kumar',
+      kind: PaymentQuestionKind.whatIsPayee,
+      text: 'What were your 3 payments to RAVI KUMAR (₹2,450)?',
+      choices: const [
+        QuestionChoice(id: 'cat:grocery', label: 'Groceries'),
+        QuestionChoice(id: 'cat:dining', label: 'Food & dining'),
+        QuestionChoice(id: 'family', label: 'Family or friend'),
+        QuestionChoice(id: 'self', label: 'My own account'),
+        QuestionChoice(id: 'cat:other', label: 'Other spending'),
+      ],
+      transactionIds: const ['t1'],
+      at: DateTime(2026, 12, 8),
+    ),
+    PaymentQuestion(
+      id: 'bill:t2',
+      kind: PaymentQuestionKind.cardBill,
+      text: 'Was ₹20,000 from Kotak 811 on 9 Dec your Axis card bill payment?',
+      choices: const [
+        QuestionChoice(id: 'yes', label: 'Yes, card bill'),
+        QuestionChoice(id: 'no', label: 'No, spending'),
+      ],
+      transactionIds: const ['t2'],
+      at: DateTime(2026, 12, 7),
+    ),
+  ];
+
+  @override
+  Stream<List<PaymentQuestion>> watchPaymentQuestions() async* {
+    yield _openQuestions;
+    yield* _questions.stream;
+  }
+
+  @override
+  Future<void> answerPaymentQuestion(String questionId, String choiceId) async {
+    _openQuestions = [
+      for (final q in _openQuestions)
+        if (q.id != questionId) q,
+    ];
+    _questions.add(_openQuestions);
+  }
 
   @override
   Future<List<StatementImport>> pickStatements() async => _batch = const [

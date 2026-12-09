@@ -247,6 +247,9 @@ final _last4Re = _re(
 final _refRe = _re(
   r'(?:upi\s*ref(?:\s*no)?|ref(?:erence)?\s*(?:no|number)?|rrn|txn\s*id)\.?\s*[:#-]?\s*([a-z0-9]{6,})',
 );
+final _fromShopRe = _re(
+  r"\b(?:from|by)\s+([a-z0-9@][a-z0-9 &.*'_@/-]{1,60}?)(?=\s+(?:on|at|via|ref|dated|for|avl|avbl|upi|txn|is|will|has|in)\b|\s*[.,;(]|\s*$)",
+);
 final _merchantRe = _re(
   r"\b(?:at|to|towards|info:?)\s+([a-z0-9@][a-z0-9 &.*'_@/-]{1,60}?)(?=\s+(?:on|at|via|ref|refno|dated|for|from|avl|avbl|upi|txn|using|is)\b|\s*[.,;(]|\s*$)",
 );
@@ -336,6 +339,18 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
           ?.group(1)
           ?.trim();
   if (isUpi) merchant = _vpaRe.firstMatch(body)?.group(1) ?? merchant;
+  // A refund names the shop after "from" ("credited to your card … from
+  // AMAZON"); "to" there is the user's own card.
+  if (kind == SmsKind.cardRefund || kind == SmsKind.reversal) {
+    final from = _fromShopRe.firstMatch(body)?.group(1)?.trim();
+    if (from != null &&
+        !RegExp(
+          r'\b(bank|card|a/c|account)\b',
+          caseSensitive: false,
+        ).hasMatch(from)) {
+      merchant = from;
+    }
+  }
   // Card spend over UPI (RuPay credit): "at UPI-[K-]<ref>-<payee>" (Kotak).
   final upiPayee = RegExp(
     r'^UPI-(?:[A-Z]-)?(\d{6,})-(.+)$',
@@ -607,11 +622,16 @@ class AccountStatementLine {
     required this.description,
     required this.amountPaise,
     required this.isCredit,
+    this.directionKnown = true,
   });
   final DateTime at;
   final String description;
   final int amountPaise;
   final bool isCredit;
+
+  /// False when the running balance didn't show money in or out: then
+  /// [isCredit] is false only as a placeholder, and the user is asked.
+  final bool directionKnown;
 
   /// The payee in "UPI/RK CAFE/UTIB/…", "PCD/1234/GOOGLE CLOUD/…", else the
   /// description up to its first "/".
@@ -664,7 +684,7 @@ final _acctNoiseRe = _re(
 
 /// Reads a bank account statement: null if the text isn't one (no opening
 /// balance, or no withdrawal and deposit columns). A row whose direction the
-/// balance doesn't settle is left out rather than guessed.
+/// balance doesn't settle comes back with `directionKnown: false`, not guessed.
 ParsedAccountStatement? parseAccountStatementText(
   String text, {
   required DateTime now,
@@ -727,13 +747,13 @@ ParsedAccountStatement? parseAccountStatementText(
     accountLast4: _acctNoRe.firstMatch(text)?.group(1),
     lines: [
       for (final r in rows)
-        if (r.credit != null)
-          AccountStatementLine(
-            at: r.at,
-            description: r.desc,
-            amountPaise: r.amount,
-            isCredit: r.credit!,
-          ),
+        AccountStatementLine(
+          at: r.at,
+          description: r.desc,
+          amountPaise: r.amount,
+          isCredit: r.credit ?? false,
+          directionKnown: r.credit != null,
+        ),
     ],
   );
 }

@@ -47,8 +47,9 @@ void main() {
     final r = (await repo.pickStatements()).single;
     expect(r.problem, isNull);
     expect(r.accountId, 'k');
-    // 250 + 9 + 99 + 3,000 (bill) + 20 out, 120 refund in; 2,000 income skipped.
-    expect(r.added, 6);
+    // 250 + 9 + 99 + 3,000 (bill) + 20 out, 120 refund in, 50 unclear (asked);
+    // 2,000 income skipped.
+    expect(r.added, 7);
     final all = await repo.watchTransactions(const TransactionQuery()).first;
     String method(int paise) =>
         all.firstWhere((t) => t.amountPaise == paise).methodId;
@@ -76,7 +77,7 @@ void main() {
     expect(r.problem, StatementProblem.whichCard);
     final answered = (await repo.answerStatementAccount(r.id, 'k')).single;
     expect(answered.accountId, 'k');
-    expect(answered.added, 6);
+    expect(answered.added, 7);
     await db.close();
   });
 }

@@ -30,6 +30,8 @@ class Transaction {
     this.savedPaise = 0,
     this.methodLabel,
     this.tag = SpendTag.personal,
+    this.needsCheck = false,
+    this.refundOfId,
   });
 
   final String id;
@@ -72,8 +74,63 @@ class Transaction {
   final SpendTag tag;
 
   /// Positive for spends, negative for refunds, reversals and credits.
+  /// Clutch wasn't sure about this payment and asked (see
+  /// `watchPaymentQuestions`). Counted the most likely way until answered.
+  final bool needsCheck;
+
+  /// A refund: the purchase it gives money back for. Its month is the
+  /// purchase's month, so a refund never makes a later month negative.
+  final String? refundOfId;
+
   int get signedPaise =>
       direction == TxnDirection.spend ? amountPaise : -amountPaise;
+}
+
+/// What Clutch is asking about a payment it wasn't sure of.
+enum PaymentQuestionKind {
+  /// A bank debit with the same amount as a card's credit: the card bill?
+  cardBill,
+
+  /// Money in on a card or account that doesn't say what it is: a refund?
+  refundOrNot,
+
+  /// A refund that fits more than one purchase: which one?
+  refundFor,
+
+  /// A statement row whose direction the balance didn't settle.
+  moneyInOrOut,
+
+  /// A payee Clutch doesn't know: what was it? Answered once per payee.
+  whatIsPayee,
+}
+
+class QuestionChoice {
+  const QuestionChoice({required this.id, required this.label});
+
+  /// Pass to `answerPaymentQuestion`.
+  final String id;
+  final String label;
+}
+
+/// One question for the user, with tap answers. Show [text] as is; every
+/// amount in it is already formatted.
+class PaymentQuestion {
+  const PaymentQuestion({
+    required this.id,
+    required this.kind,
+    required this.text,
+    required this.choices,
+    required this.transactionIds,
+    required this.at,
+  });
+  final String id;
+  final PaymentQuestionKind kind;
+  final String text;
+  final List<QuestionChoice> choices;
+
+  /// The payments the answer applies to (all of a payee's for [whatIsPayee]).
+  final List<String> transactionIds;
+  final DateTime at;
 }
 
 enum StatementProblem {

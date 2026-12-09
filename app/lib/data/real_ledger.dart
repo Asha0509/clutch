@@ -114,6 +114,8 @@ mixin RealLedger {
     savedPaise: math.max(0, p.usedValuePaise - p.defaultValuePaise),
     methodLabel: label,
     tag: SpendTag.values.asNameMap()[p.tag] ?? SpendTag.personal,
+    needsCheck: p.needsCheck,
+    refundOfId: p.refundOf,
   );
 
   static bool _matches(Transaction t, TransactionQuery q) {
@@ -219,6 +221,8 @@ mixin RealLedger {
         splitOf: Value(t.splitOfId),
         note: Value(t.note),
         tag: Value(t.tag.name),
+        needsCheck: Value(t.needsCheck),
+        refundOf: Value(t.refundOfId),
       );
 
   Future<void> addTransaction(Transaction t) async {
@@ -313,10 +317,15 @@ mixin RealLedger {
   Stream<SpendsSummary> watchSpends(DateTime from, DateTime to) => _live(
     () async {
       final all = await _all();
+      // A refund counts in its purchase's period, never pushing a later
+      // one below zero.
+      final boughtAt = {for (final t in all) t.id: t.at};
+      DateTime when(Transaction t) =>
+          t.refundOfId == null ? t.at : boughtAt[t.refundOfId] ?? t.at;
       final labels = await _labels();
       final inRange = [
         for (final t in all)
-          if (!t.excluded && !t.at.isBefore(from) && t.at.isBefore(to)) t,
+          if (!t.excluded && !when(t).isBefore(from) && when(t).isBefore(to)) t,
       ];
       final spends = [
         for (final t in inRange)
@@ -340,7 +349,7 @@ mixin RealLedger {
           m.$1 + paise,
           m.$2 + (t.direction == TxnDirection.spend ? 1 : 0),
         );
-        final month = DateTime(t.at.year, t.at.month);
+        final month = DateTime(when(t).year, when(t).month);
         byMonth[month] = (byMonth[month] ?? 0) + paise;
       }
       // More refunded than spent (bought in an earlier period): no bar to draw.
@@ -361,7 +370,10 @@ mixin RealLedger {
       final prevFrom = from.subtract(span);
       final prevInRange = [
         for (final t in all)
-          if (!t.excluded && !t.at.isBefore(prevFrom) && t.at.isBefore(from)) t,
+          if (!t.excluded &&
+              !when(t).isBefore(prevFrom) &&
+              when(t).isBefore(from))
+            t,
       ];
       final prevSpendPaise = prevInRange.isEmpty
           ? null
@@ -1534,11 +1546,16 @@ mixin RealLedger {
           return;
         }
         final txnId = '$channel-${hash.substring(0, 22)}';
-        final billPay =
-            direction == TxnDirection.spend &&
-            _isAccountMethod(methodId) &&
-            (_cardBillRe.hasMatch(p.merchant ?? '') ||
-                await _billPaidNear(p.amountPaise!, p.at));
+        final fromAccount =
+            direction == TxnDirection.spend && _isAccountMethod(methodId);
+        final billByName =
+            fromAccount && _cardBillRe.hasMatch(p.merchant ?? '');
+        // Only the amount says "card bill": counted so, and asked.
+        final billByAmount =
+            fromAccount &&
+            !billByName &&
+            await _billPaidNear(p.amountPaise!, p.at);
+        final billPay = billByName || billByAmount;
         final norm = normaliseSmsMerchant(p.merchant ?? p.bank ?? 'Bank', c);
         final category =
             norm.known?.category ?? (await resolveName(norm.name)).category;
@@ -1565,8 +1582,384 @@ mixin RealLedger {
           ),
         );
         await _markChannel(channel, txnId);
+        await _review(txnId, billByAmount: billByAmount);
         run.transactions++;
         run.methods.add(methodId);
+    }
+  }
+
+  // --- questions: ask instead of guessing (tagging the way Fold does) ---
+  //
+  // Clear cases stay automatic. A doubtful payment is counted the most likely
+  // way, marked `needsCheck`, and asked about once. Answers about a payee are
+  // remembered (settings `payee:<name>`) and applied to its later payments.
+
+  static String _payeeKeyOf(String merchant) => merchant.toLowerCase().trim();
+  static String _payeeRuleKey(String key) => 'payee:$key';
+
+  static const _ownAccountNote = 'Your own account: not counted as spending';
+  static const _familyNote = 'Family or friend';
+  static const _categoryChoices = [
+    (SpendCategory.grocery, 'Groceries'),
+    (SpendCategory.dining, 'Food & dining'),
+    (SpendCategory.fashion, 'Shopping'),
+    (SpendCategory.electronics, 'Electronics'),
+    (SpendCategory.utilities, 'Bills & recharges'),
+    (SpendCategory.travel, 'Travel'),
+    (SpendCategory.entertainment, 'Entertainment'),
+    (SpendCategory.pharmacy, 'Health & pharmacy'),
+    (SpendCategory.rent, 'Rent'),
+    (SpendCategory.education, 'Education'),
+    (SpendCategory.other, 'Other spending'),
+  ];
+
+  /// After an automatic payment is saved: what the user said about this
+  /// payee before, else a question when Clutch isn't sure.
+  Future<void> _review(String paymentId, {bool billByAmount = false}) async {
+    final row = await (db.select(
+      db.payments,
+    )..where((p) => p.id.equals(paymentId))).getSingleOrNull();
+    if (row == null) return;
+    final t = _txn(row);
+    if (billByAmount) {
+      return _ask(PaymentQuestionKind.cardBill, t.id);
+    }
+    if (t.direction != TxnDirection.spend) return _linkRefund(t);
+    if (t.excluded) return;
+    final key = _payeeKeyOf(t.merchant);
+    final rule = await _setting(_payeeRuleKey(key));
+    if (rule != null) return _applyPayeeRule(key, rule);
+    if ((await resolveName(t.merchant)).confidence >= 0.7) return;
+    await _ask(PaymentQuestionKind.whatIsPayee, t.id, data: key);
+  }
+
+  Future<void> _ask(
+    PaymentQuestionKind kind,
+    String paymentId, {
+    String? data,
+  }) async {
+    await db
+        .into(db.paymentQuestions)
+        .insert(
+          PaymentQuestionsCompanion.insert(
+            id: kind == PaymentQuestionKind.whatIsPayee
+                ? 'payee:$data'
+                : '${kind.name}:$paymentId',
+            kind: kind.name,
+            paymentId: paymentId,
+            data: Value(data),
+            createdAt: clockNow(),
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+    await _setPayment(
+      paymentId,
+      const PaymentsCompanion(needsCheck: Value(true)),
+    );
+  }
+
+  Future<void> _setPayment(String id, PaymentsCompanion c) =>
+      (db.update(db.payments)..where((p) => p.id.equals(id))).write(c);
+
+  /// A refund: the one purchase it can be for (same shop, at least as much,
+  /// in the 180 days before). Several fit: ask which.
+  Future<void> _linkRefund(Transaction t) async {
+    if (t.refundOfId != null || t.excluded) return;
+    final fits =
+        await (db.select(db.payments)
+              ..where(
+                (p) =>
+                    p.merchantName.lower().equals(_payeeKeyOf(t.merchant)) &
+                    p.direction.equals(TxnDirection.spend.name) &
+                    p.excluded.equals(false) &
+                    p.amountPaise.isBiggerOrEqualValue(t.amountPaise) &
+                    p.at.isBetweenValues(
+                      t.at.subtract(const Duration(days: 180)),
+                      t.at,
+                    ),
+              )
+              ..orderBy([(p) => OrderingTerm.desc(p.at)])
+              ..limit(4))
+            .get();
+    if (fits.isEmpty) return;
+    if (fits.length == 1) {
+      return _setPayment(
+        t.id,
+        PaymentsCompanion(refundOf: Value(fits.single.id)),
+      );
+    }
+    await _ask(
+      PaymentQuestionKind.refundFor,
+      t.id,
+      data: fits.map((f) => f.id).join(','),
+    );
+  }
+
+  /// What the user said about a payee, on all its payments.
+  Future<void> _applyPayeeRule(String key, String rule) async {
+    final c = switch (rule) {
+      'self' || 'cardbill' => PaymentsCompanion(
+        excluded: const Value(true),
+        needsCheck: const Value(false),
+        note: Value(rule == 'self' ? _ownAccountNote : _billPayNote),
+      ),
+      'family' => const PaymentsCompanion(
+        category: Value('other'),
+        needsCheck: Value(false),
+        note: Value(_familyNote),
+      ),
+      _ => PaymentsCompanion(
+        category: Value(
+          (SpendCategory.values.asNameMap()[rule.replaceFirst('cat:', '')] ??
+                  SpendCategory.other)
+              .name,
+        ),
+        needsCheck: const Value(false),
+      ),
+    };
+    await (db.update(db.payments)..where(
+          (p) =>
+              p.merchantName.lower().equals(key) &
+              p.direction.equals(TxnDirection.spend.name),
+        ))
+        .write(c);
+  }
+
+  Stream<List<PaymentQuestion>> watchPaymentQuestions() => _live(() async {
+    final rows = await (db.select(
+      db.paymentQuestions,
+    )..orderBy([(q) => OrderingTerm.desc(q.createdAt)])).get();
+    final labels = await _labels();
+    final out = <PaymentQuestion>[];
+    for (final q in rows) {
+      final kind = PaymentQuestionKind.values.asNameMap()[q.kind];
+      final p = await (db.select(
+        db.payments,
+      )..where((x) => x.id.equals(q.paymentId))).getSingleOrNull();
+      if (kind == null || p == null) continue; // deleted since
+      final amount = formatRupees(p.amountPaise);
+      final on = labels[p.methodId] ?? 'your account';
+      final day = _day(p.at);
+      switch (kind) {
+        case PaymentQuestionKind.cardBill:
+          out.add(
+            _q(
+              q,
+              kind,
+              'Was $amount from $on on $day (${p.merchantName}) your credit card bill payment?',
+              [('yes', 'Yes, card bill'), ('no', 'No, spending')],
+              [p.id],
+            ),
+          );
+        case PaymentQuestionKind.refundOrNot:
+          final card = q.data == 'card';
+          out.add(
+            _q(
+              q,
+              kind,
+              '$amount came in on $on on $day (${p.merchantName}). Was it a refund?',
+              [
+                ('refund', 'Yes, a refund'),
+                card
+                    ? ('bill', 'No, a bill payment')
+                    : ('income', 'No, money I received'),
+              ],
+              [p.id],
+            ),
+          );
+        case PaymentQuestionKind.refundFor:
+          final ids = (q.data ?? '').split(',');
+          final fits = await (db.select(
+            db.payments,
+          )..where((x) => x.id.isIn(ids))).get();
+          out.add(
+            _q(
+              q,
+              kind,
+              'Which purchase is the $amount refund from ${p.merchantName} for?',
+              [
+                for (final f in fits)
+                  (f.id, '${formatRupees(f.amountPaise)} on ${_day(f.at)}'),
+                ('none', 'None of these'),
+              ],
+              [p.id],
+            ),
+          );
+        case PaymentQuestionKind.moneyInOrOut:
+          out.add(
+            _q(
+              q,
+              kind,
+              '$amount, ${p.merchantName}, on $day ($on): money in or out?',
+              [('out', 'Out: I paid'), ('in', 'In: I received')],
+              [p.id],
+            ),
+          );
+        case PaymentQuestionKind.whatIsPayee:
+          final key = q.data ?? _payeeKeyOf(p.merchantName);
+          final open =
+              await (db.select(db.payments)..where(
+                    (x) =>
+                        x.merchantName.lower().equals(key) &
+                        x.needsCheck.equals(true) &
+                        x.direction.equals(TxnDirection.spend.name),
+                  ))
+                  .get();
+          if (open.isEmpty) continue;
+          final total = open.fold(0, (a, x) => a + x.amountPaise);
+          final byAccount = open.any((x) => _isAccountMethod(x.methodId));
+          out.add(
+            _q(
+              q,
+              kind,
+              open.length == 1
+                  ? 'What was $amount to ${p.merchantName} on $day?'
+                  : 'What were your ${open.length} payments to ${p.merchantName} (${formatRupees(total)})?',
+              [
+                for (final (cat, label) in _categoryChoices)
+                  ('cat:${cat.name}', label),
+                if (byAccount) ('family', 'Family or friend'),
+                if (byAccount) ('self', 'My own account'),
+              ],
+              [for (final x in open) x.id],
+            ),
+          );
+      }
+    }
+    return out;
+  });
+
+  static PaymentQuestion _q(
+    PaymentQuestionRow q,
+    PaymentQuestionKind kind,
+    String text,
+    List<(String, String)> choices,
+    List<String> ids,
+  ) => PaymentQuestion(
+    id: q.id,
+    kind: kind,
+    text: text,
+    choices: [
+      for (final (id, label) in choices) QuestionChoice(id: id, label: label),
+    ],
+    transactionIds: ids,
+    at: q.createdAt,
+  );
+
+  static const _months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  static String _day(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+
+  Future<void> answerPaymentQuestion(String questionId, String choiceId) async {
+    final q = await (db.select(
+      db.paymentQuestions,
+    )..where((x) => x.id.equals(questionId))).getSingleOrNull();
+    if (q == null) return;
+    final kind = PaymentQuestionKind.values.asNameMap()[q.kind];
+    final p = await (db.select(
+      db.payments,
+    )..where((x) => x.id.equals(q.paymentId))).getSingleOrNull();
+    await (db.delete(
+      db.paymentQuestions,
+    )..where((x) => x.id.equals(questionId))).go();
+    if (kind == null || p == null) return;
+    const settled = PaymentsCompanion(needsCheck: Value(false));
+    Future<void> drop() =>
+        (db.delete(db.payments)..where((x) => x.id.equals(p.id))).go();
+    switch (kind) {
+      case PaymentQuestionKind.cardBill:
+        if (choiceId == 'yes') {
+          await _setPayment(p.id, settled);
+          await _putSetting(
+            _payeeRuleKey(_payeeKeyOf(p.merchantName)),
+            'cardbill',
+          );
+        } else {
+          await _setPayment(
+            p.id,
+            const PaymentsCompanion(
+              needsCheck: Value(false),
+              excluded: Value(false),
+              note: Value(null),
+            ),
+          );
+          await _review(p.id);
+        }
+      case PaymentQuestionKind.refundOrNot:
+        switch (choiceId) {
+          case 'refund':
+            await _setPayment(
+              p.id,
+              const PaymentsCompanion(
+                needsCheck: Value(false),
+                excluded: Value(false),
+              ),
+            );
+            await _linkRefund(
+              _txn(
+                (await (db.select(
+                  db.payments,
+                )..where((x) => x.id.equals(p.id))).getSingle()),
+              ),
+            );
+          case 'bill':
+            await _setPayment(
+              p.id,
+              PaymentsCompanion(
+                needsCheck: const Value(false),
+                note: const Value(_billPayNote),
+              ),
+            );
+            await _cardBillPaid(p.amountPaise, p.at);
+          default:
+            await drop(); // income: not spending, not tracked
+        }
+      case PaymentQuestionKind.refundFor:
+        await _setPayment(
+          p.id,
+          PaymentsCompanion(
+            needsCheck: const Value(false),
+            refundOf: Value(choiceId == 'none' ? null : choiceId),
+          ),
+        );
+      case PaymentQuestionKind.moneyInOrOut:
+        if (choiceId == 'out') {
+          await _setPayment(
+            p.id,
+            const PaymentsCompanion(
+              needsCheck: Value(false),
+              excluded: Value(false),
+            ),
+          );
+          await _review(p.id);
+        } else {
+          await drop();
+        }
+      case PaymentQuestionKind.whatIsPayee:
+        final key = q.data ?? _payeeKeyOf(p.merchantName);
+        await _putSetting(_payeeRuleKey(key), choiceId);
+        if (choiceId.startsWith('cat:')) {
+          final cat =
+              SpendCategory.values.asNameMap()[choiceId.substring(4)] ??
+              SpendCategory.other;
+          await setMerchantCategory(
+            Merchant(name: p.merchantName, category: cat),
+            cat,
+          );
+        }
+        await _applyPayeeRule(key, choiceId);
     }
   }
 
@@ -1614,7 +2007,21 @@ mixin RealLedger {
     await (db.update(db.payments)..where((x) => x.id.equals(hit.id))).write(
       const PaymentsCompanion(excluded: Value(true), note: Value(_billPayNote)),
     );
+    // Matched by amount alone: ask, unless the payee says it.
+    if (!_cardBillRe.hasMatch('${hit.merchantName} ${hit.rawMerchant ?? ''}')) {
+      await (db.delete(db.paymentQuestions)..where(
+            (q) => q.id.equals('payee:${_payeeKeyOf(hit.merchantName)}'),
+          ))
+          .go();
+      await _ask(PaymentQuestionKind.cardBill, hit.id);
+    }
   }
+
+  /// A card statement credit worded like a payment: the bill being paid.
+  static final _billWordsRe = RegExp(
+    r'payment|neft|imps|rtgs|\bupi\b|bbps|autopay|e-?nach|\bcred\b|cheque|thank\s*you|billdesk|received|cash\s*deposit',
+    caseSensitive: false,
+  );
 
   Future<bool> _billPaidNear(int paise, DateTime at) async {
     final keys = [
@@ -2254,10 +2661,14 @@ mixin RealLedger {
     final c = await catalogue.current();
     var added = 0;
     for (final (i, l) in s.lines.indexed) {
-      final refund = l.isCredit && _refundLineRe.hasMatch(l.description);
-      if (l.isCredit && !refund) continue;
-      final key =
-          '${dateOnly(l.at)}|${l.amountPaise}|${l.isCredit ? 'cr' : 'dr'}';
+      final known = l.directionKnown;
+      final moneyIn = known && l.isCredit;
+      final refund = moneyIn && _refundLineRe.hasMatch(l.description);
+      // Money in from a shop is likely a refund: counted so, and asked.
+      final fromShop =
+          moneyIn && !refund && findMerchant(c, name: l.payee) != null;
+      if (moneyIn && !refund && !fromShop) continue; // income
+      final key = '${dateOnly(l.at)}|${l.amountPaise}|${moneyIn ? 'cr' : 'dr'}';
       final have = haveCounts[key] ?? 0;
       if (have > 0) {
         haveCounts[key] = have - 1;
@@ -2271,14 +2682,20 @@ mixin RealLedger {
             ? MethodKind.upiFromAccount
             : MethodKind.netBanking,
       );
-      final billPay =
-          !l.isCredit &&
-          (_cardBillRe.hasMatch(l.description) ||
-              await _billPaidNear(l.amountPaise, l.at));
+      final billByName =
+          known && !moneyIn && _cardBillRe.hasMatch(l.description);
+      final billByAmount =
+          known &&
+          !moneyIn &&
+          !billByName &&
+          await _billPaidNear(l.amountPaise, l.at);
+      final billPay = billByName || billByAmount;
       final norm = normaliseSmsMerchant(l.payee, c);
+      final id =
+          'pdf-${account.id}-${l.at.toIso8601String().substring(0, 10)}-${l.amountPaise}-${l.description.hashCode.toUnsigned(32)}-$i';
       await addTransaction(
         Transaction(
-          id: 'pdf-${account.id}-${l.at.toIso8601String().substring(0, 10)}-${l.amountPaise}-${l.description.hashCode.toUnsigned(32)}-$i',
+          id: id,
           at: l.at,
           amountPaise: l.amountPaise,
           merchant: norm.name,
@@ -2287,12 +2704,19 @@ mixin RealLedger {
           category:
               norm.known?.category ?? (await resolveName(norm.name)).category,
           methodId: methodId,
-          direction: refund ? TxnDirection.refund : TxnDirection.spend,
+          direction: moneyIn ? TxnDirection.refund : TxnDirection.spend,
           source: TxnSource.statement,
-          excluded: billPay,
+          excluded: billPay || !known,
           note: billPay ? _billPayNote : null,
         ),
       );
+      if (!known) {
+        await _ask(PaymentQuestionKind.moneyInOrOut, id);
+      } else if (fromShop) {
+        await _ask(PaymentQuestionKind.refundOrNot, id, data: 'account');
+      } else {
+        await _review(id, billByAmount: billByAmount);
+      }
       added++;
     }
     return added;
@@ -2384,9 +2808,15 @@ mixin RealLedger {
       final l = s.lines[i];
       // A credit is a refund only when it says so: bill payments are named in
       // too many ways (UPI, app, bank) to list, and must not lower spending.
+      // A credit that says neither "refund" nor "payment": saved, not
+      // counted, and asked about.
+      var doubtful = false;
       if (l.isCredit && !_refundLineRe.hasMatch(l.description)) {
-        await _cardBillPaid(l.amountPaise, l.at);
-        continue;
+        if (_billWordsRe.hasMatch(l.description)) {
+          await _cardBillPaid(l.amountPaise, l.at);
+          continue;
+        }
+        doubtful = true;
       }
       final dirKey = l.isCredit ? 'cr' : 'dr';
       final key = '${dateOnly(l.at)}|${l.amountPaise}|$dirKey';
@@ -2396,9 +2826,11 @@ mixin RealLedger {
         continue;
       }
       final norm = normaliseSmsMerchant(l.description, c);
+      final id =
+          'pdf-${card.id}-${l.at.toIso8601String().substring(0, 10)}-${l.amountPaise}-${l.description.hashCode.toUnsigned(32)}-$i';
       await addTransaction(
         Transaction(
-          id: 'pdf-${card.id}-${l.at.toIso8601String().substring(0, 10)}-${l.amountPaise}-${l.description.hashCode.toUnsigned(32)}-$i',
+          id: id,
           at: l.at,
           amountPaise: l.amountPaise,
           merchant: norm.name,
@@ -2409,8 +2841,14 @@ mixin RealLedger {
           methodId: card.id,
           direction: l.isCredit ? TxnDirection.refund : TxnDirection.spend,
           source: TxnSource.statement,
+          excluded: doubtful,
         ),
       );
+      if (doubtful) {
+        await _ask(PaymentQuestionKind.refundOrNot, id, data: 'card');
+      } else {
+        await _review(id);
+      }
       added++;
     }
     return added;

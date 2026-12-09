@@ -160,6 +160,29 @@ class Payments extends Table {
   /// v11: personal, work or savings.
   TextColumn get tag => text().withDefault(const Constant('personal'))();
 
+  /// v13: a question is open about it (see [PaymentQuestions]).
+  BoolColumn get needsCheck => boolean().withDefault(const Constant(false))();
+
+  /// v13: a refund's purchase.
+  TextColumn get refundOf => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// v13: what Clutch asks about payments it wasn't sure of. Deleted when
+/// answered; the answer lives on the payments and in per-payee settings.
+@DataClassName('PaymentQuestionRow')
+class PaymentQuestions extends Table {
+  TextColumn get id => text()();
+  TextColumn get kind => text()();
+  TextColumn get paymentId => text()();
+
+  /// whatIsPayee: the payee key. refundFor: candidate purchase ids, comma
+  /// separated. cardBill: the card's label.
+  TextColumn get data => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -253,6 +276,7 @@ class Settings extends Table {
     PendingPayments,
     Autopays,
     SpendStarts,
+    PaymentQuestions,
   ],
 )
 class ClutchDb extends _$ClutchDb {
@@ -333,7 +357,7 @@ class ClutchDb extends _$ClutchDb {
   }
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -391,6 +415,11 @@ class ClutchDb extends _$ClutchDb {
             AND lower(coalesce(raw_merchant, merchant_name)) NOT LIKE '%surcharge%waiver%'
             AND lower(coalesce(raw_merchant, merchant_name)) NOT LIKE '%returned%'
         ''');
+      }
+      if (from < 13) {
+        await m.addColumn(payments, payments.needsCheck);
+        await m.addColumn(payments, payments.refundOf);
+        await m.createTable(paymentQuestions);
       }
     },
   );

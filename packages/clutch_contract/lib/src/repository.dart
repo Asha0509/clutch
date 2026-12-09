@@ -251,6 +251,13 @@ abstract interface class ClutchRepository {
   /// answer come back with a [StatementProblem]. Empty when nothing was picked.
   Future<List<StatementImport>> pickStatements();
 
+  /// Payments Clutch wasn't sure about, newest first. The answer is
+  /// remembered (per payee for `whatIsPayee`), so each is asked once.
+  Stream<List<PaymentQuestion>> watchPaymentQuestions();
+
+  /// [choiceId] is one of the question's `choices`.
+  Future<void> answerPaymentQuestion(String questionId, String choiceId);
+
   /// Answers one file's problem. Returns the whole batch again: a new password
   /// also opens the other files it fits.
   Future<List<StatementImport>> answerStatement(
