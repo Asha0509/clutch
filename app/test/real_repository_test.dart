@@ -739,6 +739,16 @@ void main() {
     expect(await repo.unlockWithPin('2468'), isTrue);
   });
 
+  test('the lock screen knows how many PIN digits to draw', () async {
+    expect(await repo.pinLength(), isNull);
+    await repo.setPin('2468');
+    expect(await repo.pinLength(), 4);
+    await repo.setPin('135790');
+    expect(await repo.pinLength(), 6);
+    await repo.setPin(null);
+    expect(await repo.pinLength(), isNull);
+  });
+
   test('removing a card forgets its statement password', () async {
     await db
         .into(db.settings)

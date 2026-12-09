@@ -2488,7 +2488,9 @@ mixin RealLedger {
       db.settings,
     )..where((s) => s.key.equals(_pinFailsKey))).go();
     if (pin == null) {
-      await (db.delete(db.settings)..where((s) => s.key.equals(_pinKey))).go();
+      await (db.delete(
+        db.settings,
+      )..where((s) => s.key.isIn([_pinKey, _pinLenKey]))).go();
       return;
     }
     if (!RegExp(r'^\d{4,6}$').hasMatch(pin)) {
@@ -2508,7 +2510,17 @@ mixin RealLedger {
             value: '${base64.encode(salt)}:${base64.encode(hash)}',
           ),
         );
+    await _putSetting(_pinLenKey, '${pin.length}');
   }
+
+  static const _pinLenKey = 'pin_len';
+
+  /// How many digits the PIN has, for the lock screen's dots. Null for a PIN
+  /// set before 0.2.2 (the length wasn't kept) or when there is no PIN.
+  Future<int?> pinLength() async =>
+      await _setting(_pinKey) == null
+          ? null
+          : int.tryParse(await _setting(_pinLenKey) ?? '');
 
   static const _pinFailsKey = 'pin_fails';
 

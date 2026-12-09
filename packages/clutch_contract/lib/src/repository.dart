@@ -288,6 +288,10 @@ abstract interface class ClutchRepository {
   // App PIN (in addition to biometrics) and updates
   Future<bool> hasPin();
   Future<void> setPin(String? pin);
+
+  /// Digits in the PIN (4-6), for the lock screen's dots. Null when there is
+  /// no PIN, or for a PIN set before 0.2.2: then show dots as they're typed.
+  Future<int?> pinLength();
   Future<bool> unlockWithPin(String pin);
 
   /// After 5 wrong PINs: how long until the next try is allowed (30 s,

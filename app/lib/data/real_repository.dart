@@ -1200,7 +1200,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   // --- privacy ---
 
   static const _lockKey = 'app_lock';
-  static const lockKeys = [_lockKey, 'pin', 'pin_fails'];
+  static const lockKeys = [_lockKey, 'pin', 'pin_fails', 'pin_len'];
 
   @override
   Future<bool> appLockEnabled() async =>
