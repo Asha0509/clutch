@@ -118,7 +118,7 @@ class _SuggestionBody extends StatelessWidget {
         ? option.savedVsDefaultPaise
         : option.valuePaise;
     final heroLabel = hasSavings
-        ? 'Saves'
+        ? 'Saves about'
         : hasValue
         ? 'Earns'
         : 'Estimated return';

@@ -281,7 +281,10 @@ void main() {
 
     expect(find.text('Share your savings'), findsOneWidget);
     expect(find.text('Copy summary'), findsOneWidget);
-    expect(find.text('Your cards owe you money. We collect.'), findsOneWidget);
+    expect(
+      find.text('Estimated against my default card · Zero bank logins'),
+      findsOneWidget,
+    );
   });
 
   testWidgets(

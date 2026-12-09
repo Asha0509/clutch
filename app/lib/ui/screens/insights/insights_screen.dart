@@ -11,6 +11,7 @@ import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
 import 'bank_updates_screen.dart';
+import 'clutch_report_screen.dart';
 import 'missed_savings_screen.dart';
 import 'new_cards_screen.dart';
 
@@ -254,8 +255,8 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                   const SizedBox(height: Space.xs),
                                   Text(
                                     isLite
-                                        ? 'Import a bank statement PDF or add a spend by hand so Clutch can spot missed savings, caps and card advice.'
-                                        : 'Import bank SMS or add a spend by hand so Clutch can spot missed savings, caps and card advice.',
+                                        ? 'Import a bank statement PDF or add a spend by hand so Clutch can spot missed savings, caps and card suggestions.'
+                                        : 'Import bank SMS or add a spend by hand so Clutch can spot missed savings, caps and card suggestions.',
                                     style: type.caption,
                                   ),
                                   const SizedBox(height: Space.md),
@@ -608,7 +609,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                             ),
                                           ),
                                           child: Text(
-                                            'Advice',
+                                            'Suggestions',
                                             style: type.micro,
                                           ),
                                         ),
@@ -635,6 +636,26 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                       const SizedBox(height: Space.section),
                       InsetGroup(
                         children: [
+                          ListTile(
+                            title: Text(
+                              'Your Clutch report',
+                              style: type.bodyStrong,
+                            ),
+                            subtitle: Text(
+                              'One-page summary of gains, missed rewards, card verdicts and next steps',
+                              style: type.caption,
+                            ),
+                            trailing: Icon(
+                              ClutchIcons.chevronRight,
+                              size: Space.screen,
+                              color: colors.inkSecondary,
+                            ),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const ClutchReportScreen(),
+                              ),
+                            ),
+                          ),
                           ListTile(
                             title: Text(
                               'Cards worth getting',

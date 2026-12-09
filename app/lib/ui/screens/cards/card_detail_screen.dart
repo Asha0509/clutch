@@ -764,6 +764,13 @@ class _BenefitRow extends StatelessWidget {
                   else
                     Text(benefit.detail!, style: type.micro),
                 ],
+                if (benefit.kind == BenefitKind.insurance) ...[
+                  const SizedBox(height: Space.xxs),
+                  Text(
+                    "Cover terms are set by the insurer; check the bank's policy document.",
+                    style: type.micro,
+                  ),
+                ],
               ],
             ),
           ),

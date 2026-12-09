@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../components/brand_logo.dart';
+import '../../components/components.dart';
 import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
@@ -564,6 +564,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             const Divider(),
           ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Space.screen,
+              Space.tight,
+              Space.screen,
+              0,
+            ),
+            child: Text(
+              'Includes your cards (bank and name), settings and redacted errors. Nothing is sent unless you share it.',
+              style: type.caption,
+            ),
+          ),
           ListTile(
             title: const Text('Share debug report'),
             subtitle: const Text(
@@ -627,7 +639,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     if (_showHelperRestrictedHelp) ...[
                       const SizedBox(height: Space.tight),
                       Text(
-                        'On Android 13–15 sideloaded APKs: open App info → ⋮ → Allow restricted settings, then return to Accessibility.',
+                        'On Android 13+ sideloaded APKs: open App info → ⋮ → Allow restricted settings, then return to Accessibility.',
                         style: type.caption,
                       ),
                       const SizedBox(height: Space.xs),
@@ -683,6 +695,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onTap: _showPilotStats,
           ),
           const Divider(),
+          ListTile(
+            title: const Text('Privacy policy'),
+            subtitle: const Text(
+              'How Clutch keeps your spending on your phone',
+            ),
+            trailing: Icon(
+              ClutchIcons.chevronRight,
+              size: Space.screen,
+              color: colors.inkSecondary,
+            ),
+            onTap: () => openBankLink(
+              context,
+              ref.read(clutchRepositoryProvider),
+              // TODO(issue #37): replace with final hosted privacy URL when published.
+              Uri.parse(
+                'https://github.com/Asha0509/clutch/blob/main/docs/privacy.md',
+              ),
+            ),
+          ),
+          const Divider(),
           const SizedBox(height: Space.section),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.screen),
@@ -707,6 +739,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const SizedBox(height: Space.tight),
                 Text(
                   'Clutch never moves money, and never asks for full card numbers, CVV, PIN, or bank logins. Your data stays on this device.',
+                  style: type.caption,
+                ),
+                const SizedBox(height: Space.tight),
+                Text(
+                  "Clutch is independent and not affiliated with, or endorsed by, any bank, card network or NPCI. Card names belong to their owners. Rules come from banks' public pages; check with your bank before relying on them.",
                   style: type.caption,
                 ),
               ],
