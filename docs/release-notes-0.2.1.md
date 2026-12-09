@@ -12,7 +12,7 @@ Fixes from the first team test, Gmail import, and the screen changes you asked f
 ## Fixed
 
 - **SMS not importing on new installs.** If setup was skipped, SMS was allowed later, or the first import was interrupted, Clutch never read any SMS. It now finishes or resumes the import on its own, and it's faster on phones with many messages.
-- **Negative spending.** Card bill payments in a statement were counted as refunds, and "refund initiated" messages were counted twice. Both are fixed, and wrong entries already saved are removed on update. Spending never shows below ₹0.
+- **Negative spending.** Card bill payments in a statement were counted as refunds, and "refund initiated" messages were counted twice. Both are fixed, and wrong entries already saved are removed on update. Spends now shows "₹X spent · ₹Y refunded", and says so when more came back than you spent.
 - **Card bill payments counted as spending.** Paying your card bill from a bank account is now a transfer between your own accounts. It shows in Transactions marked "Card bill payment: not counted as spending".
 - **Removing a card or account** now also removes its payments, statements and autopays.
 - **SBI UPI messages** ("debited by 250.0 … trf to") are now read.
@@ -30,7 +30,6 @@ Fixes from the first team test, Gmail import, and the screen changes you asked f
 ## Known issues
 
 - **Statement PDFs** may say "Nothing new" or "Couldn't read this file": the reader isn't yet tuned to real bank layouts. Debit-card and bank-account statements aren't supported yet. If you try one, send a debug report (below).
-- **Spends** shows ₹0 when refunds are higher than spending, without saying why yet. Coming in the next build.
 - Gmail is read when you open the app, not in the background.
 
 ## Reporting a problem
