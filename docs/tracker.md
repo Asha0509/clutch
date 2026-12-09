@@ -10,7 +10,7 @@ Never delete an old decision or a wrong claim: mark it replaced and say why. Tec
 
 ## 1. Where we are
 
-- **Stage:** 0.2.0 built and signed 12-09, waiting for the founder's yes to publish. Second stress test: `funding-readiness.md` Part C (odds still ~4%: paying and staying didn't move).
+- **Stage:** 0.2.0 published 2026-12-09 (GitHub Releases); friends test next. Second stress test: `funding-readiness.md` Part C (odds still ~4%: paying and staying didn't move).
 - **Biggest unknown:** will strangers pay, and have a reason to *keep* paying?
 - **Odds on today's plan:** ~4% of becoming a small paying business (our judgement, `funding-readiness.md` B2).
 - **Now:** team and friends install 0.1.7 and import statements.

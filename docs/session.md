@@ -11,8 +11,7 @@ same session whenever something is decided, researched, tested or disproved.**
 
 ## 1. State right now
 
-- **Latest published app: v0.1.7.** **0.2.0** (versionCode 2015 arm64 / 1015 armv7) is built and signed, waiting for the founder's yes,
-  then published on https://github.com/Asha0509/clutch-releases/releases (signed `CN=Clutch, O=Clutch, C=IN`).
+- **Latest app: v0.2.0** (versionCode 2015 arm64 / 1015 armv7), published 2026-12-09 on https://github.com/Asha0509/clutch-releases/releases (signed `CN=Clutch, O=Clutch, C=IN`).
 - Catalogue: 71 card records (70 cards; Axis Atlas has a second dated version from 1 July 2027), 28 offers, **29 feed updates** (approved 12-09,
   except the 2 Atlas items added after). Phones on 0.2.0 read `catalogue.signed.json`; sign after each publish (§4d).
 - Security: audit run-2 done (`~/security-audit-skill/clutch/run-2/REPORT.md`), fixes and issue #35 merged.
