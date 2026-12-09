@@ -534,6 +534,9 @@ class CatalogueCard {
     networks: networks,
     annualFeePaise: fee.annualPaise ?? 0,
     conditions: conditions,
+    asksRenewalMonth:
+        fee.annualPaise != 0 ||
+        milestones.any((m) => m.period == MilestonePeriod.feeYear),
   );
 
   RewardCap? cap(String? id) =>

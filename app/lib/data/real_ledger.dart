@@ -751,9 +751,12 @@ mixin RealLedger {
           ? null
           : points * pointValue(rules),
       benefits: await _benefits(card, rules, all, now),
-      feeDueOn: feeYear(now, card.anniversaryMonth).end,
+      feeDueOn: rules?.summary.asksRenewalMonth == false
+          ? null
+          : feeYear(now, card.anniversaryMonth).end,
       annualFeePaise: rules?.fee.annualPaise,
       rulesKnown: rules != null,
+      asksRenewalMonth: rules?.summary.asksRenewalMonth ?? true,
       accuracy: await _accuracy(card, statements, c),
       changes: [
         for (final ch in await changesAt(now))

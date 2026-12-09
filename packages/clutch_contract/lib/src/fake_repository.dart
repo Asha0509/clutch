@@ -352,6 +352,7 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
               name: 'Amazon Pay',
               networks: [CardNetwork.visa],
               conditions: [_prime],
+              asksRenewalMonth: false, // lifetime free
             ),
           ]
           .where(
