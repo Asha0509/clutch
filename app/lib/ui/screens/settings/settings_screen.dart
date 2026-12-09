@@ -23,8 +23,10 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _appLock = false;
   bool _hasPin = false;
+  bool _screenshotsAllowed = false;
   bool _loadingLock = true;
   bool _togglingLock = false;
+  bool _togglingScreenshots = false;
   bool _importingSms = false;
   bool _disconnectingGmail = false;
   String? _lastStatementParam;
@@ -68,10 +70,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       final repo = ref.read(clutchRepositoryProvider);
       final enabled = await repo.appLockEnabled();
       final hasPin = await repo.hasPin();
+      final screenshots = await repo.screenshotsAllowed();
       if (!mounted) return;
       setState(() {
         _appLock = enabled;
         _hasPin = hasPin;
+        _screenshotsAllowed = screenshots;
         _loadingLock = false;
       });
     } catch (_) {
@@ -122,6 +126,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       }
     } finally {
       if (mounted) setState(() => _importingSms = false);
+    }
+  }
+
+  Future<void> _toggleScreenshots(bool next) async {
+    if (_togglingScreenshots) return;
+    setState(() => _togglingScreenshots = true);
+    try {
+      await ref.read(clutchRepositoryProvider).setScreenshotsAllowed(next);
+      if (!mounted) return;
+      setState(() => _screenshotsAllowed = next);
+    } finally {
+      if (mounted) setState(() => _togglingScreenshots = false);
     }
   }
 
@@ -434,6 +450,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (ok != true || !mounted) return;
     await ref.read(clutchRepositoryProvider).deleteAllData();
     ref.invalidate(themeModeProvider);
+    await _loadAppLock();
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('All local data deleted.')));
@@ -513,6 +530,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               color: colors.inkSecondary,
             ),
             onTap: _loadingLock ? null : _showPinSettings,
+          ),
+          const Divider(),
+          SwitchListTile(
+            title: const Text('Allow screenshots'),
+            subtitle: const Text(
+              'Off hides Clutch from screenshots and the recent-apps screen, because every screen shows your money. Turn on to send us screenshots, then off again.',
+            ),
+            value: _screenshotsAllowed,
+            onChanged: _loadingLock || _togglingScreenshots
+                ? null
+                : _toggleScreenshots,
           ),
           const Divider(),
           ListTile(
@@ -632,7 +660,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ListTile(
             title: const Text('Share debug report'),
             subtitle: const Text(
-              'Send to the Clutch team · no amounts or card numbers',
+              'Send to the Clutch team · no amounts or card numbers. Screenshots help: turn on Allow screenshots first.',
             ),
             trailing: Icon(
               ClutchIcons.chevronRight,
