@@ -68,7 +68,10 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [ ] SBI Card and YES are outside the daily crawl (last read 12-01 and 12-03), AU web pages too: a regular run from India or by hand (P18) · CC, You · S
 - [x] HDFC and ICICI terms of 12-08 read (P3): no reward rate, cap, annual fee or lounge rule changed. Drafts in `clutch-data-feed/drafts/changes-2026-12-08.json`, **not published**
 - [x] Founder approved the 5 updates on local branch `feed-drafts` (4 ICICI, 1 Kotak 811), 12-08 · You
-- [ ] Publish those 5 **after 0.2.0 is out**: check each source again, then merge, sign and push · CC · S
+- [x] 12-09: 22 more drafted on `feed-drafts` (27 in all), from the banks' own documents, changes from June 2026 on and upcoming ones. Every number checked against the saved source text · CC
+- [ ] Founder approves the 27; publish **after 0.2.0 is out**: check sources again, merge, sign, push · CC, You · S
+- [ ] Card rules that don't yet include those changes: SBI Cashback fuel fee over ₹50,000 a cycle, IndusInd fuel and transport fees, Axis Atlas tolls out of milestones (new dated rule versions) · CC · M
+- [ ] Read and draft: Axis T&C updates of 28 Aug 2026 (Airtel, ACE, MyZone, Neo, Flipkart) and Atlas from 1 Jan 2027; ICICI debit changes from 15 Dec 2026; PhonePe SBI rewards (cards not in the data) · CC · S
 - [x] Feed record (`updates`) for changes the engine can't price (replacement fee, ended perk, no date given): today's `changes` entry needs a card field and a date (P18) · CC · M
 - [x] Price a change to the minimum spend per cycle (`min_cycle_spend_inr` in `applyChange`, Kotak 811) · CC · S
 - [x] General feed: every bank, newest first (P18) · CC
