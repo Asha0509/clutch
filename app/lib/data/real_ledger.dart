@@ -2517,10 +2517,9 @@ mixin RealLedger {
 
   /// How many digits the PIN has, for the lock screen's dots. Null for a PIN
   /// set before 0.2.2 (the length wasn't kept) or when there is no PIN.
-  Future<int?> pinLength() async =>
-      await _setting(_pinKey) == null
-          ? null
-          : int.tryParse(await _setting(_pinLenKey) ?? '');
+  Future<int?> pinLength() async => await _setting(_pinKey) == null
+      ? null
+      : int.tryParse(await _setting(_pinLenKey) ?? '');
 
   static const _pinFailsKey = 'pin_fails';
 
