@@ -70,7 +70,7 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [x] Founder approved the 5 updates on local branch `feed-drafts` (4 ICICI, 1 Kotak 811), 12-08 · You
 - [x] 12-09: 22 more drafted on `feed-drafts` (27 in all), from the banks' own documents, changes from June 2026 on and upcoming ones. Every number checked against the saved source text · CC
 - [x] Founder approved the 27 (12-09); merged into `clutch-data` main with 2 more Atlas items · You, CC
-- [ ] Sign and publish the catalogue the day 0.2.0 is out · CC · S
+- [x] Signed and published the catalogue 2026-12-09 (2026.12.09-3: 29 feed items, Atlas 2027 version, SBI fuel fee, Kotak 811 debit) · CC
 - [x] Card rules: SBI Cashback and SimplyCLICK fuel fee, Atlas tolls out of milestones, Atlas fee ₹10,000 from 1 July 2027 (dated version). IndusInd fees left out: the bank's text doesn't say all or excess (GAPS.md) · CC
 - [x] Axis 28 Aug 2026 (gift cards out of the fee waiver, in the feed) and Atlas 2027 (fee, miles) read and drafted · CC
 - [ ] ICICI debit changes from 15 Dec 2026: the notice isn't linked on the notice board (the linked PDF is June's). Check again · CC · S
@@ -181,7 +181,7 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 
 **Setup (0.1.10):** [ ] a new person finishes in under 5 minutes without help · [ ] every "no" to a permission still leads to a working app · [ ] importing the same payments from SMS, PDF and Gmail counts them once
 
-**Feed (0.1.11):** [ ] every update has a bank source and was approved · [x] unsigned or altered card data is refused · [ ] ₹ effect checked by hand for 5 changes
+**Feed (0.1.11):** [x] every update has a bank source and was approved · [x] unsigned or altered card data is refused · [ ] ₹ effect checked by hand for 5 changes
 
 **Analytics (0.1.12):** [x] fixed + variable = total · [x] cards add up to the overall total (was wrong after a refund, fixed) · [x] refunds and EMIs aren't counted twice
 
