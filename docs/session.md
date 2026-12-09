@@ -1,6 +1,6 @@
 # Clutch: session handoff (read this first in a new terminal)
 
-Last updated: 2026-12-07. Covers the build from the first beta to v0.1.6 and the catalogue offers round.
+Last updated: 2026-12-09. Covers the build from the first beta to 0.2.0, the feed and audit run-2.
 The source of truth stays `docs/SPEC.md` (what to build) and `AGENTS.md` (who owns what). This file is
 the "where are we and how do things actually work" layer on top.
 
@@ -11,11 +11,12 @@ same session whenever something is decided, researched, tested or disproved.**
 
 ## 1. State right now
 
-- **Latest app: v0.1.7** (versionCode 2008, Full only; Lite flavor exists but is unpublished), published on
-  https://github.com/Asha0509/clutch-releases/releases (arm64 + armv7 APKs, signed `CN=Clutch, O=Clutch, C=IN`).
-- **Team review is out.** Building is paused until the team reports back. Next work = fix what they hit.
-- `main` and `origin/ui/main` are fully merged. No open release work.
-- Catalogue (`clutch-data` repo) published at version `2026.12.04-*`: 69 cards, 28 offers.
+- **Latest published app: v0.1.7.** **0.2.0** (versionCode 2015 arm64 / 1015 armv7) is built and signed, waiting for the founder's yes,
+  then published on https://github.com/Asha0509/clutch-releases/releases (signed `CN=Clutch, O=Clutch, C=IN`).
+- Catalogue: 71 card records (70 cards; Axis Atlas has a second dated version from 1 July 2027), 28 offers, **29 feed updates** (approved 12-09,
+  except the 2 Atlas items added after). Phones on 0.2.0 read `catalogue.signed.json`; sign after each publish (§4d).
+- Security: audit run-2 done (`~/security-audit-skill/clutch/run-2/REPORT.md`), fixes and issue #35 merged.
+- Next: testers on 0.2.0, the one-page report (issue #36) for 0.2.1, Gmail for 0.3.0 (`docs/gmail-plan.md`).
 
 ## 2. Release history (all on 2026-12-03)
 

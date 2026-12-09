@@ -60,7 +60,7 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 ### 0.1.11: bank updates feed
 - [x] Signed card data: the app refuses anything not signed with the offline key (P10, SPEC §8.1) · CC
 - [ ] **Back up the signing key** (`~/.clutch/catalogue.key` in Ubuntu) with the app keystore, offline · **You** · S
-- [ ] Load real recent bank changes, testers' cards first (P3) · CC · L
+- [x] Load real recent bank changes (P3): 29 updates from June 2026 on, team's cards first · CC
 - [x] Ignore noise in the daily crawl (P18) · CC. Replayed on 6 days: 57 flagged pages became 25. Watch the first scheduled run; PDFs still flag on any text change
 - [x] Announcement pages are in the daily crawl (P18) · CC: ICICI ×2, HDFC, IndusInd, RBI ×2; SBI Card from India only. First scheduled run still to check. Details in `clutch-data-feed/drafts/sources.md` (local branch `feed-drafts`): ICICI notices (best), HDFC, IndusInd, RBI feeds, SBI Card (from India). NPCI, AU, YES, Federal refuse
 - [x] Approval step: `pipeline/sign_catalogue.py` lists what would change on phones; nothing reaches 0.2.0 unsigned (P18) · CC
@@ -69,9 +69,11 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [x] HDFC and ICICI terms of 12-08 read (P3): no reward rate, cap, annual fee or lounge rule changed. Drafts in `clutch-data-feed/drafts/changes-2026-12-08.json`, **not published**
 - [x] Founder approved the 5 updates on local branch `feed-drafts` (4 ICICI, 1 Kotak 811), 12-08 · You
 - [x] 12-09: 22 more drafted on `feed-drafts` (27 in all), from the banks' own documents, changes from June 2026 on and upcoming ones. Every number checked against the saved source text · CC
-- [ ] Founder approves the 27; publish **after 0.2.0 is out**: check sources again, merge, sign, push · CC, You · S
-- [ ] Card rules that don't yet include those changes: SBI Cashback fuel fee over ₹50,000 a cycle, IndusInd fuel and transport fees, Axis Atlas tolls out of milestones (new dated rule versions) · CC · M
-- [ ] Read and draft: Axis T&C updates of 28 Aug 2026 (Airtel, ACE, MyZone, Neo, Flipkart) and Atlas from 1 Jan 2027; ICICI debit changes from 15 Dec 2026; PhonePe SBI rewards (cards not in the data) · CC · S
+- [x] Founder approved the 27 (12-09); merged into `clutch-data` main with 2 more Atlas items · You, CC
+- [ ] Sign and publish the catalogue the day 0.2.0 is out · CC · S
+- [x] Card rules: SBI Cashback and SimplyCLICK fuel fee, Atlas tolls out of milestones, Atlas fee ₹10,000 from 1 July 2027 (dated version). IndusInd fees left out: the bank's text doesn't say all or excess (GAPS.md) · CC
+- [x] Axis 28 Aug 2026 (gift cards out of the fee waiver, in the feed) and Atlas 2027 (fee, miles) read and drafted · CC
+- [ ] ICICI debit changes from 15 Dec 2026: the notice isn't linked on the notice board (the linked PDF is June's). Check again · CC · S
 - [x] Feed record (`updates`) for changes the engine can't price (replacement fee, ended perk, no date given): today's `changes` entry needs a card field and a date (P18) · CC · M
 - [x] Price a change to the minimum spend per cycle (`min_cycle_spend_inr` in `applyChange`, Kotak 811) · CC · S
 - [x] General feed: every bank, newest first (P18) · CC
@@ -191,7 +193,7 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 - [ ] The same for login, server and admin, when Supabase is added
 - [x] Audit run-2 before 0.2.0 (12-09): 4 leads, 3 fixed, relock in issue #35 · CC
 - [x] Issue #35 relock timer, merged 12-09 · AG
-- [ ] Next audit: build settings and seed, bank links, prompt injection in the drafter (run-2 deferred) · CC
+- [x] Run-2's three uncovered areas checked by hand 12-09 (links https only from signed data, seed is the last signed file, drafter output reviewed and number-checked): nothing to fix. Repeat in the full audit before launch · CC
 - [ ] Full audit with the same skill before public launch, then fix and run again
 - [x] 6-digit PIN (4 to 6 digits already worked); widget hides amounts when a PIN or app lock is on (P10)
 

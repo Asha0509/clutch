@@ -47,7 +47,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 |---|---|---|---|---|
 | P1 | Accuracy has no real figure | 0.1.7 is out; team imports 2-3 statements in a row per points card | Team | waiting |
 | P2 | Engine can lose to a simple card-per-shop note: 33 of 120 simulated cases, worst -₹1,979 a year (but better on average) | Four simple fixes tried 12-07, none good enough, engine unchanged (`funding-readiness.md` B1b). Next idea: compare whole-period outcomes | Claude Code | open, not blocking 0.1.7 |
-| P3 | 0 bank changes loaded, though this may be the main reason to stay | Load recent ones for T2's cards first | Claude Code | open |
+| P3 | 0 bank changes loaded, though this may be the main reason to stay | Load recent ones for T2's cards first | Claude Code | done (29 updates, 12-09) |
 | P4 | No gains report | By hand for T2, then build the screen if T2 passes | Claude Code, Antigravity | open |
 | P5 | Doesn't say which cards to keep, drop or get, net of fees, in one place | Include in the hand-made reports | Claude Code | open |
 | P6 | Thin coverage: 8 HDFC, 6 Axis, 4 SBI Card, 3 ICICI of 69 | 70 cards (Kotak 811 Debit added 12-09). **New 12-09:** the daily crawl reads 16 banks' card lists and opens a GitHub issue when a new link appears (`clutch-data/crawler/discover.py`). Adding a card stays by hand from the bank's own page | Claude Code | doing |
