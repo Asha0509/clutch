@@ -184,9 +184,17 @@ void main() {
 
       expect(find.text('Statement 1'), findsOneWidget);
       expect(find.text('HDFC Millennia · 14 new payments'), findsOneWidget);
-      expect(find.text('Needs its password'), findsNWidgets(2));
-      expect(find.text('Which card is this for?'), findsOneWidget);
-      expect(find.text("Couldn't read this file"), findsOneWidget);
+      expect(
+        find.text('This PDF is locked: enter its password'),
+        findsNWidgets(2),
+      );
+      expect(find.text('Which card or account is this for?'), findsOneWidget);
+      expect(
+        find.text(
+          "Couldn't read this file. Settings → Share debug report helps us fix it.",
+        ),
+        findsOneWidget,
+      );
 
       // Wrong password -> "That password didn't open it".
       await tester.enterText(find.byType(TextField).first, 'wrong');
@@ -198,7 +206,7 @@ void main() {
       await tester.enterText(find.byType(TextField).first, 'open123');
       await tester.tap(find.text('Open').first);
       await tester.pumpAndSettle();
-      expect(find.text('Needs its password'), findsNothing);
+      expect(find.text('This PDF is locked: enter its password'), findsNothing);
       expect(find.text('HDFC Millennia · Nothing new'), findsOneWidget);
 
       // Choose card for Statement 4.

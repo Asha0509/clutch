@@ -1,13 +1,16 @@
 import 'package:clutch_contract/clutch_contract.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
+import '../spends/transactions_screen.dart';
 
 /// Opens the batch statement PDF import bottom sheet (Settings & Onboarding).
 /// Always calls [ClutchRepository.closeStatements] when the sheet closes by any
-/// path (Done button, Close icon, swipe-to-dismiss, or back button).
+/// path (Done button, View payments, Close icon, swipe-to-dismiss, or back).
 Future<void> showBatchStatementImportSheet(
   BuildContext context,
   WidgetRef ref, {
@@ -152,12 +155,68 @@ class _BatchStatementImportSheetState
     }
   }
 
+  Future<void> _answerAccount(String id, String accountId) async {
+    if (_answering) return;
+    setState(() {
+      _answering = true;
+      _error = null;
+    });
+    try {
+      final updated = await ref
+          .read(clutchRepositoryProvider)
+          .answerStatementAccount(id, accountId);
+      if (!mounted) return;
+      setState(() {
+        _answering = false;
+        _batch = updated;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _answering = false;
+        _error = "Couldn't read these files";
+      });
+    }
+  }
+
+  void _viewPayments() {
+    final router = GoRouter.maybeOf(context);
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    if (router != null) {
+      router.push(Routes.transactions);
+    } else {
+      navigator.push(
+        MaterialPageRoute<void>(builder: (_) => const TransactionsScreen()),
+      );
+    }
+  }
+
+  String? _batchSummary(List<StatementImport> batch) {
+    final readCount = batch.where((s) => s.problem == null).length;
+    if (readCount == 0) return null;
+    final totalAdded = batch.fold<int>(0, (sum, s) => sum + s.added);
+    if (totalAdded > 0) {
+      return '$readCount ${readCount == 1 ? 'statement' : 'statements'} read · '
+          '$totalAdded new ${totalAdded == 1 ? 'payment' : 'payments'}';
+    }
+    if (batch.every((s) => s.problem == null)) {
+      return 'Nothing new: these payments were already in Clutch';
+    }
+    return '$readCount ${readCount == 1 ? 'statement' : 'statements'} read · nothing new';
+  }
+
   @override
   Widget build(BuildContext context) {
     final cards = ref.watch(cardsProvider).value ?? const <UserCard>[];
+    final accounts = ref.watch(accountsProvider).value ?? const <BankAccount>[];
     final cardNames = {for (final c in cards) c.id: c.label};
+    final accountNames = {for (final a in accounts) a.id: a.label};
     final colors = context.colors;
     final type = context.type;
+    final batch = _batch;
+    final summary = batch == null ? null : _batchSummary(batch);
+    final totalAdded = batch?.fold<int>(0, (sum, s) => sum + s.added) ?? 0;
 
     return SafeArea(
       top: false,
@@ -178,7 +237,9 @@ class _BatchStatementImportSheetState
                   child: Text('Import statement PDFs', style: type.title),
                 ),
                 IconButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
+                  onPressed: _loading || _answering
+                      ? null
+                      : () => Navigator.of(context).maybePop(),
                   tooltip: 'Close',
                   icon: const Icon(ClutchIcons.close),
                 ),
@@ -194,13 +255,21 @@ class _BatchStatementImportSheetState
               const SizedBox(height: Space.md),
               Center(
                 child: Text(
-                  'Reading statements… This can take a moment for a full year.',
+                  'Reading your statement…',
+                  style: type.bodyStrong,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(height: Space.xs),
+              Center(
+                child: Text(
+                  'This can take a moment for a full year.',
                   style: type.caption,
                   textAlign: TextAlign.center,
                 ),
               ),
               const SizedBox(height: Space.lg),
-            ] else if (_batch == null) ...[
+            ] else if (batch == null) ...[
               Text(
                 'Pick up to a year of bank statement PDFs at once. Saved passwords are tried automatically — we only ask about files that need help.',
                 style: type.caption,
@@ -221,6 +290,21 @@ class _BatchStatementImportSheetState
                 ),
               ),
             ] else ...[
+              if (_answering) ...[
+                const SizedBox(height: Space.tight),
+                const LinearProgressIndicator(),
+                const SizedBox(height: Space.xs),
+                Text('Reading your statement…', style: type.caption),
+              ],
+              if (summary != null) ...[
+                const SizedBox(height: Space.tight),
+                Text(
+                  summary,
+                  style: type.bodyStrong.copyWith(
+                    color: totalAdded > 0 ? colors.positive : colors.ink,
+                  ),
+                ),
+              ],
               if (_error != null) ...[
                 const SizedBox(height: Space.tight),
                 Text(
@@ -229,17 +313,37 @@ class _BatchStatementImportSheetState
                 ),
               ],
               const SizedBox(height: Space.tight),
-              for (var i = 0; i < _batch!.length; i++) ...[
+              for (var i = 0; i < batch.length; i++) ...[
                 if (i > 0) const Divider(),
-                _buildStatementRow(_batch![i], cards, cardNames, colors, type),
+                _buildStatementRow(
+                  batch[i],
+                  cards,
+                  accounts,
+                  cardNames,
+                  accountNames,
+                  colors,
+                  type,
+                ),
               ],
               const SizedBox(height: Space.lg),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Done'),
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _answering ? null : _viewPayments,
+                      child: const Text('View payments'),
+                    ),
+                  ),
+                  const SizedBox(width: Space.tight),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: _answering
+                          ? null
+                          : () => Navigator.of(context).pop(),
+                      child: const Text('Done'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ],
@@ -251,15 +355,19 @@ class _BatchStatementImportSheetState
   Widget _buildStatementRow(
     StatementImport item,
     List<UserCard> cards,
+    List<BankAccount> accounts,
     Map<String, String> cardNames,
+    Map<String, String> accountNames,
     ClutchColors colors,
     ClutchType type,
   ) {
     final title = 'Statement ${item.number}';
 
     if (item.problem == null) {
-      final cardName = item.cardId != null
+      final targetName = item.cardId != null
           ? (cardNames[item.cardId!] ?? item.cardId!)
+          : item.accountId != null
+          ? (accountNames[item.accountId!] ?? item.accountId!)
           : null;
       final countLabel = item.added > 0
           ? '${item.added} new ${item.added == 1 ? 'payment' : 'payments'}'
@@ -280,7 +388,9 @@ class _BatchStatementImportSheetState
                 children: [
                   Text(title, style: type.bodyStrong),
                   Text(
-                    cardName != null ? '$cardName · $countLabel' : countLabel,
+                    targetName != null
+                        ? '$targetName · $countLabel'
+                        : countLabel,
                     style: type.caption,
                   ),
                 ],
@@ -300,7 +410,7 @@ class _BatchStatementImportSheetState
             Text(title, style: type.bodyStrong),
             const SizedBox(height: Space.xxs),
             Text(
-              "Couldn't read this file",
+              "Couldn't read this file. Settings → Share debug report helps us fix it.",
               style: type.caption.copyWith(color: colors.negative),
             ),
           ],
@@ -318,10 +428,17 @@ class _BatchStatementImportSheetState
             Text(title, style: type.bodyStrong),
             const SizedBox(height: Space.xxs),
             Text(
-              wrong ? "That password didn't open it" : 'Needs its password',
+              wrong
+                  ? "That password didn't open it"
+                  : 'This PDF is locked: enter its password',
               style: type.caption.copyWith(
                 color: wrong ? colors.negative : colors.inkSecondary,
               ),
+            ),
+            const SizedBox(height: Space.xxs),
+            Text(
+              "The password is usually in the bank's email.",
+              style: type.micro,
             ),
             const SizedBox(height: Space.tight),
             Row(
@@ -356,10 +473,10 @@ class _BatchStatementImportSheetState
         children: [
           Text(title, style: type.bodyStrong),
           const SizedBox(height: Space.xxs),
-          Text('Which card is this for?', style: type.caption),
+          Text('Which card or account is this for?', style: type.caption),
           const SizedBox(height: Space.tight),
-          if (cards.isEmpty)
-            Text('Add a card first in the Cards tab.', style: type.caption)
+          if (cards.isEmpty && accounts.isEmpty)
+            Text('Add the card or bank account first.', style: type.caption)
           else
             Wrap(
               spacing: Space.xs,
@@ -371,6 +488,18 @@ class _BatchStatementImportSheetState
                     onPressed: _answering
                         ? null
                         : () => _answerCard(item.id, card.id),
+                  ),
+                for (final account in accounts)
+                  ActionChip(
+                    label: Text(
+                      account.accountLast4 != null &&
+                              account.accountLast4!.isNotEmpty
+                          ? '${account.label} · ${account.accountLast4}'
+                          : account.label,
+                    ),
+                    onPressed: _answering
+                        ? null
+                        : () => _answerAccount(item.id, account.id),
                   ),
               ],
             ),

@@ -115,13 +115,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           last = p;
         }
         if (mounted && last != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'Scanned ${last.scanned} SMS · imported ${last.transactions} transactions.',
-              ),
-            ),
-          );
+          final total = last.totalPayments > 0
+              ? last.totalPayments
+              : last.transactions;
+          final msg = last.transactions > 0
+              ? '${last.transactions} new · $total ${total == 1 ? 'payment' : 'payments'} from SMS in total'
+              : 'Up to date · $total ${total == 1 ? 'payment' : 'payments'} from SMS';
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(msg)));
         }
       }
     } finally {
