@@ -395,9 +395,14 @@ class CardDetail {
     this.changes = const [],
     this.rulesKnown = true,
     this.accuracy,
+    this.asksRenewalMonth = true,
   });
 
   final UserCard card;
+
+  /// False for a lifetime-free card with no yearly milestone of its own: hide
+  /// the renewal month when editing (and [feeDueOn] is null).
+  final bool asksRenewalMonth;
 
   /// Predicted vs statement points (null for cashback cards or before two
   /// statements with a points balance).

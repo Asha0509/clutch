@@ -49,7 +49,8 @@ class MainActivity : FlutterFragmentActivity() {
         clearFiles() // a statement whose password was never typed, a scanned photo
         launch = launchOf(intent)
         // SPEC §8: no screenshots or recents thumbnails; every screen shows money.
-        window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        // Settings → Privacy can allow them (testers sending screenshots).
+        applySecure()
         // The Gmail trial's launcher shortcut (0.2.0 test builds) is gone.
         if (Build.VERSION.SDK_INT >= 25) {
             getSystemService(android.content.pm.ShortcutManager::class.java)?.dynamicShortcuts = emptyList()
@@ -65,6 +66,12 @@ class MainActivity : FlutterFragmentActivity() {
                     "version" -> result.success(packageManager.getPackageInfo(packageName, 0).versionName)
                     "uptime" -> result.success(SystemClock.elapsedRealtime())
                     "gmailToken" -> gmailToken(call.argument<Boolean>("interactive") == true, result)
+                    "screenshotsAllowed" -> result.success(screen.getBoolean("allowed", false))
+                    "setScreenshotsAllowed" -> {
+                        screen.edit().putBoolean("allowed", call.argument<Boolean>("allowed") == true).commit()
+                        applySecure()
+                        result.success(null)
+                    }
                     "pickPdf" -> {
                         if (picking != null) return@setMethodCallHandler result.error("busy", null, null)
                         picking = result
@@ -113,6 +120,8 @@ class MainActivity : FlutterFragmentActivity() {
                         cp.all.keys.filter { it.startsWith("hint:") }.forEach { e.remove(it) }
                         e.apply()
                         getSharedPreferences("clutch_gmail_trial", MODE_PRIVATE).edit().clear().apply()
+                        screen.edit().clear().commit()
+                        applySecure()
                         result.success(null)
                     }
                     "deletePdf" -> { File(call.argument<String>("path")!!).delete(); result.success(null) }
@@ -202,6 +211,16 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private var gmailWaiting: MethodChannel.Result? = null
+
+    private val screen by lazy { getSharedPreferences("clutch_screen", MODE_PRIVATE) }
+
+    private fun applySecure() {
+        if (screen.getBoolean("allowed", false)) {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        }
+    }
 
     /**
      * Google's pass for reading Gmail (docs/gmail-plan.md). Android's own

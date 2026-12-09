@@ -39,6 +39,11 @@ class AppEntry {
   Future<String?> pickImage() => _call<String>('pickImage');
   Future<String?> version() => _call<String>('version');
 
+  /// Screenshot blocking (FLAG_SECURE), off when the user allows screenshots.
+  Future<bool?> screenshotsAllowed() => _call<bool>('screenshotsAllowed');
+  Future<void> setScreenshotsAllowed(bool allowed) =>
+      _call<void>('setScreenshotsAllowed', {'allowed': allowed});
+
   /// Milliseconds since the phone started, whatever its clock says.
   Future<int?> uptime() => _call<int>('uptime');
 

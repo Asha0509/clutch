@@ -129,6 +129,7 @@ class CatalogueCardSummary {
     required this.networks,
     this.annualFeePaise = 0,
     this.conditions = const [],
+    this.asksRenewalMonth = true,
   });
 
   final String id;
@@ -140,6 +141,10 @@ class CatalogueCardSummary {
   /// One switch each when adding the card, on by default ("I'm an Amazon
   /// Prime member"). Empty for most cards.
   final List<CardCondition> conditions;
+
+  /// False for a lifetime-free card with no yearly milestone of its own:
+  /// it has no renewal, so don't ask for the renewal month (keep the default).
+  final bool asksRenewalMonth;
 }
 
 class Merchant {

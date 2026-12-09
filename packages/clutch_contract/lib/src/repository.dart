@@ -303,6 +303,12 @@ abstract interface class ClutchRepository {
   /// Saved Settings → Appearance choice. [AppThemeMode.light] until set.
   Future<AppThemeMode> themeMode();
   Future<void> setThemeMode(AppThemeMode mode);
+
+  /// Settings → Privacy, "Allow screenshots". Off by default: screenshots and
+  /// the recent-apps preview are blocked because every screen shows money.
+  /// On lets testers send screenshots; it applies at once.
+  Future<bool> screenshotsAllowed();
+  Future<void> setScreenshotsAllowed(bool allowed);
   Future<UpdateInfo?> checkForUpdate();
 
   /// Opens the release page to download [update].
