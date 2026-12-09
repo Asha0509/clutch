@@ -86,6 +86,8 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     // Statement PDFs: text + password-protected files (Android's PdfRenderer does neither).
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    // Gmail trial: Google's own authorization screen, no password or server.
+    implementation("com.google.android.gms:play-services-auth:22.0.0")
     // It asks for 1.72, which has published vulnerabilities; pdfbox-android has no newer release.
     constraints {
         for (lib in listOf("bcprov", "bcpkix", "bcutil")) {

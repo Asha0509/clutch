@@ -49,6 +49,8 @@
                 <data android:mimeType="application/pdf"/>
             </intent-filter>
         </activity>
+        <!-- Gmail trial (docs/gmail-plan.md): only Clutch's own launcher shortcut opens it. -->
+        <activity android:name=".GmailTrialActivity" android:exported="false" android:theme="@style/NormalTheme"/>
         <!-- Checkout helper (opt-in; the user turns it on in Accessibility settings). -->
         <service
             android:name=".CheckoutHelperService"
