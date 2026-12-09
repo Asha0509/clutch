@@ -686,6 +686,8 @@ class DataSourceStatus {
     this.unparsedCount = 0,
     this.statementImports = 0,
     this.catalogueVersion,
+    this.gmailConnected = false,
+    this.lastGmailSyncAt,
   });
 
   final SmsAccess sms;
@@ -694,6 +696,10 @@ class DataSourceStatus {
   final int unparsedCount;
   final int statementImports;
   final String? catalogueVersion;
+
+  /// Bank emails are read from Gmail (docs/gmail-plan.md).
+  final bool gmailConnected;
+  final DateTime? lastGmailSyncAt;
 }
 
 /// Progress of an SMS history import ("found 214 transactions on 4 cards").

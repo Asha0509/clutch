@@ -97,8 +97,14 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
   // On app open: fetch the catalogue if the last check is over 6 h old,
   // then notify and redraw the widget.
   unawaited(runBackgroundTask(taskCatalogue, repo, notifier));
-  // New bank SMS: read on open and whenever the app comes back.
-  unawaited(repo.syncSms());
+  // New bank SMS and email: read on open and whenever the app comes back.
+  // Not in the background: Google's pass needs the app's own engine.
+  Future<void> syncMessages() async {
+    await repo.syncSms();
+    await repo.syncGmail();
+  }
+
+  unawaited(syncMessages());
   repo.sms.arrivals.listen((_) => unawaited(repo.syncSms()));
   repo.watchConfirmations().listen(
     (c) => unawaited(notifier.showConfirmation(c)),
@@ -131,7 +137,7 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
     onResume: () {
       session.start();
       unawaited(repo.reportUsage());
-      unawaited(repo.syncSms());
+      unawaited(syncMessages());
       repo.checkoutHelperMaybeChanged();
     },
   );

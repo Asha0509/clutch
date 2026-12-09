@@ -13,6 +13,9 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.provider.Telephony
 import android.view.WindowManager
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.Scope
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -47,18 +50,9 @@ class MainActivity : FlutterFragmentActivity() {
         launch = launchOf(intent)
         // SPEC §8: no screenshots or recents thumbnails; every screen shows money.
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
-        // Gmail trial: long-press the app icon, test builds only (Google lets in only the
-        // project's listed testers). The Google client is for this app id only.
-        val trial = packageName == "in.clutchapp.clutch" &&
-            packageManager.getPackageInfo(packageName, 0).versionName.orEmpty().contains("-test")
+        // The Gmail trial's launcher shortcut (0.2.0 test builds) is gone.
         if (Build.VERSION.SDK_INT >= 25) {
-            getSystemService(android.content.pm.ShortcutManager::class.java)?.dynamicShortcuts = if (!trial) emptyList() else listOf(
-                android.content.pm.ShortcutInfo.Builder(this, "gmail_trial")
-                    .setShortLabel("Gmail trial")
-                    .setIcon(android.graphics.drawable.Icon.createWithResource(this, R.mipmap.ic_launcher))
-                    .setIntent(Intent(this, GmailTrialActivity::class.java).setAction(Intent.ACTION_VIEW))
-                    .build(),
-            )
+            getSystemService(android.content.pm.ShortcutManager::class.java)?.dynamicShortcuts = emptyList()
         }
     }
 
@@ -70,6 +64,7 @@ class MainActivity : FlutterFragmentActivity() {
                     "takeLaunch" -> { result.success(launch); launch = null }
                     "version" -> result.success(packageManager.getPackageInfo(packageName, 0).versionName)
                     "uptime" -> result.success(SystemClock.elapsedRealtime())
+                    "gmailToken" -> gmailToken(call.argument<Boolean>("interactive") == true, result)
                     "pickPdf" -> {
                         if (picking != null) return@setMethodCallHandler result.error("busy", null, null)
                         picking = result
@@ -189,10 +184,48 @@ class MainActivity : FlutterFragmentActivity() {
             }.start()
             return
         }
+        if (requestCode == 45) {
+            val reply = gmailWaiting
+            gmailWaiting = null
+            val token = try {
+                Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(data).accessToken
+            } catch (e: Exception) {
+                null // said no, or Google refused (not a test user)
+            }
+            reply?.success(token)
+            return
+        }
         if (requestCode != 43) return
         val uri = data?.data
         picking?.success(if (resultCode == RESULT_OK && uri != null) copyToCache(uri, pickingAs) else null)
         picking = null
+    }
+
+    private var gmailWaiting: MethodChannel.Result? = null
+
+    /**
+     * Google's pass for reading Gmail (docs/gmail-plan.md). Android's own
+     * authorization: no password and no server; the pass goes to Dart, in
+     * memory only. Not [interactive]: null instead of showing Google's screen.
+     */
+    private fun gmailToken(interactive: Boolean, result: MethodChannel.Result) {
+        val request = AuthorizationRequest.builder()
+            .setRequestedScopes(listOf(Scope("https://www.googleapis.com/auth/gmail.readonly")))
+            .build()
+        Identity.getAuthorizationClient(this).authorize(request)
+            .addOnSuccessListener { r ->
+                val pending = r.pendingIntent
+                when {
+                    !r.hasResolution() -> result.success(r.accessToken)
+                    !interactive || pending == null || gmailWaiting != null -> result.success(null)
+                    else -> {
+                        gmailWaiting = result
+                        @Suppress("DEPRECATION")
+                        startIntentSenderForResult(pending.intentSender, 45, null, 0, 0, 0)
+                    }
+                }
+            }
+            .addOnFailureListener { result.success(null) }
     }
 
     /** Tile → {route}; shared text → {text}; shared PDF → {pdf: cached path}. */

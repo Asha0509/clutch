@@ -13,6 +13,7 @@ import 'catalogue_store.dart';
 import 'db.dart';
 import 'platform/entry.dart';
 import 'platform/error_log.dart';
+import 'platform/gmail.dart';
 import 'platform/sms.dart';
 
 /// Contract v1 (SPEC) on the real database: transactions, spends,
@@ -34,6 +35,7 @@ mixin RealLedger {
   Future<int> atRiskAt(DateTime now);
   Future<Merchant> resolveName(String rawQr);
   SmsSource get sms;
+  GmailSource get gmail;
   AppEntry get entry;
   String? get sharedStatementPath;
   set sharedStatementPath(String? path);
@@ -1097,6 +1099,7 @@ mixin RealLedger {
     final info = await catalogue.info();
     final statements = await db.select(db.statements).get();
     final synced = await _setting(_smsSyncKey);
+    final gmailAt = await _setting(_gmailKey);
     return DataSourceStatus(
       sms: await sms.status(),
       lastSmsImportAt: synced == null ? null : DateTime.parse(synced),
@@ -1104,6 +1107,10 @@ mixin RealLedger {
       unparsedCount: await db.unparsedSms.count().getSingle(),
       statementImports: statements.length,
       catalogueVersion: info.version,
+      gmailConnected: gmailAt != null,
+      lastGmailSyncAt: gmailAt == null || gmailAt.isEmpty
+          ? null
+          : DateTime.parse(gmailAt),
     );
   });
 
@@ -1164,6 +1171,64 @@ mixin RealLedger {
     }
     return r.transactions;
   }
+
+  // --- Gmail (docs/gmail-plan.md) ---
+
+  static const _gmailKey = 'gmail_synced_at';
+
+  /// Google's screen, then the last 180 days of bank email. False if the user
+  /// said no or Google refused (only the project's test users get in).
+  Future<bool> connectGmail() async {
+    final token = await gmail.token(interactive: true);
+    if (token == null) return false;
+    await _putSetting(_gmailKey, '');
+    await _syncGmail(token);
+    return true;
+  }
+
+  Future<bool> gmailConnected() async => await _setting(_gmailKey) != null;
+
+  /// New bank email since the last sync (app open and resume). Quiet: never
+  /// shows Google's screen; if Google took the permission back, Gmail is
+  /// marked disconnected. Returns transactions added.
+  Future<int> syncGmail() async {
+    if (!await gmailConnected()) return 0;
+    final token = await gmail.token(interactive: false);
+    if (token == null) return 0; // background engine, or asked again
+    return _syncGmail(token);
+  }
+
+  Future<int> _syncGmail(String token) async {
+    final last = await _setting(_gmailKey);
+    final since = last == null || last.isEmpty
+        ? null
+        : DateTime.parse(last).subtract(const Duration(days: 1));
+    final started = clockNow();
+    final r = _SmsRun(wipes);
+    try {
+      for (final m in await gmail.bankMail(token, since: since)) {
+        await _ingestOne(m, r);
+      }
+    } on GmailAccessLost {
+      await _dropSetting(_gmailKey);
+      return r.transactions;
+    }
+    if (r.wipes == wipes) {
+      await _putSetting(_gmailKey, started.toIso8601String());
+    }
+    return r.transactions;
+  }
+
+  /// Stops reading and takes the permission back at Google. Payments already
+  /// read stay.
+  Future<void> disconnectGmail() async {
+    final token = await gmail.token(interactive: false);
+    await _dropSetting(_gmailKey);
+    if (token != null) await gmail.revoke(token);
+  }
+
+  Future<void> _dropSetting(String key) =>
+      (db.delete(db.settings)..where((s) => s.key.equals(key))).go();
 
   Future<String> unparsedSmsReport() async {
     final rows = await (db.select(
@@ -1320,6 +1385,13 @@ mixin RealLedger {
           SmsKind.mandateDebit:
         if (p.amountPaise == null) return;
         final methodId = _methodFor(p, w, card, senderCode, smsBank);
+        final channel = isMail(m) ? 'mail' : 'sms';
+        final direction = switch (p.kind) {
+          SmsKind.cardRefund => TxnDirection.refund,
+          SmsKind.reversal => TxnDirection.reversal,
+          _ => TxnDirection.spend,
+        };
+        if (await _cameByOtherChannel(p, methodId, direction, channel)) return;
         if (p.kind == SmsKind.mandateDebit) await _recordMandate(p, methodId);
         // "Paid with …" needs a known bank, or the bank of that very card or
         // account. Anyone else's message is only listed, to be checked.
@@ -1327,20 +1399,22 @@ mixin RealLedger {
             senderSpeaksFor(senderCode, bank ?? '', templates: c.smsTemplates);
         // A refund of the same amount doesn't confirm a payment.
         final paid = p.kind != SmsKind.cardRefund && p.kind != SmsKind.reversal;
-        if (paid && await _matchPending(p, methodId, w, speaksFor)) {
+        final confirmed = !paid
+            ? null
+            : await _matchPending(p, methodId, w, speaksFor) ??
+                  await _confirmsClutchPayment(p, methodId, w, speaksFor);
+        if (confirmed != null) {
+          await _markChannel(channel, confirmed);
           run.methods.add(methodId);
           return;
         }
-        if (paid && await _confirmsClutchPayment(p, methodId, w, speaksFor)) {
-          run.methods.add(methodId);
-          return;
-        }
+        final txnId = '$channel-${hash.substring(0, 22)}';
         final norm = normaliseSmsMerchant(p.merchant ?? p.bank ?? 'Bank', c);
         final category =
             norm.known?.category ?? (await resolveName(norm.name)).category;
         await addTransaction(
           Transaction(
-            id: 'sms-${hash.substring(0, 22)}',
+            id: txnId,
             at: p.at,
             amountPaise: p.amountPaise!,
             merchant: norm.name,
@@ -1348,21 +1422,82 @@ mixin RealLedger {
             mcc: norm.known?.mcc,
             category: category,
             methodId: methodId,
-            direction: switch (p.kind) {
-              SmsKind.cardRefund => TxnDirection.refund,
-              SmsKind.reversal => TxnDirection.reversal,
-              _ => TxnDirection.spend,
-            },
+            direction: direction,
             source: TxnSource.sms,
             last4: p.last4,
             refNo: p.refNo,
             note: p.generic ? 'Read automatically: check the details' : null,
           ),
         );
+        await _markChannel(channel, txnId);
         run.transactions++;
         run.methods.add(methodId);
     }
   }
+
+  /// A bank email, read like an SMS (sender `ML-<bank code>`).
+  static bool isMail(RawSms m) => m.sender.startsWith('ML-');
+
+  Future<void> _markChannel(String channel, String paymentId) => db
+      .into(db.smsSeen)
+      .insertOnConflictUpdate(
+        SmsSeenCompanion.insert(hash: 'by:$channel:$paymentId'),
+      );
+
+  Future<bool> _hasChannel(String channel, String paymentId) async =>
+      await (db.select(db.smsSeen)
+            ..where((s) => s.hash.equals('by:$channel:$paymentId')))
+          .getSingleOrNull() !=
+      null;
+
+  /// The same payment already came in by the other channel (an SMS and the
+  /// bank's email about it): same method, amount and direction within 30
+  /// minutes. Paired one to one, so two ₹20 teas stay two.
+  Future<bool> _cameByOtherChannel(
+    ParsedSms p,
+    String methodId,
+    TxnDirection direction,
+    String channel,
+  ) async {
+    final rows =
+        await (db.select(db.payments)..where(
+              (x) =>
+                  x.amountPaise.equals(p.amountPaise!) &
+                  x.direction.equals(direction.name) &
+                  x.at.isBetweenValues(
+                    p.at.subtract(const Duration(minutes: 30)),
+                    p.at.add(const Duration(minutes: 30)),
+                  ),
+            ))
+            .get();
+    rows.sort(
+      (a, b) =>
+          a.at.difference(p.at).abs().compareTo(b.at.difference(p.at).abs()),
+    );
+    final other = channel == 'mail' ? 'sms' : 'mail';
+    for (final r in rows) {
+      if (!_sameMethod(r.methodId, methodId)) continue;
+      if (await _hasChannel(channel, r.id)) continue; // taken by another one
+      // Rows from before 0.2.1 carry no mark: those came by SMS.
+      final byOther =
+          await _hasChannel(other, r.id) ||
+          (other == 'sms' &&
+              (r.id.startsWith('sms-') ||
+                  (r.source == 'clutch' && r.refNo != null)));
+      if (!byOther) continue;
+      await _markChannel(channel, r.id);
+      return true;
+    }
+    return false;
+  }
+
+  /// The SMS and the email may name an unknown card by different sender
+  /// codes; the last 4 digits decide then.
+  static bool _sameMethod(String a, String b) =>
+      a == b ||
+      (a.startsWith('unknown:') &&
+          b.startsWith('unknown:') &&
+          a.split(':').last == b.split(':').last);
 
   /// Last 4 digits → the user's card, else an account (its debit card or the
   /// account itself). Unknown → `unknown:kind:SENDER:last4`, so it still shows
@@ -1616,7 +1751,7 @@ mixin RealLedger {
 
   /// A payment Clutch started (same amount, within 10 min, not yet matched)
   /// gets the bank's details instead of a second row.
-  Future<bool> _confirmsClutchPayment(
+  Future<String?> _confirmsClutchPayment(
     ParsedSms p,
     String methodId,
     Wallet w,
@@ -1635,9 +1770,9 @@ mixin RealLedger {
               )
               ..limit(1))
             .getSingleOrNull();
-    if (match == null) return false;
+    if (match == null) return null;
     final named = methodId.startsWith('unknown:') ? match.methodId : methodId;
-    if (!speaksFor(_bankOf(named, w))) return false;
+    if (!speaksFor(_bankOf(named, w))) return null;
     await (db.update(db.payments)..where((x) => x.id.equals(match.id))).write(
       PaymentsCompanion(
         last4: Value(p.last4),
@@ -1648,7 +1783,7 @@ mixin RealLedger {
             : Value(methodId),
       ),
     );
-    return true;
+    return match.id;
   }
 
   Future<String?> _setting(String key) async => (await (db.select(
@@ -2087,13 +2222,13 @@ mixin RealLedger {
 
   /// An SMS for a pending payment (same amount, from 2 min before the Pay
   /// tap to 30 min after) records it under the method the bank names.
-  Future<bool> _matchPending(
+  Future<String?> _matchPending(
     ParsedSms p,
     String smsMethodId,
     Wallet w,
     bool Function(String? bank) speaksFor,
   ) async {
-    if (p.amountPaise == null) return false;
+    if (p.amountPaise == null) return null;
     final rows =
         await (db.select(db.pendingPayments)..where(
               (x) =>
@@ -2104,7 +2239,7 @@ mixin RealLedger {
                   ),
             ))
             .get();
-    if (rows.isEmpty) return false;
+    if (rows.isEmpty) return null;
     rows.sort(
       (a, b) => a.startedAt
           .difference(p.at)
@@ -2116,7 +2251,7 @@ mixin RealLedger {
     final methodId = smsMethodId.startsWith('unknown:')
         ? row.suggestedMethodId
         : smsMethodId;
-    if (!speaksFor(_bankOf(methodId, w))) return false;
+    if (!speaksFor(_bankOf(methodId, w))) return null;
     final purchase = Purchase(
       merchant: pending.purchase.merchant,
       amountPaise: pending.purchase.amountPaise,
@@ -2149,7 +2284,7 @@ mixin RealLedger {
         followedSuggestion: methodId == row.suggestedMethodId,
       ),
     );
-    return true;
+    return id;
   }
 
   // --- app PIN: salted PBKDF2-SHA256, stored in settings ---

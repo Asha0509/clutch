@@ -22,6 +22,7 @@ import 'platform/app_lock.dart';
 import 'platform/entry.dart';
 import 'platform/error_log.dart';
 import 'usage.dart';
+import 'platform/gmail.dart';
 import 'platform/sms.dart';
 import 'platform/upi_handoff.dart';
 
@@ -35,6 +36,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     Future<bool> Function(String reason)? unlockDevice,
     this.isDemo = false,
     this.sms = const SmsSource(),
+    this.gmail = const GmailSource(),
     this.onPaymentStarted,
     this.onDataDeleted,
     this.entry = const AppEntry(),
@@ -56,6 +58,8 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
 
   @override
   final SmsSource sms;
+  @override
+  final GmailSource gmail;
 
   @override
   final AppEntry entry;
@@ -1387,6 +1391,7 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   @override
   Future<void> deleteAllData() async {
     await usage.deleteAccount();
+    if (await gmailConnected()) await disconnectGmail();
     // Offline: keep only what is needed to delete the server copy later.
     final leaving = await (db.select(
       db.settings,

@@ -216,6 +216,15 @@ abstract interface class ClutchRepository {
   Future<void> openRestrictedSettings();
   Stream<ImportProgress> importSmsHistory({int days = 180});
 
+  /// Shows Google's screen, then reads the last 180 days of bank email on
+  /// the phone. False if the user said no, or Google refused: until Google
+  /// approves Clutch, only people added as test users get in.
+  Future<bool> connectGmail();
+
+  /// Stops reading Gmail and takes Google's permission back. Payments
+  /// already read stay.
+  Future<void> disconnectGmail();
+
   /// Unparsed bank SMS with digits masked, for the user to share.
   Future<String> unparsedSmsReport();
 

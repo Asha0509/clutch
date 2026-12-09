@@ -54,6 +54,8 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [x] Its screen (issue #28) · AG
 - [ ] **After 0.2.0: Gmail (0.3.0)**, because small-payment SMS stop from 1 January 2027 (P26). Steps 0 to 8 in `gmail-plan.md` · CC, AG, You
 - [ ] Gmail step 0: a Google account for Clutch and the Google project · **You**, guided
+- [x] Gmail data side for 0.2.1 (connect, read bank mail on the phone, sender check, SMS/email counted once, disconnect). Screens: issue #38 · CC
+- [ ] Gmail: add each tester's Gmail in Google Cloud → Audience → Test users; collect 3-5 redacted bank emails per bank to confirm the reader · **You**
 - [ ] Gmail step 5: find bank statements for 12 months, read on the phone, ask each PDF password once (P23) · CC · L, AG · M
 - [ ] SMS formats for IDBI, IndusInd, Standard Chartered, SBI, HDFC, Axis (needs samples) · CC · M
 

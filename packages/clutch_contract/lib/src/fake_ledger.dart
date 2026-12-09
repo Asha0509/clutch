@@ -527,8 +527,18 @@ mixin FakeLedger {
       unparsedCount: 3,
       statementImports: 2,
       catalogueVersion: '2026.12.02-1',
+      gmailConnected: _gmail,
+      lastGmailSyncAt: _gmail
+          ? fakeNow.subtract(const Duration(minutes: 3))
+          : null,
     ),
   );
+
+  bool _gmail = false;
+
+  Future<bool> connectGmail() async => _gmail = true;
+
+  Future<void> disconnectGmail() async => _gmail = false;
 
   Future<SmsAccess> requestSmsAccess() async => SmsAccess.granted;
 
