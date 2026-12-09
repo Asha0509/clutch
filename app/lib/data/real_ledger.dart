@@ -26,7 +26,10 @@ mixin RealLedger {
   CatalogueStore get catalogue;
   DateTime clockNow();
   Future<Wallet> wallet();
-  Future<TrackerState> tracker();
+
+  /// All tracked payments; or only [methodId]'s around [near] (the year
+  /// before it: every cap, milestone and fee-year period fits in 400 days).
+  Future<TrackerState> tracker({String? methodId, DateTime? near});
   Future<List<OfferSummary>> offers({String? query});
   Future<List<MilestoneStatus>> milestones(String cardId);
   Future<List<CapStatus>> caps(String cardId);
@@ -187,7 +190,10 @@ mixin RealLedger {
       channel: channel,
       at: t.at,
     );
-    return score(method, p, w, tracked ?? await tracker(), c, t.at).rewards;
+    // Rewards read only this method's own payments: load those, not every
+    // payment ever (an SMS import would grow with the square of its size).
+    tracked ??= await tracker(methodId: t.methodId, near: t.at);
+    return score(method, p, w, tracked, c, t.at).rewards;
   }
 
   PaymentsCompanion _row(Transaction t, int rewards) =>
@@ -350,6 +356,7 @@ mixin RealLedger {
       final refunds = inRange
           .where((t) => t.direction != TxnDirection.spend)
           .fold(0, (a, t) => a + t.amountPaise);
+      final spent = spends.fold(0, (a, t) => a + t.amountPaise);
       final span = to.difference(from);
       final prevFrom = from.subtract(span);
       final prevInRange = [
@@ -379,7 +386,9 @@ mixin RealLedger {
       return SpendsSummary(
         from: from,
         to: to,
-        totalPaise: spends.fold(0, (a, t) => a + t.amountPaise) - refunds,
+        // More refunded than spent (bought in an earlier period): ₹0, like the bars.
+        totalPaise: math.max(0, spent - refunds),
+        spentPaise: spent,
         byCategory: byCategory,
         byMethod: byMethod,
         byMonth: [
@@ -1133,18 +1142,30 @@ mixin RealLedger {
       );
       return;
     }
-    final msgs = await sms.inbox(clockNow().subtract(Duration(days: days)));
+    final msgs = await _bankOnly(
+      await sms.inbox(clockNow().subtract(Duration(days: days))),
+    );
     final r = _SmsRun(wipes);
-    for (var i = 0; i < msgs.length; i++) {
-      await _ingestOne(msgs[i], r);
-      if (i % 25 == 24) {
-        yield ImportProgress(
-          scanned: i + 1,
-          total: msgs.length,
-          transactions: r.transactions,
-          cards: r.methods.length,
-        );
+    yield ImportProgress(
+      scanned: 0,
+      total: msgs.length,
+      transactions: 0,
+      cards: 0,
+    );
+    for (var i = 0; i < msgs.length; i += _smsBatch) {
+      final part = msgs.sublist(i, math.min(i + _smsBatch, msgs.length));
+      await _ingestBatch(part, r);
+      // Messages come oldest first: if the import stops here (screen left,
+      // app closed), the next sync carries on from this point.
+      if (r.wipes == wipes) {
+        await _putSetting(_smsSyncKey, part.last.at.toIso8601String());
       }
+      yield ImportProgress(
+        scanned: i + part.length,
+        total: msgs.length,
+        transactions: r.transactions,
+        cards: r.methods.length,
+      );
     }
     if (r.wipes == wipes) {
       await _putSetting(_smsSyncKey, clockNow().toIso8601String());
@@ -1163,11 +1184,18 @@ mixin RealLedger {
   Future<int> syncSms() async {
     if (await sms.status() != SmsAccess.granted) return 0;
     final last = await _setting(_smsSyncKey);
-    if (last == null) return 0; // history import hasn't run yet
+    // History import never finished (skipped in setup, SMS allowed later,
+    // or the screen was left mid-import): run it now. It resumes from
+    // where it stopped, since every batch moves the sync point.
+    if (last == null) return (await importSmsHistory().last).transactions;
     final since = DateTime.parse(last).subtract(const Duration(days: 1));
     final r = _SmsRun(wipes);
-    for (final m in await sms.inbox(since)) {
-      await _ingestOne(m, r);
+    final msgs = await _bankOnly(await sms.inbox(since));
+    for (var i = 0; i < msgs.length; i += _smsBatch) {
+      await _ingestBatch(
+        msgs.sublist(i, math.min(i + _smsBatch, msgs.length)),
+        r,
+      );
     }
     if (r.wipes == wipes) {
       await _putSetting(_smsSyncKey, clockNow().toIso8601String());
@@ -1244,6 +1272,41 @@ mixin RealLedger {
 
   /// Goes up when everything is deleted: an SMS read still running stops.
   int wipes = 0;
+
+  static const _smsBatch = 25;
+
+  /// A phone holds thousands of shop, delivery and OTP messages from letter
+  /// senders; only bank senders go further (the same test [_ingest] makes).
+  Future<List<RawSms>> _bankOnly(List<RawSms> msgs) async {
+    final templates = (await catalogue.current()).smsTemplates;
+    return [
+      for (final m in msgs)
+        if (isFinancialSender(m.sender, templates: templates)) m,
+    ];
+  }
+
+  /// Several messages in one database transaction (one write to storage,
+  /// not one per message). If one fails, the batch is redone one by one so
+  /// that message can't block the rest.
+  Future<void> _ingestBatch(List<RawSms> ms, _SmsRun run) async {
+    final (transactions, methods) = (run.transactions, {...run.methods});
+    try {
+      await db.transaction(() async {
+        for (final m in ms) {
+          if (run.wipes != wipes) return;
+          await _ingest(m, run);
+        }
+      });
+    } on Object {
+      run
+        ..transactions = transactions
+        ..methods.clear()
+        ..methods.addAll(methods);
+      for (final m in ms) {
+        await _ingestOne(m, run);
+      }
+    }
+  }
 
   /// One message, all or nothing. One that fails is logged and not tried again,
   /// so it can't block the ones after it.
@@ -1354,6 +1417,9 @@ mixin RealLedger {
           ),
         );
       case SmsKind.paymentReceived:
+        if (card != null && p.amountPaise != null) {
+          await _cardBillPaid(p.amountPaise!, p.at);
+        }
         if (statementOf == null) return;
         final open =
             await (db.select(db.statements)
@@ -1376,7 +1442,12 @@ mixin RealLedger {
           CardsCompanion(pointsBalance: Value(p.points)),
         );
       case SmsKind.upiCredit || SmsKind.accountCredit:
-        return; // income and P2P credits aren't spending
+        // Income and P2P credits aren't spending. Money landing on a card is
+        // its bill being paid: the bank account's side of it isn't either.
+        if (card != null && p.amountPaise != null) {
+          await _cardBillPaid(p.amountPaise!, p.at);
+        }
+        return;
       case SmsKind.mandate:
         await _recordMandate(p, _methodFor(p, w, card, senderCode, smsBank));
         return;
@@ -1394,7 +1465,12 @@ mixin RealLedger {
           SmsKind.reversal => TxnDirection.reversal,
           _ => TxnDirection.spend,
         };
-        if (await _cameByOtherChannel(p, methodId, direction, channel)) return;
+        // An SMS needs the check only once any email was read.
+        run.mailSeen ??= channel == 'mail' || await _anyMailRead();
+        if (run.mailSeen! &&
+            await _cameByOtherChannel(p, methodId, direction, channel)) {
+          return;
+        }
         if (p.kind == SmsKind.mandateDebit) await _recordMandate(p, methodId);
         // "Paid with …" needs a known bank, or the bank of that very card or
         // account. Anyone else's message is only listed, to be checked.
@@ -1412,6 +1488,11 @@ mixin RealLedger {
           return;
         }
         final txnId = '$channel-${hash.substring(0, 22)}';
+        final billPay =
+            direction == TxnDirection.spend &&
+            _isAccountMethod(methodId) &&
+            (_cardBillRe.hasMatch(p.merchant ?? '') ||
+                await _billPaidNear(p.amountPaise!, p.at));
         final norm = normaliseSmsMerchant(p.merchant ?? p.bank ?? 'Bank', c);
         final category =
             norm.known?.category ?? (await resolveName(norm.name)).category;
@@ -1429,13 +1510,76 @@ mixin RealLedger {
             source: TxnSource.sms,
             last4: p.last4,
             refNo: p.refNo,
-            note: p.generic ? 'Read automatically: check the details' : null,
+            excluded: billPay,
+            note: billPay
+                ? _billPayNote
+                : p.generic
+                ? 'Read automatically: check the details'
+                : null,
           ),
         );
         await _markChannel(channel, txnId);
         run.transactions++;
         run.methods.add(methodId);
     }
+  }
+
+  // --- card bill payments: a transfer between the user's own accounts ---
+
+  static const _billPayNote = 'Card bill payment: not counted as spending';
+  static final _cardBillRe = RegExp(
+    r'credit\s*card|\bcc\b|card\s*(bill|payment|dues)|\bcred\b|bbps|billdesk',
+    caseSensitive: false,
+  );
+  static const _billPayDays = 3;
+
+  static bool _isAccountMethod(String id) =>
+      id.endsWith(':upi') ||
+      id.endsWith(':debit') ||
+      id.endsWith(':netbanking') ||
+      id.startsWith('unknown:upi:') ||
+      id.startsWith('unknown:netbanking:');
+
+  static String _billKey(int paise, DateTime at) =>
+      'billpay:$paise:${dateOnly(at).millisecondsSinceEpoch ~/ 86400000}';
+
+  /// A card received [paise] at [at]: remember it, and leave a bank-account
+  /// debit of the same amount a few days around it out of spending.
+  Future<void> _cardBillPaid(int paise, DateTime at) async {
+    await db
+        .into(db.smsSeen)
+        .insertOnConflictUpdate(
+          SmsSeenCompanion.insert(hash: _billKey(paise, at)),
+        );
+    final rows =
+        await (db.select(db.payments)..where(
+              (x) =>
+                  x.amountPaise.equals(paise) &
+                  x.direction.equals(TxnDirection.spend.name) &
+                  x.excluded.equals(false) &
+                  x.at.isBetweenValues(
+                    at.subtract(const Duration(days: _billPayDays)),
+                    at.add(const Duration(days: _billPayDays)),
+                  ),
+            ))
+            .get();
+    final hit = rows.where((r) => _isAccountMethod(r.methodId)).firstOrNull;
+    if (hit == null) return;
+    await (db.update(db.payments)..where((x) => x.id.equals(hit.id))).write(
+      const PaymentsCompanion(excluded: Value(true), note: Value(_billPayNote)),
+    );
+  }
+
+  Future<bool> _billPaidNear(int paise, DateTime at) async {
+    final keys = [
+      for (var d = -_billPayDays; d <= _billPayDays; d++)
+        _billKey(paise, at.add(Duration(days: d))),
+    ];
+    return await (db.select(db.smsSeen)
+              ..where((s) => s.hash.isIn(keys))
+              ..limit(1))
+            .getSingleOrNull() !=
+        null;
   }
 
   /// A bank email, read like an SMS (sender `ML-<bank code>`).
@@ -1446,6 +1590,13 @@ mixin RealLedger {
       .insertOnConflictUpdate(
         SmsSeenCompanion.insert(hash: 'by:$channel:$paymentId'),
       );
+
+  Future<bool> _anyMailRead() async =>
+      await (db.select(db.smsSeen)
+            ..where((s) => s.hash.like('by:mail:%'))
+            ..limit(1))
+          .getSingleOrNull() !=
+      null;
 
   Future<bool> _hasChannel(String channel, String paymentId) async =>
       await (db.select(db.smsSeen)
@@ -1960,6 +2111,7 @@ mixin RealLedger {
       if (text == null) return done(problem: StatementProblem.password);
       if (run != _run) return; // closed while it was being opened
       final s = parseStatementText(text, now: clockNow());
+      await _logStatementShape(s, text);
       // Two cards can share their last 4: then ask.
       final fits = w.cards.where((c) => c.last4 == s.last4).toList();
       final card = cardId != null
@@ -1973,12 +2125,33 @@ mixin RealLedger {
       }
       final added = await _importStatement(s, card, opened);
       done(card: card.id, added: added);
-    } on Object {
+    } on Object catch (e, st) {
+      await ErrorLog.add(e, st);
       done(problem: StatementProblem.unreadable);
     }
     if (run != _run) return; // closed: deleted there
     _batchPasswords.remove(path);
     await entry.deletePdf(path);
+  }
+
+  /// A statement missing a part goes in the debug report: which parts were
+  /// found, never the text or amounts. Bank layouts are fixed from these.
+  Future<void> _logStatementShape(ParsedStatement s, String text) async {
+    final missing = [
+      if (s.statementDate == null) 'statement date',
+      if (s.dueDate == null) 'due date',
+      if (s.totalDuePaise == null) 'total due',
+      if (s.last4 == null) 'card digits',
+      if (s.lines.isEmpty) 'payments',
+    ];
+    if (missing.isEmpty) return;
+    await ErrorLog.add(
+      StateError(
+        'Statement read without ${missing.join(', ')}: '
+        '${s.lines.length} payments from ${text.split('\n').length} text lines',
+      ),
+      null,
+    );
   }
 
   Future<int> _importStatement(
@@ -2045,7 +2218,12 @@ mixin RealLedger {
     var added = 0;
     for (var i = 0; i < s.lines.length; i++) {
       final l = s.lines[i];
-      if (l.isCredit && _billPaymentRe.hasMatch(l.description)) continue;
+      // A credit is a refund only when it says so: bill payments are named in
+      // too many ways (UPI, app, bank) to list, and must not lower spending.
+      if (l.isCredit && !_refundLineRe.hasMatch(l.description)) {
+        await _cardBillPaid(l.amountPaise, l.at);
+        continue;
+      }
       final dirKey = l.isCredit ? 'cr' : 'dr';
       final key = '${dateOnly(l.at)}|${l.amountPaise}|$dirKey';
       final remaining = haveCounts[key] ?? 0;
@@ -2074,8 +2252,8 @@ mixin RealLedger {
     return added;
   }
 
-  static final _billPaymentRe = RegExp(
-    r'\b(payment|neft|imps|rtgs|bbps|autopay|e-?nach|cred|cheque|thank\s+you|billdesk|cash\s+deposit)\b',
+  static final _refundLineRe = RegExp(
+    r'refund|revers|cashback|cash\s*back|chargeback|surcharge\s*waiver|returned',
     caseSensitive: false,
   );
 
@@ -2405,4 +2583,7 @@ class _SmsRun {
   final int wipes;
   int transactions = 0;
   final methods = <String>{};
+
+  /// Any bank email read yet (then SMS and email may repeat a payment).
+  bool? mailSeen;
 }

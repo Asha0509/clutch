@@ -57,7 +57,9 @@ class AppEntry {
       }))!;
     } on PlatformException catch (e) {
       if (e.code == 'password') throw const FormatException('password');
-      throw StateError('Could not read this PDF');
+      throw StateError(
+        'Could not read this PDF (${e.code} ${e.message ?? ''})',
+      );
     }
   }
 

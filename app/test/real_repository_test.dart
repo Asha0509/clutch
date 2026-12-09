@@ -750,6 +750,39 @@ void main() {
     );
   });
 
+  test('removing a card or account removes what was recorded for it', () async {
+    Transaction t(String id, String method) => Transaction(
+      id: id,
+      at: DateTime(2026, 12, 1),
+      amountPaise: 10000,
+      merchant: 'Shop',
+      category: SpendCategory.dining,
+      methodId: method,
+      direction: TxnDirection.spend,
+      source: TxnSource.sms,
+    );
+    await repo.saveAccount(
+      const BankAccount(id: 'acc', bank: 'Testbank', label: 'Savings'),
+    );
+    await repo.addTransaction(t('a', 'cb'));
+    await repo.addTransaction(t('b', 'fl'));
+    await repo.addTransaction(t('c', 'acc:upi'));
+    await db
+        .into(db.statements)
+        .insert(
+          StatementsCompanion.insert(
+            cardId: 'cb',
+            statementDate: DateTime(2026, 11, 10),
+            dueDate: DateTime(2026, 11, 30),
+            totalDuePaise: 10000,
+          ),
+        );
+    await repo.removeCard('cb');
+    await repo.removeAccount('acc');
+    expect((await db.select(db.payments).get()).map((p) => p.id), ['b']);
+    expect(await db.select(db.statements).get(), isEmpty);
+  });
+
   test('a faked notification tap opens only the alert screens', () {
     for (final ok in [
       '/',

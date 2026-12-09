@@ -124,10 +124,22 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   }
 
   @override
-  Future<TrackerState> tracker() async {
+  Future<TrackerState> tracker({String? methodId, DateTime? near}) async {
     final rows =
         await (db.select(db.payments)
-              ..where((p) => p.excluded.equals(false))
+              ..where(
+                (p) =>
+                    p.excluded.equals(false) &
+                    (methodId == null
+                        ? const Constant(true)
+                        : p.methodId.equals(methodId)) &
+                    (near == null
+                        ? const Constant(true)
+                        : p.at.isBetweenValues(
+                            near.subtract(const Duration(days: 400)),
+                            near.add(const Duration(days: 1)),
+                          )),
+              )
               ..orderBy([(p) => OrderingTerm.asc(p.at)]))
             .get();
     final starts = await db.select(db.spendStarts).get();
@@ -565,15 +577,54 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   }
 
   @override
+  /// The card and everything recorded for it: payments, statements,
+  /// autopays, "spent so far", its statement password, waiting Pay taps and
+  /// benefit check-ins (unless another card has the same benefits).
   Future<void> removeCard(String cardId) => db.transaction(() async {
+    final card = (await wallet()).card(cardId);
+    await _removeMethods([cardId]);
     await (db.delete(
       db.spendStarts,
+    )..where((r) => r.cardId.equals(cardId))).go();
+    await (db.delete(
+      db.statements,
     )..where((r) => r.cardId.equals(cardId))).go();
     await (db.delete(
       db.settings,
     )..where((s) => s.key.equals('pdfpw:$cardId'))).go();
     await (db.delete(db.cards)..where((c) => c.id.equals(cardId))).go();
+    final product = card?.catalogueCardId;
+    final w = await wallet();
+    final shared = w.cards.any((c) => c.catalogueCardId == product);
+    final rules = product == null
+        ? null
+        : (await catalogue.current()).card(product, at: _clock());
+    if (!shared && rules != null) {
+      final ids = [for (final b in rules.benefits) b.id];
+      await (db.delete(
+        db.benefitUses,
+      )..where((u) => u.benefitId.isIn(ids))).go();
+    }
   });
+
+  /// Payments (and their splits), autopays and waiting Pay taps of methods.
+  Future<void> _removeMethods(List<String> methodIds) async {
+    final ids = [
+      for (final r in await (db.select(
+        db.payments,
+      )..where((p) => p.methodId.isIn(methodIds))).get())
+        r.id,
+    ];
+    await (db.delete(
+      db.payments,
+    )..where((p) => p.methodId.isIn(methodIds) | p.splitOf.isIn(ids))).go();
+    await (db.delete(
+      db.autopays,
+    )..where((a) => a.methodId.isIn(methodIds))).go();
+    await (db.delete(
+      db.pendingPayments,
+    )..where((x) => x.suggestedMethodId.isIn(methodIds))).go();
+  }
 
   @override
   Future<List<SpendPeriod>> spendPeriods(String cardId) async {
@@ -691,8 +742,14 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
   }
 
   @override
-  Future<void> removeAccount(String accountId) =>
-      (db.delete(db.accounts)..where((a) => a.id.equals(accountId))).go();
+  /// The account and its UPI, debit-card and net-banking payments.
+  Future<void> removeAccount(String accountId) => db.transaction(() async {
+    await _removeMethods([
+      for (final k in ['upi', 'debit', 'netbanking']) '$accountId:$k',
+      accountId,
+    ]);
+    await (db.delete(db.accounts)..where((a) => a.id.equals(accountId))).go();
+  });
 
   // --- Alerts and changes ---
 

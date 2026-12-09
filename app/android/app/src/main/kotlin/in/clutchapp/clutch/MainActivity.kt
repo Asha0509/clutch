@@ -105,9 +105,10 @@ class MainActivity : FlutterFragmentActivity() {
                         Thread {
                             val out = pdfText(path, password)
                             runOnUiThread {
-                                when (out) {
-                                    "\u0000password" -> result.error("password", null, null)
-                                    null -> result.error("unreadable", null, null)
+                                when {
+                                    out == "\u0000password" -> result.error("password", null, null)
+                                    // The error's class only: the debug report says why, never what.
+                                    out.startsWith("\u0000") -> result.error("unreadable", out.substring(1), null)
                                     else -> result.success(out)
                                 }
                             }
@@ -266,7 +267,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     /** Text of a (possibly password-protected) PDF; "\u0000password" when the password is wrong. */
-    private fun pdfText(path: String, password: String): String? = try {
+    private fun pdfText(path: String, password: String): String = try {
         com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(applicationContext)
         com.tom_roush.pdfbox.pdmodel.PDDocument.load(File(path), password).use { doc ->
             com.tom_roush.pdfbox.text.PDFTextStripper().apply { sortByPosition = true }.getText(doc)
@@ -274,7 +275,7 @@ class MainActivity : FlutterFragmentActivity() {
     } catch (e: com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException) {
         "\u0000password"
     } catch (e: Throwable) {
-        null // also a PDF built to run out of memory or stack
+        "\u0000" + e.javaClass.simpleName // also a PDF built to run out of memory or stack
     }
 
     /**

@@ -333,7 +333,7 @@ class ClutchDb extends _$ClutchDb {
   }
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -376,6 +376,21 @@ class ClutchDb extends _$ClutchDb {
         // 0.1.7 and older saved card data without checking a signature. Start
         // again from the copy inside the app; the signed one is fetched next.
         await m.database.customStatement('DELETE FROM catalogue_cache');
+      }
+      if (from < 12) {
+        // Before 0.2.1 a statement's bill-payment line could be saved as a
+        // refund and lower spending. Keep only credits that say what they are.
+        await m.database.customStatement('''
+          DELETE FROM payments
+          WHERE source = 'statement' AND direction = 'refund'
+            AND lower(coalesce(raw_merchant, merchant_name)) NOT LIKE '%refund%'
+            AND lower(coalesce(raw_merchant, merchant_name)) NOT LIKE '%revers%'
+            AND lower(coalesce(raw_merchant, merchant_name)) NOT LIKE '%cashback%'
+            AND lower(coalesce(raw_merchant, merchant_name)) NOT LIKE '%cash back%'
+            AND lower(coalesce(raw_merchant, merchant_name)) NOT LIKE '%chargeback%'
+            AND lower(coalesce(raw_merchant, merchant_name)) NOT LIKE '%surcharge%waiver%'
+            AND lower(coalesce(raw_merchant, merchant_name)) NOT LIKE '%returned%'
+        ''');
       }
     },
   );

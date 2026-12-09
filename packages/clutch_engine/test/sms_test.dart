@@ -145,4 +145,36 @@ void main() {
       expect(s.lines.single.amountPaise, 25000);
     },
   );
+
+  group('0.2.1 formats', () {
+    final at = DateTime(2026, 12, 8);
+    test('SBI UPI: "debited by 250.0 ... trf to"', () {
+      final p = parseSms(
+        'AD-SBIUPI-S',
+        'Dear UPI user A/C X1234 debited by 250.0 on date 06Dec26 trf to SHOP NAME Refno 634512345678. If not u? call 1800111109. -SBI',
+        at,
+      )!;
+      expect(p.kind, SmsKind.upiDebit);
+      expect(p.amountPaise, 25000);
+      expect(p.merchant, 'SHOP NAME');
+    });
+    test('a refund only counts when the money arrives', () {
+      expect(
+        parseSms(
+          'VM-HDFCBK-S',
+          'Refund of Rs.500.00 initiated by AMAZON will be credited to your HDFC Bank Card x1234 in 5-7 days',
+          at,
+        ),
+        isNull,
+      );
+      expect(
+        parseSms(
+          'VM-HDFCBK-S',
+          'Rs.500.00 refund credited to your HDFC Bank Card x1234 from AMAZON on 08-12-26',
+          at,
+        )!.kind,
+        SmsKind.cardRefund,
+      );
+    });
+  });
 }

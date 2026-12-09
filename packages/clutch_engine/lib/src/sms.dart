@@ -166,6 +166,10 @@ final _promo = RegExp(
   r'pre-?approved|apply now|click here to apply|get up to|limited period offer|eligible for a loan',
   caseSensitive: false,
 );
+final _byAmount = RegExp(
+  r'(?:debited|credited)\s+by\s+([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
+  caseSensitive: false,
+);
 final _amount = RegExp(
   r'(?:rs\.?|inr|₹)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
   caseSensitive: false,
@@ -244,7 +248,7 @@ final _refRe = _re(
   r'(?:upi\s*ref(?:\s*no)?|ref(?:erence)?\s*(?:no|number)?|rrn|txn\s*id)\.?\s*[:#-]?\s*([a-z0-9]{6,})',
 );
 final _merchantRe = _re(
-  r"\b(?:at|to|towards|info:?)\s+([a-z0-9@][a-z0-9 &.*'_@/-]{1,60}?)(?=\s+(?:on|at|via|ref|dated|for|from|avl|avbl|upi|txn|using|is)\b|\s*[.,;(]|\s*$)",
+  r"\b(?:at|to|towards|info:?)\s+([a-z0-9@][a-z0-9 &.*'_@/-]{1,60}?)(?=\s+(?:on|at|via|ref|refno|dated|for|from|avl|avbl|upi|txn|using|is)\b|\s*[.,;(]|\s*$)",
 );
 
 /// "Card X1234 @UPI_PAYEE NAME 02-11-2026" (YES Bank): a payee after a lone @.
@@ -267,7 +271,10 @@ final _txnDateRe = _re(
 
 ParsedSms? _generic(String body, DateTime receivedAt) {
   final b = body.toLowerCase();
-  final amount = _paise(_amount.firstMatch(body)?.group(1));
+  // SBI UPI: "A/C X1234 debited by 250.0 ... trf to SHOP", no Rs before it.
+  final amount = _paise(
+    (_amount.firstMatch(body) ?? _byAmount.firstMatch(body))?.group(1),
+  );
   final last4 = _last4Re.firstMatch(body)?.group(1);
   var ref = _refRe.firstMatch(body)?.group(1);
   final at =
@@ -301,6 +308,12 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
         ? SmsKind.mandateDebit
         : SmsKind.mandate;
   } else if (b.contains('refund')) {
+    // Only the money arriving: "refund initiated / will be credited in 5-7
+    // days" is followed by a second message when it is, and would count twice.
+    if (RegExp(r'initiated|will be|within \d|request').hasMatch(b) ||
+        !RegExp(r'credited|processed|received|refunded').hasMatch(b)) {
+      return null;
+    }
     kind = SmsKind.cardRefund;
   } else if (b.contains('revers')) {
     kind = SmsKind.reversal;

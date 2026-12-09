@@ -476,6 +476,7 @@ class SpendsSummary {
     this.autopayCount = 0,
     this.cashWithdrawalsPaise = 0,
     this.refundsPaise = 0,
+    this.spentPaise = 0,
     this.previousPeriodSpendPaise,
     this.byMethodCategory = const {},
     this.fixedPaise = 0,
@@ -491,6 +492,9 @@ class SpendsSummary {
   /// Rent, insurance, education, subscriptions, autopays and EMIs, and what the
   /// user marked as fixed. Refunds are taken off on both sides, so
   /// [fixedPaise] + [variablePaise] = [totalPaise].
+  /// Paid out in the period before refunds. [totalPaise] is this minus
+  /// [refundsPaise], never below 0: when refunds are higher, say so.
+  final int spentPaise;
   final int fixedPaise;
   final int variablePaise;
 

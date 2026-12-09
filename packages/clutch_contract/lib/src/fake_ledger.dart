@@ -180,7 +180,8 @@ mixin FakeLedger {
     final refunds = inRange
         .where((t) => t.direction != TxnDirection.spend)
         .fold(0, (a, t) => a + t.amountPaise);
-    final total = spends.fold(0, (a, t) => a + t.amountPaise) - refunds;
+    final spent = spends.fold(0, (a, t) => a + t.amountPaise);
+    final total = spent > refunds ? spent - refunds : 0;
     final fixedTotal = fixed.values.fold(0, (a, f) => a + f.$1);
     final byTag = <SpendTag, int>{};
     for (final t in inRange) {
@@ -192,6 +193,7 @@ mixin FakeLedger {
         from: from,
         to: to,
         totalPaise: total,
+        spentPaise: spent,
         byMethodCategory: byMethodCategory,
         fixedPaise: fixedTotal,
         variablePaise: total - fixedTotal,

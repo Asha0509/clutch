@@ -214,3 +214,13 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 ## E. Not now, on purpose
 Full card numbers · moving money · bank logins · iPhone app · commissions on cards · dues through Bharat Connect and Account Aggregator
 (need a company or licence) · prices of single products (stores don't share them) · voice agent (after decks and beta, `tracker.md` §4b)
+
+## 0.2.1 fixes from team testing (2026-12-09)
+
+- [x] SMS never imported for testers on a fresh 0.2.0: sync waited for a 180-day import that had to finish in one go (slow on busy phones, stopped when the screen was left, never ran if SMS was allowed later). Sync now runs/resumes it; import skips non-bank senders, writes in batches, saves progress per batch.
+- [x] SBI UPI "debited by 250.0 … trf to" read; payee stops at "Refno".
+- [x] Negative spends: refund only when the money arrives (not "initiated / will be credited"); a statement credit counts as a refund only if it says refund/reversal/cashback; total never below ₹0 (`spentPaise` added; screen #43). Schema v12 removes statement bill payments saved as refunds.
+- [x] Card bill paid from a bank account = transfer, not spending: payee looks like a card bill, or the card shows the same amount within 3 days (SMS, email or PDF, either order).
+- [x] Removing a card or account removes its payments, statements, autopays, Pay taps and check-ins.
+- [x] Statement failures go to the debug report (Android error class; which parts were missing), never text or amounts.
+- [ ] Statement layouts: need one redacted statement per bank (text only) to fix the reader. Debit/account statements are not supported yet (different layout: withdrawal/deposit/balance).
