@@ -556,6 +556,22 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
   ];
 
   @override
+  Future<List<StatementImport>> answerStatementAccount(
+    String id,
+    String accountId,
+  ) async => _batch = [
+    for (final s in _batch)
+      s.id == id
+          ? StatementImport(
+              id: s.id,
+              number: s.number,
+              accountId: accountId,
+              added: 9,
+            )
+          : s,
+  ];
+
+  @override
   Future<void> closeStatements() async => _batch = const [];
 
   ClutchAccount? _account;

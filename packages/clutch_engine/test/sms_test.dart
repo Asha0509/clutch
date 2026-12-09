@@ -177,4 +177,51 @@ void main() {
       );
     });
   });
+
+  group('bank account statements (made-up text in the Kotak layout)', () {
+    final text = File(
+      'test/fixtures/account_statement_kotak.txt',
+    ).readAsStringSync();
+    for (final collapse in [false, true]) {
+      test(
+        collapse ? 'with single spaces, as the phone reads it' : 'as laid out',
+        () {
+          final s = parseAccountStatementText(
+            collapse ? text.replaceAll(RegExp(r'[ \t]+'), ' ') : text,
+            now: DateTime(2026, 12, 9),
+          )!;
+          expect(s.accountLast4, '5678');
+          // Row 7's balance doesn't follow from row 6: left out, not guessed.
+          // Row 8 follows from row 7's balance, so it is read.
+          expect(
+            [for (final l in s.lines) (l.amountPaise, l.isCredit)],
+            [
+              (25000, false),
+              (900, false),
+              (200000, true),
+              (9900, false),
+              (300000, false),
+              (12000, true),
+              (2000, false),
+            ],
+          );
+          expect(s.lines[0].payee, 'FRESH MART');
+          expect(s.lines[1].payee, 'Google Play');
+          expect(s.lines[3].byDebitCard, isTrue);
+          expect(s.lines[3].payee, 'GOOGLE CLOUD');
+          expect(s.lines[0].byUpi, isTrue);
+          expect(s.lines[0].at, DateTime(2026, 11, 3));
+        },
+      );
+    }
+    test('a card statement is not read as an account statement', () {
+      expect(
+        parseAccountStatementText(
+          'Card No: 4321 XXXX XXXX 1111\nStatement Date : 10/12/2026\n05/12/2026  SWIGGY  250.00',
+          now: DateTime(2026, 12, 9),
+        ),
+        isNull,
+      );
+    });
+  });
 }

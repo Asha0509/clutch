@@ -1131,7 +1131,48 @@ mixin RealLedger {
   Future<void> openRestrictedSettings() => sms.openAppSettings();
 
   /// First run: the last [days] of bank SMS, with progress.
+  /// One SMS read at a time: an import tapped while the one started on
+  /// opening the app runs waits for it, instead of finding nothing new.
+  Future<void>? _smsBusy;
+
+  Future<T> _oneSmsRun<T>(Future<T> Function() run) async {
+    while (_smsBusy != null) {
+      await _smsBusy;
+    }
+    final done = Completer<void>();
+    _smsBusy = done.future;
+    try {
+      return await run();
+    } finally {
+      _smsBusy = null;
+      done.complete();
+    }
+  }
+
   Stream<ImportProgress> importSmsHistory({int days = 180}) async* {
+    while (_smsBusy != null) {
+      await _smsBusy;
+    }
+    final done = Completer<void>();
+    _smsBusy = done.future;
+    try {
+      yield* _importHistory(days);
+    } finally {
+      _smsBusy = null;
+      done.complete();
+    }
+  }
+
+  Future<int> _smsPaymentCount() async {
+    final n = db.payments.id.count();
+    return await (db.selectOnly(db.payments)
+          ..addColumns([n])
+          ..where(db.payments.source.equals(TxnSource.sms.name)))
+        .map((r) => r.read(n)!)
+        .getSingle();
+  }
+
+  Stream<ImportProgress> _importHistory(int days) async* {
     if (await sms.status() != SmsAccess.granted) {
       yield const ImportProgress(
         scanned: 0,
@@ -1176,6 +1217,7 @@ mixin RealLedger {
       transactions: r.transactions,
       cards: r.methods.length,
       done: true,
+      totalPayments: await _smsPaymentCount(),
     );
   }
 
@@ -1188,6 +1230,10 @@ mixin RealLedger {
     // or the screen was left mid-import): run it now. It resumes from
     // where it stopped, since every batch moves the sync point.
     if (last == null) return (await importSmsHistory().last).transactions;
+    return _oneSmsRun(() => _syncSince(last));
+  }
+
+  Future<int> _syncSince(String last) async {
     final since = DateTime.parse(last).subtract(const Duration(days: 1));
     final r = _SmsRun(wipes);
     final msgs = await _bankOnly(await sms.inbox(since));
@@ -2016,6 +2062,15 @@ mixin RealLedger {
     return _results;
   }
 
+  Future<List<StatementImport>> answerStatementAccount(
+    String id,
+    String accountId,
+  ) async {
+    final i = _batch.indexWhere((b) => b.result.id == id);
+    if (i >= 0) await _readStatement(i, accountId: accountId);
+    return _results;
+  }
+
   Future<List<StatementImport>> answerStatement(
     String id, {
     String? cardId,
@@ -2069,17 +2124,28 @@ mixin RealLedger {
   /// Passwords typed in this batch, for a file whose card is still unknown.
   final Map<String, String> _batchPasswords = {};
 
-  Future<void> _readStatement(int i, {String? cardId, String? password}) async {
+  Future<void> _readStatement(
+    int i, {
+    String? cardId,
+    String? accountId,
+    String? password,
+  }) async {
     final (:result, :path) = _batch[i];
     if (path == null) return;
     final run = _run;
-    void done({String? card, int added = 0, StatementProblem? problem}) {
+    void done({
+      String? card,
+      String? accountId,
+      int added = 0,
+      StatementProblem? problem,
+    }) {
       if (run != _run) return;
       _batch[i] = (
         result: StatementImport(
           id: result.id,
           number: result.number,
           cardId: card,
+          accountId: accountId,
           added: added,
           problem: problem,
         ),
@@ -2110,6 +2176,29 @@ mixin RealLedger {
       }
       if (text == null) return done(problem: StatementProblem.password);
       if (run != _run) return; // closed while it was being opened
+      final acct = parseAccountStatementText(text, now: clockNow());
+      if (acct != null) {
+        // A bank account statement: matched by the account number's last 4.
+        // From another app, nothing is saved until the user picks it.
+        final fits = w.accounts
+            .where((a) => a.accountLast4 == acct.accountLast4)
+            .toList();
+        final account = accountId != null
+            ? w.accounts.where((a) => a.id == accountId).firstOrNull
+            : fits.length == 1 && !_fromOutside
+            ? fits.single
+            : null;
+        if (account == null) {
+          if (opened != null) _batchPasswords[path] = opened;
+          return done(problem: StatementProblem.whichCard);
+        }
+        final added = await _importAccountStatement(acct, account);
+        done(accountId: account.id, added: added);
+        if (run != _run) return;
+        _batchPasswords.remove(path);
+        await entry.deletePdf(path);
+        return;
+      }
       final s = parseStatementText(text, now: clockNow());
       await _logStatementShape(s, text);
       // Two cards can share their last 4: then ask.
@@ -2132,6 +2221,81 @@ mixin RealLedger {
     if (run != _run) return; // closed: deleted there
     _batchPasswords.remove(path);
     await entry.deletePdf(path);
+  }
+
+  /// Withdrawals become payments on the account (by UPI, debit card or
+  /// transfer) unless an SMS or email already recorded the same amount that
+  /// day. Deposits are income, not spending, except refunds.
+  Future<int> _importAccountStatement(
+    ParsedAccountStatement s,
+    BankAccount account,
+  ) async {
+    if (s.lines.isEmpty) {
+      await ErrorLog.add(
+        StateError('Account statement read without payments'),
+        null,
+      );
+    }
+    final mine = {
+      for (final k in [
+        MethodKind.upiFromAccount,
+        MethodKind.debitCard,
+        MethodKind.netBanking,
+      ])
+        accountMethodId(account, k),
+    };
+    final haveCounts = <String, int>{};
+    for (final t in await _all()) {
+      if (!mine.contains(t.methodId)) continue;
+      final key =
+          '${dateOnly(t.at)}|${t.amountPaise}|${t.direction == TxnDirection.spend ? 'dr' : 'cr'}';
+      haveCounts[key] = (haveCounts[key] ?? 0) + 1;
+    }
+    final c = await catalogue.current();
+    var added = 0;
+    for (final (i, l) in s.lines.indexed) {
+      final refund = l.isCredit && _refundLineRe.hasMatch(l.description);
+      if (l.isCredit && !refund) continue;
+      final key =
+          '${dateOnly(l.at)}|${l.amountPaise}|${l.isCredit ? 'cr' : 'dr'}';
+      final have = haveCounts[key] ?? 0;
+      if (have > 0) {
+        haveCounts[key] = have - 1;
+        continue;
+      }
+      final methodId = accountMethodId(
+        account,
+        l.byDebitCard
+            ? MethodKind.debitCard
+            : l.byUpi
+            ? MethodKind.upiFromAccount
+            : MethodKind.netBanking,
+      );
+      final billPay =
+          !l.isCredit &&
+          (_cardBillRe.hasMatch(l.description) ||
+              await _billPaidNear(l.amountPaise, l.at));
+      final norm = normaliseSmsMerchant(l.payee, c);
+      await addTransaction(
+        Transaction(
+          id: 'pdf-${account.id}-${l.at.toIso8601String().substring(0, 10)}-${l.amountPaise}-${l.description.hashCode.toUnsigned(32)}-$i',
+          at: l.at,
+          amountPaise: l.amountPaise,
+          merchant: norm.name,
+          rawMerchant: l.description,
+          mcc: norm.known?.mcc,
+          category:
+              norm.known?.category ?? (await resolveName(norm.name)).category,
+          methodId: methodId,
+          direction: refund ? TxnDirection.refund : TxnDirection.spend,
+          source: TxnSource.statement,
+          excluded: billPay,
+          note: billPay ? _billPayNote : null,
+        ),
+      );
+      added++;
+    }
+    return added;
   }
 
   /// A statement missing a part goes in the debug report: which parts were

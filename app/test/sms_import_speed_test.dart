@@ -73,4 +73,22 @@ void main() {
     expect(last.transactions, 300);
     await db.close();
   });
+
+  test(
+    'an import tapped during the one on opening reports the total',
+    () async {
+      final db = ClutchDb(NativeDatabase.memory());
+      final repo = RealClutchRepository(
+        db,
+        CatalogueStore(db, loadSeed: () async => _fixture),
+        clock: () => _now,
+        sms: _Inbox(_busyPhone()),
+      );
+      final onOpen = repo.syncSms();
+      final tapped = await repo.importSmsHistory().last;
+      expect(await onOpen + tapped.transactions, 300);
+      expect(tapped.totalPayments, 300);
+      await db.close();
+    },
+  );
 }
