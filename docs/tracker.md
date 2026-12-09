@@ -208,6 +208,11 @@ Moved to `docs/gtm.md` (steps, gates, rules for taking money).
   confirm a payment, an SMS between scan and Pay dropped the shop's order number, Bouncy Castle 1.72 → 1.87 (10 published vulnerabilities). 174 package versions checked against OSV; no others affected.
   Second round, fixed: the PIN wait uses time since the phone started, not its clock; only a known bank, or the bank of that card, can confirm a payment; deleting everything stops an SMS read
   still running; backups are 3 times slower to guess (old ones still open). Known and left: a lookalike sender can still add a payment to the list, where it can be deleted. Reports: `~/security-audit-skill/clutch/run-1/` (not in the repo).
+- **2026-12-09:** **Security audit run-2** (quick, scoped to changes since run-1, source only; `~/security-audit-skill/clutch/run-2/`). 0 confirmed, 4 leads, all re-checked by a second reviewer.
+  Fixed: a second shared PDF could replace one waiting for its card; the signing tool's approval list could hide a repeated id inside a card; `extract.py` ran code from `clutch-data` on the
+  machine with the signing key; a catalogue with the same time but other rules was accepted; a faked notification tap could skip setup. **Open until issue #35:** the 30 s relock uses a timer that
+  stops during sleep (contract `sinceBoot()` is ready). Not yet covered (next audit): build settings and seed, bank links, prompt injection in the drafter. Advice: run `clutch-data` tools
+  (`build_catalogue.py`, `crawl.py`) away from the account that holds `~/.clutch/catalogue.key`.
 - **2026-12-09:** Founder asked for a "separate model" that keeps the card data full and current. Built: the daily crawl now also reads 16 banks' "all cards" pages and opens a
   GitHub issue for any new link (usually a new card). Not automatic: deciding it's a card and writing its rules from the bank's page, then the founder's approval. Drafting by an AI in CI
   would cost money per run; `pipeline/extract.py` (a local model) or a Claude Code session does it free. Also added: Kotak 811 Debit Card (the founder's own card).
