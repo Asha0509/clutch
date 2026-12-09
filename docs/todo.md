@@ -215,7 +215,7 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 Full card numbers · moving money · bank logins · iPhone app · commissions on cards · dues through Bharat Connect and Account Aggregator
 (need a company or licence) · prices of single products (stores don't share them) · voice agent (after decks and beta, `tracker.md` §4b)
 
-## 0.2.1 fixes from team testing (2026-12-09)
+## 0.2.1 fixes from team testing (2026-12-09), published 2026-12-09
 
 - [x] SMS never imported for testers on a fresh 0.2.0: sync waited for a 180-day import that had to finish in one go (slow on busy phones, stopped when the screen was left, never ran if SMS was allowed later). Sync now runs/resumes it; import skips non-bank senders, writes in batches, saves progress per batch.
 - [x] SBI UPI "debited by 250.0 … trf to" read; payee stops at "Refno".
