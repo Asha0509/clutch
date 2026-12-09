@@ -49,12 +49,17 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
     }
   }
 
-  Future<void> _openEditCard(UserCard card) async {
+  Future<void> _openEditCard(CardDetail detail) async {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (context) => _EditCardSheet(card: card, onSave: _updateCard),
+      builder: (context) => _EditCardSheet(
+        card: detail.card,
+        asksRenewalMonth: detail.asksRenewalMonth,
+        annualFeePaise: detail.annualFeePaise,
+        onSave: _updateCard,
+      ),
     );
   }
 
@@ -114,15 +119,16 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
     final colors = context.colors;
     final type = context.type;
 
-    final loadedCard = detailAsync.value?.card;
+    final loadedDetail = detailAsync.value;
+    final loadedCard = loadedDetail?.card;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(loadedCard?.label ?? 'Card'),
         actions: [
-          if (loadedCard != null)
+          if (loadedDetail != null)
             IconButton(
-              onPressed: () => _openEditCard(loadedCard),
+              onPressed: () => _openEditCard(loadedDetail),
               tooltip: 'Edit card',
               icon: const Icon(ClutchIcons.edit),
             ),
@@ -822,9 +828,16 @@ class _MetaPair extends StatelessWidget {
 }
 
 class _EditCardSheet extends StatefulWidget {
-  const _EditCardSheet({required this.card, required this.onSave});
+  const _EditCardSheet({
+    required this.card,
+    required this.onSave,
+    this.asksRenewalMonth = true,
+    this.annualFeePaise,
+  });
 
   final UserCard card;
+  final bool asksRenewalMonth;
+  final int? annualFeePaise;
   final Future<void> Function(UserCard updated) onSave;
 
   @override
@@ -1027,18 +1040,24 @@ class _EditCardSheetState extends State<_EditCardSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: Space.item),
-            DropdownButtonFormField<int>(
-              initialValue: _anniversaryMonth,
-              decoration: const InputDecoration(labelText: 'Renewal month'),
-              items: [
-                for (var i = 0; i < _months.length; i++)
-                  DropdownMenuItem(value: i + 1, child: Text(_months[i])),
-              ],
-              onChanged: (v) {
-                if (v != null) setState(() => _anniversaryMonth = v);
-              },
-            ),
+            if (widget.asksRenewalMonth) ...[
+              const SizedBox(height: Space.item),
+              DropdownButtonFormField<int>(
+                initialValue: _anniversaryMonth,
+                decoration: InputDecoration(
+                  labelText: (widget.annualFeePaise ?? -1) == 0
+                      ? 'Month you got the card'
+                      : 'Renewal month',
+                ),
+                items: [
+                  for (var i = 0; i < _months.length; i++)
+                    DropdownMenuItem(value: i + 1, child: Text(_months[i])),
+                ],
+                onChanged: (v) {
+                  if (v != null) setState(() => _anniversaryMonth = v);
+                },
+              ),
+            ],
             if (_error != null) ...[
               const SizedBox(height: Space.tight),
               Text(
