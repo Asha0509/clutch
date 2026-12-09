@@ -855,8 +855,8 @@ class _EditCardSheetState extends State<_EditCardSheet> {
   );
   late CardNetwork _network = widget.card.network;
   late bool _paysInFull = widget.card.paysInFull;
-  late int _billingDay = widget.card.billingDay.clamp(1, 28);
-  late int _dueDay = widget.card.dueDay.clamp(1, 28);
+  late int _billingDay = widget.card.billingDay.clamp(1, 31);
+  late int _dueDay = widget.card.dueDay.clamp(1, 31);
   late int _anniversaryMonth = widget.card.anniversaryMonth.clamp(1, 12);
   bool _saving = false;
   String? _error;
@@ -1003,7 +1003,7 @@ class _EditCardSheetState extends State<_EditCardSheet> {
                     initialValue: _billingDay,
                     decoration: const InputDecoration(labelText: 'Billing day'),
                     items: [
-                      for (var d = 1; d <= 28; d++)
+                      for (var d = 1; d <= 31; d++)
                         DropdownMenuItem(value: d, child: Text('$d')),
                     ],
                     onChanged: (v) {
@@ -1017,7 +1017,7 @@ class _EditCardSheetState extends State<_EditCardSheet> {
                     initialValue: _dueDay,
                     decoration: const InputDecoration(labelText: 'Due day'),
                     items: [
-                      for (var d = 1; d <= 28; d++)
+                      for (var d = 1; d <= 31; d++)
                         DropdownMenuItem(value: d, child: Text('$d')),
                     ],
                     onChanged: (v) {
