@@ -187,7 +187,7 @@ Every screen also needs: empty, loading and error states, light and dark, large 
 - [x] Crawl with a read-only token; `pipeline/extract.py` refuses a changed id or source link · CC
 - [ ] The same for login, server and admin, when Supabase is added
 - [x] Audit run-2 before 0.2.0 (12-09): 4 leads, 3 fixed, relock in issue #35 · CC
-- [ ] **Before releasing 0.2.0: issue #35 (relock timer)** · AG
+- [x] Issue #35 relock timer, merged 12-09 · AG
 - [ ] Next audit: build settings and seed, bank links, prompt injection in the drafter (run-2 deferred) · CC
 - [ ] Full audit with the same skill before public launch, then fix and run again
 - [x] 6-digit PIN (4 to 6 digits already worked); widget hides amounts when a PIN or app lock is on (P10)

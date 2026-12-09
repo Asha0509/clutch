@@ -181,6 +181,58 @@ Outside reference: of ~3,250 Indian startups that raised seed money in 2015-2023
 
 For step 3, load only the cards and recent bank changes those five people need.
 
+# Part C. Second stress test: version 0.2.0 (2026-12-09)
+
+**What changed since Part B (12-07):** 0.2.0 adds the bank-updates feed, the spending split, EMIs (entered by hand), new-card suggestions,
+signed card data, "Spent so far", 4-6 digit PIN, "Was this right?", daily new-card discovery, a Gmail trial and two security audits.
+**What did not change:** no stranger has used Clutch, no tester has reported yet, 0 bank changes are on phones (5 drafted), the engine
+weakness (P2) is the same, and the promise is still "best card every time" (B4's new promise was never decided).
+
+## C1. Does 0.2.0 do everything we wrote down?
+
+- **SPEC app features: all built.** Not built, on purpose: login and admin (on hold), Gmail (0.3.0), savings coach and paid plans
+  (after proof), EMIs and new bank SMS formats from real messages (need samples).
+- **Built, but empty:** the bank-updates feed has nothing to show until changes are published. The 10 milestone values and the Amex
+  milestone also wait for 0.2.0.
+- **Not tested on a real phone:** scan and pay through UPI apps, the bank SMS confirming a payment, alerts overnight,
+  points against statements. The founder holds no credit card, so the main feature has never been used for real.
+
+## C2. Odds, again (judgement, not measurement)
+
+| Step | 12-07 | 12-09 | Why |
+|---|---|---|---|
+| Works | 80% | **75%** | More checked (tests, audits), but small-payment SMS go optional on 1 January (P26) and nothing is tested on a phone |
+| Gains ₹1,800+ | 60% | **65%** | New-card suggestions follow B1 point 4 ("which cards you hold matters most"); milestone values once published |
+| Pays | 25% | 25% | No evidence either way |
+| Stays | 35% | 35% | The reason to stay (bank changes) is still empty on phones |
+| **All four** | ~4% | **~4%** | The weak links, paying and staying, didn't move |
+
+**The honest reading:** 0.2.0 is a much better app, but the business odds are unchanged, because the work went into the "works" step, which
+the tracker says matters least (perfecting it moves 4% to 5%). Order step 1, customer proof, hasn't started.
+
+## C3. New or bigger problems, worst first
+
+| # | Problem | Why it matters | Fix |
+|---|---|---|---|
+| 1 | **No real users, and the founder can't use the core feature** | Every number is a guess; bugs only a phone shows are unknown | 2-5 people with credit cards, this week. Demo app for the founder meanwhile |
+| 2 | **Small-payment SMS stop from 1 January 2027** (ICICI 7 January) | Most UPI and many card payments are ₹500 or less. Missed payments mean wrong spend totals, milestones and caps. Gmail (0.3.0) has a 100-user limit until Google's review (about 6 weeks, maybe a paid security check) | Gmail as planned. Also worth testing: reading the bank's *notifications* on the phone (bank app or Gmail alert), which needs no Google review. Its own permission and consent; check Play policy first |
+| 3 | **The feed is empty** | It is the main reason to keep paying (B4) and the main marketing post (M2) | Publish the 5 approved changes the day 0.2.0 is out; then load changes for testers' cards (P3) |
+| 4 | **Too many features, no one promise** | Testers can't say what Clutch is "for"; the feature list is wider than any rival's free tier, but none is clearly better (C4) | Decide the promise; the app opens on it (onboarding text, Home order: UI issue) |
+| 5 | **Zenidhi already does Gmail, statements and 182 cards, free** | Our strongest privacy point (no account, no server) is real but invisible; on accuracy and coverage we are behind | Install Zenidhi with the same cards (T4); lead with "set up right + told when it changes", priced in your rupees |
+| 6 | **Hard to install** (Play Protect, restricted settings) | Every stranger drops off at step 1 | Friends test is fine by hand; strangers need the Play testing track ($25) |
+| 7 | **Card data by one person** | 70 cards, discovery is automatic but writing rules isn't | Time one month of upkeep (risk 8); only add cards testers hold |
+
+## C4. What to do now, in order
+
+1. Publish 0.2.0 (founder's yes), then the 5 bank changes and the milestone values the same day.
+2. Founder: 2-5 people with credit cards this week; ask each for their card list, so their cards and recent changes are loaded first.
+3. Founder decides the promise (B4 wording or another). Then one UI issue: onboarding and Home lead with it.
+4. P26: a one-day trial on the founder's phone. Does a Kotak payment show its amount in a notification (bank app or Gmail)? If yes, compare
+   it with Gmail before building 0.3.0.
+5. After 1-2 weeks of testers: a hand-made card setup report each (P4, P5), then ask for money (T3).
+
+**Not now:** more features, more cards nobody holds, the savings coach, login, paid plans.
+
 ## Sources
 - Indian seed to Series A: https://ventureintelligence.blogspot.com/2024/10/only-1-in-4-startups-graduates-from.html
 - Conversion, rivals, Play policy: `docs/strategy.md` sources

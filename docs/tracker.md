@@ -1,7 +1,7 @@
 # Clutch: strategy tracker (start here)
 
 One place for **decisions, gaps, tests and research**. Details live in the linked files; this file says where things stand.
-Last updated: 2026-12-08.
+Last updated: 2026-12-09.
 
 **Rule for every session:** whenever something is decided, researched, tested or disproved, update this file in the same session.
 Never delete an old decision or a wrong claim: mark it replaced and say why. Technical state stays in `docs/session.md`.
@@ -10,7 +10,7 @@ Never delete an old decision or a wrong claim: mark it replaced and say why. Tec
 
 ## 1. Where we are
 
-- **Stage:** team beta on v0.1.7 (accuracy screen), released 2026-12-07.
+- **Stage:** 0.2.0 built and signed 12-09, waiting for the founder's yes to publish. Second stress test: `funding-readiness.md` Part C (odds still ~4%: paying and staying didn't move).
 - **Biggest unknown:** will strangers pay, and have a reason to *keep* paying?
 - **Odds on today's plan:** ~4% of becoming a small paying business (our judgement, `funding-readiness.md` B2).
 - **Now:** team and friends install 0.1.7 and import statements.
@@ -208,6 +208,7 @@ Moved to `docs/gtm.md` (steps, gates, rules for taking money).
   confirm a payment, an SMS between scan and Pay dropped the shop's order number, Bouncy Castle 1.72 → 1.87 (10 published vulnerabilities). 174 package versions checked against OSV; no others affected.
   Second round, fixed: the PIN wait uses time since the phone started, not its clock; only a known bank, or the bank of that card, can confirm a payment; deleting everything stops an SMS read
   still running; backups are 3 times slower to guess (old ones still open). Known and left: a lookalike sender can still add a payment to the list, where it can be deleted. Reports: `~/security-audit-skill/clutch/run-1/` (not in the repo).
+- **2026-12-09:** **Second stress test (0.2.0)**, `funding-readiness.md` Part C. All SPEC app features built; feed empty, nothing tested on a real phone, no stranger yet. New worst risks: no real users, small-payment SMS stop 1 Jan, empty feed, no single promise. Idea to test: read bank notifications on the phone as a second source besides Gmail.
 - **2026-12-09:** **Security audit run-2** (quick, scoped to changes since run-1, source only; `~/security-audit-skill/clutch/run-2/`). 0 confirmed, 4 leads, all re-checked by a second reviewer.
   Fixed: a second shared PDF could replace one waiting for its card; the signing tool's approval list could hide a repeated id inside a card; `extract.py` ran code from `clutch-data` on the
   machine with the signing key; a catalogue with the same time but other rules was accepted; a faked notification tap could skip setup. **Open until issue #35:** the 30 s relock uses a timer that
