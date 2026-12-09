@@ -216,7 +216,7 @@ the tracker says matters least (perfecting it moves 4% to 5%). Order step 1, cus
 |---|---|---|---|
 | 1 | **No real users, and the founder can't use the core feature** | Every number is a guess; bugs only a phone shows are unknown | 2-5 people with credit cards, this week. Demo app for the founder meanwhile |
 | 2 | **Small-payment SMS stop from 1 January 2027** (ICICI 7 January) | Most UPI and many card payments are ₹500 or less. Missed payments mean wrong spend totals, milestones and caps. Gmail (0.3.0) has a 100-user limit until Google's review (about 6 weeks, maybe a paid security check) | Gmail as planned. Also worth testing: reading the bank's *notifications* on the phone (bank app or Gmail alert), which needs no Google review. Its own permission and consent; check Play policy first |
-| 3 | **The feed is empty** | It is the main reason to keep paying (B4) and the main marketing post (M2) | Publish the 5 approved changes the day 0.2.0 is out; then load changes for testers' cards (P3) |
+| 3 | **The feed is empty** | It is the main reason to keep paying (B4) and the main marketing post (M2) | Publish the 5 approved changes the day 0.2.0 is out; then load recent changes for the team's cards (already in the data) (P3) |
 | 4 | **Too many features, no one promise** | Testers can't say what Clutch is "for"; the feature list is wider than any rival's free tier, but none is clearly better (C4) | Decide the promise; the app opens on it (onboarding text, Home order: UI issue) |
 | 5 | **Zenidhi already does Gmail, statements and 182 cards, free** | Our strongest privacy point (no account, no server) is real but invisible; on accuracy and coverage we are behind | Install Zenidhi with the same cards (T4); lead with "set up right + told when it changes", priced in your rupees |
 | 6 | **Hard to install** (Play Protect, restricted settings) | Every stranger drops off at step 1 | Friends test is fine by hand; strangers need the Play testing track ($25) |
@@ -225,7 +225,7 @@ the tracker says matters least (perfecting it moves 4% to 5%). Order step 1, cus
 ## C4. What to do now, in order
 
 1. Publish 0.2.0 (founder's yes), then the 5 bank changes and the milestone values the same day.
-2. Founder: 2-5 people with credit cards this week; ask each for their card list, so their cards and recent changes are loaded first.
+2. Founder: 2-5 people with credit cards this week. The team's cards are already in the card data (given 12-03, `records/2026-12-03/team-cards/`): don't ask for the list again. Only cards a new tester holds beyond it need adding.
 3. Founder decides the promise (B4 wording or another). Then one UI issue: onboarding and Home lead with it.
 4. P26: a one-day trial on the founder's phone. Does a Kotak payment show its amount in a notification (bank app or Gmail)? If yes, compare
    it with Gmail before building 0.3.0.
