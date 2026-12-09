@@ -8,6 +8,7 @@ import '../../components/components.dart';
 import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
+import 'gmail_consent_sheet.dart';
 import 'statement_import_sheet.dart';
 
 /// Profile & settings screen: data freshness, pilot stats summary, app lock,
@@ -25,6 +26,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _loadingLock = true;
   bool _togglingLock = false;
   bool _importingSms = false;
+  bool _disconnectingGmail = false;
   String? _lastStatementParam;
   bool _showHelperRestrictedHelp = false;
 
@@ -304,6 +306,41 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  Future<void> _connectGmail() async {
+    final ok = await showGmailConsentSheet(context, ref);
+    if (ok && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Connected Gmail.')));
+    }
+  }
+
+  Future<void> _disconnectGmail() async {
+    if (_disconnectingGmail) return;
+    setState(() => _disconnectingGmail = true);
+    try {
+      await ref.read(clutchRepositoryProvider).disconnectGmail();
+      ref.invalidate(dataSourcesProvider);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Disconnected Gmail. Payments already read stay in Clutch.',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _disconnectingGmail = false);
+    }
+  }
+
+  String _gmailSubtitle(DataSourceStatus sources, DateTime now) {
+    if (!sources.gmailConnected) return 'Connect Gmail';
+    final syncAt = sources.lastGmailSyncAt;
+    if (syncAt == null) return 'Connected';
+    final ago = checkedAgo(syncAt, now).replaceFirst('Checked ', '');
+    return 'Connected · last read $ago';
+  }
+
   Future<void> _showImportStatement({bool autoStart = false}) async {
     await showBatchStatementImportSheet(context, ref, autoStart: autoStart);
     if (!mounted) return;
@@ -532,6 +569,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     color: colors.inkSecondary,
                   ),
             onTap: isLite || _importingSms ? null : _importBankSms,
+          ),
+          const Divider(),
+          ListTile(
+            title: const Text('Gmail'),
+            subtitle: Text(_gmailSubtitle(sources, now)),
+            trailing: sources.gmailConnected
+                ? TextButton(
+                    onPressed: _disconnectingGmail ? null : _disconnectGmail,
+                    child: const Text('Disconnect'),
+                  )
+                : Icon(
+                    ClutchIcons.chevronRight,
+                    size: Space.screen,
+                    color: colors.inkSecondary,
+                  ),
+            onTap: sources.gmailConnected ? null : _connectGmail,
           ),
           const Divider(),
           ListTile(

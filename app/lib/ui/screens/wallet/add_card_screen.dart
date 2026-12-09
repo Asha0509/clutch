@@ -111,10 +111,10 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
       _last4.text = widget.initialLast4!;
     }
     if (widget.initialBillingDay != null) {
-      _billingDay = widget.initialBillingDay!.clamp(1, 28);
+      _billingDay = widget.initialBillingDay!.clamp(1, 31);
     }
     if (widget.initialDueDay != null) {
-      _dueDay = widget.initialDueDay!.clamp(1, 28);
+      _dueDay = widget.initialDueDay!.clamp(1, 31);
     }
     if (widget.initialBank != null && widget.catalogueOptions.isEmpty) {
       _search.text = widget.initialBank!;
@@ -722,7 +722,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
                           labelText: 'Billing day',
                         ),
                         items: [
-                          for (var d = 1; d <= 28; d++)
+                          for (var d = 1; d <= 31; d++)
                             DropdownMenuItem(value: d, child: Text('$d')),
                         ],
                         onChanged: (v) {
@@ -745,7 +745,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
                         initialValue: _dueDay,
                         decoration: const InputDecoration(labelText: 'Due day'),
                         items: [
-                          for (var d = 1; d <= 28; d++)
+                          for (var d = 1; d <= 31; d++)
                             DropdownMenuItem(value: d, child: Text('$d')),
                         ],
                         onChanged: (v) {

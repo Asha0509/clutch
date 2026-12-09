@@ -10,6 +10,7 @@ import '../../../app/router.dart';
 import '../../components/brand_logo.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
+import '../settings/gmail_consent_sheet.dart';
 import '../settings/statement_import_sheet.dart';
 import '../wallet/add_account_sheet.dart';
 import '../wallet/add_card_screen.dart';
@@ -271,6 +272,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (detected.isNotEmpty) {
       _everFoundDetected = true;
     }
+    final sources = ref.watch(dataSourcesProvider).value;
+    final gmailConnected = sources?.gmailConnected ?? false;
     final isLite = ref.watch(isLiteBuildProvider).value ?? false;
     final colors = context.colors;
     final type = context.type;
@@ -457,6 +460,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                     cards,
                                     accounts,
                                     detected,
+                                    gmailConnected,
                                     colors,
                                     type,
                                   )
@@ -645,6 +649,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     List<UserCard> cards,
     List<BankAccount> accounts,
     List<DetectedMethod> detected,
+    bool gmailConnected,
     ClutchColors colors,
     ClutchType type,
   ) {
@@ -822,6 +827,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             style: type.caption.copyWith(color: colors.positive),
           ),
         ],
+        const SizedBox(height: Space.lg),
+        const Divider(),
+        const SizedBox(height: Space.item),
+        if (gmailConnected)
+          Text(
+            'Gmail connected — reading bank emails on this phone.',
+            style: type.caption.copyWith(color: colors.positive),
+          )
+        else
+          OutlinedButton(
+            onPressed: () => showGmailConsentSheet(context, ref),
+            child: const Text('Also read bank emails (Gmail)'),
+          ),
       ],
     );
   }

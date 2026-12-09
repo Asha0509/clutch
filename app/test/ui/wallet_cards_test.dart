@@ -10,11 +10,17 @@ import 'package:material_ui/material_ui.dart';
 import 'test_helpers.dart';
 
 class _RecordingRepo extends FakeClutchRepository {
-  _RecordingRepo() : super(now: fixedTestNow);
+  _RecordingRepo({this.overrideDetail}) : super(now: fixedTestNow);
 
+  final CardDetail? overrideDetail;
   UserCard? savedCard;
   BankAccount? savedAccount;
   String? removedAccountId;
+
+  @override
+  Stream<CardDetail> watchCardDetail(String cardId) => overrideDetail != null
+      ? Stream.value(overrideDetail!)
+      : super.watchCardDetail(cardId);
 
   @override
   Future<List<CatalogueCardSummary>> searchCatalogue(String query) async {
@@ -592,6 +598,55 @@ void main() {
       expect(detailRepo.writes, hasLength(2));
       expect(detailRepo.writes.last.period, MilestonePeriod.feeYear);
       expect(detailRepo.writes.last.amountPaise, isNull);
+    },
+  );
+
+  testWidgets(
+    'CardDetailScreen edit sheet preserves billing/due days 29-31 without clamping to 28 (issue #39)',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+      final card3031 = const UserCard(
+        id: 'c-end',
+        catalogueCardId: 'hdfc-millennia',
+        bank: 'HDFC',
+        name: 'Millennia',
+        last4: '9988',
+        network: CardNetwork.visa,
+        billingDay: 30,
+        dueDay: 31,
+        anniversaryMonth: 3,
+      );
+      final repo = _RecordingRepo(
+        overrideDetail: CardDetail(
+          card: card3031,
+          spentThisCyclePaise: rupees(5000),
+          cycleStart: DateTime(2026, 11, 30),
+          cycleEnd: DateTime(2026, 12, 30),
+          nextDueDate: DateTime(2026, 12, 31),
+        ),
+      );
+
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: repo,
+          child: const CardDetailScreen(cardId: 'c-end'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Edit card'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('30'), findsOneWidget);
+      expect(find.text('31'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Save changes'));
+      await tester.tap(find.text('Save changes'));
+      await tester.pumpAndSettle();
+
+      expect(repo.savedCard, isNotNull);
+      expect(repo.savedCard!.billingDay, 30);
+      expect(repo.savedCard!.dueDay, 31);
     },
   );
 
