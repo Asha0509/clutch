@@ -179,7 +179,7 @@ Only the cards and banks the core team actually holds, but complete and verified
 ## 8. Privacy and security
 
 - Spending stays on the phone: payments, amounts, shops, SMS, statements and card digits are never sent. If the user signs in, our server gets their email and, if they allow it, usage counts (§1.4, `docs/privacy.md`).
-- Database encrypted (SQLCipher via drift), key in Android Keystore; app lock with PIN/biometric; screenshots blocked on sensitive screens.
+- Database encrypted (SQLCipher via drift), key in Android Keystore; app lock with PIN/biometric; screenshots and the recent-apps preview blocked, unless the user turns on Settings → Privacy → Allow screenshots (0.2.1, for testers' bug reports; reset by delete-all).
 - SMS: only financial senders read; raw text discarded after parsing.
 - Accessibility helper: only active on the listed shopping apps, only reads the payment page amount and store, nothing stored.
 - Clear consent screens for SMS, statements and the helper. Delete-all wipes the database, the error log and keys.

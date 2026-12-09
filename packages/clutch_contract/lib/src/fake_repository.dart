@@ -850,6 +850,15 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
   @override
   Future<void> setThemeMode(AppThemeMode mode) async => _themeMode = mode;
 
+  bool _screenshots = false;
+
+  @override
+  Future<bool> screenshotsAllowed() async => _screenshots;
+
+  @override
+  Future<void> setScreenshotsAllowed(bool allowed) async =>
+      _screenshots = allowed;
+
   /// Handy for previews: format with the shared helper.
   static String money(int paise) => formatRupees(paise);
 }

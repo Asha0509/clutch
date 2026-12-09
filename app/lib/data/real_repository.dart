@@ -1321,6 +1321,16 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
         SettingsCompanion.insert(key: _themeKey, value: mode.name),
       );
 
+  // Kept by Android (MainActivity), so the window is protected before the
+  // first frame; delete-all resets it.
+  @override
+  Future<bool> screenshotsAllowed() async =>
+      await entry.screenshotsAllowed() ?? false;
+
+  @override
+  Future<void> setScreenshotsAllowed(bool allowed) =>
+      entry.setScreenshotsAllowed(allowed);
+
   @override
   Future<void> importBackup(String backup, String passphrase) async {
     final j = jsonDecode(
