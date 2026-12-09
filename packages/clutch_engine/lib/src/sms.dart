@@ -591,3 +591,152 @@ ParsedStatement parseStatementText(String text, {required DateTime now}) {
     ],
   );
 }
+
+// --- bank account statements (savings / current) ---
+
+/// One row of an account statement. [isCredit] comes from the running
+/// balance: the PDF's text loses which column (withdrawal or deposit) the
+/// amount was in.
+class AccountStatementLine {
+  const AccountStatementLine({
+    required this.at,
+    required this.description,
+    required this.amountPaise,
+    required this.isCredit,
+  });
+  final DateTime at;
+  final String description;
+  final int amountPaise;
+  final bool isCredit;
+
+  /// The payee in "UPI/RK CAFE/UTIB/…", "PCD/1234/GOOGLE CLOUD/…", else the
+  /// description up to its first "/".
+  String get payee {
+    final d = description.trim();
+    final upi = RegExp(r'^upi/([^/]+)/', caseSensitive: false).firstMatch(d);
+    if (upi != null) return upi[1]!.trim();
+    final card = RegExp(
+      r'^(?:pcd|pos)/\d*/([^/]+)',
+      caseSensitive: false,
+    ).firstMatch(d);
+    if (card != null) return card[1]!.trim();
+    final ft = RegExp(
+      r'sent\s+ft\s+([a-z .]+?)(?:\s+\d|$)',
+      caseSensitive: false,
+    ).firstMatch(d);
+    if (ft != null) return ft[1]!.trim();
+    return d.split('/').first.trim();
+  }
+
+  /// Paid by debit card (POS / online), by UPI, or other (transfers).
+  bool get byDebitCard => RegExp(
+    r'^(?:pcd|pos|atm|ecom)\b',
+    caseSensitive: false,
+  ).hasMatch(description.trim());
+  bool get byUpi =>
+      RegExp(r'^upi', caseSensitive: false).hasMatch(description.trim());
+}
+
+class ParsedAccountStatement {
+  const ParsedAccountStatement({this.accountLast4, this.lines = const []});
+  final String? accountLast4;
+  final List<AccountStatementLine> lines;
+}
+
+final _acctNoRe = _re(
+  r'(?:account|a/c)\s*(?:no\.?|number)\s*:?\s*[x*0-9 ]*?([0-9]{4})\b',
+);
+final _openingRe = _re(
+  r'opening\s+balance[^\d\n]{0,400}?(-?[0-9][0-9,]*\.[0-9]{2})',
+);
+// "3  02 Nov 2026  UPI/RK CAFE/UTIB/…  UPI-123456789012  45.00  1,234.50"
+final _acctRowRe = _re(
+  r'^\s*(?:\d{1,4}\s+)?([0-9]{1,2}[-/ ](?:[a-z]{3}|[0-9]{1,2})[-/ ][0-9]{2,4})\s+(.+?)\s+([0-9][0-9,]*\.[0-9]{2})\s+(-?[0-9][0-9,]*\.[0-9]{2})\s*(?:cr|dr)?\s*$',
+);
+// Page headers and footers between rows: never part of a description.
+final _acctNoiseRe = _re(
+  r'statement|page\s*\d|account\s*(?:no|type|status)|transactions|#\s*date|opening\s+balance|closing\s+balance|value\s*date|withdrawal|deposit|balance\s*$',
+);
+
+/// Reads a bank account statement: null if the text isn't one (no opening
+/// balance, or no withdrawal and deposit columns). A row whose direction the
+/// balance doesn't settle is left out rather than guessed.
+ParsedAccountStatement? parseAccountStatementText(
+  String text, {
+  required DateTime now,
+}) {
+  if (text.length > 2000000) text = text.substring(0, 2000000);
+  final opening = _openingRe.firstMatch(text);
+  final lower = text.toLowerCase();
+  if (opening == null ||
+      !lower.contains('withdrawal') && !lower.contains('debit') ||
+      !lower.contains('deposit') && !lower.contains('credit')) {
+    return null;
+  }
+  int? balance = _signedPaise(opening[1]);
+  final rows = <({DateTime at, String desc, int amount, bool? credit})>[];
+  var open = false; // the last line was a row or its continuation
+  for (final l in text.split('\n')) {
+    if (l.length > 500) continue;
+    final m = _acctRowRe.firstMatch(l);
+    if (m != null) {
+      final at = _date(m[1], now);
+      final amount = _paise(m[3]);
+      final next = _signedPaise(m[4]);
+      if (at == null || amount == null || next == null) {
+        open = false;
+        continue;
+      }
+      final bool? credit = balance == null
+          ? null
+          : balance - amount == next
+          ? false
+          : balance + amount == next
+          ? true
+          : null;
+      balance = next;
+      // The reference column ("UPI-1234…", "k12Tzz9R…") ends the description.
+      final desc = m[2]!.replaceFirst(
+        RegExp(r'\s+(?:upi-\d+|[a-z0-9]{12,})$', caseSensitive: false),
+        '',
+      );
+      rows.add((
+        at: DateTime(at.year, at.month, at.day),
+        desc: desc.trim(),
+        amount: amount,
+        credit: credit,
+      ));
+      open = true;
+    } else if (open && l.trim().isNotEmpty && !_acctNoiseRe.hasMatch(l)) {
+      final r = rows.removeLast();
+      rows.add((
+        at: r.at,
+        desc: '${r.desc} ${l.trim()}',
+        amount: r.amount,
+        credit: r.credit,
+      ));
+    } else if (l.trim().isNotEmpty) {
+      open = false;
+    }
+  }
+  return ParsedAccountStatement(
+    accountLast4: _acctNoRe.firstMatch(text)?.group(1),
+    lines: [
+      for (final r in rows)
+        if (r.credit != null)
+          AccountStatementLine(
+            at: r.at,
+            description: r.desc,
+            amountPaise: r.amount,
+            isCredit: r.credit!,
+          ),
+    ],
+  );
+}
+
+int? _signedPaise(String? s) {
+  if (s == null) return null;
+  final neg = s.trim().startsWith('-');
+  final p = _paise(s.replaceFirst('-', ''));
+  return p == null ? null : (neg ? -p : p);
+}

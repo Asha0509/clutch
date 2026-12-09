@@ -259,6 +259,13 @@ abstract interface class ClutchRepository {
     String? password,
   });
 
+  /// Answers "which one is it for?" with a bank account: for a bank account
+  /// statement (from another app, or when no account's last 4 matched).
+  Future<List<StatementImport>> answerStatementAccount(
+    String id,
+    String accountId,
+  );
+
   /// Call when the user leaves: deletes the files still waiting.
   Future<void> closeStatements();
 

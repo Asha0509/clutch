@@ -91,6 +91,7 @@ class StatementImport {
     required this.id,
     required this.number,
     this.cardId,
+    this.accountId,
     this.added = 0,
     this.problem,
   });
@@ -105,6 +106,9 @@ class StatementImport {
   final String? cardId;
 
   /// New transactions.
+  /// Set instead of [cardId] for a bank account statement.
+  final String? accountId;
+
   final int added;
 
   /// Null = done.
@@ -719,13 +723,21 @@ class ImportProgress {
     required this.transactions,
     required this.cards,
     this.done = false,
+    this.totalPayments = 0,
   });
 
   final int scanned;
   final int total;
+
+  /// New in this run: 0 when an earlier run (or the import on opening the
+  /// app) already saved them. Show [totalPayments] beside it.
   final int transactions;
   final int cards;
   final bool done;
+
+  /// Every payment read from SMS and bank emails so far, earlier runs
+  /// included. Set when [done].
+  final int totalPayments;
 }
 
 /// A Clutch-initiated payment not yet matched to a bank SMS.
