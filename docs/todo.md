@@ -114,6 +114,9 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [ ] Early access in steps: 25, 100, then 500 · You
 
 ### Card data, alongside every release
+- [x] Kotak 811 Debit Card (the founder's), 12-09 · CC
+- [x] New cards found automatically: the daily crawl reads 16 banks' card lists and opens a `new-cards` issue on `clutch-data` · CC
+- [ ] Each `new-cards` issue: check which links are cards, add them from the bank's page · CC
 - [ ] Cards and debit cards testers hold but we lack (P6, P16) · CC
 - [ ] HDFC offers (needs sign-in, so You), IDFC, YES, AU offers (P16) · CC, You
 - [ ] Values the banks don't publish: ICICI Coral, IDBI, IndusInd Legend (`clutch-data` GAPS.md) · T can check their bank app

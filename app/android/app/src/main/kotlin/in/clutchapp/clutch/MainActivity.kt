@@ -47,9 +47,12 @@ class MainActivity : FlutterFragmentActivity() {
         launch = launchOf(intent)
         // SPEC §8: no screenshots or recents thumbnails; every screen shows money.
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
-        // Gmail trial: long-press the app icon. The Google client is for this app id only.
-        if (packageName == "in.clutchapp.clutch" && Build.VERSION.SDK_INT >= 25) {
-            getSystemService(android.content.pm.ShortcutManager::class.java)?.dynamicShortcuts = listOf(
+        // Gmail trial: long-press the app icon, test builds only (Google lets in only the
+        // project's listed testers). The Google client is for this app id only.
+        val trial = packageName == "in.clutchapp.clutch" &&
+            packageManager.getPackageInfo(packageName, 0).versionName.orEmpty().contains("-test")
+        if (Build.VERSION.SDK_INT >= 25) {
+            getSystemService(android.content.pm.ShortcutManager::class.java)?.dynamicShortcuts = if (!trial) emptyList() else listOf(
                 android.content.pm.ShortcutInfo.Builder(this, "gmail_trial")
                     .setShortLabel("Gmail trial")
                     .setIcon(android.graphics.drawable.Icon.createWithResource(this, R.mipmap.ic_launcher))

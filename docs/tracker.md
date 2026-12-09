@@ -50,7 +50,7 @@ Status: open / doing / waiting (on someone) / done / dropped.
 | P3 | 0 bank changes loaded, though this may be the main reason to stay | Load recent ones for T2's cards first | Claude Code | open |
 | P4 | No gains report | By hand for T2, then build the screen if T2 passes | Claude Code, Antigravity | open |
 | P5 | Doesn't say which cards to keep, drop or get, net of fees, in one place | Include in the hand-made reports | Claude Code | open |
-| P6 | Thin coverage: 8 HDFC, 6 Axis, 4 SBI Card, 3 ICICI of 69 | Add what T2's people hold, then the popular ones | Claude Code | open |
+| P6 | Thin coverage: 8 HDFC, 6 Axis, 4 SBI Card, 3 ICICI of 69 | 70 cards (Kotak 811 Debit added 12-09). **New 12-09:** the daily crawl reads 16 banks' card lists and opens a GitHub issue when a new link appears (`clutch-data/crawler/discover.py`). Adding a card stays by hand from the bank's own page | Claude Code | doing |
 | P7 | Statement import ignores points per transaction | Ask testers if their statement shows them | Team | waiting |
 | P8 | 57 merchants, none with a merchant code | Only if the shop map goes ahead | Claude Code | open |
 | P9 | PDF points reading tested only on made-up text | Real statements on testers' own phones | Team | waiting |
@@ -58,19 +58,19 @@ Status: open / doing / waiting (on someone) / done / dropped.
 | P12 | 24 of 37 milestones have no rupee value, so they don't affect suggestions | 10 sourced (Amex ×2, SBI Elite ×4, Diners, YES Essence, AU Altura Plus, Axis My Zone), 14 can't be (`clutch-data` GAPS.md). On branch `milestone-values`, **not published**: the simulation says they help or are about neutral (B1c); go out after 0.2.0 | Claude Code | held |
 | P14 | With ₹0 tracked, the engine assumes a 50% chance of every milestone and fee waiver, so an unused card can win | Alternatives measured on 240 simulated people, none better overall (`funding-readiness.md` B1c). Today's rule stays; check again with testers' real spending | Claude Code | closed for now |
 | P13 | People can't see which card is closest to a reward | List built (`closestRewards()`), screen is issue #23. Giving near targets extra weight in suggestions earned less in the simulation, so not done | Antigravity | screen open |
-| P15 | No suggestion of cards the user doesn't own: `AdviceKind.betterCard` exists but nothing produces it | Replay the user's last 90+ days on every catalogue card, net of fees; show the top ones with the reason. No commissions | Claude Code | open |
+| P15 | No suggestion of cards the user doesn't own: `AdviceKind.betterCard` exists but nothing produces it | Built (`new_cards.dart`, Insights screen #29): replays the last 90+ days on every catalogue card, net of fees with GST | Claude Code | done |
 | P16 | Discounts are per shop, not per product, and only 28 offers are loaded (none HDFC). Only 3 debit cards have rules | More offers and debit cards for the cards testers hold | Claude Code | open |
-| P17 | Reasons are sorted by rupees, so an instant discount isn't always named first (SPEC §1.1) | Small change in `_reasons` | Claude Code | open |
+| P17 | Reasons are sorted by rupees, so an instant discount isn't always named first (SPEC §1.1) | Built: an instant discount is moved to the first reason (`_reasons` in `recommend.dart`) | Claude Code | done |
 | P18 | Bank-updates feed (SPEC §1.2): pricing a change for the user is built, but 0 changes are loaded (P3), and there is no general feed or personal ranking | Load real changes first, then the general feed, then ranking on the phone | Claude Code, Antigravity | open |
-| P19 | Spending analytics (SPEC §1.3): no category split per card, no fixed/variable split, no work/personal tag | Contract + data, then a `ui` issue | Claude Code, Antigravity | open |
-| P20 | EMIs aren't tracked at all | Needs redacted EMI SMS and statement lines from testers; manual entry first | Claude Code, team | open |
+| P19 | Spending analytics (SPEC §1.3): no category split per card, no fixed/variable split, no work/personal tag | Built: category split per card, fixed and variable, work/personal tags (`spending.dart`, Spends screen #25) | Claude Code, Antigravity | done |
+| P20 | EMIs aren't tracked at all | Manual entry and list built (`saveEmi`). From SMS and statements still needs testers' samples | Claude Code, team | doing |
 | P21 | No sign-in, usage analytics or admin, so beta use can't be measured unless testers share their stats by hand | SPEC §1.4: email login for the beta, usage events only, admin page. What is collected: approved 12-08. On hold: no server for the 2-5 friends test; Supabase before about 25 outside users (founder 12-08). App side built, switched off | Claude Code, Antigravity | open |
 | P22 | Scan to UPI app has never been tested on a real phone | Fixed on main 12-08: the shop's QR is kept (order reference, signature, own name and code), and "open without amount" exists for refusals (its button is a `ui` issue). Ships in 0.1.8; then fill the table in `docs/upi-handoff.md` | Antigravity, founder's phone | waiting for UI and test |
 | P24 | First setup is too much work | SPEC §1.5 (proposed): one "Set up automatically" button, SMS and Gmail each with its own consent, cards found by Clutch, manual as fallback | Founder to approve | needs decision |
 | P23 | Card history without SMS needs many PDFs, picked one at a time | Gmail import of past statements, read on the phone (SPEC §2: up to 100 named test users, consent renewed every 7 days). Later, with a company: dues through Bharat Connect | Claude Code | proposed |
 | P25 | No advice on what to cut, which subscriptions to stop or whether an EMI is worth it | SPEC §1.6: savings coach that unlocks on evidence, not days. Needs P19 and P20 | Claude Code, Antigravity | later |
 | P26 | **Bank SMS for payments of ₹500 and below become optional from 1 January 2027**; email alerts are compulsory for every amount if the bank has the address (RBI/2026-27/167, read on rbi.org.in). ICICI stops small SMS on 7 January (bank notice, read), HDFC for UPI on 1 January (news). Small payments will be missing: spends, milestones and caps count too low | **Decided 12-08: Gmail is the next big feature after 0.2.0.** Plan, limits and steps: `gmail-plan.md`. Until then statement PDFs fill the gap | Claude Code, Antigravity, founder (Google project) | planned |
-| P10 | Security: unsigned catalogue, widget amounts visible, 4-digit PIN, no "wrong suggestion" button | Before strangers use it widely | Claude Code, Antigravity | open |
+| P10 | Security: unsigned catalogue, widget amounts visible, 4-digit PIN, no "wrong suggestion" button | Done: signed card data, widget hides amounts under app lock, 4-6 digit PIN, "Was this right?". Left: nothing before strangers | Claude Code, Antigravity | done |
 
 ### Marketing and distribution
 | ID | Gap | Next step | Who | Status |
@@ -208,6 +208,12 @@ Moved to `docs/gtm.md` (steps, gates, rules for taking money).
   confirm a payment, an SMS between scan and Pay dropped the shop's order number, Bouncy Castle 1.72 → 1.87 (10 published vulnerabilities). 174 package versions checked against OSV; no others affected.
   Second round, fixed: the PIN wait uses time since the phone started, not its clock; only a known bank, or the bank of that card, can confirm a payment; deleting everything stops an SMS read
   still running; backups are 3 times slower to guess (old ones still open). Known and left: a lookalike sender can still add a payment to the list, where it can be deleted. Reports: `~/security-audit-skill/clutch/run-1/` (not in the repo).
+- **2026-12-09:** Founder asked for a "separate model" that keeps the card data full and current. Built: the daily crawl now also reads 16 banks' "all cards" pages and opens a
+  GitHub issue for any new link (usually a new card). Not automatic: deciding it's a card and writing its rules from the bank's page, then the founder's approval. Drafting by an AI in CI
+  would cost money per run; `pipeline/extract.py` (a local model) or a Claude Code session does it free. Also added: Kotak 811 Debit Card (the founder's own card).
+- **2026-12-09:** Docs read for ideas not yet in the plan. Open founder decisions: the one-line promise ("set up right, then told when something changes"); a Lite APK and demo video
+  for funding reviewers; the R2 one-time "card setup report". Marketing ideas not started: card pages for search (strategy §6.3), a rule-change post per bank update (M2, possible
+  once the 5 approved updates are published), a Telegram channel.
 - **2026-12-08 (night):** **Founder decided:** Gmail after 0.2.0 (`gmail-plan.md`); publish the 5 drafted bank updates (4 ICICI, 1 Kotak) once 0.2.0 is out.
   Google's limit without approval: 100 people per project for its whole life. So approval (about 6 weeks) must be in hand before early access passes 100.
 - **2026-12-08:** Renewal advice compares a card with the person's **other cards**, not with zero: extra rewards + milestones reached + benefits marked as used, against the fee
