@@ -233,6 +233,25 @@ the tracker says matters least (perfecting it moves 4% to 5%). Order step 1, cus
 
 **Not now:** more features, more cards nobody holds, the savings coach, login, paid plans.
 
+## C5. USP, moat and fundability (judgement, 2026-12-09)
+
+- **USP: not clear yet.** Best card before paying, statement matching and Gmail reading are all done by rivals (Zenidhi free, SaveSage funded).
+  The one thing no rival page mentions: **bank changes priced in ₹ for your own spending, with nothing leaving the phone.** The engine and feed
+  exist, but 0 changes are on phones, so the USP can't be shown yet.
+- **Moat: none today.** On-device privacy and signing can be copied. A possible moat later: the most complete dated history of Indian card rules
+  with sources, the fastest priced alerts, and a published accuracy record. Each needs months of upkeep and real users first.
+- **Fundability by type:**
+
+| Type | Fits now? | Needs |
+|---|---|---|
+| College incubators, launchpads, grants (NSRCEL, Startup India Seed Fund via an incubator) | **Yes, apply now** | Working app (have), problem, founder story, demo with a filled feed |
+| Idea-stage angels, accelerators | Weak now, ~20-30% after the steps below | One promise, a demo of the feed, 5+ real users with numbers |
+| "MVP" funds | Not yet | Installable from Play (testing track), 30+ users, usage numbers |
+| Pre-seed funds | No | Strangers using it weekly and some paying; SaveSage raised ~$1M with large user numbers |
+
+- **The question every investor will ask:** "why you?" The founder holds no credit card. The story must be about the problem seen in others
+  (team, friends) and the engine and data built, backed by testers' numbers.
+
 ## Sources
 - Indian seed to Series A: https://ventureintelligence.blogspot.com/2024/10/only-1-in-4-startups-graduates-from.html
 - Conversion, rivals, Play policy: `docs/strategy.md` sources
