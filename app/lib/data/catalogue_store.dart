@@ -128,9 +128,12 @@ class CatalogueStore {
       );
       final next = _parse(body);
       // An old file is still rightly signed: never go back to its rules.
-      if (next.generatedAt.isBefore(_current!.generatedAt)) return false;
       if (next.version == _current!.version) {
         await _touch(t, etag: res.headers.value('etag'));
+        return false;
+      }
+      // A different file must also be newer (audit run-2: same time, other rules).
+      if (!next.generatedAt.isAfter(_current!.generatedAt)) {
         return false;
       }
       await (db.update(db.catalogueCache)..where((r) => r.id.equals(1))).write(

@@ -1,8 +1,12 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["jsonschema==4.26.0"]
+# ///
 """Turn changed bank pages into catalogue updates with a local LLM, as a PR.
 
 Runs on the founder's laptop (Ollama on the Windows host), never in CI:
 
-    OLLAMA_HOST=http://<windows-ip>:11434 python3 pipeline/extract.py --data ../clutch-data
+    OLLAMA_HOST=http://<windows-ip>:11434 uv run --script pipeline/extract.py --data ../clutch-data
 
 1. Reads clutch-data/snapshots/changed.json (written by the daily crawl).
 2. For each catalogue record that cites a changed page, asks the model for the
@@ -10,6 +14,9 @@ Runs on the founder's laptop (Ollama on the Windows host), never in CI:
 3. Validates: schema + sanity bounds, and every number must appear in the source.
 4. Opens one pull request on clutch-data with a readable diff, e.g.
    "HDFC Millennia: 5% on Amazon … 5 → 3 [source]". A person reviews and merges.
+
+clutch-data is only read as data here: its tools and schema are never imported or run
+(the catalogue signing key lives on this machine). The schema comes from this repo.
 
 Nothing here writes to main. A record that fails validation is left out of the
 PR and listed for manual entry.
@@ -24,6 +31,7 @@ import subprocess
 import sys
 import urllib.request
 
+HERE = pathlib.Path(__file__).resolve().parent
 MODEL = os.environ.get("CLUTCH_MODEL", "qwen2.5:14b-instruct")
 HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
 
@@ -94,11 +102,12 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="write files, no branch or PR")
     a = ap.parse_args()
     data = pathlib.Path(a.data).resolve()
-    sys.path.insert(0, str(data / "tools"))
-    import validate_numbers as vn  # noqa: E402
+    import jsonschema  # noqa: PLC0415 - only needed for a real run
+
+    import catalogue_numbers as vn  # noqa: PLC0415 - our copy, never clutch-data's
 
     changed = set(json.loads((data / "snapshots/changed.json").read_text())["changed"])
-    schema = json.loads((data / "schema/catalogue.schema.json").read_text())
+    schema = json.loads((HERE.parent / "packages/clutch_engine/schema/catalogue.schema.json").read_text())
     today = dt.date.today().isoformat()
     updated, failed = [], []
 
@@ -109,7 +118,7 @@ def main():
         urls = cited_urls(old)
         if not urls & changed:
             continue
-        texts = [vn.snapshot_text(u) or "" for u in sorted(urls)]
+        texts = [vn.snapshot_text(data, u) or "" for u in sorted(urls)]
         kind = "card" if path.parent.name == "cards" else "offer"
         record_schema = {**schema["$defs"][kind], "$defs": schema["$defs"]}
         try:
@@ -127,17 +136,17 @@ def main():
         changes = diff(old, new)
         if not changes:
             continue
+        try:
+            jsonschema.validate(new, record_schema)
+        except jsonschema.ValidationError as e:
+            failed.append((path.name, f"schema: {e.message}"))
+            continue
         bad = vn.check(new, texts)
         if bad:
             failed.append((path.name, f"numbers not in source: {bad}"))
             continue
         path.write_text(json.dumps(new, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         updated.append((path, old, changes))
-
-    check = subprocess.run([sys.executable, "tools/build_catalogue.py", "--check"], cwd=data)
-    if check.returncode:
-        print("Schema/sanity check failed: fix by hand before opening a PR.")
-        return 1
 
     lines = []
     for path, old, changes in updated:
@@ -148,7 +157,7 @@ def main():
         lines += ["````text", *[c.replace("`", "'") for c in changes], "````"]
     if failed:
         lines.append("\n### Needs manual entry")
-        lines += [f"- `{n}`: {why}" for n, why in failed]
+        lines += ["````text", *[f"{n}: {why}".replace("`", "'") for n, why in failed], "````"]
     body = "\n".join(lines) or "No changes."
     print(body)
     if a.dry_run or not updated:

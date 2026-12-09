@@ -104,10 +104,19 @@ def problems(cat, now):
     errs = [f"{'/'.join(map(str, e.absolute_path))}: {show(e.message)}" for e in v.iter_errors(cat)]
     if errs:
         return errs
-    for part, xs in cat.items():
-        # Two records with one id: the list above would show only one of them.
-        if has_ids(xs) and len(by_id(xs)) != len(xs):
-            errs.append(f"{part}: an id is used twice")
+    # Two records with one id, at any depth (caps, milestones, benefits too): the list of
+    # changes would show only one of them, while phones use both (audit run-2).
+    def twice(x, at):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                twice(v, f"{at}/{k}" if at else k)
+        elif isinstance(x, list):
+            if has_ids(x) and len(by_id(x)) != len(x):
+                errs.append(f"{show(at)[1:-1]}: an id is used twice")
+            for i, v in enumerate(x):
+                twice(v, f"{at}/{v['id'] if isinstance(v, dict) and 'id' in v else i}")
+
+    twice(cat, "")
     made = dt.datetime.fromisoformat(cat["generated_at"].replace("Z", "+00:00"))
     if made > now + dt.timedelta(days=1):
         # Phones refuse anything older than what they have.
@@ -143,7 +152,9 @@ def main():
         print("seed:", json.loads(old_text)["version"])
         return
     text = (a.data / "catalogue.json").read_text(encoding="utf-8")
-    old, new = json.loads(old_text), json.loads(text)
+    # NaN/Infinity: Python reads them, phones (Dart) refuse the whole file.
+    strict = dict(parse_constant=lambda c: sys.exit(f"ERROR: {c} in the catalogue"))
+    old, new = json.loads(old_text, **strict), json.loads(text, **strict)
     errs = problems(new, dt.datetime.now(dt.timezone.utc))
     if errs:
         sys.exit("\n".join(["ERROR: not signing a broken catalogue", *errs]))

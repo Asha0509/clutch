@@ -39,6 +39,11 @@ class GmailTrialActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Test builds only: an old shortcut can outlive an update to a release build.
+        if (!packageManager.getPackageInfo(packageName, 0).versionName.orEmpty().contains("-test")) {
+            finish()
+            return
+        }
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         out = TextView(this).apply { setPadding(48, 96, 48, 48); textSize = 16f }
         setContentView(ScrollView(this).apply { addView(out) })

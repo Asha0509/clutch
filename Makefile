@@ -59,4 +59,4 @@ schema:
 
 # Local LLM extraction of changed bank pages into a clutch-data PR (Ollama on the Windows host)
 extract:
-	python3 pipeline/extract.py --data ../clutch-data
+	uv run --script pipeline/extract.py --data ../clutch-data

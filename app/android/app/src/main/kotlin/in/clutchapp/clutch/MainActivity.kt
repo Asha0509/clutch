@@ -202,7 +202,8 @@ class MainActivity : FlutterFragmentActivity() {
         if (intent.type == "application/pdf") {
             @Suppress("DEPRECATION")
             val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) ?: return null
-            return copyToCache(uri)?.let { mapOf("pdf" to it) }
+            // Its own file: a later share must not replace one still waiting for its card (audit run-2).
+            return copyToCache(uri, "statement-shared-${System.nanoTime()}.pdf")?.let { mapOf("pdf" to it) }
         }
         val text = listOfNotNull(
             intent.getStringExtra(Intent.EXTRA_SUBJECT),

@@ -286,6 +286,11 @@ abstract interface class ClutchRepository {
   /// [unlockWithPin] returns false without checking.
   Future<Duration?> pinRetryIn();
 
+  /// Time since the phone started, sleep included. The phone's settings can't
+  /// change it, unlike the clock, so the app lock times its 30 s relock with it.
+  /// Null when unknown: then relock as if the time had passed.
+  Future<Duration?> sinceBoot();
+
   /// Saved Settings → Appearance choice. [AppThemeMode.light] until set.
   Future<AppThemeMode> themeMode();
   Future<void> setThemeMode(AppThemeMode mode);

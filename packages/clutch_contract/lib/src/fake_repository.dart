@@ -22,6 +22,11 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
   FakeClutchRepository({DateTime? now, this.withPendingPayment = false})
     : _now = now ?? DateTime(2026, 12, 2, 19, 40);
 
+  static final _boot = Stopwatch()..start();
+
+  @override
+  Future<Duration?> sinceBoot() async => _boot.elapsed;
+
   /// Shows one "Did you pay?" item (Swiggy ₹560). Off by default so existing
   /// screens and tests are unchanged; turn on in main_preview.dart.
   @override

@@ -30,6 +30,7 @@ void main() {
   String changed() {
     final j = jsonDecode(fixture) as Map<String, dynamic>;
     j['version'] = '2026.12.12-1';
+    j['generated_at'] = '2026-12-12T00:00:00Z';
     j['changes'] = [];
     (((j['cards'] as List)[0] as Map)['earn'] as List)[0]['rate_pct'] = 1;
     return jsonEncode(j);
@@ -122,6 +123,10 @@ void main() {
       final good = await _seal(changed(), key);
       final older = jsonDecode(changed()) as Map<String, dynamic>;
       older['generated_at'] = '2020-01-01T00:00:00Z';
+      // Same time as the phone's file, other rules: refused too.
+      final sameTime = jsonDecode(changed()) as Map<String, dynamic>;
+      sameTime['generated_at'] =
+          (jsonDecode(fixture) as Map<String, dynamic>)['generated_at'];
       var body = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((r) => (r.response..write(body)).close());
@@ -140,6 +145,7 @@ void main() {
         good.replaceFirst('2026.12.12-1', '2026.12.12-9'),
         await _seal(changed(), await Ed25519().newKeyPair()),
         await _seal(jsonEncode(older), key),
+        await _seal(jsonEncode(sameTime), key),
         '',
       ]) {
         body = bad;

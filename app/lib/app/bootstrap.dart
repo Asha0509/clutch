@@ -62,11 +62,12 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
   }
 
   final router = buildRouter(
-    initialLocation:
-        await notifier.launchLink() ??
-        (firstRun
-            ? Routes.onboarding
-            : await landing(await entry.takeLaunch()) ?? fromWidget),
+    // Setup first: another app can fake a notification tap (audit run-2).
+    initialLocation: firstRun
+        ? Routes.onboarding
+        : await notifier.launchLink() ??
+              await landing(await entry.takeLaunch()) ??
+              fromWidget,
   );
   entry.launches.listen((l) async {
     final route = await landing(l);

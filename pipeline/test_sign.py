@@ -37,3 +37,11 @@ def test_refuses_repeated_ids_and_future_dates():
     assert s.problems(cat, now - dt.timedelta(days=2))
     cat["offers"].append(cat["offers"][0])
     assert s.problems(cat, now) == ["offers: an id is used twice"]
+
+
+def test_refuses_a_repeated_id_inside_a_card():
+    cat = json.loads(SEED.read_text(encoding="utf-8"))
+    now = dt.datetime.fromisoformat(cat["generated_at"].replace("Z", "+00:00"))
+    card = next(c for c in cat["cards"] if c.get("caps"))
+    card["caps"].insert(0, dict(card["caps"][0]))
+    assert s.problems(cat, now) == [f"cards/{card['id']}/caps: an id is used twice"]

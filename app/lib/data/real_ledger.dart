@@ -2209,6 +2209,11 @@ mixin RealLedger {
     );
   }
 
+  Future<Duration?> sinceBoot() async {
+    final ms = await entry.uptime();
+    return ms == null ? null : Duration(milliseconds: ms);
+  }
+
   Future<Duration?> pinRetryIn() async {
     final f = await _pinFails();
     if (f.fails < 5 || f.last == null) return null;
