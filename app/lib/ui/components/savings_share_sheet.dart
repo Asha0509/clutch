@@ -38,10 +38,10 @@ class _SavingsShareSheet extends StatelessWidget {
 
   String get _shareText {
     final lines = [
-      'Saved ${formatRupees(savedThisMonthPaise)} extra $periodLabel with Clutch.',
+      'Clutch estimates I got ${formatRupees(savedThisMonthPaise)} more from my cards $periodLabel.',
       if (savedThisYearPaise != null && savedThisYearPaise! > 0)
-        'Total saved this year: ${formatRupees(savedThisYearPaise!)}.',
-      'Zero bank logins · Your cards owe you money. We collect.',
+        'Estimated total this year: ${formatRupees(savedThisYearPaise!)}.',
+      'Zero bank logins · Estimates compared with my default card.',
     ];
     return lines.join('\n');
   }
@@ -145,7 +145,7 @@ class _SavingsShareSheet extends StatelessWidget {
                         const SizedBox(width: Space.tight),
                         Expanded(
                           child: Text(
-                            'Your cards owe you money. We collect.',
+                            'Estimated against my default card · Zero bank logins',
                             style: type.caption.copyWith(
                               color: ClutchColors.light.onPrimary.withValues(
                                 alpha: 0.80,

@@ -255,7 +255,7 @@ class _ConfirmedBody extends StatelessWidget {
         ? selected.savedVsDefaultPaise
         : selected.valuePaise;
     final heading = selected.savedVsDefaultPaise > 0
-        ? 'Saved on this payment'
+        ? 'Est. saved on this payment'
         : 'Earned on this payment';
 
     return Padding(

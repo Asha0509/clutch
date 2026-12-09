@@ -577,12 +577,59 @@ class _HomeBody extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  'Saved this month',
-                                  style: type.caption.copyWith(
-                                    color: ClutchColors.light.onPrimary
-                                        .withValues(alpha: 0.72),
-                                  ),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        'Saved this month',
+                                        style: type.caption.copyWith(
+                                          color: ClutchColors.light.onPrimary
+                                              .withValues(alpha: 0.72),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: Space.xs),
+                                    InkWell(
+                                      borderRadius: BorderRadius.circular(
+                                        Radii.full,
+                                      ),
+                                      onTap: () {
+                                        showDialog<void>(
+                                          context: context,
+                                          builder: (dialogContext) =>
+                                              AlertDialog(
+                                                title: const Text(
+                                                  'How savings are estimated',
+                                                ),
+                                                content: const Text(
+                                                  "Estimates from bank rules and your past payments, compared with your default card. Your bank's statement is final.",
+                                                ),
+                                                actions: [
+                                                  TextButton(
+                                                    onPressed: () =>
+                                                        Navigator.of(
+                                                          dialogContext,
+                                                        ).pop(),
+                                                    child: const Text('Got it'),
+                                                  ),
+                                                ],
+                                              ),
+                                        );
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(2),
+                                        child: Icon(
+                                          ClutchIcons.info,
+                                          size: 15,
+                                          semanticLabel:
+                                              'How savings are estimated',
+                                          color: ClutchColors.light.onPrimary
+                                              .withValues(alpha: 0.72),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                                 const SizedBox(height: Space.xxs),
                                 TweenAnimationBuilder<int>(

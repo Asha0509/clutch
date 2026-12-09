@@ -36,10 +36,12 @@ class ClutchNavBar extends ConsumerWidget {
     final type = context.type;
     final headline =
         confirmation.followedSuggestion && confirmation.savedPaise > 0
-        ? 'Paid with ${confirmation.methodLabel} · +${formatRupees(confirmation.savedPaise)} saved'
+        ? 'Paid with ${confirmation.methodLabel} · +${formatRupees(confirmation.savedPaise)} est. saved'
         : 'Paid with ${confirmation.methodLabel}';
     final subline = confirmation.followedSuggestion
-        ? null
+        ? (confirmation.savedPaise > 0
+              ? "Estimates from bank rules and your past payments, compared with your default card. Your bank's statement is final."
+              : null)
         : 'Next time: try the suggested card';
 
     messenger.hideCurrentSnackBar();

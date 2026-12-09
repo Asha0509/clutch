@@ -306,7 +306,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     const _IntroFrame(
                       preview: _PayPreviewVisual(),
                       title: 'Your cards owe you money. We collect.',
-                      subtitle: 'Before you pay, Clutch tells you which card or UPI option saves the most — with the exact ₹ working.',
+                      subtitle: 'Before you pay, Clutch tells you which card or UPI option saves the most — with the ₹ working.',
                     ),
                     const _IntroFrame(
                       preview: _LeakPreviewVisual(),
@@ -315,7 +315,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                     _IntroFrame(
                       preview: const _PrivacyPreviewVisual(),
-                      title: 'Everything stays on your phone.',
+                      title: 'Your spending stays on your phone.',
                       subtitle: isLite
                           ? 'Encrypted on-device storage with zero bank logins, zero full card numbers, and no SMS permissions.'
                           : 'Encrypted on-device storage with zero bank logins, zero full card numbers, and raw SMS discarded immediately.',
@@ -654,7 +654,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         Text('Auto-track spends from bank SMS', style: type.title),
         const SizedBox(height: Space.xs),
         Text(
-          'Clutch reads only financial sender IDs on your device (last 180 days) to track caps, billing cycles, milestones and autopays. Raw SMS text is never stored.',
+          "Clutch reads only financial sender IDs on your device (last 180 days) to track caps, billing cycles, milestones and autopays. Raw SMS text is never stored. SMS Clutch can't read are kept with digits and names masked, so you can choose to share them.",
           style: type.body.copyWith(color: colors.inkSecondary),
         ),
         const SizedBox(height: Space.lg),
@@ -686,7 +686,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Allow restricted settings (Android 13–15)',
+                    'Allow restricted settings (Android 13+)',
                     style: type.bodyStrong,
                   ),
                   const SizedBox(height: Space.xs),
@@ -1019,7 +1019,7 @@ class _PayPreviewVisual extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Swiggy · ₹1,200',
+              'Example · Swiggy · ₹1,200',
               style: type.caption.copyWith(
                 color: ClutchColors.light.onPrimary.withValues(alpha: 0.72),
               ),
