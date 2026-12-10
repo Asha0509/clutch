@@ -20,7 +20,16 @@ class AlertsScreen extends ConsumerStatefulWidget {
 }
 
 class _AlertsScreenState extends ConsumerState<AlertsScreen> {
-  AlertKind? _selectedKind;
+  static const _limitFilterKey = 'card_limit';
+  String? _selectedFilter;
+
+  String _filterKey(ClutchAlert alert) =>
+      alert.id.startsWith('limit-') ? _limitFilterKey : alert.kind.name;
+
+  String _filterLabel(String key) {
+    if (key == _limitFilterKey) return 'Card limit';
+    return _kindLabel(AlertKind.values.byName(key));
+  }
 
   String _kindLabel(AlertKind kind) => switch (kind) {
     AlertKind.dueDate => 'Bill due',
@@ -55,15 +64,17 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
             );
           }
 
-          final presentKinds = <AlertKind>{for (final a in alerts) a.kind};
-          final filtered = _selectedKind == null
+          final presentFilters = <String>{
+            for (final a in alerts) _filterKey(a),
+          };
+          final filtered = _selectedFilter == null
               ? alerts
-              : alerts.where((a) => a.kind == _selectedKind).toList();
+              : alerts.where((a) => _filterKey(a) == _selectedFilter).toList();
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (presentKinds.length > 1) ...[
+              if (presentFilters.length > 1) ...[
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.fromLTRB(
@@ -76,18 +87,19 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                     children: [
                       ChoiceChip(
                         label: const Text('All'),
-                        selected: _selectedKind == null,
-                        onSelected: (_) => setState(() => _selectedKind = null),
+                        selected: _selectedFilter == null,
+                        onSelected: (_) =>
+                            setState(() => _selectedFilter = null),
                       ),
                       const SizedBox(width: Space.tight),
-                      for (final kind in presentKinds) ...[
+                      for (final key in presentFilters) ...[
                         ChoiceChip(
-                          label: Text(_kindLabel(kind)),
-                          selected: _selectedKind == kind,
+                          label: Text(_filterLabel(key)),
+                          selected: _selectedFilter == key,
                           onSelected: (_) => setState(
-                            () => _selectedKind = _selectedKind == kind
+                            () => _selectedFilter = _selectedFilter == key
                                 ? null
-                                : kind,
+                                : key,
                           ),
                         ),
                         const SizedBox(width: Space.tight),
