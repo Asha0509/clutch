@@ -223,7 +223,7 @@ Full card numbers · moving money · bank logins · iPhone app · commissions on
 - [x] Card bill paid from a bank account = transfer, not spending: payee looks like a card bill, or the card shows the same amount within 3 days (SMS, email or PDF, either order).
 - [x] Removing a card or account removes its payments, statements, autopays, Pay taps and check-ins.
 - [x] Statement failures go to the debug report (Android error class; which parts were missing), never text or amounts.
-- [ ] Statement layouts: need one redacted statement per bank (text only) to fix the reader. Debit/account statements are not supported yet (different layout: withdrawal/deposit/balance).
+- [~] Statement layouts: Kotak account (12-09) and Kotak League card (12-10, from photos) done; account statements supported since 0.2.2. Still need one redacted statement per other bank.
 
 ## 0.2.2 (published 2026-12-10)
 
