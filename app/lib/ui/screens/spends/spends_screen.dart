@@ -354,6 +354,8 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
     final subscriptions =
         ref.watch(subscriptionsProvider).value ?? const <Subscription>[];
     final autopays = ref.watch(autopaysProvider).value ?? const <Autopay>[];
+    final paymentQuestions =
+        ref.watch(paymentQuestionsProvider).value ?? const <PaymentQuestion>[];
     final isLite = ref.watch(isLiteBuildProvider).value ?? false;
 
     return Scaffold(
@@ -551,6 +553,13 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
                     ),
                   ),
                 ),
+                if (paymentQuestions.isNotEmpty) ...[
+                  const SizedBox(height: Space.md),
+                  CheckPaymentsCard(
+                    count: paymentQuestions.length,
+                    onTap: () => showPaymentQuestionsSheet(context),
+                  ),
+                ],
                 if (summary.totalPaise == 0 &&
                     summary.spentPaise == 0 &&
                     summary.refundsPaise == 0 &&

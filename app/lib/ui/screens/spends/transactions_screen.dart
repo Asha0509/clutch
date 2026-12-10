@@ -66,7 +66,10 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     setState(() => _dateRange = picked);
   }
 
-  Future<void> _openEditSheet(Transaction tx) async {
+  Future<void> _openEditSheet(
+    Transaction tx, {
+    List<Transaction> allTransactions = const [],
+  }) async {
     final repo = ref.read(clutchRepositoryProvider);
     final monthStart = DateTime(tx.at.year, tx.at.month);
     final monthEnd = DateTime(tx.at.year, tx.at.month + 1);
@@ -80,16 +83,45 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     } finally {
       sub.close();
     }
+    Transaction? refundedPurchase;
+    if (tx.refundOfId != null) {
+      refundedPurchase = allTransactions
+          .where((t) => t.id == tx.refundOfId)
+          .firstOrNull;
+      if (refundedPurchase == null) {
+        try {
+          final all = await repo
+              .watchTransactions(const TransactionQuery())
+              .first;
+          refundedPurchase = all
+              .where((t) => t.id == tx.refundOfId)
+              .firstOrNull;
+        } catch (_) {
+          refundedPurchase = null;
+        }
+      }
+    }
     if (!mounted) return;
     final initiallyFixed =
         summary?.fixedMerchants.any((m) => m.merchant == tx.merchant) ?? false;
+    final linkedPurchase = refundedPurchase;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (context) => _EditTransactionSheet(
+      builder: (sheetCtx) => _EditTransactionSheet(
         transaction: tx,
         initiallyFixed: initiallyFixed,
+        refundedPurchase: linkedPurchase,
+        onOpenRefunded: linkedPurchase == null
+            ? null
+            : () {
+                Navigator.of(sheetCtx).pop();
+                _openEditSheet(
+                  linkedPurchase,
+                  allTransactions: allTransactions,
+                );
+              },
         onUpdate: repo.updateTransaction,
         onSetTag: (tag) => repo.setTransactionTag(tx.id, tag),
         onSetFixed: (fixed) => repo.setFixedSpend(tx.merchant, fixed),
@@ -127,6 +159,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final accounts = ref.watch(accountsProvider).value ?? const <BankAccount>[];
     final detected =
         ref.watch(detectedMethodsProvider).value ?? const <DetectedMethod>[];
+    final paymentQuestions =
+        ref.watch(paymentQuestionsProvider).value ?? const <PaymentQuestion>[];
     final cardNames = {for (final c in cards) c.id: c.label};
 
     return Scaffold(
@@ -258,8 +292,22 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       shortDate(tx.at),
                       if (tx.excluded) 'Excluded',
                     ].join(' · ');
+                    final matchingQuestion = tx.needsCheck
+                        ? paymentQuestions
+                              .where((q) => q.transactionIds.contains(tx.id))
+                              .firstOrNull
+                        : null;
                     return InkWell(
-                      onTap: () => _openEditSheet(tx),
+                      onTap: () {
+                        if (matchingQuestion != null) {
+                          showPaymentQuestionsSheet(
+                            context,
+                            focusQuestionId: matchingQuestion.id,
+                          );
+                        } else {
+                          _openEditSheet(tx, allTransactions: items);
+                        }
+                      },
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: Space.screen,
@@ -271,13 +319,42 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    tx.merchant,
-                                    style: type.bodyStrong.copyWith(
-                                      color: tx.excluded
-                                          ? colors.inkSecondary
-                                          : colors.ink,
-                                    ),
+                                  Wrap(
+                                    spacing: Space.tight,
+                                    runSpacing: Space.xxs,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      Text(
+                                        tx.merchant,
+                                        style: type.bodyStrong.copyWith(
+                                          color: tx.excluded
+                                              ? colors.inkSecondary
+                                              : colors.ink,
+                                        ),
+                                      ),
+                                      if (tx.needsCheck)
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: Space.xs,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: colors.warning.withValues(
+                                              alpha: 0.14,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              Radii.xs,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'Needs a check',
+                                            style: type.micro.copyWith(
+                                              color: colors.warning,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                   const SizedBox(height: Space.xxs),
                                   Text(meta, style: type.caption),
@@ -347,10 +424,14 @@ class _EditTransactionSheet extends StatefulWidget {
     required this.onSetFixed,
     required this.onSplit,
     required this.onDelete,
+    this.refundedPurchase,
+    this.onOpenRefunded,
   });
 
   final Transaction transaction;
   final bool initiallyFixed;
+  final Transaction? refundedPurchase;
+  final VoidCallback? onOpenRefunded;
   final Future<void> Function(Transaction t) onUpdate;
   final Future<void> Function(SpendTag tag) onSetTag;
   final Future<void> Function(bool fixed) onSetFixed;
@@ -478,6 +559,38 @@ class _EditTransactionSheetState extends State<_EditTransactionSheet> {
                 ),
               ],
             ),
+            if (t.refundOfId != null) ...[
+              const SizedBox(height: Space.tight),
+              InkWell(
+                onTap: widget.onOpenRefunded,
+                borderRadius: BorderRadius.circular(Radii.xs),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.xs),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          widget.refundedPurchase != null
+                              ? 'Refund for: ${widget.refundedPurchase!.merchant} · ${formatRupees(widget.refundedPurchase!.amountPaise)} · ${shortDate(widget.refundedPurchase!.at)}'
+                              : 'Refund for: ${t.refundOfId}',
+                          style: type.caption.copyWith(
+                            color: widget.onOpenRefunded != null
+                                ? colors.primary
+                                : colors.inkSecondary,
+                          ),
+                        ),
+                      ),
+                      if (widget.onOpenRefunded != null)
+                        Icon(
+                          ClutchIcons.chevronRight,
+                          size: Space.md,
+                          color: colors.primary,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: Space.item),
             DropdownButtonFormField<SpendCategory>(
               initialValue: _category,
