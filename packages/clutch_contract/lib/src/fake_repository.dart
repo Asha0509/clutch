@@ -423,6 +423,23 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
   Future<List<SpendPeriod>> spendPeriods(String cardId) async =>
       cardId == 'c1' ? _spendPeriods.values.toList() : const [];
 
+  final _limits = <String, int>{'c1': rupees(200000)};
+
+  @override
+  Future<int?> creditLimit(String cardId) async => _limits[cardId];
+
+  @override
+  Future<void> setCreditLimit(String cardId, int? limitPaise) async {
+    if (limitPaise != null && limitPaise < 0) {
+      throw ArgumentError.value(limitPaise, 'limitPaise', 'negative');
+    }
+    if (limitPaise == null) {
+      _limits.remove(cardId);
+    } else {
+      _limits[cardId] = limitPaise;
+    }
+  }
+
   @override
   Future<void> setSpentSoFar(
     String cardId,

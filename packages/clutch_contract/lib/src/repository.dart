@@ -70,6 +70,13 @@ abstract interface class ClutchRepository {
   );
   Future<List<CapStatus>> caps(String cardId);
 
+  /// The card's total credit limit: typed by the user or read from its
+  /// statement. Null = not known. Used for the "limit in use" alert.
+  Future<int?> creditLimit(String cardId);
+
+  /// Null clears it. Throws [ArgumentError] on a negative amount.
+  Future<void> setCreditLimit(String cardId, int? limitPaise);
+
   // Bank accounts (UPI from account, debit card, net banking)
   Stream<List<BankAccount>> watchAccounts();
   Future<void> saveAccount(BankAccount account);

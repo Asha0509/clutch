@@ -187,3 +187,34 @@ List<ClutchAlert> dueAlerts(
 
   return alerts;
 }
+
+/// Share of the limit that makes a card's limit alert show.
+const limitAlertPercent = 30;
+
+/// "45% of the limit in use" for a credit card, from the newest reading:
+/// a card SMS's available limit (used = limit − available) or the last
+/// statement's total due. Null below [limitAlertPercent], or when the
+/// reading is over 35 days old. One alert per card per month.
+ClutchAlert? limitAlert({
+  required UserCard card,
+  required int limitPaise,
+  required int usedPaise,
+  required DateTime asOf,
+  required DateTime now,
+}) {
+  if (limitPaise <= 0 || usedPaise <= 0) return null;
+  if (now.difference(asOf).inDays > 35) return null;
+  final percent = (usedPaise * 100) ~/ limitPaise;
+  if (percent < limitAlertPercent) return null;
+  return ClutchAlert(
+    id: 'limit-${card.id}-${now.year}-${now.month}',
+    kind: AlertKind.capNearlyUsed,
+    title: '${card.label}: ${percent.clamp(0, 100)}% of the limit in use',
+    body:
+        '${formatRupees(usedPaise)} of your ${formatRupees(limitPaise)} limit, as of ${_date(asOf)}. '
+        'Paying part of it before the statement date lowers what the statement shows.',
+    actionLabel: 'View card',
+    deepLink: '/cards/${card.id}',
+    createdAt: now,
+  );
+}

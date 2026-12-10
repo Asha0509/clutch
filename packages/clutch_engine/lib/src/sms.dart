@@ -41,6 +41,7 @@ class ParsedSms {
     this.generic = false,
     this.cadence,
     this.debitOn,
+    this.availableLimitPaise,
   });
 
   final SmsKind kind;
@@ -64,7 +65,23 @@ class ParsedSms {
   /// Mandates: "Frequency: Monthly", and the pre-debit notice's debit date.
   final Cadence? cadence;
   final DateTime? debitOn;
+
+  /// A credit card's unused limit ("Avl Lmt: Rs 45,000"). Never a bank
+  /// balance: only read when the message says "limit".
+  final int? availableLimitPaise;
 }
+
+final _availLimitRe = _re(
+  r'(?:avl|avbl|avail|available)\.?\s*(?:cr(?:edit)?\.?\s*)?(?:lmt|limit)\.?\s*(?:is|:|-|of)?\s*(?:rs\.?|inr|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
+);
+
+int? _availLimit(String body, SmsKind kind) => switch (kind) {
+  SmsKind.cardSpend ||
+  SmsKind.cardRefund ||
+  SmsKind.reversal ||
+  SmsKind.paymentReceived => _paise(_availLimitRe.firstMatch(body)?.group(1)),
+  _ => null,
+};
 
 /// 'VM-HDFCBK-S' → 'HDFCBK'. Phone numbers come back unchanged.
 String smsSenderCode(String address) {
@@ -205,8 +222,10 @@ ParsedSms? parseSms(
     if (m == null) continue;
     String? g(String name) =>
         m.groupNames.contains(name) ? m.namedGroup(name)?.trim() : null;
+    final kind = _kindByName[t.kind] ?? SmsKind.cardSpend;
     return ParsedSms(
-      kind: _kindByName[t.kind] ?? SmsKind.cardSpend,
+      kind: kind,
+      availableLimitPaise: _availLimit(body, kind),
       at: _date(g('date'), receivedAt) ?? receivedAt,
       amountPaise: _paise(g('amount')),
       last4: _last4(g('last4')),
@@ -365,6 +384,7 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
   }
   return ParsedSms(
     kind: kind,
+    availableLimitPaise: _availLimit(body, kind),
     at: at,
     amountPaise: amount,
     last4: last4,
@@ -540,9 +560,13 @@ class ParsedStatement {
     this.totalDuePaise,
     this.minDuePaise,
     this.pointsBalance,
+    this.creditLimitPaise,
     this.lines = const [],
   });
   final String? last4;
+
+  /// The card's total credit limit, not the available or cash limit.
+  final int? creditLimitPaise;
   final DateTime? statementDate;
   final DateTime? dueDate;
   final int? totalDuePaise;
@@ -557,6 +581,22 @@ final _stmtDateRe = _re(
 final _stmtDueRe = _re(
   r'(?:payment\s*)?due\s*date\s*:?\s*([0-9]{1,2}[-/ ][a-z0-9]{2,9}[-/ ,]*[0-9]{2,4})',
 );
+final _creditLimitRe = _re(
+  r'credit\s*limit\s*(?:\(.{0,12}?\))?\s*:?\s*(?:rs\.?|inr|₹|`)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
+);
+
+/// "Credit Limit 2,00,000", skipping "Available Credit Limit" and "Cash Limit".
+int? _creditLimit(String text) {
+  for (final m in _creditLimitRe.allMatches(text)) {
+    final before = text
+        .substring(m.start < 16 ? 0 : m.start - 16, m.start)
+        .toLowerCase();
+    if (RegExp(r'avail|avl|cash|unused').hasMatch(before)) continue;
+    return _paise(m.group(1));
+  }
+  return null;
+}
+
 final _stmtTotalRe = _re(
   r'total\s*(?:amount\s*)?(?:due|dues|payable)\s*:?\s*(?:rs\.?|inr|₹|`)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
 );
@@ -589,6 +629,7 @@ ParsedStatement parseStatementText(String text, {required DateTime now}) {
     dueDate: _date(_stmtDueRe.firstMatch(text)?.group(1), ref),
     totalDuePaise: _paise(_stmtTotalRe.firstMatch(text)?.group(1)),
     minDuePaise: _paise(_stmtMinRe.firstMatch(text)?.group(1)),
+    creditLimitPaise: _creditLimit(text),
     pointsBalance: int.tryParse(
       (points?.group(1) ?? points?.group(2) ?? '').replaceAll(',', ''),
     ),

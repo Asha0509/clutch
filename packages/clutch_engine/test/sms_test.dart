@@ -264,4 +264,36 @@ void main() {
       ],
     );
   });
+
+  group('credit limit', () {
+    final at = DateTime(2026, 12, 9);
+    test('available limit from a card spend SMS', () {
+      final p = parseSms(
+        'VM-HDFCBK-S',
+        'Rs.1,250.00 spent on HDFC Bank Card XX1111 at AMAZON on 08-12-26. Avl Lmt: Rs 48,750.00',
+        at,
+      )!;
+      expect(p.kind, SmsKind.cardSpend);
+      expect(p.availableLimitPaise, 4875000);
+    });
+    test('a bank balance is never read as a limit', () {
+      final p = parseSms(
+        'VM-KOTAKB-S',
+        'Sent Rs.500.00 from Kotak Bank AC X5678 to ravi@okaxis on 08-12-26. Avl Bal Rs 12,000',
+        at,
+      )!;
+      expect(p.availableLimitPaise, isNull);
+    });
+    test('statement: total credit limit, not the available or cash limit', () {
+      final s = parseStatementText(
+        [
+          'Available Credit Limit: 1,50,000.00',
+          'Cash Limit: 40,000.00',
+          'Credit Limit: 2,00,000.00',
+        ].join('\n'),
+        now: at,
+      );
+      expect(s.creditLimitPaise, 20000000);
+    });
+  });
 }

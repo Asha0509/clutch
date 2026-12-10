@@ -1448,6 +1448,9 @@ mixin RealLedger {
         card?.id ??
         (p.last4 == null ? null : 'unknown:card:$senderCode:${p.last4}');
 
+    if (card != null && p.availableLimitPaise != null) {
+      await _noteAvailable(card.id, p.availableLimitPaise!, p.at);
+    }
     switch (p.kind) {
       case SmsKind.statement || SmsKind.dueReminder:
         if (statementOf == null || p.dueDate == null) return;
@@ -1586,6 +1589,73 @@ mixin RealLedger {
         run.transactions++;
         run.methods.add(methodId);
     }
+  }
+
+  // --- credit limit in use (idea from Oolka, tracker.md watchlist) ---
+  //
+  // Settings: `limit:<card>` = paise; `avl:<card>` = "<paise>|<epoch ms>",
+  // the newest available limit a card SMS gave.
+
+  Future<int?> creditLimit(String cardId) async =>
+      int.tryParse(await _setting('limit:$cardId') ?? '');
+
+  Future<void> setCreditLimit(String cardId, int? limitPaise) async {
+    if (limitPaise != null && limitPaise < 0) {
+      throw ArgumentError.value(limitPaise, 'limitPaise');
+    }
+    if (limitPaise == null) {
+      await (db.delete(
+        db.settings,
+      )..where((s) => s.key.equals('limit:$cardId'))).go();
+    } else {
+      await _putSetting('limit:$cardId', '$limitPaise');
+    }
+  }
+
+  Future<void> _noteAvailable(String cardId, int paise, DateTime at) async {
+    final old = (await _setting('avl:$cardId'))?.split('|');
+    final oldAt = old == null ? null : int.tryParse(old.last);
+    if (oldAt != null && oldAt > at.millisecondsSinceEpoch) return;
+    await _putSetting('avl:$cardId', '$paise|${at.millisecondsSinceEpoch}');
+  }
+
+  /// One "limit in use" alert per credit card over the line, from the newer
+  /// of its last SMS available limit and its last statement's total due.
+  Future<List<ClutchAlert>> limitAlerts(DateTime now) async {
+    final out = <ClutchAlert>[];
+    for (final card in (await wallet()).cards) {
+      final limit = await creditLimit(card.id);
+      if (limit == null) continue;
+      (int, DateTime)? reading;
+      final avl = (await _setting('avl:${card.id}'))?.split('|');
+      if (avl != null && avl.length == 2) {
+        final p = int.tryParse(avl.first);
+        final ms = int.tryParse(avl.last);
+        if (p != null && ms != null) {
+          reading = (limit - p, DateTime.fromMillisecondsSinceEpoch(ms));
+        }
+      }
+      final stmt =
+          await (db.select(db.statements)
+                ..where((s) => s.cardId.equals(card.id))
+                ..orderBy([(s) => OrderingTerm.desc(s.statementDate)])
+                ..limit(1))
+              .getSingleOrNull();
+      if (stmt != null &&
+          (reading == null || stmt.statementDate.isAfter(reading.$2))) {
+        reading = (stmt.totalDuePaise, stmt.statementDate);
+      }
+      if (reading == null) continue;
+      final a = limitAlert(
+        card: card,
+        limitPaise: limit,
+        usedPaise: reading.$1,
+        asOf: reading.$2,
+        now: now,
+      );
+      if (a != null) out.add(a);
+    }
+    return out;
   }
 
   // --- questions: ask instead of guessing (tagging the way Fold does) ---
@@ -2792,6 +2862,9 @@ mixin RealLedger {
       await (db.update(db.cards)..where((x) => x.id.equals(card.id))).write(
         CardsCompanion(pointsBalance: Value(s.pointsBalance)),
       );
+    }
+    if (s.creditLimitPaise != null && isLatest) {
+      await setCreditLimit(card.id, s.creditLimitPaise);
     }
     // Count existing transactions per (day, amount, direction) so two genuine
     // same-day purchases of the same amount are not falsely collapsed.

@@ -4,7 +4,7 @@ library;
 
 export 'package:clutch_contract/clutch_contract.dart';
 
-export 'src/alerts.dart' show dueAlerts;
+export 'src/alerts.dart' show dueAlerts, limitAlert, limitAlertPercent;
 export 'src/categoriser.dart';
 export 'src/changes.dart' show priceChanges, ruleDiffs, applyChange;
 export 'src/feed.dart';

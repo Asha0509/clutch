@@ -589,9 +589,10 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     await (db.delete(
       db.statements,
     )..where((r) => r.cardId.equals(cardId))).go();
-    await (db.delete(
-      db.settings,
-    )..where((s) => s.key.equals('pdfpw:$cardId'))).go();
+    await (db.delete(db.settings)..where(
+          (s) => s.key.isIn(['pdfpw:$cardId', 'limit:$cardId', 'avl:$cardId']),
+        ))
+        .go();
     await (db.delete(db.cards)..where((c) => c.id.equals(cardId))).go();
     final product = card?.catalogueCardId;
     final w = await wallet();
@@ -769,6 +770,8 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
     );
     final changes = {for (final ch in await changesAt(now)) ch.id: ch};
     return [
+      for (final a in await limitAlerts(now))
+        if (!dismissed.contains(a.id)) a,
       for (final a in alerts)
         if (!dismissed.contains(a.id))
           a.kind == AlertKind.bankChange &&

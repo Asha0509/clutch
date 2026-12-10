@@ -244,4 +244,44 @@ void main() {
     await repo.answerPaymentQuestion(q.id, 'in');
     expect((await payments()).any((t) => t.amountPaise == 5000), isFalse);
   });
+
+  test(
+    'credit limit in use: typed limit + SMS available limit → alert',
+    () async {
+      await repo.saveCard(_hdfc);
+      await repo.setCreditLimit('hd', rupees(100000));
+      inbox.msgs.add(
+        RawSms(
+          'VM-HDFCBK-S',
+          'Rs.1,250.00 spent on HDFC Bank Card XX1111 at AMAZON on 09-12-26. Avl Lmt: Rs 55,000.00',
+          day(9),
+        ),
+      );
+      await repo.importSmsHistory().last;
+      final a = (await repo.watchAlerts().first).where(
+        (a) => a.id.startsWith('limit-'),
+      );
+      expect(a.single.title, 'HDFC Bank HDFC: 45% of the limit in use');
+      await repo.removeCard('hd');
+      expect(await repo.creditLimit('hd'), isNull);
+    },
+  );
+
+  test('a statement gives the credit limit', () async {
+    await repo.saveCard(_hdfc);
+    pdf.text = [
+      'Card No: 4321 XXXX XXXX 1111',
+      'Statement Date: 03/12/2026',
+      'Payment Due Date: 23/12/2026',
+      'Total Amount Due: 40,000.00',
+      'Credit Limit: 1,00,000.00',
+      '05/11/2026  SWIGGY BANGALORE  500.00',
+    ].join('\n');
+    await repo.pickStatements();
+    expect(await repo.creditLimit('hd'), rupees(100000));
+    expect(
+      (await repo.watchAlerts().first).any((a) => a.id == 'limit-hd-2026-12'),
+      isTrue,
+    );
+  });
 }
