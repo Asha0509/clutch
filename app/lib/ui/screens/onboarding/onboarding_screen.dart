@@ -178,6 +178,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return 'All set: ${parts.join(' and ')} added';
   }
 
+  String _smsDoneSummary(ImportProgress p) {
+    final total = p.totalPayments > 0 ? p.totalPayments : p.transactions;
+    if (p.transactions > 0) {
+      return '${p.transactions} new · $total ${total == 1 ? 'payment' : 'payments'} from SMS in total';
+    }
+    return 'Up to date · $total ${total == 1 ? 'payment' : 'payments'} from SMS';
+  }
+
   void _startImport() {
     _importSub?.cancel();
     setState(() {
@@ -746,7 +754,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           const SizedBox(height: Space.xs),
           Text(
             _progress!.done
-                ? 'Found ${_progress!.transactions} transactions on ${_progress!.cards} cards.'
+                ? _smsDoneSummary(_progress!)
                 : 'Scanning ${_progress!.scanned}/${_progress!.total} SMS · found ${_progress!.transactions} transactions…',
             style: type.caption.copyWith(color: colors.positive),
           ),
@@ -768,6 +776,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ] else if (_progress!.done &&
               detected.isEmpty &&
               _progress!.transactions == 0 &&
+              _progress!.totalPayments == 0 &&
               !_everFoundDetected &&
               cards.isEmpty &&
               accounts.isEmpty) ...[

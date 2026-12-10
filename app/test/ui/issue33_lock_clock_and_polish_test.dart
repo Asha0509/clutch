@@ -234,7 +234,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Shared from another app'), findsOneWidget);
-        expect(find.text('Which card is this for?'), findsOneWidget);
+        expect(find.text('Which card or account is this for?'), findsOneWidget);
       },
     );
   });

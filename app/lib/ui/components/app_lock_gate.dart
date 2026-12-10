@@ -35,6 +35,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   bool _locked = false;
   bool _hasUnlockedOnce = false;
   bool _hasPin = false;
+  int? _pinLength;
   bool _unlocking = false;
   String? _pinError;
   Duration? _retryIn;
@@ -166,6 +167,11 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
       final repo = ref.read(clutchRepositoryProvider);
       final enabled = await repo.appLockEnabled();
       final hasPin = await repo.hasPin();
+      final rawPinLength = hasPin ? await repo.pinLength() : null;
+      final pinLength =
+          (rawPinLength != null && rawPinLength >= 4 && rawPinLength <= 6)
+          ? rawPinLength
+          : null;
       final retryIn = hasPin ? await repo.pinRetryIn() : null;
       if (!mounted) return;
       if (!enabled && !hasPin) {
@@ -176,6 +182,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
           _locked = false;
           _hasUnlockedOnce = true;
           _hasPin = false;
+          _pinLength = null;
           _retryIn = null;
         });
         return;
@@ -186,6 +193,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
         _checkFailed = false;
         _locked = true;
         _hasPin = hasPin;
+        _pinLength = pinLength;
         _pin = '';
         _pinError = null;
         _startRetryCountdown(retryIn);
@@ -230,12 +238,16 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   }
 
   void _appendDigit(String digit) {
-    if (_unlocking || _pinLockedOut || _pin.length >= 6) return;
+    final maxLen = _pinLength ?? 6;
+    if (_unlocking || _pinLockedOut || _pin.length >= maxLen) return;
     HapticFeedback.lightImpact();
     setState(() {
       _pin += digit;
       _pinError = null;
     });
+    if (_pinLength != null && _pin.length == _pinLength) {
+      unawaited(_attemptPinUnlock());
+    }
   }
 
   void _backspace() {
@@ -467,32 +479,40 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                 ),
                 if (_hasPin) ...[
                   const SizedBox(height: Space.lg),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      for (var i = 0; i < 6; i++) ...[
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 140),
-                          width: i < _pin.length ? 14 : 12,
-                          height: i < _pin.length ? 14 : 12,
-                          margin: const EdgeInsets.symmetric(
-                            horizontal: Space.tight,
-                          ),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: i < _pin.length
-                                ? colors.primary
-                                : Colors.transparent,
-                            border: Border.all(
-                              color: _pinError != null
-                                  ? colors.negative
-                                  : colors.inkSecondary,
-                              width: 1.5,
+                  SizedBox(
+                    height: 16,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (
+                          var i = 0;
+                          i < (_pinLength ?? _pin.length);
+                          i++
+                        ) ...[
+                          AnimatedContainer(
+                            key: ValueKey('pin-dot-$i'),
+                            duration: const Duration(milliseconds: 140),
+                            width: i < _pin.length ? 14 : 12,
+                            height: i < _pin.length ? 14 : 12,
+                            margin: const EdgeInsets.symmetric(
+                              horizontal: Space.tight,
+                            ),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: i < _pin.length
+                                  ? colors.primary
+                                  : Colors.transparent,
+                              border: Border.all(
+                                color: _pinError != null
+                                    ? colors.negative
+                                    : colors.inkSecondary,
+                                width: 1.5,
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                   if (_pinLockedOut) ...[
                     const SizedBox(height: Space.tight),
@@ -513,16 +533,19 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                   ],
                   const SizedBox(height: Space.md),
                   _buildKeypad(colors, type),
-                  const SizedBox(height: Space.md),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: _unlocking || _pinLockedOut || _pin.length < 4
-                          ? null
-                          : _attemptPinUnlock,
-                      child: const Text('Unlock with PIN'),
+                  if (_pinLength == null) ...[
+                    const SizedBox(height: Space.md),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed:
+                            _unlocking || _pinLockedOut || _pin.length < 4
+                            ? null
+                            : _attemptPinUnlock,
+                        child: const Text('Unlock with PIN'),
+                      ),
                     ),
-                  ),
+                  ],
                 ] else ...[
                   const SizedBox(height: Space.lg),
                   SizedBox(

@@ -14,18 +14,23 @@ class _LockRepo extends FakeClutchRepository {
     this.biometricSucceeds = true,
     this.retryWait,
     this.storedPin,
+    this.storedPinLength,
   }) : super(now: fixedTestNow);
 
   bool biometricEnabled;
   bool biometricSucceeds;
   Duration? retryWait;
   String? storedPin;
+  int? storedPinLength;
 
   @override
   Future<bool> appLockEnabled() async => biometricEnabled;
 
   @override
   Future<bool> hasPin() async => storedPin != null;
+
+  @override
+  Future<int?> pinLength() async => storedPinLength;
 
   @override
   Future<bool> unlockWithPin(String pin) async => pin == storedPin;
@@ -327,6 +332,91 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('Version 0.1.6 (Lite)'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'AppLockGate draws exact pinLength dots and auto-submits on last digit (issue #44)',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+      final repo = _LockRepo(storedPin: '2580', storedPinLength: 4);
+
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: repo,
+          child: const AppLockGate(
+            child: Scaffold(body: Center(child: Text('UNLOCKED_BODY'))),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Draws 4 dots (not 6) and omits the Unlock with PIN button.
+      for (var i = 0; i < 4; i++) {
+        expect(find.byKey(ValueKey('pin-dot-$i')), findsOneWidget);
+      }
+      expect(find.byKey(const ValueKey('pin-dot-4')), findsNothing);
+      expect(find.text('Unlock with PIN'), findsNothing);
+
+      // Wrong 4-digit PIN auto-submits and shows error.
+      for (final d in ['1', '1', '1', '1']) {
+        await tester.tap(find.text(d));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Incorrect PIN. Try again.'), findsOneWidget);
+      expect(find.text('UNLOCKED_BODY'), findsNothing);
+
+      // Right 4-digit PIN auto-unlocks without tapping any OK button.
+      for (final d in ['2', '5', '8', '0']) {
+        await tester.tap(find.text(d));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('UNLOCKED_BODY'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'AppLockGate with null pinLength draws one dot per typed digit and keeps Unlock button (issue #44)',
+    (tester) async {
+      await setViewport(tester, const Size(390, 844));
+      final repo = _LockRepo(storedPin: '12345', storedPinLength: null);
+
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: repo,
+          child: const AppLockGate(
+            child: Scaffold(body: Center(child: Text('LEGACY_UNLOCKED'))),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // No empty dots initially, Unlock button kept.
+      expect(find.byKey(const ValueKey('pin-dot-0')), findsNothing);
+      expect(find.text('Unlock with PIN'), findsOneWidget);
+
+      // Typing 3 digits draws exactly 3 filled dots.
+      for (final d in ['1', '2', '3']) {
+        await tester.tap(find.text(d));
+        await tester.pump();
+      }
+      expect(find.byKey(const ValueKey('pin-dot-0')), findsOneWidget);
+      expect(find.byKey(const ValueKey('pin-dot-1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('pin-dot-2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('pin-dot-3')), findsNothing);
+
+      // Finish typing 4, 5 -> does NOT auto-submit, unlocks when button tapped.
+      await tester.tap(find.text('4'));
+      await tester.pump();
+      await tester.tap(find.text('5'));
+      await tester.pumpAndSettle();
+      expect(find.text('LEGACY_UNLOCKED'), findsNothing);
+
+      await tester.tap(find.text('Unlock with PIN'));
+      await tester.pumpAndSettle();
+      expect(find.text('LEGACY_UNLOCKED'), findsOneWidget);
     },
   );
 }
