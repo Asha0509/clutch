@@ -234,3 +234,10 @@ Full card numbers · moving money · bank logins · iPhone app · commissions on
 - [x] "Check these payments" card, badge, refund link (issue #46), merged 12-10 · AG
 - [x] PIN dots (#44) and import feedback (#45) screens, merged 12-10 · AG
 - [x] Release 0.2.2 · CC
+
+## From the fintech watchlist (founder approved 2026-12-10, `tracker.md` "Indian fintech watchlist")
+
+1. [ ] **Card limit alert** (from Oolka) · CC · M. Read "Avl Lmt" from card SMS (not bank balances), credit limit from statements or typed in, alert when 30%+ of the limit is used. Shown as a "Caps" alert until the UI adds its own label. Input field: ui issue.
+2. [ ] **Catalogue: new-card suggestions** (Scapia, Kiwi, POP Yes Bank card, FD-backed cards) · CC · M. Only from the issuers' own pages, with source URLs.
+3. [ ] **UPI app cashback in Scan & pay** (from POP, super.money) · CC + AG · L. Needs a catalogue shape for UPI-app offers and verified offers first.
+4. [ ] **UPI EMI detection** (from Kiwi) into EMI tracking · CC · M. Needs real SMS samples of an EMI on UPI.
