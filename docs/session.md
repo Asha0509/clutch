@@ -30,6 +30,7 @@ same session whenever something is decided, researched, tested or disproved.**
 | 0.1.6 (12-07) | 2026-12-05 backlog (UI + engine/data), full/lite flavors, security: private notifications, 8-char backup passphrase, bank-name-only SMS senders, delete-all clears error log; faster adoptDetected. SPEC §8.1 threat model |
 | 0.1.7 (12-07) | Accuracy screen: predicted vs statement points (Insights, card detail); older statement imports no longer overwrite newer card data |
 | 0.2.1 (12-09) | Team-test fixes: SMS import on fresh installs, negative spends / bill payments, card removal cleanup, statement diagnostics; Gmail import; Your Clutch report; screens #36-#43. Schema v12 |
+| 0.2.2 (12-10) | Payment questions ("Check these payments", answers remembered per payee, refunds linked to purchases), bank-account statement PDFs, import feedback, PIN dots (#44-#46). Schema v13 |
 
 ## 3. Repos and layout
 

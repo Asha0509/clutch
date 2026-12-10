@@ -225,7 +225,7 @@ Full card numbers · moving money · bank logins · iPhone app · commissions on
 - [x] Statement failures go to the debug report (Android error class; which parts were missing), never text or amounts.
 - [ ] Statement layouts: need one redacted statement per bank (text only) to fix the reader. Debit/account statements are not supported yet (different layout: withdrawal/deposit/balance).
 
-## 0.2.2 (not released)
+## 0.2.2 (published 2026-12-10)
 
 - [x] Account statements (withdrawal/deposit/balance) import into the account by its last 4; else "which account?" · CC
 - [x] PIN length stored, so the lock shows the right number of dots (screen: issue #44) · CC
@@ -233,4 +233,4 @@ Full card numbers · moving money · bank logins · iPhone app · commissions on
 - [x] **Ask, don't decide** (founder 12-09, Fold-style tagging): bill matched only by amount, card credit without refund or payment words, money in from a shop, statement row with unclear direction, unknown payee (spending / family / own account / category), refund with several possible purchases. Counted the most likely way and marked "Needs a check" until answered; answers about a payee apply to its past and future payments; refunds link to their purchase and count in its month. Schema v13 · CC
 - [x] "Check these payments" card, badge, refund link (issue #46), merged 12-10 · AG
 - [x] PIN dots (#44) and import feedback (#45) screens, merged 12-10 · AG
-- [ ] Release 0.2.2 after #46 · CC
+- [x] Release 0.2.2 · CC
