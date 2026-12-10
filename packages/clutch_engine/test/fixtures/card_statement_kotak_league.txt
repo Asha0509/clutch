@@ -1,0 +1,33 @@
+Kotak Mahindra Bank
+TEST HOLDER Monthly statement for your League Credit Card X1111
+Flat 1, Test Apartment CRN xxxxxx125
+Test Road, Hyderabad - 500001 Credit limit ₹ 1,00,000.00
+Available Credit limit ₹ 95,000.00
+GSTIN -XXAAAAA0000A0ZZ Billing Date 25-Nov-2026
+Total Amount Due (TAD) ₹ 5,000.00
+Minimum Amount Due (MAD) ₹ 250.00
+Due Date 13-Dec-2026
+Pay Now
+Details of Total Amount Due (in ₹) Details of Total Outstanding Balance (in ₹)
+Previous statement dues 12,000.00 Total Amount Due 5,000.00
+Purchases made in this cycle 5,000.00 Principal O/s - Personal Loan/s on Card 0.00
+Other fees & charges 0.00 Principal O/s on EMI/s 0.00
+Payments and Other Credits 12,000.00 Balance transfer 0.00
+Total Amount Due 5,000.00 Total Outstanding Balance 5,000.00
+Rewards Summary (Rounded off to the nearest value)
+Opening balance Points earned Points redeemed Points expired Points available
+1,000 250 0 0 1,250
+Key updates
+Transactions Details from 26-Oct-2026 to 25-Nov-2026
+Date Description Spends Category Amount (₹)
+Payments and Other Credits
+07-Nov-2026 DP0000000AB000CD00XY 12,000.00 Cr
+Purchases made in this cycle - Primary Card X1111
+26-Oct-2026 UPI-K-600000000001-K39 TEST CAFE Restaurants 250.00
+28-Oct-2026 L and T METRO RAIL 356 Transport & Freight 1,700.00
+04-Nov-2026 UPI-K-600000000002-TEST FASHION (Convert To EMI) Apparels 2,850.00
+12-Nov-2026 UPI-K-600000000003-TEST GROCER Grocery 200.00
+GST applicable on interest, fee and charges. Foreclosure fee as applicable on loans. Page 2 of 4
+Transactions Details from 26-Oct-2026 to 25-Nov-2026
+Date Description Spends Category Amount (₹)
+Total Purchases 5,000.00

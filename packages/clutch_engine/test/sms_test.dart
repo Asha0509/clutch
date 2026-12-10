@@ -296,4 +296,41 @@ void main() {
       expect(s.creditLimitPaise, 20000000);
     });
   });
+
+  test(
+    'Kotak League card statement (layout from a real one, values made up)',
+    () {
+      final s = parseStatementText(
+        File(
+          'test/fixtures/card_statement_kotak_league.txt',
+        ).readAsStringSync(),
+        now: DateTime(2026, 12, 10),
+      );
+      expect(s.last4, '1111');
+      expect(s.statementDate, DateTime(2026, 11, 25));
+      expect(s.dueDate, DateTime(2026, 12, 13));
+      expect(s.totalDuePaise, 500000);
+      expect(s.minDuePaise, 25000);
+      expect(s.creditLimitPaise, 10000000);
+      expect(s.pointsBalance, 1250);
+      expect(
+        [
+          for (final l in s.lines)
+            (l.description, l.amountPaise, l.isCredit, l.isPayment),
+        ],
+        [
+          ('DP0000000AB000CD00XY', 1200000, true, true),
+          ('K39 TEST CAFE Restaurants', 25000, false, false),
+          ('L and T METRO RAIL 356 Transport & Freight', 170000, false, false),
+          ('TEST FASHION Apparels', 285000, false, false),
+          ('TEST GROCER Grocery', 20000, false, false),
+        ],
+      );
+      // Purchases add up to the statement's own total.
+      expect(
+        s.lines.where((l) => !l.isCredit).fold(0, (a, l) => a + l.amountPaise),
+        s.totalDuePaise,
+      );
+    },
+  );
 }

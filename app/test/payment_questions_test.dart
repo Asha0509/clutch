@@ -284,4 +284,21 @@ void main() {
       isTrue,
     );
   });
+
+  test('Kotak League statement: bill payment not asked about, 4 purchases', () async {
+    await repo.saveCard(_hdfc); // last 4 = 1111, as in the fixture
+    pdf.text = File(
+      '../packages/clutch_engine/test/fixtures/card_statement_kotak_league.txt',
+    ).readAsStringSync();
+    final r = (await repo.pickStatements()).single;
+    expect(r.problem, isNull);
+    expect(r.added, 4);
+    expect(
+      (await questions()).where(
+        (q) => q.kind == PaymentQuestionKind.refundOrNot,
+      ),
+      isEmpty,
+    );
+    expect(await repo.creditLimit('hd'), rupees(100000));
+  });
 }

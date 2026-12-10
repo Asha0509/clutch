@@ -2885,7 +2885,7 @@ mixin RealLedger {
       // counted, and asked about.
       var doubtful = false;
       if (l.isCredit && !_refundLineRe.hasMatch(l.description)) {
-        if (_billWordsRe.hasMatch(l.description)) {
+        if (l.isPayment || _billWordsRe.hasMatch(l.description)) {
           await _cardBillPaid(l.amountPaise, l.at);
           continue;
         }

@@ -543,6 +543,7 @@ class StatementLine {
     required this.description,
     required this.amountPaise,
     this.isCredit = false,
+    this.isPayment = false,
   });
   final DateTime at;
   final String description;
@@ -550,6 +551,10 @@ class StatementLine {
 
   /// "Cr": payment or refund, not spending.
   final bool isCredit;
+
+  /// Listed under the statement's "Payments and Other Credits" section.
+  /// A credit there without refund words is the bill being paid.
+  final bool isPayment;
 }
 
 class ParsedStatement {
@@ -576,7 +581,7 @@ class ParsedStatement {
 }
 
 final _stmtDateRe = _re(
-  r'statement\s*date\s*:?\s*([0-9]{1,2}[-/ ][a-z0-9]{2,9}[-/ ,]*[0-9]{2,4})',
+  r'(?:statement|billing)\s*date\s*:?\s*([0-9]{1,2}[-/ ][a-z0-9]{2,9}[-/ ,]*[0-9]{2,4})',
 );
 final _stmtDueRe = _re(
   r'(?:payment\s*)?due\s*date\s*:?\s*([0-9]{1,2}[-/ ][a-z0-9]{2,9}[-/ ,]*[0-9]{2,4})',
@@ -598,16 +603,50 @@ int? _creditLimit(String text) {
 }
 
 final _stmtTotalRe = _re(
-  r'total\s*(?:amount\s*)?(?:due|dues|payable)\s*:?\s*(?:rs\.?|inr|₹|`)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
+  r'total\s*(?:amount\s*)?(?:due|dues|payable)\s*(?:\([a-z]{2,5}\))?\s*:?\s*(?:rs\.?|inr|₹|`)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
 );
 final _stmtMinRe = _re(
-  r'min(?:imum)?\.?\s*(?:amount\s*)?(?:due|payable)\s*:?\s*(?:rs\.?|inr|₹|`)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
+  r'min(?:imum)?\.?\s*(?:amount\s*)?(?:due|payable)\s*(?:\([a-z]{2,5}\))?\s*:?\s*(?:rs\.?|inr|₹|`)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
 );
 final _stmtPointsRe = _re(
   r'(?:reward\s*)?points?\b[^\n]{0,60}?closing\s*balance\s*:?\s*([0-9][0-9,]*)|closing\s*(?:reward\s*)?points?\s*(?:balance)?\s*:?\s*([0-9][0-9,]*)',
 );
 final _stmtLast4Re = _re(
   r'card\s*(?:no\.?|number)?\s*:?\s*[0-9x*\s]{6,}?([0-9]{4})\b',
+);
+// "League Credit Card X8007" (Kotak), "Card XX1111".
+final _stmtLast4ShortRe = _re(r'\bcard\s+[x*]{1,4}\s?([0-9]{4})\b');
+
+/// A rewards table: a header row ending in "Points available" / "Closing
+/// balance" and a row of numbers under it; the last number is the balance.
+int? _tablePoints(List<String> lines) {
+  final head = _re(r'(?:points?\s*available|closing\s*balance)\s*$');
+  final nums = RegExp(r'^[\s0-9,.+=()⊕⊖-]+$');
+  for (var i = 0; i + 1 < lines.length; i++) {
+    if (!head.hasMatch(lines[i]) || !nums.hasMatch(lines[i + 1])) continue;
+    final last = RegExp(r'[0-9][0-9,]*').allMatches(lines[i + 1]).lastOrNull;
+    return int.tryParse(last?[0]?.replaceAll(',', '') ?? '');
+  }
+  return null;
+}
+
+/// "UPI-K-629915171908-K39 KFC AMEERPET (Convert To EMI)" → "K39 KFC AMEERPET".
+String _cleanStmtDesc(String d) => d
+    .replaceFirst(RegExp(r'^UPI-(?:[A-Z]-)?\d{6,}-', caseSensitive: false), '')
+    .replaceAll(
+      RegExp(r'\(\s*convert\s+to\s+emi\s*\)', caseSensitive: false),
+      '',
+    )
+    .replaceAll(RegExp(r'\s{2,}'), ' ')
+    .trim();
+
+// A dateless line naming a section: "Payments and Other Credits" starts the
+// bill payments; "Purchases made in this cycle" etc. ends them.
+final _paymentsHeadRe = _re(
+  r'^\s*payments?\s*(?:and|&)\s*(?:other\s*)?credits?\s*$',
+);
+final _otherHeadRe = _re(
+  r'^\s*(?:purchases?|spends?|retail|domestic|international|emi|fees?|other\s+charges)\b',
 );
 // "12/11/2026  AMAZON PAY INDIA  1,249.00 Cr", "12 Nov 26 SWIGGY 349.00"
 final _stmtLineRe = _re(
@@ -623,32 +662,48 @@ ParsedStatement parseStatementText(String text, {required DateTime now}) {
   final statementDate = _date(_stmtDateRe.firstMatch(text)?.group(1), now);
   final ref = statementDate ?? now;
   final points = _stmtPointsRe.firstMatch(text);
+  final rows = text.split('\n');
+  var inPayments = false;
+  final lines = <StatementLine>[];
+  for (final l in rows) {
+    if (l.length > 500) continue;
+    final m = _stmtLineRe.firstMatch(l);
+    if (m == null) {
+      if (_paymentsHeadRe.hasMatch(l)) inPayments = true;
+      if (_otherHeadRe.hasMatch(l)) inPayments = false;
+      continue;
+    }
+    final at = _date(m[1], ref);
+    final paise = _paise(m[4]);
+    if (at == null || paise == null || paise == 0) continue;
+    lines.add(
+      StatementLine(
+        at: DateTime(at.year, at.month, at.day),
+        description: _cleanStmtDesc(m[2]!),
+        amountPaise: paise,
+        isCredit:
+            (m[6] ?? '').toLowerCase().startsWith('c') ||
+            m[3]!.isNotEmpty ||
+            m[5]!.isNotEmpty,
+        isPayment: inPayments,
+      ),
+    );
+  }
   return ParsedStatement(
-    last4: _stmtLast4Re.firstMatch(text)?.group(1),
+    last4:
+        _stmtLast4Re.firstMatch(text)?.group(1) ??
+        _stmtLast4ShortRe.firstMatch(text)?.group(1),
     statementDate: statementDate,
     dueDate: _date(_stmtDueRe.firstMatch(text)?.group(1), ref),
     totalDuePaise: _paise(_stmtTotalRe.firstMatch(text)?.group(1)),
     minDuePaise: _paise(_stmtMinRe.firstMatch(text)?.group(1)),
     creditLimitPaise: _creditLimit(text),
-    pointsBalance: int.tryParse(
-      (points?.group(1) ?? points?.group(2) ?? '').replaceAll(',', ''),
-    ),
-    lines: [
-      for (final l in text.split('\n'))
-        if (l.length <= 500)
-          if (_stmtLineRe.firstMatch(l) case final m?)
-            if (_date(m[1], ref) case final at?)
-              if (_paise(m[4]) case final paise?)
-                StatementLine(
-                  at: DateTime(at.year, at.month, at.day),
-                  description: m[2]!.trim(),
-                  amountPaise: paise,
-                  isCredit:
-                      (m[6] ?? '').toLowerCase().startsWith('c') ||
-                      m[3]!.isNotEmpty ||
-                      m[5]!.isNotEmpty,
-                ),
-    ],
+    pointsBalance:
+        int.tryParse(
+          (points?.group(1) ?? points?.group(2) ?? '').replaceAll(',', ''),
+        ) ??
+        _tablePoints(rows),
+    lines: lines,
   );
 }
 
