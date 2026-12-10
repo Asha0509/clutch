@@ -241,6 +241,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final updateInfo = ref.watch(updateInfoProvider).value;
     final closestRewards =
         ref.watch(closestRewardsProvider).value ?? const <MilestoneStatus>[];
+    final paymentQuestions =
+        ref.watch(paymentQuestionsProvider).value ?? const <PaymentQuestion>[];
     final now = ref.watch(clockProvider)();
     final missedReport = ref
         .watch(
@@ -305,6 +307,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: _HomeBody(
             summary: summary,
             closestRewards: closestRewards,
+            paymentQuestionsCount: paymentQuestions.length,
             recentTransactions: recentTxns,
             pendingPayments: pendingPayments,
             updateInfo: updateInfo,
@@ -324,6 +327,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onTapUpdateNotes: () {
               if (updateInfo != null) _openUpdateNotes(updateInfo);
             },
+            onOpenPaymentQuestions: () => showPaymentQuestionsSheet(context),
             onOpenMissedSavings: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => const MissedSavingsScreen(),
@@ -350,6 +354,7 @@ class _HomeBody extends StatelessWidget {
   const _HomeBody({
     required this.summary,
     required this.closestRewards,
+    required this.paymentQuestionsCount,
     required this.recentTransactions,
     required this.pendingPayments,
     required this.updateInfo,
@@ -360,6 +365,7 @@ class _HomeBody extends StatelessWidget {
     required this.onSeeAllClosestRewards,
     required this.onOpenUpdate,
     required this.onTapUpdateNotes,
+    required this.onOpenPaymentQuestions,
     required this.onOpenMissedSavings,
     required this.onResolvePending,
     required this.onRetryPendingUpi,
@@ -369,6 +375,7 @@ class _HomeBody extends StatelessWidget {
 
   final DashboardSummary summary;
   final List<MilestoneStatus> closestRewards;
+  final int paymentQuestionsCount;
   final List<Transaction> recentTransactions;
   final List<PendingPayment> pendingPayments;
   final UpdateInfo? updateInfo;
@@ -379,6 +386,7 @@ class _HomeBody extends StatelessWidget {
   final VoidCallback onSeeAllClosestRewards;
   final VoidCallback onOpenUpdate;
   final VoidCallback onTapUpdateNotes;
+  final VoidCallback onOpenPaymentQuestions;
   final VoidCallback onOpenMissedSavings;
   final ValueChanged<PendingPayment> onResolvePending;
   final Future<void> Function(PendingPayment) onRetryPendingUpi;
@@ -755,6 +763,13 @@ class _HomeBody extends StatelessWidget {
             ),
           ),
         ),
+        if (paymentQuestionsCount > 0) ...[
+          const SizedBox(height: Space.item),
+          CheckPaymentsCard(
+            count: paymentQuestionsCount,
+            onTap: onOpenPaymentQuestions,
+          ),
+        ],
         if (missedReport != null &&
             missedReport!.missedPaise >= rupees(100)) ...[
           const SizedBox(height: Space.item),

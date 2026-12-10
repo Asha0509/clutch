@@ -219,3 +219,8 @@ final feedBanksProvider = FutureProvider<List<String>>(
 final emisProvider = StreamProvider<List<Emi>>(
   (ref) => ref.watch(clutchRepositoryProvider).watchEmis(),
 );
+
+/// Questions about doubtful payments (card bill, refund, payee).
+final paymentQuestionsProvider = StreamProvider<List<PaymentQuestion>>(
+  (ref) => ref.watch(clutchRepositoryProvider).watchPaymentQuestions(),
+);
