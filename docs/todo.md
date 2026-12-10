@@ -231,6 +231,6 @@ Full card numbers · moving money · bank logins · iPhone app · commissions on
 - [x] PIN length stored, so the lock shows the right number of dots (screen: issue #44) · CC
 - [x] Import feedback: progress, "found N payments", PDF errors with a reason (screen: issue #45) · CC
 - [x] **Ask, don't decide** (founder 12-09, Fold-style tagging): bill matched only by amount, card credit without refund or payment words, money in from a shop, statement row with unclear direction, unknown payee (spending / family / own account / category), refund with several possible purchases. Counted the most likely way and marked "Needs a check" until answered; answers about a payee apply to its past and future payments; refunds link to their purchase and count in its month. Schema v13 · CC
-- [ ] "Check these payments" card, badge, refund link (issue #46) · AG
+- [x] "Check these payments" card, badge, refund link (issue #46), merged 12-10 · AG
 - [x] PIN dots (#44) and import feedback (#45) screens, merged 12-10 · AG
 - [ ] Release 0.2.2 after #46 · CC
