@@ -1,18 +1,22 @@
-# Clutch 0.2.4: tester guide
+# Clutch: tester guide (version 0.2.4)
 
-Clutch tells you which of **your own** cards or accounts to pay with, before you pay, and tracks spending, bills, rewards and card benefits
-afterwards. Your spending stays on your phone; Clutch never moves money and never asks for card numbers, CVV, PIN or bank logins.
+**What Clutch is.** If you have more than one credit card, each one pays different rewards at different shops, with limits, exclusions,
+milestones and fee waivers that banks keep changing. Clutch is an Android app that tells you, **before you pay**, which of your own cards,
+debit cards or UPI accounts saves you the most, in rupees, and why. After you pay, it keeps track of your spending, bills, reward points
+and card benefits for you.
 
-**The test: 14 days of normal use, plus 1 minute a day of feedback.** Read this once (5 minutes).
+**Your data stays on your phone.** Clutch never moves money and never asks for full card numbers, CVV, PIN or bank logins.
+
+**What we're asking.** Use Clutch for **14 days** as you normally shop, and give **1 minute of feedback a day**. This page has everything
+you need; it takes about 5 minutes to read.
 
 ## 1. Install (Android only)
 
 1. Download **clutch-0.2.4-arm64.apk** below. (`armv7` is only for very old phones.)
-2. Google Play Protect will likely block it: Clutch reads bank SMS, and Play Protect blocks every sideloaded app that does.
+2. Google Play Protect will likely block it: Clutch reads bank SMS, and Play Protect blocks every app installed from outside the Play Store that does.
    **Play Store → your profile photo → Play Protect → ⚙️ → turn off "Scan apps with Play Protect"** → open the APK → **Install** →
    **turn the scan back on**.
-3. **Already have Clutch?** Install over it. Don't uninstall: that deletes your data.
-4. If Android won't let you allow SMS: **Settings → Apps → Clutch → ⋮ (top right) → Allow restricted settings**, then try again in Clutch.
+3. If Android won't let you allow SMS: **Settings → Apps → Clutch → ⋮ (top right) → Allow restricted settings**, then try again in Clutch.
 
 ## 2. Set up (5 minutes)
 
@@ -79,16 +83,16 @@ points and their value, how long points last, benefits you can still claim, card
 
 **Never send** full card numbers, OTPs, PINs, full SMS text or account numbers.
 
-## What's new since 0.2.3
+## Known limits
 
-- Bank email and SMS are read in the background, so payments appear without opening Clutch.
-- Statements found in Gmail (12 months), password asked once per card.
-- "Small payments may be missing" card for people without Gmail.
-- Savings coach, and how long each card's points last (8 cards so far).
-- Screenshots allowed by default for testing.
+- Statement PDFs are read best for Kotak so far. If a statement says "Couldn't read this file", send the debug report; that's how we add
+  your bank.
+- Gmail connects only for addresses Asha has added to the test list.
+- How long points last is known for 8 cards so far; others show nothing yet.
+- Not on the Play Store yet, which is why Play Protect warns during install.
 
-## Known issues
+---
 
-- Statements from banks other than Kotak may read wrongly: send the debug report if one says "Couldn't read this file".
-- Gmail works only for addresses on the test list.
-- Points expiry is known for 8 cards so far; others show nothing.
+**Only for people who used an earlier version:** install over it, don't uninstall (that deletes your data). New in 0.2.4: payments
+from bank SMS and email are recorded even when Clutch is closed; statements can be found in Gmail; savings coach; how long each card's
+points last; screenshots allowed by default.
