@@ -426,6 +426,7 @@ mixin FakeLedger {
     return Stream.value(
       CardDetail(
         card: card,
+        pointsExpiryMonths: 24,
         accuracy: card.id == fakeAccuracy.cardId ? fakeAccuracy : null,
         duePaise: rupees(12480),
         nextDueDate: DateTime(fakeNow.year, fakeNow.month + 1, card.dueDay),

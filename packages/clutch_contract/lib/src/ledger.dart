@@ -457,6 +457,7 @@ class CardDetail {
     this.rulesKnown = true,
     this.accuracy,
     this.asksRenewalMonth = true,
+    this.pointsExpiryMonths,
   });
 
   final UserCard card;
@@ -464,6 +465,10 @@ class CardDetail {
   /// False for a lifetime-free card with no yearly milestone of its own: hide
   /// the renewal month when editing (and [feeDueOn] is null).
   final bool asksRenewalMonth;
+
+  /// How long points last, from the bank's terms: months from the day they
+  /// are credited; 0 = never while the card is active; null = not known.
+  final int? pointsExpiryMonths;
 
   /// Predicted vs statement points (null for cashback cards or before two
   /// statements with a points balance).

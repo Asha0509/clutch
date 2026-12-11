@@ -59,6 +59,7 @@
       "reward_excluded_mcc": ["5541", "5542"],
       "fuel_waiver": { "pct": 1, "min_txn_inr": 400, "max_txn_inr": 5000, "max_per_cycle_inr": 250 },
       "point_value_inr": { "statement_credit": 0.25, "travel": 0.5 },
+      "points_expiry": { "months": 24, "source": { "url": "https://testbank.example/mitc", "verified_at": "2026-12-11" } },
       "forex_markup_pct": 3.5,
       "source": { "url": "https://example.com/testbank-rupay", "verified_at": "2026-11-28" }
     },

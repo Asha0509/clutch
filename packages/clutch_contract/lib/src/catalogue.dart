@@ -469,6 +469,7 @@ class CatalogueCard {
     this.benefits = const [],
     this.pointValuePaise = const {},
     this.forexMarkupBp,
+    this.pointsExpiryMonths,
     this.roundsRewardsDownToRupee = false,
     this.minCycleSpendPaise,
     this.isDebit = false,
@@ -516,6 +517,10 @@ class CatalogueCard {
   /// Empty for cashback cards.
   final Map<String, int> pointValuePaise;
   final int? forexMarkupBp;
+
+  /// Months points last from the day they are credited, as the bank states
+  /// it; 0 = they never expire while the card is active; null = not known.
+  final int? pointsExpiryMonths;
 
   /// The bank credits cashback in whole rupees per transaction, rounded down
   /// (e.g. SBI: ₹2,999 × 5% = ₹149).
@@ -569,6 +574,11 @@ class CatalogueCard {
         e.key: _paise(e.value)!,
     },
     forexMarkupBp: _bp(j['forex_markup_pct']),
+    pointsExpiryMonths: switch (j['points_expiry']) {
+      {'never': true} => 0,
+      {'months': final int m} => m,
+      _ => null,
+    },
     roundsRewardsDownToRupee: j['reward_rounding'] == 'rupee_down',
     minCycleSpendPaise: _paise(j['min_cycle_spend_inr']),
     isDebit: j['kind'] == 'debit',

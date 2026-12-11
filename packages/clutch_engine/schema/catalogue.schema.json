@@ -265,6 +265,18 @@
           "additionalProperties": { "type": "number", "minimum": 0 }
         },
         "forex_markup_pct": { "$ref": "#/$defs/pct" },
+        "points_expiry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source"],
+          "description": "How long points last, as the bank states it: months from credit, or never while the card is active.",
+          "properties": {
+            "months": { "type": "integer", "minimum": 1, "maximum": 120 },
+            "never": { "const": true },
+            "source": { "$ref": "#/$defs/source" }
+          },
+          "oneOf": [{ "required": ["months"] }, { "required": ["never"] }]
+        },
         "min_cycle_spend_inr": { "$ref": "#/$defs/inr", "description": "Rewards are paid only once the statement cycle's spend reaches this." },
         "reward_rounding": {
           "enum": ["rupee_down"],

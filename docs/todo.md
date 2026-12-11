@@ -246,14 +246,14 @@ Full card numbers · moving money · bank logins · iPhone app · commissions on
 
 ## Towards 0.3.0 (founder approved 2026-12-11; plan: background reading first)
 
-1. [ ] Background reading works: SMS and Gmail in WorkManager's engine (local plugin `packages/clutch_android`), SMS receiver triggers a sync; ship as 0.2.4 · CC
-2. [ ] Matching across SMS, email and PDF: one month from all three = one · CC
-3. [ ] Statements from Gmail attachments, password once per card · CC, AG
-4. [ ] "Small payments may be missing" notice without Gmail · CC, AG
-5. [ ] Savings coach, rules first (SPEC §1.6) · CC, AG
-6. [ ] Change digest issue from the daily crawl (P18, no LLM) · CC
-7. [ ] `play` flavor without the checkout helper · CC
-8. Not now (founder): security/privacy work during team testing; "Allow screenshots" on by default
-9. [ ] Points expiry rules from banks' pages, expiry alert · CC
-10. [ ] UPI-app cashback and POP card by crawler, only stated values · CC
-11. [ ] Google verification package (texts, privacy page, video script, steps); founder submits · CC, You
+1. [x] Background reading: Gmail in WorkManager jobs (silent pass from `clutch_sms_inbox`), `SmsArrived` receiver reads new bank SMS while closed, 30-min mail job while Gmail is connected (12-11) · CC
+2. [x] Matching across SMS, email and PDF: test passes, no fix needed (12-11) · CC
+3. [~] Statements from Gmail attachments: data done (`findMailStatements`), screen is issue #48 · CC, AG
+4. [~] "Small payments may be missing" notice: data done, screen is issue #48 · CC, AG
+5. [~] Savings coach, rules first: engine + data done (`coach.dart`, `coachTips`), screen is issue #49 · CC, AG
+6. [x] Daily `bank-changes` issue with changed lines (₹, %, dates) per page and the cards citing it (`clutch-data/crawler/digest.py`) · CC
+7. [x] `play` flavor without the checkout helper, `make play-aab` · CC
+8. Not now (founder): security/privacy work during team testing. [x] "Allow screenshots" on by default
+9. [~] Points expiry: `points_expiry` in schema + 8 cards from banks' MITCs; no expiry alert (Clutch doesn't know when each point was earned); others in GAPS.md · CC
+10. [x] UPI-app cashback and POP: checked, nothing with a stated value (super.money "up to 5%", POP site down); in GAPS.md · CC
+11. [~] Google verification: package ready (`docs/google-verification.md`, `docs/site/`); you publish the pages, record the video, submit · You

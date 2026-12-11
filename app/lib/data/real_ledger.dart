@@ -778,6 +778,7 @@ mixin RealLedger {
       annualFeePaise: rules?.fee.annualPaise,
       rulesKnown: rules != null,
       asksRenewalMonth: rules?.summary.asksRenewalMonth ?? true,
+      pointsExpiryMonths: rules?.pointsExpiryMonths,
       accuracy: await _accuracy(card, statements, c),
       changes: [
         for (final ch in await changesAt(now))

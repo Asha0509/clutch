@@ -30,6 +30,8 @@ void main() {
     expect(card.pointValuePaise, {'statement_credit': 25, 'travel': 50});
     expect(card.cap('dining')!.limitPoints, 5000);
     expect(card.fuelWaiver!.maxPerCyclePaise, 25000);
+    expect(card.pointsExpiryMonths, 24);
+    expect(c.card('testbank-cashback')!.pointsExpiryMonths, isNull);
   });
 
   test('offers, merchants, changes and NPCI list', () {
