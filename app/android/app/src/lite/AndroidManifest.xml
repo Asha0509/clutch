@@ -8,5 +8,6 @@
     <uses-permission android:name="android.permission.RECEIVE_SMS" tools:node="remove"/>
     <application>
         <service android:name=".CheckoutHelperService" tools:node="remove"/>
+        <receiver android:name=".SmsArrived" tools:node="remove"/>
     </application>
 </manifest>

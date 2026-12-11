@@ -88,6 +88,8 @@ dependencies {
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     // Gmail: Google's own authorization screen, no password or server.
     implementation("com.google.android.gms:play-services-auth:22.0.0")
+    // SmsArrived starts the workmanager plugin's job; same version as the plugin.
+    implementation("androidx.work:work-runtime:2.11.2")
     // It asks for 1.72, which has published vulnerabilities; pdfbox-android has no newer release.
     constraints {
         for (lib in listOf("bcprov", "bcpkix", "bcutil")) {

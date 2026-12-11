@@ -93,12 +93,14 @@ Future<({List<Override> overrides, GoRouter router})> bootstrap({
 
   await notifier.init(onTap: router.go);
   if (!firstRun) unawaited(notifier.requestPermission());
-  unawaited(scheduleBackgroundWork());
+  unawaited(
+    repo.gmailConnected().then((g) => scheduleBackgroundWork(gmail: g)),
+  );
   // On app open: fetch the catalogue if the last check is over 6 h old,
   // then notify and redraw the widget.
   unawaited(runBackgroundTask(taskCatalogue, repo, notifier));
   // New bank SMS and email: read on open and whenever the app comes back.
-  // Not in the background: Google's pass needs the app's own engine.
+  // Closed: SmsArrived (Android) and the 30-min mail job read them.
   Future<void> syncMessages() async {
     await repo.syncSms();
     await repo.syncGmail();

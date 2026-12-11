@@ -31,7 +31,8 @@ class MainActivity : FlutterFragmentActivity() {
         override fun onReceive(context: Context, intent: Intent) {
             val fromBank = Telephony.Sms.Intents.getMessagesFromIntent(intent)
                 .any { (it.originatingAddress ?: "").any { c -> c.isLetter() } }
-            if (fromBank) channel?.invokeMethod("arrived", null)
+            // Off screen, SmsArrived's background job reads it instead (never both at once).
+            if (fromBank && visible) channel?.invokeMethod("arrived", null)
         }
     }
     private var listening = false
@@ -171,6 +172,21 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        visible = true
+    }
+
+    override fun onPause() {
+        visible = false
+        super.onPause()
+    }
+
+    companion object {
+        /** On screen: its own receiver reads new SMS, so [SmsArrived] stays quiet. */
+        @Volatile var visible = false
     }
 
     override fun onNewIntent(intent: Intent) {

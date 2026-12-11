@@ -53,4 +53,7 @@ kotlin {
     }
 }
 
-
+dependencies {
+    // Silent Gmail pass for background reading (the app's own screen asks the first time).
+    implementation("com.google.android.gms:play-services-auth:22.0.0")
+}

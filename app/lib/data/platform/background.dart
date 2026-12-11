@@ -14,6 +14,12 @@ const taskCatalogue = 'catalogue-refresh';
 const taskNightly = 'nightly-refresh';
 const taskDidYouPay = 'did-you-pay';
 
+/// Started by [SmsArrived] (Android) when a bank SMS comes in, app open or not.
+const taskSmsArrived = 'sms-arrived';
+
+/// Every 30 min while Gmail is connected: small payments come only by email.
+const taskMail = 'mail';
+
 /// Runs in a background isolate started by WorkManager.
 @pragma('vm:entry-point')
 void callbackDispatcher() {
@@ -59,6 +65,13 @@ Future<void> runBackgroundTask(
     await repo.syncSms();
   } on Object {
     // no SMS access: fall through to the manual "Did you pay?"
+  }
+  try {
+    // Small payments may come only by email (no SMS for ₹500 and below
+    // from January 2027). Silent: never shows Google's screen here.
+    await repo.syncGmail();
+  } on Object {
+    // offline or Google took the permission back
   } finally {
     await sub.cancel();
     await Future.wait(shown);
@@ -66,7 +79,9 @@ Future<void> runBackgroundTask(
   for (final p in await repo.takeOverduePayments()) {
     await notifier.showDidYouPay(p);
   }
-  if (task == taskDidYouPay) return;
+  if (task == taskDidYouPay || task == taskSmsArrived || task == taskMail) {
+    return;
+  }
   await repo.catalogue.refresh(now: now);
   for (final a in await repo.takeUnnotifiedAlerts()) {
     await notifier.show(a);
@@ -85,8 +100,9 @@ Future<void> runBackgroundTask(
   await repo.writeCheckoutHints();
 }
 
-/// Catalogue every 6 h (network needed); widget and alerts nightly.
-Future<void> scheduleBackgroundWork() async {
+/// Catalogue every 6 h (network needed); widget and alerts nightly; bank
+/// email every 30 min while [gmail] is connected.
+Future<void> scheduleBackgroundWork({bool gmail = false}) async {
   await Workmanager().initialize(callbackDispatcher);
   await Workmanager().registerPeriodicTask(
     taskCatalogue,
@@ -104,6 +120,17 @@ Future<void> scheduleBackgroundWork() async {
     initialDelay: midnight.difference(now),
     existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
   );
+  if (gmail) {
+    await Workmanager().registerPeriodicTask(
+      taskMail,
+      taskMail,
+      frequency: const Duration(minutes: 30),
+      constraints: Constraints(networkType: NetworkType.connected),
+      existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
+    );
+  } else {
+    await Workmanager().cancelByUniqueName(taskMail);
+  }
 }
 
 /// After Pay: reads new bank SMS at +2 and +5 min (so "Paid with … saved"

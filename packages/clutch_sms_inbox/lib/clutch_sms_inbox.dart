@@ -19,3 +19,13 @@ Future<List<Map<Object?, Object?>>> readSmsInbox(DateTime since) async {
   });
   return rows ?? const [];
 }
+
+/// Google's pass for gmail.readonly if the user already allowed it, else
+/// null. Never shows Google's screen, so it works in the background.
+Future<String?> gmailTokenSilent() async {
+  try {
+    return await _ch.invokeMethod<String>('gmailToken');
+  } on Object {
+    return null;
+  }
+}

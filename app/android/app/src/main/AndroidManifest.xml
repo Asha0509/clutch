@@ -75,6 +75,14 @@
             </intent-filter>
         </service>
         <!-- Home-screen widgets (layouts: Antigravity; data: widget_data.dart). -->
+        <!-- Bank SMS while Clutch is closed → background read (SmsArrived.kt).
+             Only the system may send SMS_RECEIVED (BROADCAST_SMS). -->
+        <receiver android:name=".SmsArrived" android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED"/>
+            </intent-filter>
+        </receiver>
         <receiver android:name=".TodayWidgetProvider" android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>

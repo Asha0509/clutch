@@ -1287,7 +1287,10 @@ mixin RealLedger {
     return _syncGmail(token);
   }
 
-  Future<int> _syncGmail(String token) async {
+  /// One run at a time with SMS: app open and a background job can overlap.
+  Future<int> _syncGmail(String token) => _oneSmsRun(() => _gmailRun(token));
+
+  Future<int> _gmailRun(String token) async {
     final last = await _setting(_gmailKey);
     final since = last == null || last.isEmpty
         ? null

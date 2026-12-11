@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:clutch_engine/clutch_engine.dart';
+import 'package:clutch_sms_inbox/clutch_sms_inbox.dart';
 import 'package:flutter/services.dart';
 
 import 'sms.dart';
@@ -26,7 +27,8 @@ class GmailSource {
         'interactive': interactive,
       });
     } on MissingPluginException {
-      return null; // background engine, web preview, tests
+      // WorkManager's engine has no Activity: the plugin's silent pass.
+      return interactive ? null : gmailTokenSilent();
     }
   }
 

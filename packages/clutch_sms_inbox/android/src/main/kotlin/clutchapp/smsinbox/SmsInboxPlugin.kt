@@ -6,10 +6,17 @@ import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import android.provider.Telephony
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.Scope
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodChannel
 
-/** clutch/sms_inbox: "granted" → bool; "inbox" {since: epoch ms} → [{sender, body, at}]. Works in any engine. */
+/**
+ * clutch/sms_inbox: "granted" → bool; "inbox" {since: epoch ms} → [{sender, body, at}];
+ * "gmailToken" → Google's pass for gmail.readonly if already allowed, else null (never asks).
+ * Works in any engine, so WorkManager's background jobs can read SMS and Gmail.
+ */
 class SmsInboxPlugin : FlutterPlugin {
     private var channel: MethodChannel? = null
 
@@ -21,6 +28,15 @@ class SmsInboxPlugin : FlutterPlugin {
                     return@setMethodCallHandler result.success(
                         context.checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED,
                     )
+                }
+                if (call.method == "gmailToken") {
+                    val request = AuthorizationRequest.builder()
+                        .setRequestedScopes(listOf(Scope("https://www.googleapis.com/auth/gmail.readonly")))
+                        .build()
+                    Identity.getAuthorizationClient(context).authorize(request)
+                        .addOnSuccessListener { r -> result.success(if (r.hasResolution()) null else r.accessToken) }
+                        .addOnFailureListener { result.success(null) }
+                    return@setMethodCallHandler
                 }
                 if (call.method != "inbox") return@setMethodCallHandler result.notImplemented()
                 val since = (call.argument<Number>("since") ?: 0).toLong()

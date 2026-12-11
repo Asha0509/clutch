@@ -3,7 +3,10 @@ import 'dart:io';
 
 import 'package:clutch/data/catalogue_store.dart';
 import 'package:clutch/data/db.dart';
+import 'package:clutch/data/platform/background.dart';
+import 'package:clutch/data/platform/entry.dart';
 import 'package:clutch/data/platform/gmail.dart';
+import 'package:clutch/data/platform/notifications.dart';
 import 'package:clutch/data/platform/sms.dart';
 import 'package:clutch/data/real_repository.dart';
 import 'package:clutch_engine/clutch_engine.dart';
@@ -51,6 +54,27 @@ RawSms _sms(int rupees, DateTime at) =>
 RawSms _mail(int rupees, DateTime at) =>
     RawSms('ML-HDFCBK', 'Alert. ${_alert(rupees)}', at);
 
+class _Pdf extends AppEntry {
+  _Pdf(this.text);
+  final String text;
+  @override
+  Future<List<String>> pickPdfs() async => ['s'];
+  @override
+  Future<String> pdfText(String path, {String? password}) async => text;
+  @override
+  Future<void> deletePdf(String path) async {}
+}
+
+/// Records instead of showing (no Android in tests).
+class _Notes extends AlertNotifier {
+  final confirmed = <String>[];
+  @override
+  Future<void> init({void Function(String deepLink)? onTap}) async {}
+  @override
+  Future<void> showConfirmation(PaymentConfirmation c) async =>
+      confirmed.add(c.transactionId);
+}
+
 void main() {
   late ClutchDb db;
   late RealClutchRepository repo;
@@ -89,6 +113,61 @@ void main() {
       repo.watchTransactions(const TransactionQuery()).first;
 
   final t0 = DateTime(2026, 12, 11, 10);
+
+  test(
+    'a background job reads new bank email (no SMS for ₹500 and below)',
+    () async {
+      expect(await repo.connectGmail(), isTrue);
+      gmail.mail.add(_mail(180, _now.subtract(const Duration(minutes: 1))));
+      await runBackgroundTask(taskSmsArrived, repo, _Notes());
+      final all = await txns();
+      expect(all, hasLength(1));
+      expect(all.single.amountPaise, 18000);
+    },
+  );
+
+  test('one month by SMS, email and statement PDF counts as one', () async {
+    final d = t0; // the alert text says 11 Dec
+    // ₹250 and ₹20 by SMS and email; a second ₹20 and a ₹90 by email only
+    // (no SMS for small payments); the statement lists all four.
+    inbox.msgs
+      ..add(_sms(250, d))
+      ..add(_sms(20, d.add(const Duration(hours: 2))));
+    await repo.syncSms();
+    gmail.mail
+      ..add(_mail(250, d.add(const Duration(minutes: 2))))
+      ..add(_mail(20, d.add(const Duration(hours: 2, minutes: 1))))
+      ..add(_mail(20, d.add(const Duration(hours: 5))))
+      ..add(_mail(90, d.add(const Duration(hours: 6))));
+    expect(await repo.connectGmail(), isTrue);
+    final r = RealClutchRepository(
+      db,
+      CatalogueStore(db, loadSeed: () async => _fixture),
+      clock: () => _now,
+      sms: inbox,
+      gmail: gmail,
+      entry: _Pdf(
+        [
+          'Card No: 4321 XXXX XXXX 1111',
+          'Statement Date : 11/12/2026',
+          'Payment Due Date : 30/12/2026',
+          'Total Amount Due : Rs. 380.00',
+          '11/12/2026  AMAZON  250.00',
+          '11/12/2026  AMAZON  20.00',
+          '11/12/2026  AMAZON  20.00',
+          '11/12/2026  AMAZON  90.00',
+        ].join('\n'),
+      ),
+    );
+    expect((await r.pickStatements()).single.added, 0);
+    final all = await txns();
+    expect([for (final t in all) t.amountPaise]..sort(), [
+      2000,
+      2000,
+      9000,
+      25000,
+    ]);
+  });
 
   test('the SMS and the email of one payment count once', () async {
     inbox.msgs.add(_sms(250, t0));
