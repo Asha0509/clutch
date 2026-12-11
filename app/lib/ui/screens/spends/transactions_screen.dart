@@ -13,7 +13,9 @@ import '../wallet/detected_methods_sheet.dart';
 /// edit category, mark as personal/excluded, note, split ([splitTransaction]),
 /// delete ([deleteTransaction]), and manual add ([addTransaction]).
 class TransactionsScreen extends ConsumerStatefulWidget {
-  const TransactionsScreen({super.key});
+  const TransactionsScreen({super.key, this.initialCategory});
+
+  final SpendCategory? initialCategory;
 
   @override
   ConsumerState<TransactionsScreen> createState() => _TransactionsScreenState();
@@ -22,7 +24,7 @@ class TransactionsScreen extends ConsumerStatefulWidget {
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   final _searchController = TextEditingController();
   String? _selectedMethodId;
-  SpendCategory? _selectedCategory;
+  late SpendCategory? _selectedCategory = widget.initialCategory;
   DateTimeRange? _dateRange;
   int? _minPaise;
 

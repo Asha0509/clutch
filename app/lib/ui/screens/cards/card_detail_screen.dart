@@ -311,46 +311,65 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
                           ),
                           if (detail.estimatedPoints != null ||
                               detail.statementPoints != null ||
-                              detail.pointsValuePaise != null) ...[
+                              detail.pointsValuePaise != null ||
+                              detail.pointsExpiryMonths != null) ...[
                             const SizedBox(height: Space.md),
                             Divider(color: heroBorder, height: 1),
                             const SizedBox(height: Space.tight),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _MetaPair(
-                                    label: 'Reward points',
-                                    value: [
-                                      if (detail.estimatedPoints != null)
-                                        '${detail.estimatedPoints} est.',
-                                      if (detail.statementPoints != null)
-                                        '${detail.statementPoints} stmt',
-                                    ].join(' · '),
-                                    labelColor: heroMuted,
-                                    valueColor: heroInk,
+                            if (detail.estimatedPoints != null ||
+                                detail.statementPoints != null ||
+                                detail.pointsValuePaise != null)
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _MetaPair(
+                                      label: 'Reward points',
+                                      value: [
+                                        if (detail.estimatedPoints != null)
+                                          '${detail.estimatedPoints} est.',
+                                        if (detail.statementPoints != null)
+                                          '${detail.statementPoints} stmt',
+                                      ].join(' · '),
+                                      labelColor: heroMuted,
+                                      valueColor: heroInk,
+                                    ),
                                   ),
-                                ),
-                                if (detail.pointsValuePaise != null)
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Text(
-                                        'Value',
-                                        style: type.caption.copyWith(
-                                          color: heroMuted,
+                                  if (detail.pointsValuePaise != null)
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          'Value',
+                                          style: type.caption.copyWith(
+                                            color: heroMuted,
+                                          ),
                                         ),
-                                      ),
-                                      const SizedBox(height: Space.xxs),
-                                      Text(
-                                        formatRupees(detail.pointsValuePaise!),
-                                        style: type.bodyStrong.copyWith(
-                                          color: heroPositive,
+                                        const SizedBox(height: Space.xxs),
+                                        Text(
+                                          formatRupees(
+                                            detail.pointsValuePaise!,
+                                          ),
+                                          style: type.bodyStrong.copyWith(
+                                            color: heroPositive,
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                              ],
-                            ),
+                                      ],
+                                    ),
+                                ],
+                              ),
+                            if (detail.pointsExpiryMonths != null) ...[
+                              if (detail.estimatedPoints != null ||
+                                  detail.statementPoints != null ||
+                                  detail.pointsValuePaise != null)
+                                const SizedBox(height: Space.xs),
+                              Text(
+                                detail.pointsExpiryMonths == 0
+                                    ? "Points don't expire while the card is active"
+                                    : "Points last ${detail.pointsExpiryMonths} months from the day they're credited",
+                                style: type.caption.copyWith(color: heroMuted),
+                              ),
+                            ],
                           ],
                         ],
                       ),

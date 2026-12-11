@@ -237,6 +237,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Total spend'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('By category'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('By category'), findsOneWidget);
     await tester.tap(find.text('Transactions'));
     expect(navigated, '/transactions');

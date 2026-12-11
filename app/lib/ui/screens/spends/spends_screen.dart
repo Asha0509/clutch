@@ -10,6 +10,7 @@ import '../../components/components.dart';
 import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
+import '../settings/gmail_consent_sheet.dart';
 import 'emis_screen.dart';
 
 enum _SpendsPeriod { month, quarter, year, custom }
@@ -356,6 +357,7 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
     final autopays = ref.watch(autopaysProvider).value ?? const <Autopay>[];
     final paymentQuestions =
         ref.watch(paymentQuestionsProvider).value ?? const <PaymentQuestion>[];
+    final smallPaymentsNotice = ref.watch(smallPaymentsNoticeProvider).value;
     final isLite = ref.watch(isLiteBuildProvider).value ?? false;
 
     return Scaffold(
@@ -558,6 +560,23 @@ class _SpendsScreenState extends ConsumerState<SpendsScreen> {
                   CheckPaymentsCard(
                     count: paymentQuestions.length,
                     onTap: () => showPaymentQuestionsSheet(context),
+                  ),
+                ],
+                if (smallPaymentsNotice != null &&
+                    smallPaymentsNotice.isNotEmpty) ...[
+                  const SizedBox(height: Space.md),
+                  SmallPaymentsNoticeCard(
+                    notice: smallPaymentsNotice,
+                    onConnectGmail: () async {
+                      await showGmailConsentSheet(context, ref);
+                      ref.invalidate(smallPaymentsNoticeProvider);
+                    },
+                    onDismiss: () async {
+                      await ref
+                          .read(clutchRepositoryProvider)
+                          .dismissSmallPaymentsNotice();
+                      ref.invalidate(smallPaymentsNoticeProvider);
+                    },
                   ),
                 ],
                 if (summary.totalPaise == 0 &&

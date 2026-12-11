@@ -15,6 +15,7 @@ Future<void> showBatchStatementImportSheet(
   BuildContext context,
   WidgetRef ref, {
   bool autoStart = false,
+  bool fromGmail = false,
 }) async {
   final repo = ref.read(clutchRepositoryProvider);
   try {
@@ -22,7 +23,10 @@ Future<void> showBatchStatementImportSheet(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => _BatchStatementImportSheet(autoStart: autoStart),
+      builder: (_) => _BatchStatementImportSheet(
+        autoStart: autoStart,
+        fromGmail: fromGmail,
+      ),
     );
   } finally {
     await repo.closeStatements();
@@ -30,9 +34,13 @@ Future<void> showBatchStatementImportSheet(
 }
 
 class _BatchStatementImportSheet extends ConsumerStatefulWidget {
-  const _BatchStatementImportSheet({this.autoStart = false});
+  const _BatchStatementImportSheet({
+    this.autoStart = false,
+    this.fromGmail = false,
+  });
 
   final bool autoStart;
+  final bool fromGmail;
 
   @override
   ConsumerState<_BatchStatementImportSheet> createState() =>
@@ -42,7 +50,9 @@ class _BatchStatementImportSheet extends ConsumerStatefulWidget {
 class _BatchStatementImportSheetState
     extends ConsumerState<_BatchStatementImportSheet> {
   List<StatementImport>? _batch;
-  late bool _loading = widget.autoStart;
+  late bool _loading = widget.autoStart || widget.fromGmail;
+  late bool _loadingFromGmail = widget.fromGmail;
+  bool _emptyGmailResult = false;
   bool _answering = false;
   String? _error;
   final Map<String, TextEditingController> _pwControllers = {};
@@ -51,7 +61,12 @@ class _BatchStatementImportSheetState
   @override
   void initState() {
     super.initState();
-    if (widget.autoStart) {
+    if (widget.fromGmail) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _findInGmail(fromAutoStart: true);
+      });
+    } else if (widget.autoStart) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         _pick(fromAutoStart: true);
@@ -74,6 +89,8 @@ class _BatchStatementImportSheetState
     if (!fromAutoStart && _loading) return;
     setState(() {
       _loading = true;
+      _loadingFromGmail = false;
+      _emptyGmailResult = false;
       _error = null;
     });
     try {
@@ -92,6 +109,43 @@ class _BatchStatementImportSheetState
       if (!mounted) return;
       setState(() {
         _loading = false;
+        _error = "Couldn't read these files";
+      });
+    }
+  }
+
+  Future<void> _findInGmail({bool fromAutoStart = false}) async {
+    if (!fromAutoStart && _loading) return;
+    setState(() {
+      _loading = true;
+      _loadingFromGmail = true;
+      _emptyGmailResult = false;
+      _error = null;
+    });
+    try {
+      final batch = await ref
+          .read(clutchRepositoryProvider)
+          .findMailStatements();
+      if (!mounted) return;
+      if (batch.isEmpty) {
+        setState(() {
+          _loading = false;
+          _loadingFromGmail = false;
+          _emptyGmailResult = true;
+        });
+        return;
+      }
+      setState(() {
+        _loading = false;
+        _loadingFromGmail = false;
+        _batch = batch;
+        _wrongPasswords.clear();
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadingFromGmail = false;
         _error = "Couldn't read these files";
       });
     }
@@ -210,6 +264,8 @@ class _BatchStatementImportSheetState
   Widget build(BuildContext context) {
     final cards = ref.watch(cardsProvider).value ?? const <UserCard>[];
     final accounts = ref.watch(accountsProvider).value ?? const <BankAccount>[];
+    final gmailConnected =
+        ref.watch(dataSourcesProvider).value?.gmailConnected ?? false;
     final cardNames = {for (final c in cards) c.id: c.label};
     final accountNames = {for (final a in accounts) a.id: a.label};
     final colors = context.colors;
@@ -255,7 +311,9 @@ class _BatchStatementImportSheetState
               const SizedBox(height: Space.md),
               Center(
                 child: Text(
-                  'Reading your statement…',
+                  _loadingFromGmail
+                      ? 'Looking for statements in your Gmail…'
+                      : 'Reading your statement…',
                   style: type.bodyStrong,
                   textAlign: TextAlign.center,
                 ),
@@ -263,12 +321,28 @@ class _BatchStatementImportSheetState
               const SizedBox(height: Space.xs),
               Center(
                 child: Text(
-                  'This can take a moment for a full year.',
+                  _loadingFromGmail
+                      ? 'This can take a minute — Clutch checks up to 24 statement PDFs from the last 12 months.'
+                      : 'This can take a moment for a full year.',
                   style: type.caption,
                   textAlign: TextAlign.center,
                 ),
               ),
               const SizedBox(height: Space.lg),
+            ] else if (_emptyGmailResult) ...[
+              const SizedBox(height: Space.md),
+              Text(
+                'No statement emails found in the last 12 months.',
+                style: type.body,
+              ),
+              const SizedBox(height: Space.lg),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Done'),
+                ),
+              ),
             ] else if (batch == null) ...[
               Text(
                 'Pick up to a year of bank statement PDFs at once. Saved passwords are tried automatically — we only ask about files that need help.',
@@ -289,6 +363,16 @@ class _BatchStatementImportSheetState
                   child: const Text('Choose statement PDFs'),
                 ),
               ),
+              if (gmailConnected) ...[
+                const SizedBox(height: Space.tight),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: _findInGmail,
+                    child: const Text('Find statements in Gmail'),
+                  ),
+                ),
+              ],
             ] else ...[
               if (_answering) ...[
                 const SizedBox(height: Space.tight),

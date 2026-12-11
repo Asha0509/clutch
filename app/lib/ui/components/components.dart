@@ -8,6 +8,7 @@ export 'open_bank_link.dart';
 export 'payment_questions_sheet.dart';
 export 'progress_line.dart';
 export 'savings_share_sheet.dart';
+export 'small_payments_notice_card.dart';
 export 'suggestion_panel.dart';
 export 'suggestion_rating_card.dart';
 export 'working_sheet.dart';

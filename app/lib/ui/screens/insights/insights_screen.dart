@@ -10,6 +10,7 @@ import '../../components/components.dart';
 import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
+import '../spends/transactions_screen.dart';
 import 'bank_updates_screen.dart';
 import 'clutch_report_screen.dart';
 import 'missed_savings_screen.dart';
@@ -29,6 +30,7 @@ class InsightsScreen extends ConsumerStatefulWidget {
 
 class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   Period _period = Period.month;
+  final Set<String> _usefulTipIds = <String>{};
 
   String _periodLabel(Period p) => switch (p) {
     Period.month => 'Month',
@@ -42,6 +44,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     final feed = ref.watch(insightsFeedProvider).value ?? const InsightsFeed();
     final isLite = ref.watch(isLiteBuildProvider).value ?? false;
     final accuracyAsync = ref.watch(pointsAccuracyProvider);
+    final coachAsync = ref.watch(coachTipsProvider);
     final cards = ref.watch(cardsProvider).value ?? const <UserCard>[];
     final cardNames = {for (final c in cards) c.id: c.label};
     final now = ref.watch(clockProvider)();
@@ -164,6 +167,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     ref.invalidate(insightsProvider(_period));
                     ref.invalidate(insightsFeedProvider);
                     ref.invalidate(pointsAccuracyProvider);
+                    ref.invalidate(coachTipsProvider);
                     ref.invalidate(
                       missedSavingsProvider(
                         missedSavingsRange(MissedSavingsPeriod.lastMonth, now),
@@ -437,6 +441,29 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                           ],
                         ),
                       ],
+                      if (coachAsync.value case final coachState?)
+                        _SavingsCoachSection(
+                          state: coachState,
+                          usefulTipIds: _usefulTipIds,
+                          onOpenTransactions: (category) =>
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => TransactionsScreen(
+                                    initialCategory: category,
+                                  ),
+                                ),
+                              ),
+                          onAnswerTip: (tip, useful) async {
+                            final repo = ref.read(clutchRepositoryProvider);
+                            await repo.answerCoachTip(tip.id, useful: useful);
+                            if (!mounted) return;
+                            if (useful) {
+                              setState(() => _usefulTipIds.add(tip.id));
+                            } else {
+                              ref.invalidate(coachTipsProvider);
+                            }
+                          },
+                        ),
                       if (accuracyAsync.hasValue) ...[
                         const SizedBox(height: Space.section),
                         Padding(
@@ -716,6 +743,169 @@ class _StatCell extends StatelessWidget {
         ),
         const SizedBox(height: Space.xxs),
         child,
+      ],
+    );
+  }
+}
+
+class _SavingsCoachSection extends StatelessWidget {
+  const _SavingsCoachSection({
+    required this.state,
+    required this.usefulTipIds,
+    required this.onOpenTransactions,
+    required this.onAnswerTip,
+  });
+
+  final CoachState state;
+  final Set<String> usefulTipIds;
+  final ValueChanged<SpendCategory?> onOpenTransactions;
+  final Future<void> Function(CoachTip tip, bool useful) onAnswerTip;
+
+  String _categoryLabel(SpendCategory category) {
+    final raw = category.name;
+    return raw[0].toUpperCase() + raw.substring(1);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final type = context.type;
+
+    if (state.unlocked && state.tips.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    if (!state.unlocked) {
+      final needsMonths = state.monthsLearned < state.monthsNeeded;
+      final line = needsMonths
+          ? 'Learning your spending: ${state.monthsLearned} of ${state.monthsNeeded} months'
+          : '${state.categorisedPercent}% of payments have a category, ${state.categorisedNeeded}% needed. Fix categories in Transactions.';
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: Space.section),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Space.screen,
+              0,
+              Space.screen,
+              Space.tight,
+            ),
+            child: Text('Savings coach', style: type.section),
+          ),
+          InsetGroup(
+            children: [
+              ListTile(
+                title: Text(
+                  line,
+                  style: type.caption.copyWith(color: colors.inkSecondary),
+                ),
+                trailing: needsMonths
+                    ? null
+                    : Icon(
+                        ClutchIcons.chevronRight,
+                        size: Space.screen,
+                        color: colors.inkSecondary,
+                      ),
+                onTap: needsMonths ? null : () => onOpenTransactions(null),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    final tips = state.tips.take(2).toList(growable: false);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: Space.section),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Space.screen,
+            0,
+            Space.screen,
+            Space.tight,
+          ),
+          child: Text('Savings coach', style: type.section),
+        ),
+        InsetGroup(
+          children: [
+            for (final tip in tips)
+              InkWell(
+                onTap: () => onOpenTransactions(tip.category),
+                child: Padding(
+                  padding: const EdgeInsets.all(Space.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${_categoryLabel(tip.category)} is above your usual',
+                              style: type.bodyStrong,
+                            ),
+                          ),
+                          Icon(
+                            ClutchIcons.chevronRight,
+                            size: Space.screen,
+                            color: colors.inkSecondary,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: Space.xxs),
+                      Text(
+                        'Usually ${formatRupees(tip.usualPaise)} a month; ${tip.monthsAbove == 1 ? 'last month' : '${tip.monthsAbove} of the last 3 months'} ${formatRupees(tip.recentPaise)}.',
+                        style: type.caption,
+                      ),
+                      const SizedBox(height: Space.xs),
+                      Text(
+                        'Cut ${formatRupees(tip.cutPerMonthPaise)} a month → ${formatRupees(tip.savePerYearPaise)} a year',
+                        style: type.section.copyWith(color: colors.positive),
+                      ),
+                      const SizedBox(height: Space.xs),
+                      Wrap(
+                        spacing: Space.tight,
+                        runSpacing: Space.xxs,
+                        children: [
+                          OutlinedButton(
+                            onPressed: () => onAnswerTip(tip, false),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 36),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: Space.item,
+                              ),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: const Text('Not useful'),
+                          ),
+                          TextButton(
+                            onPressed: usefulTipIds.contains(tip.id)
+                                ? null
+                                : () => onAnswerTip(tip, true),
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(0, 36),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: Space.item,
+                              ),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: Text(
+                              usefulTipIds.contains(tip.id)
+                                  ? 'Marked useful'
+                                  : 'Useful',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }

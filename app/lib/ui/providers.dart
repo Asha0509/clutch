@@ -224,3 +224,13 @@ final emisProvider = StreamProvider<List<Emi>>(
 final paymentQuestionsProvider = StreamProvider<List<PaymentQuestion>>(
   (ref) => ref.watch(clutchRepositoryProvider).watchPaymentQuestions(),
 );
+
+/// "Small payments may be missing" notice asking to connect Gmail, or null.
+final smallPaymentsNoticeProvider = FutureProvider<String?>(
+  (ref) => ref.watch(clutchRepositoryProvider).smallPaymentsNotice(),
+);
+
+/// Savings coach tips (or learning progress while locked).
+final coachTipsProvider = FutureProvider<CoachState>(
+  (ref) => ref.watch(clutchRepositoryProvider).coachTips(),
+);
