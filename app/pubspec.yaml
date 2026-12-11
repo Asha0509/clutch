@@ -1,7 +1,7 @@
 name: clutch
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.2.3+21
+version: 0.2.4+22
 
 environment:
   sdk: ^3.14.0
