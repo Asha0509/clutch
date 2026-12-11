@@ -27,7 +27,7 @@ phone only. Payments and Plus stay out until people say they will pay (T2). The 
 - [x] "Was this right?": storage and debug report (P10) · CC
 - [x] "Was this right?" buttons (issue #24) · AG
 - [x] Publish the 10 milestone values (P12), 12-11 · CC
-- [ ] Amex "4 payments of ₹1,500" milestone, worth ₹333 at the same point value · CC · S
+- [x] Amex "4 payments of ₹1,500" milestone, ₹333, published and signed 12-11 (catalogue 2026.12.11-2) · CC
 
 ### Later, before about 25 outside users: know who uses it
 **On hold (founder, 2026-12-08, later the same day).** The 2-5 friends test has no server, login or monitoring: they give feedback directly. Then Supabase, not PocketBase.
