@@ -248,9 +248,9 @@ Full card numbers · moving money · bank logins · iPhone app · commissions on
 
 1. [x] Background reading: Gmail in WorkManager jobs (silent pass from `clutch_sms_inbox`), `SmsArrived` receiver reads new bank SMS while closed, 30-min mail job while Gmail is connected (12-11) · CC
 2. [x] Matching across SMS, email and PDF: test passes, no fix needed (12-11) · CC
-3. [~] Statements from Gmail attachments: data done (`findMailStatements`), screen is issue #48 · CC, AG
-4. [~] "Small payments may be missing" notice: data done, screen is issue #48 · CC, AG
-5. [~] Savings coach, rules first: engine + data done (`coach.dart`, `coachTips`), screen is issue #49 · CC, AG
+3. [x] Statements from Gmail attachments (#48 merged 12-11) · CC, AG
+4. [x] "Small payments may be missing" notice (#48 merged 12-11) · CC, AG
+5. [x] Savings coach, rules first (#49 merged 12-11) · CC, AG
 6. [x] Daily `bank-changes` issue with changed lines (₹, %, dates) per page and the cards citing it (`clutch-data/crawler/digest.py`) · CC
 7. [x] `play` flavor without the checkout helper, `make play-aab` · CC
 8. Not now (founder): security/privacy work during team testing. [x] "Allow screenshots" on by default
