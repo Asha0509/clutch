@@ -54,13 +54,16 @@ class AlertRow extends StatelessWidget {
       AlertKind.capNearlyUsed => AlertSeverity.attention,
       AlertKind.milestoneClose => AlertSeverity.info,
     };
+    final isCardLimit = alert.id.startsWith('limit-');
     return AlertRow(
       key: key,
       title: alert.title,
       caption: alert.body,
       actionLabel: alert.actionLabel,
       severity: severity,
-      topicLabel: alert.topic == null ? null : _topicLabel(alert.topic!),
+      topicLabel: isCardLimit
+          ? 'Card limit'
+          : (alert.topic == null ? null : _topicLabel(alert.topic!)),
       onAction: onAction,
     );
   }

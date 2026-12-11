@@ -50,6 +50,14 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
   }
 
   Future<void> _openEditCard(CardDetail detail) async {
+    final repo = ref.read(clutchRepositoryProvider);
+    int? currentLimitPaise;
+    try {
+      currentLimitPaise = await repo.creditLimit(detail.card.id);
+    } catch (_) {
+      currentLimitPaise = null;
+    }
+    if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -58,7 +66,12 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
         card: detail.card,
         asksRenewalMonth: detail.asksRenewalMonth,
         annualFeePaise: detail.annualFeePaise,
+        initialCreditLimitPaise: currentLimitPaise,
         onSave: _updateCard,
+        onSaveCreditLimit: (paise) async {
+          await repo.setCreditLimit(detail.card.id, paise);
+          ref.invalidate(alertsProvider);
+        },
       ),
     );
   }
@@ -833,12 +846,16 @@ class _EditCardSheet extends StatefulWidget {
     required this.onSave,
     this.asksRenewalMonth = true,
     this.annualFeePaise,
+    this.initialCreditLimitPaise,
+    this.onSaveCreditLimit,
   });
 
   final UserCard card;
   final bool asksRenewalMonth;
   final int? annualFeePaise;
+  final int? initialCreditLimitPaise;
   final Future<void> Function(UserCard updated) onSave;
+  final Future<void> Function(int? limitPaise)? onSaveCreditLimit;
 
   @override
   State<_EditCardSheet> createState() => _EditCardSheetState();
@@ -866,6 +883,11 @@ class _EditCardSheetState extends State<_EditCardSheet> {
   late final TextEditingController _points = TextEditingController(
     text: widget.card.pointsBalance?.toString() ?? '',
   );
+  late final TextEditingController _creditLimit = TextEditingController(
+    text: widget.initialCreditLimitPaise != null
+        ? '${widget.initialCreditLimitPaise! ~/ 100}'
+        : '',
+  );
   late CardNetwork _network = widget.card.network;
   late bool _paysInFull = widget.card.paysInFull;
   late int _billingDay = widget.card.billingDay.clamp(1, 31);
@@ -878,6 +900,7 @@ class _EditCardSheetState extends State<_EditCardSheet> {
   void dispose() {
     _last4.dispose();
     _points.dispose();
+    _creditLimit.dispose();
     super.dispose();
   }
 
@@ -901,6 +924,13 @@ class _EditCardSheetState extends State<_EditCardSheet> {
       setState(() => _error = 'Points balance must be a whole number.');
       return;
     }
+    final limitText = _creditLimit.text.trim();
+    final limitRupees = limitText.isEmpty ? null : int.tryParse(limitText);
+    if (limitText.isNotEmpty && (limitRupees == null || limitRupees < 0)) {
+      setState(() => _error = 'Credit limit must be a whole number in rupees.');
+      return;
+    }
+    final limitPaise = limitRupees == null ? null : rupees(limitRupees);
     setState(() {
       _saving = true;
       _error = null;
@@ -925,8 +955,17 @@ class _EditCardSheetState extends State<_EditCardSheet> {
           conditionsOff: c.conditionsOff,
         ),
       );
+      if (widget.onSaveCreditLimit != null) {
+        await widget.onSaveCreditLimit!(limitPaise);
+      }
       if (!mounted) return;
       Navigator.of(context).pop();
+    } on ArgumentError catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = e.message?.toString() ?? 'Could not save credit limit.';
+      });
     } on StateError catch (e) {
       if (!mounted) return;
       setState(() {
@@ -1000,6 +1039,18 @@ class _EditCardSheetState extends State<_EditCardSheet> {
               decoration: const InputDecoration(
                 labelText: 'Reward points balance (optional)',
                 hintText: 'Leave blank if cashback card',
+              ),
+            ),
+            const SizedBox(height: Space.item),
+            TextField(
+              controller: _creditLimit,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: const InputDecoration(
+                labelText: 'Credit limit (₹, optional)',
+                prefixText: '₹ ',
+                helperText: 'From your statement or bank app. Used to warn you when a lot of the limit is in use.',
+                helperMaxLines: 2,
               ),
             ),
             const SizedBox(height: Space.tight),
