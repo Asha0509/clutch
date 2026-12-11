@@ -26,7 +26,7 @@ phone only. Payments and Plus stay out until people say they will pay (T2). The 
 - [x] Instant discount named first in the reasons (P17) · CC
 - [x] "Was this right?": storage and debug report (P10) · CC
 - [x] "Was this right?" buttons (issue #24) · AG
-- [ ] Publish the 10 milestone values after 0.2.0 is out and testers are on it (P12) · CC · S
+- [x] Publish the 10 milestone values (P12), 12-11 · CC
 - [ ] Amex "4 payments of ₹1,500" milestone, worth ₹333 at the same point value · CC · S
 
 ### Later, before about 25 outside users: know who uses it
@@ -67,7 +67,7 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [x] Announcement pages are in the daily crawl (P18) · CC: ICICI ×2, HDFC, IndusInd, RBI ×2; SBI Card from India only. First scheduled run still to check. Details in `clutch-data-feed/drafts/sources.md` (local branch `feed-drafts`): ICICI notices (best), HDFC, IndusInd, RBI feeds, SBI Card (from India). NPCI, AU, YES, Federal refuse
 - [x] Approval step: `pipeline/sign_catalogue.py` lists what would change on phones; nothing reaches 0.2.0 unsigned (P18) · CC
 - [ ] Draft changes from the daily crawl automatically (P18) · CC · L. Until then: read the flagged pages by hand
-- [ ] SBI Card and YES are outside the daily crawl (last read 12-01 and 12-03), AU web pages too: a regular run from India or by hand (P18) · CC, You · S
+- [ ] SBI Card and YES are outside the daily crawl (last read 12-01 and 12-03), AU web pages too: a regular run from India or by hand (P18) · CC, You · S. 12-11: SBI Card crawled from India, 18 sources unchanged; YES and AU pages still by hand
 - [x] HDFC and ICICI terms of 12-08 read (P3): no reward rate, cap, annual fee or lounge rule changed. Drafts in `clutch-data-feed/drafts/changes-2026-12-08.json`, **not published**
 - [x] Founder approved the 5 updates on local branch `feed-drafts` (4 ICICI, 1 Kotak 811), 12-08 · You
 - [x] 12-09: 22 more drafted on `feed-drafts` (27 in all), from the banks' own documents, changes from June 2026 on and upcoming ones. Every number checked against the saved source text · CC
@@ -75,7 +75,7 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [x] Signed and published the catalogue 2026-12-09 (2026.12.09-3: 29 feed items, Atlas 2027 version, SBI fuel fee, Kotak 811 debit) · CC
 - [x] Card rules: SBI Cashback and SimplyCLICK fuel fee, Atlas tolls out of milestones, Atlas fee ₹10,000 from 1 July 2027 (dated version). IndusInd fees left out: the bank's text doesn't say all or excess (GAPS.md) · CC
 - [x] Axis 28 Aug 2026 (gift cards out of the fee waiver, in the feed) and Atlas 2027 (fee, miles) read and drafted · CC
-- [ ] ICICI debit changes from 15 Dec 2026: the notice isn't linked on the notice board (the linked PDF is June's). Check again · CC · S
+- [ ] ICICI debit changes from 15 Dec 2026: the notice isn't linked on the notice board (the linked PDF is June's). Check again · CC · S (12-11: still June's; both notices now in the daily crawl list)
 - [x] Feed record (`updates`) for changes the engine can't price (replacement fee, ended perk, no date given): today's `changes` entry needs a card field and a date (P18) · CC · M
 - [x] Price a change to the minimum spend per cycle (`min_cycle_spend_inr` in `applyChange`, Kotak 811) · CC · S
 - [x] General feed: every bank, newest first (P18) · CC
