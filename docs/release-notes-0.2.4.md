@@ -23,7 +23,7 @@ you need; it takes about 5 minutes to read.
 1. **Add your cards**: bank, card name, last 4 digits only. Add your **bank accounts** too (for UPI and debit cards).
 2. **Allow bank SMS** when asked. Clutch imports the last 180 days and finds your past payments. You can say no and add payments by hand.
 3. **Connect Gmail** (Settings → Data sources), optional but important: from January banks may stop SMS for payments of ₹500 and below,
-   but must still email them. **Send Asha the Gmail address first, so she can add you to the test list.**
+   but must still email them. **Send me your Gmail address before you connect: I have to add it to the test list first, or Gmail won't connect.**
 4. Per card, check **billing day**, **renewal month** and, if you know it, **spent so far** this cycle (Cards → a card → Edit).
 
 ## 3. What to try
@@ -67,7 +67,7 @@ points and their value, how long points last, benefits you can still claim, card
 
 **On day 7 and day 14:**
 1. **Settings → Share my pilot stats** → paste in the group (counts only, no amounts or shops).
-2. **Settings → Share debug report** → send to Asha (no amounts, card numbers or message text).
+2. **Settings → Share debug report** → send it to me (no amounts, card numbers or message text).
 3. **Settings → Unparsed SMS report** → send if it lists anything (digits and names are masked).
 4. Screenshot of **Insights → Your Clutch report**, if you're OK sharing the totals.
 
@@ -87,7 +87,7 @@ points and their value, how long points last, benefits you can still claim, card
 
 - Statement PDFs are read best for Kotak so far. If a statement says "Couldn't read this file", send the debug report; that's how we add
   your bank.
-- Gmail connects only for addresses Asha has added to the test list.
+- Gmail connects only after you've sent me your Gmail address and I've added it to the test list.
 - How long points last is known for 8 cards so far; others show nothing yet.
 - Not on the Play Store yet, which is why Play Protect warns during install.
 
