@@ -42,6 +42,7 @@ class _GmailConsentSheetState extends ConsumerState<_GmailConsentSheet> {
     if (!mounted) return;
     if (ok) {
       ref.invalidate(dataSourcesProvider);
+      ref.invalidate(smallPaymentsNoticeProvider);
       Navigator.of(context).pop(true);
       return;
     }

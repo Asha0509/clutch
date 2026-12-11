@@ -337,6 +337,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     try {
       await ref.read(clutchRepositoryProvider).disconnectGmail();
       ref.invalidate(dataSourcesProvider);
+      ref.invalidate(smallPaymentsNoticeProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -616,6 +617,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onTap: sources.gmailConnected ? null : _connectGmail,
           ),
           const Divider(),
+          if (sources.gmailConnected) ...[
+            ListTile(
+              title: const Text('Find statements in Gmail'),
+              subtitle: const Text(
+                'Look for bank statement PDFs in the last 12 months',
+              ),
+              trailing: Icon(
+                ClutchIcons.chevronRight,
+                size: Space.screen,
+                color: colors.inkSecondary,
+              ),
+              onTap: () =>
+                  showBatchStatementImportSheet(context, ref, fromGmail: true),
+            ),
+            const Divider(),
+          ],
           ListTile(
             title: const Text('Statement PDF import'),
             subtitle: Text(

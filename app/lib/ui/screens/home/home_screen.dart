@@ -11,6 +11,7 @@ import '../../format.dart';
 import '../../providers.dart';
 import '../../theme/clutch_theme.dart';
 import '../insights/missed_savings_screen.dart';
+import '../settings/gmail_consent_sheet.dart';
 
 /// Home screen: quiet daily overview of savings, today's best card by category,
 /// next milestone progress, alerts needing attention, pending payment prompt,
@@ -243,6 +244,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ref.watch(closestRewardsProvider).value ?? const <MilestoneStatus>[];
     final paymentQuestions =
         ref.watch(paymentQuestionsProvider).value ?? const <PaymentQuestion>[];
+    final smallPaymentsNotice = ref.watch(smallPaymentsNoticeProvider).value;
     final now = ref.watch(clockProvider)();
     final missedReport = ref
         .watch(
@@ -308,6 +310,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             summary: summary,
             closestRewards: closestRewards,
             paymentQuestionsCount: paymentQuestions.length,
+            smallPaymentsNotice: smallPaymentsNotice,
             recentTransactions: recentTxns,
             pendingPayments: pendingPayments,
             updateInfo: updateInfo,
@@ -328,6 +331,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               if (updateInfo != null) _openUpdateNotes(updateInfo);
             },
             onOpenPaymentQuestions: () => showPaymentQuestionsSheet(context),
+            onConnectGmail: () async {
+              await showGmailConsentSheet(context, ref);
+              ref.invalidate(smallPaymentsNoticeProvider);
+            },
+            onDismissSmallPaymentsNotice: () async {
+              await repo.dismissSmallPaymentsNotice();
+              ref.invalidate(smallPaymentsNoticeProvider);
+            },
             onOpenMissedSavings: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => const MissedSavingsScreen(),
@@ -355,6 +366,7 @@ class _HomeBody extends StatelessWidget {
     required this.summary,
     required this.closestRewards,
     required this.paymentQuestionsCount,
+    required this.smallPaymentsNotice,
     required this.recentTransactions,
     required this.pendingPayments,
     required this.updateInfo,
@@ -366,6 +378,8 @@ class _HomeBody extends StatelessWidget {
     required this.onOpenUpdate,
     required this.onTapUpdateNotes,
     required this.onOpenPaymentQuestions,
+    required this.onConnectGmail,
+    required this.onDismissSmallPaymentsNotice,
     required this.onOpenMissedSavings,
     required this.onResolvePending,
     required this.onRetryPendingUpi,
@@ -376,6 +390,7 @@ class _HomeBody extends StatelessWidget {
   final DashboardSummary summary;
   final List<MilestoneStatus> closestRewards;
   final int paymentQuestionsCount;
+  final String? smallPaymentsNotice;
   final List<Transaction> recentTransactions;
   final List<PendingPayment> pendingPayments;
   final UpdateInfo? updateInfo;
@@ -387,6 +402,8 @@ class _HomeBody extends StatelessWidget {
   final VoidCallback onOpenUpdate;
   final VoidCallback onTapUpdateNotes;
   final VoidCallback onOpenPaymentQuestions;
+  final VoidCallback onConnectGmail;
+  final VoidCallback onDismissSmallPaymentsNotice;
   final VoidCallback onOpenMissedSavings;
   final ValueChanged<PendingPayment> onResolvePending;
   final Future<void> Function(PendingPayment) onRetryPendingUpi;
@@ -968,6 +985,14 @@ class _HomeBody extends StatelessWidget {
                   onAction: () => onPush(alert.deepLink),
                 ),
             ],
+          ),
+        ],
+        if (smallPaymentsNotice != null && smallPaymentsNotice!.isNotEmpty) ...[
+          const SizedBox(height: Space.section),
+          SmallPaymentsNoticeCard(
+            notice: smallPaymentsNotice!,
+            onConnectGmail: onConnectGmail,
+            onDismiss: onDismissSmallPaymentsNotice,
           ),
         ],
         const SizedBox(height: Space.section),
