@@ -243,3 +243,17 @@ Full card numbers · moving money · bank logins · iPhone app · commissions on
 4. [ ] **UPI EMI detection** (from Kiwi) into EMI tracking · CC · M. Needs real SMS samples of an EMI on UPI.
 
 - [x] **0.2.3 published 2026-12-11:** card limit alert + field (#47), Kotak card statements, Scapia, 10 milestone values (catalogue 2026.12.11-1, signed) · CC
+
+## Towards 0.3.0 (founder approved 2026-12-11; plan: background reading first)
+
+1. [ ] Background reading works: SMS and Gmail in WorkManager's engine (local plugin `packages/clutch_android`), SMS receiver triggers a sync; ship as 0.2.4 · CC
+2. [ ] Matching across SMS, email and PDF: one month from all three = one · CC
+3. [ ] Statements from Gmail attachments, password once per card · CC, AG
+4. [ ] "Small payments may be missing" notice without Gmail · CC, AG
+5. [ ] Savings coach, rules first (SPEC §1.6) · CC, AG
+6. [ ] Change digest issue from the daily crawl (P18, no LLM) · CC
+7. [ ] `play` flavor without the checkout helper · CC
+8. Not now (founder): security/privacy work during team testing; "Allow screenshots" on by default
+9. [ ] Points expiry rules from banks' pages, expiry alert · CC
+10. [ ] UPI-app cashback and POP card by crawler, only stated values · CC
+11. [ ] Google verification package (texts, privacy page, video script, steps); founder submits · CC, You
