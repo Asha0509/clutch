@@ -40,6 +40,9 @@ android {
     productFlavors {
         create("full") { dimension = "dist" }
         create("lite") { dimension = "dist" }
+        // Play Store: like full without the checkout helper (Play allows
+        // Accessibility only for apps that help people with disabilities).
+        create("play") { dimension = "dist" }
         create("demo") {
             dimension = "dist"
             applicationIdSuffix = ".demo"

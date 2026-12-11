@@ -1,4 +1,4 @@
-.PHONY: check format analyze test preview run demo demo-apk sync-ui sync-main catalogue extract schema
+.PHONY: play-aab check format analyze test preview run demo demo-apk sync-ui sync-main catalogue extract schema
 
 PKGS := packages/clutch_contract packages/clutch_engine
 
@@ -35,6 +35,11 @@ demo:
 demo-apk:
 	cd app && flutter build apk --release --flavor demo -t lib/main_demo.dart
 	@echo "Demo APK: app/build/app/outputs/flutter-apk/app-demo-release.apk"
+
+# Play Store bundle: full without the checkout helper (not published yet)
+play-aab:
+	cd app && flutter build appbundle --release --flavor play -t lib/main.dart
+	@echo "Bundle: app/build/app/outputs/bundle/playRelease/app-play-release.aab"
 
 # Claude Code: bring Antigravity's UI work into main and check it
 sync-ui:

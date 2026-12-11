@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Play" build: everything in "full" except the checkout helper (Accessibility),
+     which Play allows only for apps that help people with disabilities. SMS stays;
+     Play's SMS permission form is still needed (docs/strategy.md). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <service android:name=".CheckoutHelperService" tools:node="remove"/>
+    </application>
+</manifest>

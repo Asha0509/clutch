@@ -50,7 +50,8 @@ class MainActivity : FlutterFragmentActivity() {
         clearFiles() // a statement whose password was never typed, a scanned photo
         launch = launchOf(intent)
         // SPEC §8: no screenshots or recents thumbnails; every screen shows money.
-        // Settings → Privacy can allow them (testers sending screenshots).
+        // Allowed by default during team testing (screenshots, screen sharing);
+        // Settings → Privacy turns the block on.
         applySecure()
         // The Gmail trial's launcher shortcut (0.2.0 test builds) is gone.
         if (Build.VERSION.SDK_INT >= 25) {
@@ -67,7 +68,7 @@ class MainActivity : FlutterFragmentActivity() {
                     "version" -> result.success(packageManager.getPackageInfo(packageName, 0).versionName)
                     "uptime" -> result.success(SystemClock.elapsedRealtime())
                     "gmailToken" -> gmailToken(call.argument<Boolean>("interactive") == true, result)
-                    "screenshotsAllowed" -> result.success(screen.getBoolean("allowed", false))
+                    "screenshotsAllowed" -> result.success(screen.getBoolean("allowed", true))
                     "setScreenshotsAllowed" -> {
                         screen.edit().putBoolean("allowed", call.argument<Boolean>("allowed") == true).commit()
                         applySecure()
@@ -132,6 +133,7 @@ class MainActivity : FlutterFragmentActivity() {
                         val on = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
                             ?.contains("$packageName/") == true
                         result.success(mapOf(
+                            "available" to helperDeclared(),
                             "serviceOn" to on,
                             "apps" to CheckoutHelperService.STORES.map { (pkg, label) ->
                                 mapOf("pkg" to pkg, "label" to label, "enabled" to cp.getBoolean("app:$pkg", true))
@@ -232,7 +234,7 @@ class MainActivity : FlutterFragmentActivity() {
     private val screen by lazy { getSharedPreferences("clutch_screen", MODE_PRIVATE) }
 
     private fun applySecure() {
-        if (screen.getBoolean("allowed", false)) {
+        if (screen.getBoolean("allowed", true)) {
             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         } else {
             window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
@@ -349,6 +351,14 @@ class MainActivity : FlutterFragmentActivity() {
         if (listening) unregisterReceiver(arrived)
         listening = false
         super.onDestroy()
+    }
+
+    /** False in the "lite" and "play" builds, whose manifests drop the checkout helper. */
+    private fun helperDeclared(): Boolean = try {
+        packageManager.getServiceInfo(android.content.ComponentName(this, CheckoutHelperService::class.java), 0)
+        true
+    } catch (e: PackageManager.NameNotFoundException) {
+        false
     }
 
     /** False in the "lite" build, whose manifest drops READ_SMS (Play Protect sideload block). */

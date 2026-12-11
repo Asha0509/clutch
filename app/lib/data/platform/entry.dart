@@ -76,7 +76,7 @@ class AppEntry {
     final m = await _call<Map<Object?, Object?>>('checkout');
     if (m == null) return null;
     return CheckoutHelperStatus(
-      available: true,
+      available: m['available'] as bool? ?? true,
       serviceOn: m['serviceOn']! as bool,
       apps: [
         for (final a in (m['apps']! as List).cast<Map<Object?, Object?>>())
