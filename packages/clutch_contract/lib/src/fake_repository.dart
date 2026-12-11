@@ -5,6 +5,8 @@ import 'fake_ledger.dart';
 import 'feed.dart';
 import 'ledger.dart'
     show
+        CoachState,
+        CoachTip,
         NewCard,
         NewCards,
         PaymentQuestion,
@@ -601,6 +603,53 @@ class FakeClutchRepository with FakeLedger implements ClutchRepository {
     StatementImport(id: 'p3', number: 3, problem: StatementProblem.whichCard),
     StatementImport(id: 'p4', number: 4, problem: StatementProblem.unreadable),
   ];
+
+  @override
+  Future<List<StatementImport>> findMailStatements() => pickStatements();
+
+  bool _smallNoticeHidden = false;
+
+  @override
+  Future<String?> smallPaymentsNotice() async => _smallNoticeHidden
+      ? null
+      : 'From 1 January banks may stop SMS for payments of ₹500 and below. '
+            'Connect Gmail so Clutch still sees them.';
+
+  @override
+  Future<void> dismissSmallPaymentsNotice() async => _smallNoticeHidden = true;
+
+  final _coachOff = <String>{};
+
+  @override
+  Future<CoachState> coachTips() async => CoachState(
+    monthsLearned: 3,
+    categorisedPercent: 91,
+    tips: [
+      if (!_coachOff.contains('dining'))
+        const CoachTip(
+          id: 'coach-dining-2026-11',
+          category: SpendCategory.dining,
+          usualPaise: 420000,
+          recentPaise: 640000,
+          cutPerMonthPaise: 220000,
+          monthsAbove: 2,
+        ),
+      if (!_coachOff.contains('fashion'))
+        const CoachTip(
+          id: 'coach-fashion-2026-11',
+          category: SpendCategory.fashion,
+          usualPaise: 150000,
+          recentPaise: 310000,
+          cutPerMonthPaise: 160000,
+          monthsAbove: 1,
+        ),
+    ],
+  );
+
+  @override
+  Future<void> answerCoachTip(String id, {required bool useful}) async {
+    if (!useful) _coachOff.add(id.split('-')[1]);
+  }
 
   @override
   Future<List<StatementImport>> answerStatement(

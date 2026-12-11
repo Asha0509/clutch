@@ -979,3 +979,53 @@ class CheckoutHelperStatus {
   final bool serviceOn;
   final List<CheckoutApp> apps;
 }
+
+/// A savings tip (SPEC §1.6): spending in one category above the person's
+/// own usual. Compared with themselves, never with others.
+class CoachTip {
+  const CoachTip({
+    required this.id,
+    required this.category,
+    required this.usualPaise,
+    required this.recentPaise,
+    required this.cutPerMonthPaise,
+    required this.monthsAbove,
+  });
+
+  /// Stable per category and month; pass to `answerCoachTip`.
+  final String id;
+  final SpendCategory category;
+
+  /// Typical month (median of the person's other full months).
+  final int usualPaise;
+
+  /// Average of the months above usual.
+  final int recentPaise;
+
+  /// How much less a month brings it back to usual.
+  final int cutPerMonthPaise;
+  int get savePerYearPaise => cutPerMonthPaise * 12;
+
+  /// Of the last 3 full months, how many were above usual (1 = last month only).
+  final int monthsAbove;
+}
+
+/// Tips, or how far learning has got. [tips] is empty until unlocked.
+class CoachState {
+  const CoachState({
+    this.tips = const [],
+    required this.monthsLearned,
+    this.monthsNeeded = 3,
+    required this.categorisedPercent,
+    this.categorisedNeeded = 80,
+  });
+  final List<CoachTip> tips;
+  final int monthsLearned;
+  final int monthsNeeded;
+
+  /// Share of the last full months' spend with a known category.
+  final int categorisedPercent;
+  final int categorisedNeeded;
+  bool get unlocked =>
+      monthsLearned >= monthsNeeded && categorisedPercent >= categorisedNeeded;
+}

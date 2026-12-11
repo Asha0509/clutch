@@ -15,6 +15,7 @@ export 'src/recurring.dart' show detectSubscriptions;
 export 'src/share.dart';
 export 'src/mail.dart';
 export 'src/sms.dart';
+export 'src/coach.dart' show coach;
 export 'src/spending.dart';
 export 'src/renewal.dart';
 export 'src/score.dart'

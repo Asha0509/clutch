@@ -258,6 +258,27 @@ abstract interface class ClutchRepository {
   /// answer come back with a [StatementProblem]. Empty when nothing was picked.
   Future<List<StatementImport>> pickStatements();
 
+  /// Like [pickStatements], with the statement PDFs Clutch finds in the
+  /// user's Gmail (bank mail of the last 12 months, newest 24). Same answers
+  /// and [closeStatements] after. Empty when Gmail isn't connected or has none.
+  Future<List<StatementImport>> findMailStatements();
+
+  /// "Small payments may be missing" (no bank SMS for ₹500 and below from
+  /// January 2027): one line asking to connect Gmail, or null when Gmail is
+  /// connected, the user dismissed it, or there are no cards yet.
+  Future<String?> smallPaymentsNotice();
+
+  /// Hides [smallPaymentsNotice] for good.
+  Future<void> dismissSmallPaymentsNotice();
+
+  /// Savings coach (SPEC §1.6): up to 2 tips on categories above the
+  /// person's own usual, or how far learning has got ("2 of 3 months").
+  Future<CoachState> coachTips();
+
+  /// "Was this useful?" on a [CoachTip]. Not useful: no more tips for that
+  /// category.
+  Future<void> answerCoachTip(String id, {required bool useful});
+
   /// Payments Clutch wasn't sure about, newest first. The answer is
   /// remembered (per payee for `whatIsPayee`), so each is asked once.
   Stream<List<PaymentQuestion>> watchPaymentQuestions();

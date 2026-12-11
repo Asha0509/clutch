@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:clutch_engine/clutch_engine.dart';
 import 'package:clutch_sms_inbox/clutch_sms_inbox.dart';
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'sms.dart';
 
@@ -87,6 +88,65 @@ class GmailSource {
     } finally {
       http.close();
     }
+  }
+
+  /// Statement PDFs attached to checked bank mail of the last 12 months,
+  /// newest first, at most [max], saved in the app's cache (deleted after
+  /// reading, like a picked file). Throws [GmailAccessLost].
+  Future<List<String>> statementPdfs(String token, {int max = 24}) async {
+    final dir = await getTemporaryDirectory();
+    final q = Uri.encodeQueryComponent(
+      '${gmailQuery(days: 365)} subject:statement has:attachment filename:pdf',
+    );
+    final http = HttpClient();
+    final out = <String>[];
+    try {
+      final list = await _get(http, token, '/messages?maxResults=$max&q=$q');
+      for (final m in (list['messages'] as List?) ?? const []) {
+        if (out.length >= max) break;
+        final id = (m as Map)['id'] as String;
+        final msg = await _get(http, token, '/messages/$id?format=full');
+        for (final (i, aid) in statementAttachments(msg).indexed) {
+          final a = await _get(http, token, '/messages/$id/attachments/$aid');
+          final data = a['data'] as String?;
+          if (data == null) continue;
+          final bytes = base64Url.decode(base64Url.normalize(data));
+          if (bytes.length > 30 << 20) continue; // same cap as a shared file
+          final f = File('${dir.path}/statement-mail-$id-$i.pdf');
+          await f.writeAsBytes(bytes, flush: true);
+          out.add(f.path);
+        }
+      }
+      return out;
+    } finally {
+      http.close();
+    }
+  }
+
+  /// Attachment ids of the PDFs in a bank email that passed Gmail's sender
+  /// check; empty for any other email.
+  static List<String> statementAttachments(Map<String, Object?> m) {
+    final payload = (m['payload'] as Map?)?.cast<String, Object?>() ?? {};
+    final headers = [
+      for (final h in (payload['headers'] as List?) ?? const [])
+        ((h as Map)['name'] as String, h['value'] as String),
+    ];
+    if (mailSender(headers) == null) return const [];
+    final ids = <String>[];
+    void walk(Map<String, Object?> p) {
+      final name = '${p['filename'] ?? ''}'.toLowerCase();
+      final id = (p['body'] as Map?)?['attachmentId'] as String?;
+      if (id != null &&
+          (name.endsWith('.pdf') || p['mimeType'] == 'application/pdf')) {
+        ids.add(id);
+      }
+      for (final c in (p['parts'] as List?) ?? const []) {
+        walk((c as Map).cast<String, Object?>());
+      }
+    }
+
+    walk(payload);
+    return ids;
   }
 
   Future<Map<String, Object?>> _get(

@@ -1311,6 +1311,56 @@ mixin RealLedger {
     return r.transactions;
   }
 
+  // --- savings coach (SPEC §1.6) ---
+
+  Future<CoachState> coachTips() async {
+    final off = <SpendCategory>{
+      for (final r in await (db.select(
+        db.settings,
+      )..where((x) => x.key.like('coach_off:%'))).get())
+        ?SpendCategory.values.asNameMap()[r.key.substring(10)],
+    };
+    return coach(
+      await _all(),
+      clockNow(),
+      recurring: {
+        for (final s in await watchSubscriptions().first)
+          s.merchant.toLowerCase(),
+        for (final a in await db.select(db.autopays).get())
+          a.payee.toLowerCase(),
+        for (final e in await _emis()) e.name.toLowerCase(),
+      },
+      notUseful: off,
+    );
+  }
+
+  /// "Not useful" stops tips for that category; useful changes nothing.
+  Future<void> answerCoachTip(String id, {required bool useful}) async {
+    final parts = id.split('-');
+    if (useful || parts.length < 2) return;
+    await _putSetting('coach_off:${parts[1]}', clockNow().toIso8601String());
+  }
+
+  static const _smallNoticeKey = 'small_payments_notice_dismissed';
+
+  /// Banks may stop SMS for payments of ₹500 and below from 1 January 2027
+  /// (RBI/2026-27/167); email alerts stay compulsory. A line asking to
+  /// connect Gmail, or null when it's connected, dismissed, or no cards yet.
+  Future<String?> smallPaymentsNotice() async {
+    if (await gmailConnected() || await _setting(_smallNoticeKey) != null) {
+      return null;
+    }
+    if ((await db.select(db.cards).get()).isEmpty) return null;
+    return clockNow().isBefore(DateTime(2027))
+        ? 'From 1 January banks may stop SMS for payments of ₹500 and below. '
+              'Connect Gmail so Clutch still sees them.'
+        : 'Banks may not send SMS for payments of ₹500 and below. '
+              'Connect Gmail so Clutch sees them.';
+  }
+
+  Future<void> dismissSmallPaymentsNotice() =>
+      _putSetting(_smallNoticeKey, clockNow().toIso8601String());
+
   /// Stops reading and takes the permission back at Google. Payments already
   /// read stay.
   Future<void> disconnectGmail() async {
@@ -2520,6 +2570,30 @@ mixin RealLedger {
     _fromOutside = shared != null;
     final run = _run;
     final paths = shared != null ? [shared] : await entry.pickPdfs();
+    return _startBatch(paths, run);
+  }
+
+  /// Statement PDFs from Gmail (last 12 months, newest 24), read like
+  /// picked files: saved passwords first, the rest come back with a problem.
+  /// May show Google's screen. Empty without Gmail.
+  Future<List<StatementImport>> findMailStatements() async {
+    if (!await gmailConnected()) return const [];
+    final token = await gmail.token(interactive: true);
+    if (token == null) return const [];
+    await closeStatements();
+    _fromOutside = false;
+    final run = _run;
+    final List<String> paths;
+    try {
+      paths = await gmail.statementPdfs(token);
+    } on GmailAccessLost {
+      await _dropSetting(_gmailKey);
+      return const [];
+    }
+    return _startBatch(paths, run);
+  }
+
+  Future<List<StatementImport>> _startBatch(List<String> paths, int run) async {
     if (run != _run) {
       for (final p in paths) {
         await entry.deletePdf(p);

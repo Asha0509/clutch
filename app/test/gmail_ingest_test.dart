@@ -31,6 +31,13 @@ class _Gmail extends GmailSource {
   final mail = <RawSms>[];
   bool lost = false;
   final revoked = <String>[];
+  var pdfs = <String>[];
+  @override
+  Future<List<String>> statementPdfs(String token, {int max = 24}) async {
+    if (lost) throw GmailAccessLost();
+    return pdfs;
+  }
+
   @override
   Future<String?> token({required bool interactive}) async => 'pass';
   @override
@@ -167,6 +174,44 @@ void main() {
       9000,
       25000,
     ]);
+  });
+
+  test('statements found in Gmail are read like picked files', () async {
+    final r = RealClutchRepository(
+      db,
+      CatalogueStore(db, loadSeed: () async => _fixture),
+      clock: () => _now,
+      sms: inbox,
+      gmail: gmail,
+      entry: _Pdf(
+        [
+          'Card No: 4321 XXXX XXXX 1111',
+          'Statement Date : 10/12/2026',
+          'Payment Due Date : 30/12/2026',
+          'Total Amount Due : Rs. 640.00',
+          '02/12/2026  SWIGGY BANGALORE  640.00',
+        ].join('\n'),
+      ),
+    );
+    expect(await r.findMailStatements(), isEmpty); // Gmail not connected
+    await r.connectGmail();
+    gmail.pdfs = ['statement-mail-1-0.pdf'];
+    final found = await r.findMailStatements();
+    expect(found.single.cardId, 'cb');
+    expect(found.single.added, 1);
+    gmail.lost = true;
+    expect(await r.findMailStatements(), isEmpty);
+    expect(await r.gmailConnected(), isFalse);
+  });
+
+  test('small payments notice until Gmail is connected or dismissed', () async {
+    expect(await repo.smallPaymentsNotice(), startsWith('From 1 January'));
+    await repo.connectGmail();
+    expect(await repo.smallPaymentsNotice(), isNull);
+    await repo.disconnectGmail();
+    expect(await repo.smallPaymentsNotice(), isNotNull);
+    await repo.dismissSmallPaymentsNotice();
+    expect(await repo.smallPaymentsNotice(), isNull);
   });
 
   test('the SMS and the email of one payment count once', () async {
@@ -310,6 +355,33 @@ void main() {
       expect(m.at, t0);
       expect(m.body, startsWith('Alert: card used. Rs.99.00 has been debited'));
       expect(parseSms(m.sender, m.body, m.at)!.amountPaise, 9900);
+    });
+
+    test('statement PDFs only from a checked bank email', () {
+      Map<String, Object?> withPdf(String auth) {
+        final m = msg(auth, 'HDFC Bank <alerts@hdfcbank.net>', 'Statement');
+        (m['payload']! as Map)['parts'] = [
+          {
+            'mimeType': 'application/octet-stream',
+            'filename': 'Statement_Dec.PDF',
+            'body': {'attachmentId': 'att1', 'size': 1000},
+          },
+          {
+            'mimeType': 'image/png',
+            'filename': 'logo.png',
+            'body': {'attachmentId': 'att2'},
+          },
+        ];
+        return m;
+      }
+
+      expect(GmailSource.statementAttachments(withPdf(pass)), ['att1']);
+      expect(
+        GmailSource.statementAttachments(
+          withPdf('mx.google.com; dmarc=fail header.from=hdfcbank.net'),
+        ),
+        isEmpty,
+      );
     });
 
     test('a forged one is dropped', () {
