@@ -1292,6 +1292,19 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
             : '${card.bank} ${card.name}',
     ];
     final errors = await ErrorLog.recent();
+    final mail = <String>[];
+    if (await gmailConnected()) {
+      try {
+        final token = await gmail.token(interactive: false);
+        mail.addAll(
+          token == null
+              ? ['Gmail check: Google wants to ask again (open Settings)']
+              : await gmail.probe(token).timeout(const Duration(seconds: 60)),
+        );
+      } on Object catch (e) {
+        mail.add('Gmail check failed: ${e.runtimeType}');
+      }
+    }
     return [
       'Clutch ${appVersion ?? '?'} · ${Platform.operatingSystem} '
           '${ErrorLog.redact(Platform.operatingSystemVersion)} · '
@@ -1300,6 +1313,8 @@ class RealClutchRepository with RealLedger implements ClutchRepository {
       'SMS: ${ds.sms.name} · ${ds.importedCount} read · '
           '${ds.unparsedCount} unparsed · '
           '${ds.statementImports} statements imported',
+      'Gmail: ${ds.gmailConnected ? 'connected' : 'not connected'}',
+      ...mail,
       for (final a in await this.pointsAccuracy())
         'Accuracy: ${(await wallet()).card(a.cardId)?.label ?? a.cardId} '
             '${a.cycles.length} cycles · predicted ${a.predictedPoints} vs '

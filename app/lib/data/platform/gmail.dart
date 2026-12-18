@@ -90,6 +90,66 @@ class GmailSource {
     }
   }
 
+  /// For the debug report: of the last year's mail with payment words, how
+  /// many came from each bank-like domain, how many passed Gmail's sender
+  /// check, and how many Clutch reads. Headers only (From and Gmail's check),
+  /// never the subject or text. Throws [GmailAccessLost].
+  Future<List<String>> probe(String token, {int max = 150}) async {
+    final q = Uri.encodeQueryComponent(
+      'newer_than:365d (debited OR credited OR spent OR "credit card" OR '
+      'statement OR UPI OR transaction OR "card ending")',
+    );
+    final http = HttpClient();
+    try {
+      final list = await _get(http, token, '/messages?maxResults=$max&q=$q');
+      final ids = [
+        for (final m in (list['messages'] as List?) ?? const [])
+          (m as Map)['id'] as String,
+      ];
+      final found = <String, (int, int, int)>{};
+      var other = 0;
+      for (var i = 0; i < ids.length; i += 10) {
+        final batch = await Future.wait([
+          for (final id in ids.skip(i).take(10))
+            _get(
+              http,
+              token,
+              '/messages/$id?format=metadata'
+              '&metadataHeaders=From&metadataHeaders=Authentication-Results',
+            ),
+        ]);
+        for (final m in batch) {
+          final payload = (m['payload'] as Map?)?.cast<String, Object?>() ?? {};
+          final p = mailProbe([
+            for (final h in (payload['headers'] as List?) ?? const [])
+              ((h as Map)['name'] as String, h['value'] as String),
+          ]);
+          if (p == null) {
+            other++;
+            continue;
+          }
+          final (n, pass, read) = found[p.domain] ?? (0, 0, 0);
+          found[p.domain] = (
+            n + 1,
+            pass + (p.pass ? 1 : 0),
+            read + (p.read ? 1 : 0),
+          );
+        }
+      }
+      final rows = found.entries.toList()
+        ..sort((a, b) => b.value.$1.compareTo(a.value.$1));
+      return [
+        'Gmail check: ${ids.length} mails with payment words in the last '
+            'year, $other not from a bank',
+        for (final e in rows)
+          '  ${e.key}: ${e.value.$1} · sender check passed ${e.value.$2} · '
+              'read by Clutch ${e.value.$3}',
+      ];
+    } finally {
+      http.close();
+    }
+  }
+
   /// Statement PDFs attached to checked bank mail of the last 12 months,
   /// newest first, at most [max], saved in the app's cache (deleted after
   /// reading, like a picked file). Throws [GmailAccessLost].

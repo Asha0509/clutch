@@ -114,4 +114,41 @@ void main() {
     )!;
     expect((upi.kind, upi.amountPaise), (SmsKind.upiDebit, 42000));
   });
+
+  test('SBI, Federal, Standard Chartered and IDBI mail is read', () {
+    for (final (d, code) in [
+      ('alerts.sbi.co.in', 'ML-SBIINB'),
+      ('federalbank.co.in', 'ML-FEDBNK'),
+      ('sc.com', 'ML-SCBANK'),
+      ('idbibank.in', 'ML-IDBIBK'),
+    ]) {
+      expect(
+        mailSender(h('mx.google.com; dmarc=pass header.from=$d', 'a@$d')),
+        code,
+      );
+    }
+  });
+
+  test('the Gmail check sees bank-like domains only, never addresses', () {
+    expect(mailProbe(h(pass, 'HDFC Bank <alerts@hdfcbank.net>')), (
+      domain: 'hdfcbank.net',
+      pass: true,
+      read: true,
+    ));
+    // A bank we don't read yet still shows up, so we can add it.
+    expect(
+      mailProbe(
+        h('mx.google.com; dmarc=pass header.from=rblbank.com', 'x@rblbank.com'),
+      ),
+      (domain: 'rblbank.com', pass: true, read: false),
+    );
+    // A known bank whose mail fails the check.
+    expect(
+      mailProbe(
+        h('mx.google.com; dmarc=fail header.from=kotak.com', 'x@kotak.com'),
+      ),
+      (domain: 'kotak.com', pass: false, read: false),
+    );
+    expect(mailProbe(h(pass, 'Amazon <order@amazon.in>')), isNull);
+  });
 }

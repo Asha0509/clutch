@@ -29,6 +29,13 @@ const bankMailDomains = {
   'yes.bank.in': 'YESBNK',
   'americanexpress.com': 'AMEXIN',
   'aexp.com': 'AMEXIN',
+  'sbi.co.in': 'SBIINB',
+  'sbi.bank.in': 'SBIINB',
+  'federalbank.co.in': 'FEDBNK',
+  'federal.bank.in': 'FEDBNK',
+  'sc.com': 'SCBANK',
+  'idbibank.in': 'IDBIBK',
+  'idbi.bank.in': 'IDBIBK',
 };
 
 /// Gmail search for bank mail, [days] back or after [since].
@@ -74,6 +81,74 @@ String? mailSender(List<(String, String)> headers) {
   final code = _codeFor(dmarcDomain);
   return code == null ? null : 'ML-$code';
 }
+
+/// For the debug report: the From domain of a mail that looks like it came
+/// from a bank or card company, whether Gmail's DMARC check passed for that
+/// domain, and whether Clutch reads it. Null for any other mail. Domains
+/// only: never the address, subject or text.
+({String domain, bool pass, bool read})? mailProbe(
+  List<(String, String)> headers,
+) {
+  String? first(String name) => headers
+      .where((h) => h.$1.toLowerCase() == name.toLowerCase())
+      .map((h) => h.$2)
+      .firstOrNull;
+  final domain = RegExp(
+    r'[\w.+-]+@([\w.-]+)',
+  ).firstMatch(first('From') ?? '')?[1]?.toLowerCase();
+  if (domain == null) return null;
+  final labels = domain.split('.');
+  final bankLike =
+      _codeFor(domain) != null ||
+      domain.endsWith('.bank.in') ||
+      labels.any(
+        (l) =>
+            l.contains('bank') || l.contains('card') || _bankWords.contains(l),
+      );
+  if (!bankLike) return null;
+  final auth = first('Authentication-Results') ?? '';
+  final m = RegExp(
+    r'dmarc=(\w+)[^;]*?header\.from=([\w.-]+)',
+    caseSensitive: false,
+  ).firstMatch(auth);
+  final pass =
+      auth.trimLeft().startsWith('mx.google.com') &&
+      m != null &&
+      m[1]!.toLowerCase() == 'pass' &&
+      m[2]!.toLowerCase() == domain;
+  return (domain: domain, pass: pass, read: mailSender(headers) != null);
+}
+
+const _bankWords = {
+  'sbi',
+  'hdfc',
+  'icici',
+  'axis',
+  'kotak',
+  'amex',
+  'aexp',
+  'federal',
+  'scapia',
+  'onecard',
+  'getonecard',
+  'idfc',
+  'idfcfirst',
+  'indusind',
+  'hsbc',
+  'yesbank',
+  'aubank',
+  'idbi',
+  'rbl',
+  'citi',
+  'sc',
+  'slice',
+  'sliceit',
+  'jupiter',
+  'paytm',
+  'phonepe',
+  'cred',
+  'bobfinancial',
+};
 
 /// Email HTML or text → one line of plain text, as an SMS would read.
 String mailText(String body) => body
