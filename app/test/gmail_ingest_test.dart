@@ -235,6 +235,76 @@ void main() {
     expect(all.single.id, startsWith('mail-'));
   });
 
+  test(
+    'a heavy user: 6 payments a day for 150 days, each counted once',
+    () async {
+      const months = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
+      ];
+      String alert(int rupees, DateTime d, String shop) =>
+          'Rs.$rupees.00 has been debited from your HDFC Bank Credit Card '
+          'ending 1111 towards $shop on ${d.day} ${months[d.month - 1]}, '
+          '${d.year}';
+      // Two ₹20 teas 5 minutes apart, the same shop twice, bigger ones later.
+      const day = [
+        (8, 0, 20, 'CHAI POINT'),
+        (8, 5, 20, 'CHAI POINT'),
+        (13, 10, 35, 'SWIGGY'),
+        (13, 40, 150, 'SWIGGY'),
+        (18, 0, 499, 'AMAZON'),
+        (21, 30, 1200, 'BIGBASKET'),
+      ];
+      final byMonth = <int, int>{};
+      var count = 0;
+      final start = DateTime(
+        _now.year,
+        _now.month,
+        _now.day,
+      ).subtract(const Duration(days: 150));
+      for (var i = 0; i < 150; i++) {
+        final d = start.add(Duration(days: i));
+        for (final (h, m, rupees, shop) in day) {
+          final at = DateTime(d.year, d.month, d.day, h, m);
+          gmail.mail.add(RawSms('ML-HDFCBK', alert(rupees, at, shop), at));
+          // The last week's payments also arrive by SMS, a minute later.
+          if (i >= 143) {
+            inbox.msgs.add(
+              RawSms(
+                'VM-HDFCBK-S',
+                alert(rupees, at, shop),
+                at.add(const Duration(minutes: 1)),
+              ),
+            );
+          }
+          byMonth[at.month] = (byMonth[at.month] ?? 0) + rupees * 100;
+          count++;
+        }
+      }
+      expect(await repo.connectGmail(), isTrue);
+      await repo.syncSms();
+      final all = await repo
+          .watchTransactions(const TransactionQuery(includeExcluded: true))
+          .first;
+      expect(all, hasLength(count));
+      final got = <int, int>{};
+      for (final t in all) {
+        got[t.at.month] = (got[t.at.month] ?? 0) + t.amountPaise;
+      }
+      expect(got, byMonth);
+    },
+  );
+
   test('two ₹20 teas stay two, by SMS and by email', () async {
     inbox.msgs
       ..add(_sms(20, t0))
