@@ -199,6 +199,7 @@ void main() {
             now: DateTime(2026, 12, 9),
           )!;
           expect(s.accountLast4, '5678');
+          expect(s.bank, 'Kotak Mahindra Bank');
           // Row 7's balance doesn't follow from row 6: flagged, not guessed.
           // Row 8 follows from row 7's balance, so it is read.
           expect(
@@ -221,6 +222,17 @@ void main() {
           expect(s.lines[1].payee, 'Google Play');
           expect(s.lines[3].byDebitCard, isTrue);
           expect(s.lines[3].payee, 'GOOGLE CLOUD');
+          AccountStatementLine row(String d) => AccountStatementLine(
+            at: DateTime(2026),
+            description: d,
+            amountPaise: 100,
+            isCredit: false,
+          );
+          expect(row('UPI/Google').payee, 'Google');
+          expect(
+            row('CHRG:SMS ALERT FEE FOR THE MONTH OF OCT26').payee,
+            'Bank charges',
+          );
           expect(s.lines[0].byUpi, isTrue);
           expect(s.lines[0].at, DateTime(2026, 11, 3));
         },

@@ -45,7 +45,7 @@ class _Two extends _Files {
 
 void main() {
   test(
-    'one "which account?" answer covers that account\'s other statements',
+    'several statements of an account added without its number: no questions',
     () async {
       final db = ClutchDb(NativeDatabase.memory());
       final repo = RealClutchRepository(
@@ -57,12 +57,7 @@ void main() {
       await repo.saveAccount(
         const BankAccount(id: 'k', bank: 'Kotak', label: 'Kotak 811'),
       );
-      final asked = await repo.pickStatements();
-      expect(
-        asked.map((r) => r.problem),
-        everyElement(StatementProblem.whichCard),
-      );
-      final done = await repo.answerStatementAccount(asked.first.id, 'k');
+      final done = await repo.pickStatements();
       expect(done.map((r) => r.problem), everyElement(isNull));
       expect(done.map((r) => r.accountId), everyElement('k'));
       await db.close();
@@ -139,7 +134,29 @@ void main() {
     await db.close();
   });
 
-  test('with no matching account, it asks which one', () async {
+  test(
+    'an account added without its number gets it from the statement',
+    () async {
+      final db = ClutchDb(NativeDatabase.memory());
+      final repo = RealClutchRepository(
+        db,
+        CatalogueStore(db, loadSeed: () async => _fixture),
+        clock: () => _now,
+        entry: _Files(),
+      );
+      await repo.saveAccount(
+        const BankAccount(id: 'k', bank: 'Kotak', label: 'Kotak 811'),
+      );
+      final r = (await repo.pickStatements()).single;
+      expect(r.problem, isNull);
+      expect(r.accountId, 'k');
+      expect(r.added, 7);
+      expect((await repo.wallet()).accounts.single.accountLast4, '5678');
+      await db.close();
+    },
+  );
+
+  test('with no account at all, the statement adds it', () async {
     final db = ClutchDb(NativeDatabase.memory());
     final repo = RealClutchRepository(
       db,
@@ -147,14 +164,38 @@ void main() {
       clock: () => _now,
       entry: _Files(),
     );
-    await repo.saveAccount(
-      const BankAccount(id: 'k', bank: 'Kotak', label: 'Kotak 811'),
-    );
     final r = (await repo.pickStatements()).single;
-    expect(r.problem, StatementProblem.whichCard);
-    final answered = (await repo.answerStatementAccount(r.id, 'k')).single;
-    expect(answered.accountId, 'k');
-    expect(answered.added, 7);
+    expect(r.problem, isNull);
+    expect(r.added, 7);
+    final a = (await repo.wallet()).accounts.single;
+    expect(
+      (a.bank, a.accountLast4, r.accountId),
+      ('Kotak Mahindra Bank', '5678', a.id),
+    );
     await db.close();
   });
+
+  test(
+    'two accounts at that bank without numbers: it asks which one',
+    () async {
+      final db = ClutchDb(NativeDatabase.memory());
+      final repo = RealClutchRepository(
+        db,
+        CatalogueStore(db, loadSeed: () async => _fixture),
+        clock: () => _now,
+        entry: _Files(),
+      );
+      for (final id in ['k1', 'k2']) {
+        await repo.saveAccount(
+          BankAccount(id: id, bank: 'Kotak', label: 'Kotak $id'),
+        );
+      }
+      final r = (await repo.pickStatements()).single;
+      expect(r.problem, StatementProblem.whichCard);
+      final answered = (await repo.answerStatementAccount(r.id, 'k2')).single;
+      expect(answered.accountId, 'k2');
+      expect(answered.added, 7);
+      await db.close();
+    },
+  );
 }

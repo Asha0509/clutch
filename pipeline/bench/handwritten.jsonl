@@ -1,0 +1,75 @@
+{"type":"payment","amount":"249.00","text":"Rs.249.00 debited from A/c XX4521 on 14-12-26 to VPA swiggy.stores@axb (UPI Ref No 634812345678). Not you? Call 18002586161 to report -HDFC Bank"}
+{"type":"payment","amount":"1,180.00","text":"INR 1,180.00 spent on ICICI Bank Card XX9012 on 12-Dec-26 at AMAZON PAY IN. Avl Lmt: INR 1,48,820.00. If not you, call 1800 2662/SMS BLOCK 9012 to 9215676766"}
+{"type":"payment","amount":"560","text":"Dear Customer, Rs 560 has been debited from your SBI A/c XXXXX7781 on 11Dec26 transfer to RAMESH KIRANA Ref No 634511223344. If not done by you, fwd this SMS to 9223008333 -SBI"}
+{"type":"payment","amount":"2,499.00","text":"Thank you for using your Axis Bank Credit Card XX3340 for INR 2,499.00 at MYNTRA DESIGNS on 10-12-2026 18:22:10. Available limit INR 72,501.00. Not you? SMS BLOCK 3340 to 919951860002"}
+{"type":"payment","amount":"85.00","text":"Sent Rs.85.00 from Kotak Bank AC X1234 to chaiwala.99@okicici on 09-12-26. UPI Ref 634401928374. Not you, kotak.com/fraud"}
+{"type":"payment","amount":"3,200","text":"Your IDFC FIRST Bank Credit Card ending 7711 has been used for Rs 3,200 at RELIANCE DIGITAL on 08 Dec 2026. Available credit limit: Rs 96,800."}
+{"type":"payment","amount":"145.50","text":"A/c *6612 Debited for Rs:145.50 on 07-12-2026 19:04:11 by UPI ref No 634312312312 to ZOMATO LTD. Avl Bal Rs:12,404.20 -Canara Bank"}
+{"type":"payment","amount":"799.00","text":"Dear Cardholder, a purchase of INR 799.00 was made on your OneCard ending 5521 at NETFLIX.COM on 06/12/2026. Not you? Block card from the app."}
+{"type":"payment","amount":"12,000.00","text":"Your a/c no. XXXXXXXX3390 is debited for Rs.12,000.00 on 05-12-2026 and credited to a/c no. XXXXXXXX8812 (IMPS Ref no 634011223344). Bal: Rs.40,212.00 -PNB"}
+{"type":"payment","amount":"430.00","text":"Rs. 430.00 was spent on your YES BANK Credit Card ending 8822 at BIGBASKET on 04-12-2026 12:41. Avl limit Rs.55,570.00"}
+{"type":"payment","amount":"1,050.00","text":"Dear Customer, your transaction of Rs.1,050.00 on ANTHROPIC using Kotak Bank Debit Card XX4321 on 24/10/2026 10:11:42 from your account XX1234 has been processed. Available balance is Rs.8,950.00."}
+{"type":"payment","amount":"60.00","text":"Money sent! Rs 60.00 paid to GERA TEA STALL from your Federal Bank A/c XX2210 via UPI on 12 Dec 2026. Ref 634612345678. Not you? Call 1800-425-1199"}
+{"type":"money_in","amount":"5,000.00","text":"Rs.5,000.00 credited to A/c XX4521 on 13-12-26 by VPA amma.reddy@oksbi (UPI Ref No 634712349876). -HDFC Bank"}
+{"type":"money_in","amount":"48,500.00","text":"Dear Customer, your A/c XX3390 is credited with INR 48,500.00 on 01-12-2026 by NEFT from ACME SOFTWARE PVT LTD towards SALARY DEC. Avl Bal INR 88,712.00 -ICICI Bank"}
+{"type":"money_in","amount":"750","text":"Your a/c XXXXX7781 is credited by Rs 750 on 10Dec26 by SUNIL MEHTA (IMPS Ref 634422334455). -SBI"}
+{"type":"money_in","amount":"2,000.00","text":"Received Rs.2,000.00 in your Kotak Bank AC X1234 from priya.s@ybl on 03-12-26. UPI Ref 634101928374."}
+{"type":"money_in","amount":"1,200.00","text":"INR 1,200.00 credited to your Axis Bank A/c XX9981 on 06-12-2026 via UPI from SURESH B. Avl Bal INR 15,300.00"}
+{"type":"money_in","amount":"312.00","text":"Dear Customer, interest of Rs 312.00 has been credited to your Savings A/c XX2210 on 30-11-2026. -Federal Bank"}
+{"type":"money_in","amount":"9,999.00","text":"Rs 9,999.00 has been successfully credited to your Kotak Bank Account ending 1234 on 02-12-26 from BROKENTUSK TECHNOLOGIES PRIVATE LIMITED under UPI Reference Number (RRN) 634000111222."}
+{"type":"money_in","amount":"25,000","text":"A/c *6612 Credited for Rs:25,000 on 02-12-2026 by Transfer from NARESH P. Avl Bal Rs:37,404.20 -Canara Bank"}
+{"type":"refund","amount":"1,180.00","text":"Dear Customer, a refund of INR 1,180.00 from AMAZON PAY IN has been credited to your ICICI Bank Credit Card XX9012 on 15-Dec-26. Avl Lmt: INR 1,50,000.00"}
+{"type":"refund","amount":"249.00","text":"Rs.249.00 credited to A/c XX4521 on 15-12-26 as reversal of UPI txn 634812345678 to swiggy.stores@axb. -HDFC Bank"}
+{"type":"refund","amount":"99.00","text":"Rs. 99.00 towards the reversal of your transaction ref no 634900112233 dated 11/12/2026 using Kotak Debit Card ending XX4321 will be credited in your Account within 48 hours."}
+{"type":"refund","amount":"2,499.00","text":"Refund of INR 2,499.00 received from MYNTRA DESIGNS on your Axis Bank Credit Card XX3340 on 17-12-2026. It will reflect in your next statement."}
+{"type":"refund","amount":"430.00","text":"Dear Customer, Rs 430.00 has been credited back to your SBI A/c XXXXX7781 against failed transaction Ref 634511998877 dated 09Dec26."}
+{"type":"refund","amount":"799.00","text":"Your refund of Rs 799.00 from NETFLIX.COM has been processed to your OneCard ending 5521 on 12/12/2026."}
+{"type":"refund","amount":"60.00","text":"Dear Customer, Rs. 60.00 is credited to your Kotak Bank Account XXXXXX1234 for reversal of UPI transaction 634612345678."}
+{"type":"hold","amount":"2.00","text":"Rs.2.00 debited from your Kotak Bank Debit Card XX4321 at GOOGLE CLOUD on 14/11/2026 for card verification. This amount will be reversed within 7 days."}
+{"type":"hold","amount":"1.00","text":"INR 1.00 has been debited from A/c XX4521 towards e-mandate registration with NETFLIX. The amount will be refunded. -HDFC Bank"}
+{"type":"hold","amount":"1.00","text":"Dear Customer, Re.1 has been charged on your ICICI Bank Credit Card XX9012 by APPLE.COM/BILL to verify your card. It will be reversed shortly."}
+{"type":"hold","amount":"2.00","text":"A pre-authorisation of Rs 2.00 is blocked on your Axis Bank Card XX3340 by UBER INDIA to validate the card. The hold will be released automatically."}
+{"type":"hold","amount":"5.00","text":"Rs 5.00 debited from your SBI A/c XXXXX7781 for AutoPay mandate validation by JIOCINEMA. This is refundable and will be credited back."}
+{"type":"hold","amount":"1.00","text":"Your IDFC FIRST Bank Debit Card XX8890 was charged Rs 1.00 by GOOGLE PLAY as a verification charge. It will be refunded within 3 working days."}
+{"type":"card_bill","amount":"18,420.00","text":"Payment of Rs.18,420.00 has been received on your HDFC Bank Credit Card XX7788 on 05-12-2026. Thank you."}
+{"type":"card_bill","amount":"12,500.00","text":"Rs.12,500.00 debited from A/c XX4521 on 05-12-26 towards CREDIT CARD PAYMENT to ICICI Bank Card XX9012 via BillDesk. -HDFC Bank"}
+{"type":"card_bill","amount":"6,200.00","text":"Dear Cardmember, we have received your payment of INR 6,200.00 towards your Axis Bank Credit Card XX3340 on 04-12-2026. Your available limit is now INR 75,000.00"}
+{"type":"card_bill","amount":"9,000","text":"Sent Rs 9,000 from Kotak Bank AC X1234 to cred.club@axisb on 03-12-26 for credit card bill payment. UPI Ref 634109988776."}
+{"type":"card_bill","amount":"3,450.75","text":"Thank you! Payment of INR 3,450.75 for your OneCard ending 5521 has been received and your limit has been restored."}
+{"type":"card_bill","amount":"21,000.00","text":"Your SBI Card payment of Rs.21,000.00 received on 02/12/2026 has been credited to card ending 6655. Total outstanding is now Rs.0.00."}
+{"type":"emi","amount":"4,166.00","text":"EMI of Rs 4,166.00 for loan a/c XXXX5512 has been debited from your A/c XX4521 on 05-12-2026. Next EMI due 05-01-2027. -HDFC Bank"}
+{"type":"emi","amount":"2,833.00","text":"Dear Customer, your transaction of Rs 34,000.00 at CROMA has been converted into 12 EMIs of Rs 2,833.00 on your ICICI Bank Credit Card XX9012."}
+{"type":"emi","amount":"1,999.00","text":"Rs.1,999.00 debited from your SBI A/c XXXXX7781 on 07Dec26 towards EMI for Bajaj Finance loan 4410XXXX via NACH."}
+{"type":"emi","amount":"5,250","text":"Your Axis Bank Credit Card XX3340 has been billed EMI 3 of 6 Rs 5,250 for SAMSUNG INDIA purchase."}
+{"type":"emi","amount":"7,800.00","text":"Dear Customer, ACH debit of Rs 7,800.00 towards HOME LOAN EMI has been processed from A/c *6612 on 10-12-2026. -Canara Bank"}
+{"type":"emi","amount":"1,116.00","text":"Your Flipkart Pay Later EMI of Rs 1,116.00 has been auto-debited from Kotak Bank AC X1234 on 12-12-26."}
+{"type":"autopay","amount":"649.00","text":"Rs.649.00 debited from A/c XX4521 on 01-12-26 towards SI/AutoPay for NETFLIX ENTERTAINMENT. -HDFC Bank"}
+{"type":"autopay","amount":"199.00","text":"Your transaction of Rs.199.00 on 15/12/2026 using your Kotak Bank Debit Card XX4321 has been processed basis your standing instruction (SI/ recurring payment) and confirmation given by you."}
+{"type":"autopay","amount":"299.00","text":"UPI AutoPay: Rs 299.00 debited from your SBI A/c XXXXX7781 for JIOHOTSTAR mandate on 10Dec26. Manage mandates in BHIM SBI Pay."}
+{"type":"autopay","amount":"1,499.00","text":"Recurring payment of INR 1,499.00 for GOOGLE ONE charged to your ICICI Bank Credit Card XX9012 on 09-Dec-26 as per your e-mandate."}
+{"type":"autopay","amount":"999.00","text":"Dear Customer, your mandate for SPOTIFY executed successfully. Rs 999.00 debited from Axis Bank A/c XX9981 on 08-12-2026."}
+{"type":"autopay","amount":"2,350.00","text":"NACH debit of Rs 2,350.00 for LIC PREMIUM processed from A/c XX2210 on 06-12-2026 as per your registered mandate. -Federal Bank"}
+{"type":"cashback","amount":"150.00","text":"Congratulations! Cashback of Rs.150.00 has been credited to your HDFC Bank Credit Card XX7788 for your Swiggy transaction."}
+{"type":"cashback","amount":"25.00","text":"You've won Rs 25.00 cashback! It has been credited to your Kotak Bank AC X1234 for paying via UPI at BLINKIT."}
+{"type":"cashback","amount":"500.00","text":"Dear Cardmember, instant discount of INR 500.00 has been applied on your Axis Bank Credit Card XX3340 transaction at FLIPKART under the Big Billion Days offer."}
+{"type":"cashback","amount":"75.00","text":"Coupon SAVE75 applied: Rs 75.00 off was credited to your ICICI Bank Card XX9012 for your order at ZOMATO."}
+{"type":"cashback","amount":"1,000.00","text":"Milestone reward! 1,000.00 cashback has been credited to your SBI Card ending 6655 for spending Rs 1,00,000 this year."}
+{"type":"cashback","amount":"40.00","text":"Rs 40.00 credited to your A/c XX9981 as cashback for UPI payment to PVR CINEMAS. -Axis Bank"}
+{"type":"declined","amount":"1,050.00","text":"Your transaction at ANTHROPIC using Kotak Bank Debit Card XX4321 on 20/10/2026 could not be processed due to insufficient account balance. Charges apply on declined txns."}
+{"type":"declined","amount":"2,000.00","text":"Txn of INR 2,000.00 on your ICICI Bank Card XX9012 at STEAM GAMES was declined as international transactions are disabled."}
+{"type":"declined","amount":"560","text":"UPI transaction of Rs 560 to RAMESH KIRANA from SBI A/c XXXXX7781 failed. Amount not debited. Ref 634511223399."}
+{"type":"declined","amount":"4,999.00","text":"Your HDFC Bank Credit Card XX7788 transaction of Rs.4,999.00 at APPLE INDIA was declined due to incorrect OTP."}
+{"type":"declined","amount":"89.00","text":"Transaction failed: Rs 89.00 to zepto@ybl could not be completed. No money was deducted from your Axis Bank A/c XX9981."}
+{"type":"declined","amount":"300.00","text":"Transaction Failure Alert: Your Kotak Debit Card XX4321 transaction of Rs.300.00 was declined as the online channel is disabled."}
+{"type":"notice","amount":"","text":"Your HDFC Bank Credit Card XX7788 statement is ready. Total due Rs.18,420.00, minimum due Rs.920.00, due by 22-12-2026."}
+{"type":"notice","amount":"","text":"Reminder: Payment of Rs 6,200.00 on your Axis Bank Credit Card XX3340 is due on 18-12-2026. Pay now to avoid late fees."}
+{"type":"notice","amount":"","text":"From 1st Jan 2027, transaction alerts for amounts of Rs 500 and below will be sent only by email. -Kotak Mahindra Bank"}
+{"type":"notice","amount":"","text":"Your new credit limit on ICICI Bank Credit Card XX9012 is INR 2,00,000.00. Available limit INR 1,85,000.00."}
+{"type":"notice","amount":"","text":"123456 is the OTP for your transaction of Rs 2,499.00 at MYNTRA on Axis Bank Card XX3340. Valid for 5 mins. Do not share."}
+{"type":"notice","amount":"","text":"Get 10% instant discount up to Rs 1,500 on Flipkart with SBI Credit Cards this weekend. T&C apply."}
+{"type":"notice","amount":"","text":"Your Kotak Bank account statement for November 2026 is ready. Check your account statement for details of all transactions."}
+{"type":"notice","amount":"","text":"Dear Customer, if you see any transaction you did not make, raise a dispute within 3 days. Rs 0 liability if reported in time."}
+{"type":"notice","amount":"","text":"You have earned 1,240 reward points on your HDFC Bank Credit Card XX7788 this month. Total points: 18,330."}
+{"type":"notice","amount":"","text":"Your e-mandate for NETFLIX ENTERTAINMENT up to Rs 649.00 monthly has been registered successfully on A/c XX4521."}
+{"type":"notice","amount":"","text":"Annual fee of Rs 499 on your OneCard will be waived if you spend Rs 1,00,000 by 31 Mar 2027."}
+{"type":"notice","amount":"","text":"Receive transaction alerts on email for all transactions above Rs 500. Update your email ID in the Kotak app."}

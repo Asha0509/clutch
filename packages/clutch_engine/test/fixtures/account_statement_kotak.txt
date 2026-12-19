@@ -14,6 +14,7 @@ CRN xxxxxx123                       Account Type  Savings
 Statement Generated on 09 Dec 2026, 10:00                                                                     Page 1 of 2
 TEST HOLDER
 Account No.  1234565678
+MICR 500485003   IFSC Code KKBK0007463
  #   Date          Description                              Chq/Ref. No.        Withdrawal (Dr.)   Deposit (Cr.)    Balance
  5   07 Nov 2026   UPI/CRED Club/YESB/111122223337/CC bill  UPI-111122223337    3,000.00                            3,642.00
  6   08 Nov 2026   UPI/AMAZON REFUND/YESB/111122223338/UPI  UPI-111122223338                       120.00           3,762.00

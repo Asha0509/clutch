@@ -257,3 +257,13 @@ Full card numbers · moving money · bank logins · iPhone app · commissions on
 9. [~] Points expiry: `points_expiry` in schema + 8 cards from banks' MITCs; no expiry alert (Clutch doesn't know when each point was earned); others in GAPS.md · CC
 10. [x] UPI-app cashback and POP: checked, nothing with a stated value (super.money "up to 5%", POP site down); in GAPS.md · CC
 11. [~] Google verification: package ready (`docs/google-verification.md`, `docs/site/`); you publish the pages, record the video, submit · You
+
+## Payment reading, simplified (founder approved 2026-12-19)
+
+1. [x] Statements import without "add the account first": account added from the statement (IFSC → bank) · CC
+2. [x] Email fixes from 12 real Kotak email kinds, kept as tests in `kotak.txt` · CC
+3. [x] ₹1/₹2 holds paired with their reversals; "CHRG:" rows = bank charges; UPICRADJ = money back · CC
+4. [x] Card statement identity check: not needed (credits are refunds only when they say so) · CC
+5. [ ] Re-test on the emulator with the founder's Gmail: 12 months of statements import · CC + You
+6. [x] AI models parked (`tracker.md` decision 12-19) · CC
+

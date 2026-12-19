@@ -41,6 +41,7 @@ mixin RealLedger {
   GmailSource get gmail;
   AppEntry get entry;
   String? get sharedStatementPath;
+  Future<void> saveAccount(BankAccount account);
   set sharedStatementPath(String? path);
 
   /// Re-runs [compute] whenever any table changes.
@@ -83,6 +84,19 @@ mixin RealLedger {
       'debit' => '${acc.label} · debit card',
       _ => '${acc.label} · net banking',
     };
+  }
+
+  /// The bank behind a payment method: a card's, an account's, or an SMS
+  /// sender's for one not added yet.
+  static String _methodBank(String methodId, Wallet w) {
+    if (methodId.startsWith('unknown:')) {
+      return bankForSender(_parseUnknown(methodId).code);
+    }
+    final card = w.card(methodId);
+    if (card != null) return card.bank;
+    final i = methodId.lastIndexOf(':');
+    final id = i < 0 ? methodId : methodId.substring(0, i);
+    return w.accounts.where((a) => a.id == id).firstOrNull?.bank ?? methodId;
   }
 
   static ({String kind, String code, String last4}) _parseUnknown(String id) {
@@ -1838,7 +1852,41 @@ mixin RealLedger {
               ..orderBy([(p) => OrderingTerm.desc(p.at)])
               ..limit(4))
             .get();
-    if (fits.isEmpty) return;
+    if (fits.isEmpty) {
+      // Bank reversals often name no shop ("₹2 credited against your recent
+      // Debit Card transaction"), and may credit the account behind the card:
+      // the payment of exactly that amount at the same bank in the 10 days
+      // before, not refunded yet. A card check's ₹1/₹2 hold and its reversal
+      // then show as one, netted.
+      final same =
+          await (db.select(db.payments)..where(
+                (p) =>
+                    p.direction.equals(TxnDirection.spend.name) &
+                    p.excluded.equals(false) &
+                    p.amountPaise.equals(t.amountPaise) &
+                    p.at.isBetweenValues(
+                      t.at.subtract(const Duration(days: 10)),
+                      t.at,
+                    ),
+              ))
+              .get();
+      final refunded = {
+        for (final r in await (db.select(
+          db.payments,
+        )..where((p) => p.refundOf.isIn([for (final x in same) x.id]))).get())
+          r.refundOf,
+      };
+      final w = await wallet();
+      final bank = _methodBank(t.methodId, w);
+      fits.addAll(
+        same.where(
+          (x) =>
+              !refunded.contains(x.id) &&
+              _sameBank(_methodBank(x.methodId, w), bank),
+        ),
+      );
+      if (fits.isEmpty) return;
+    }
     if (fits.length == 1) {
       return _setPayment(
         t.id,
@@ -2780,19 +2828,56 @@ mixin RealLedger {
         final fits = w.accounts
             .where((a) => a.accountLast4 == acct.accountLast4)
             .toList();
-        final account = accountId != null
+        var account = accountId != null
             ? w.accounts.where((a) => a.id == accountId).firstOrNull
             : fits.length == 1 && !_fromOutside
             ? fits.single
             : null;
-        if (account == null) {
+        // The user's own statement for an account not added yet: add it from
+        // the statement (bank from its IFSC, last 4 from its number), so the
+        // import doesn't stop at "add the account first". Its SMS and emails,
+        // waiting under "(not added)", move to it. Shared PDFs still ask.
+        final last4 = acct.accountLast4;
+        final bank = acct.bank;
+        final unnumbered = bank == null
+            ? const <BankAccount>[]
+            : w.accounts
+                  .where(
+                    (a) => a.accountLast4 == null && _sameBank(a.bank, bank),
+                  )
+                  .toList();
+        if (account == null &&
+            accountId == null &&
+            fits.isEmpty &&
+            !_fromOutside &&
+            unnumbered.length == 1) {
+          account = unnumbered.single; // its number is filled in below
+        } else if (account == null &&
+            accountId == null &&
+            fits.isEmpty &&
+            unnumbered.isEmpty &&
+            !_fromOutside &&
+            last4 != null &&
+            bank != null) {
+          account = BankAccount(
+            id: 'acct-${bank.toLowerCase().replaceAll(' ', '-')}-$last4',
+            bank: bank,
+            label: '$bank ••$last4',
+            accountLast4: last4,
+          );
+          await saveAccount(account);
+          if (run != _run) return;
+        }
+        final picked = account;
+        if (picked == null) {
           if (opened != null) _batchPasswords[path] = opened;
           return done(problem: StatementProblem.whichCard);
         }
+        account = picked;
         // Picked by hand for an account without its number yet: remember the
         // last 4, so this account's other statements match by themselves.
         if (account.accountLast4 == null) {
-          await (db.update(db.accounts)..where((a) => a.id.equals(account.id)))
+          await (db.update(db.accounts)..where((a) => a.id.equals(picked.id)))
               .write(AccountsCompanion(accountLast4: Value(acct.accountLast4)));
         }
         final added = await _importAccountStatement(acct, account);
@@ -3056,7 +3141,7 @@ mixin RealLedger {
   }
 
   static final _refundLineRe = RegExp(
-    r'refund|revers|cashback|cash\s*back|chargeback|surcharge\s*waiver|returned',
+    r'refund|revers|cashback|cash\s*back|chargeback|surcharge\s*waiver|returned|cradj',
     caseSensitive: false,
   );
 
@@ -3400,4 +3485,15 @@ class _SmsRun {
 
   /// Any bank email read yet (then SMS and email may repeat a payment).
   bool? mailSeen;
+}
+
+/// "Kotak" and "Kotak Mahindra Bank" are one bank: one name's words start
+/// the other's. ("Bank of Baroda" and "Bank of India" are not.)
+bool _sameBank(String a, String b) {
+  final x = bankKey(a).split(' '), y = bankKey(b).split(' ');
+  final n = x.length < y.length ? x.length : y.length;
+  for (var i = 0; i < n; i++) {
+    if (x[i] != y[i]) return false;
+  }
+  return n > 0 && x.first.isNotEmpty;
 }

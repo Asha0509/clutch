@@ -175,8 +175,10 @@ bool isFinancialSender(
       _bankish.hasMatch(code);
 }
 
+// An OTP message gives a code. "Processed without One Time Password (OTP)"
+// (an autopay that ran) doesn't count.
 final _otp = RegExp(
-  r'\bOTP\b|one[- ]time password|verification code',
+  r'(?<!without )(?<!without one[- ]time password \()\b(?:OTP\b|one[- ]time password|verification code)',
   caseSensitive: false,
 );
 final _promo = RegExp(
@@ -267,16 +269,21 @@ const _kindByName = {
 RegExp _re(String p) => RegExp(p, caseSensitive: false);
 
 final _last4Re = _re(
-  r'(?:card|a/c|acct|account|ac)\s*(?:no\.?\s*)?(?:ending\s*(?:with|in)?\s*)?[x*]*\s*(\d{4})\b',
+  r'(?:card|a/c|acct|account|ac)\s*(?:no\.?\s*|number\s*)?:?\s*(?:ending\s*(?:with|in)?\s*)?[x*]*\s*(\d{4})\b',
 );
 final _refRe = _re(
-  r'(?:upi\s*ref(?:\s*no)?|ref(?:erence)?\s*(?:no|number)?|rrn|txn\s*id)\.?\s*[:#-]?\s*([a-z0-9]{6,})',
+  r'(?:upi\s*ref(?:erence)?(?:\s*(?:no|number))?|ref(?:erence)?\s*(?:no|number)?|rrn|txn\s*id)\.?\s*(?:\(rrn\))?\s*[:#-]?\s*((?=[a-z]*\d)[a-z0-9]{6,})',
 );
 final _fromShopRe = _re(
-  r"\b(?:from|by)\s+([a-z0-9@][a-z0-9 &.*'_@/-]{1,60}?)(?=\s+(?:on|at|via|ref|dated|for|avl|avbl|upi|txn|is|will|has|in)\b|\s*[.,;(]|\s*$)",
+  r"\b(?:from|by)\s+([a-z0-9@][a-z0-9 &.*'_@/-]{1,60}?)(?=\s+(?:on|at|via|ref|dated|for|avl|avbl|upi|txn|is|will|has|in|under)\b|\s*[.,;(]|\s*$)",
 );
 final _merchantRe = _re(
-  r"\b(?:at|to|towards|info:?)\s+([a-z0-9@][a-z0-9 &.*'_@/-]{1,60}?)(?=\s+(?:on|at|via|ref|refno|dated|for|from|avl|avbl|upi|txn|using|is)\b|\s*[.,;(]|\s*$)",
+  r"\b(?:at|to|towards|info:?)\s+([a-z0-9@][a-z0-9 &.*'_@/-]{1,60}?)(?=\s+(?:on|at|via|ref|refno|dated|for|from|avl|avbl|upi|txn|using|is|under|through)\b|\s*[.,;(]|\s*$)",
+);
+
+/// "against merchant OSCASHFREE" (payment gateway), "Sender Name: SUNIL MEHTA".
+final _namedPartyRe = _re(
+  r"(?:against merchant|sender name\s*:)\s*([a-z0-9@][a-z0-9 &.*'_@/-]{1,60}?)(?=\s+(?:sender|amount|transaction|if|on)\b|\s*[.,;(]|\s*$)",
 );
 
 /// "Your transaction of Rs.649.00 on YOUTUBE using … Debit Card" (Kotak email).
@@ -339,7 +346,9 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
   SmsKind? kind;
   if (RegExp(r'mandate|autopay|e-nach|standing instruction').hasMatch(b)) {
     // "will be debited on 25-Nov" is the pre-debit notice, not the debit.
-    kind = b.contains('debited') && !b.contains('will be')
+    kind =
+        (b.contains('debited') || b.contains('has been processed')) &&
+            !b.contains('will be')
         ? SmsKind.mandateDebit
         : SmsKind.mandate;
   } else if (b.contains('refund')) {
@@ -350,7 +359,10 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
       return null;
     }
     kind = SmsKind.cardRefund;
-  } else if (b.contains('revers')) {
+  } else if (b.contains('revers') ||
+      RegExp(
+        r'credited .*against your (?:recent )?\w* ?(?:card )?transaction',
+      ).hasMatch(b)) {
     kind = SmsKind.reversal;
   } else if (RegExp(
     r'payment .*received|received .*payment|thank you for (your )?payment',
@@ -368,11 +380,19 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
   if (kind == null) return null;
 
   String? merchant =
-      (_onUsingRe.firstMatch(body) ??
+      (_namedPartyRe.firstMatch(body) ??
+              _onUsingRe.firstMatch(body) ??
               _atPayeeRe.firstMatch(body) ??
               _merchantRe.firstMatch(body))
           ?.group(1)
           ?.trim();
+  // "to your Kotak Bank Account", "to raise a dispute": not a shop.
+  if (merchant != null && _notAParty.hasMatch(merchant)) merchant = null;
+  // Money in names the payer after "from".
+  if (kind == SmsKind.upiCredit || kind == SmsKind.accountCredit) {
+    final from = _fromShopRe.firstMatch(body)?.group(1)?.trim();
+    if (from != null && !_notAParty.hasMatch(from)) merchant = from;
+  }
   if (isUpi) merchant = _vpaRe.firstMatch(body)?.group(1) ?? merchant;
   // A refund names the shop after "from" ("credited to your card … from
   // AMAZON"); "to" there is the user's own card.
@@ -413,6 +433,10 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
         : null,
   );
 }
+
+final _notAParty = _re(
+  r'^(?:your|you|my)\b|\b(?:a/c|account|raise a dispute|report a fraud|check|view)\b',
+);
 
 /// "for NETFLIX on", "towards LIC OF INDIA set up", "to youtube@okaxis."
 final _mandatePayeeRe = _re(
@@ -749,7 +773,14 @@ class AccountStatementLine {
   /// description up to its first "/".
   String get payee {
     final d = description.trim();
-    final upi = RegExp(r'^upi/([^/]+)/', caseSensitive: false).firstMatch(d);
+    // "CHRG:SMS ALERT FEE FOR THE MONTH OF OCT26": one name for all charges.
+    if (RegExp(r'^chrg\b', caseSensitive: false).hasMatch(d)) {
+      return 'Bank charges';
+    }
+    final upi = RegExp(
+      r'^upi/([^/]+?)\s*(?:/|$)',
+      caseSensitive: false,
+    ).firstMatch(d);
     if (upi != null) return upi[1]!.trim();
     final card = RegExp(
       r'^(?:pcd|pos)/\d*/([^/]+)',
@@ -774,10 +805,44 @@ class AccountStatementLine {
 }
 
 class ParsedAccountStatement {
-  const ParsedAccountStatement({this.accountLast4, this.lines = const []});
+  const ParsedAccountStatement({
+    this.accountLast4,
+    this.lines = const [],
+    this.bank,
+  });
   final String? accountLast4;
   final List<AccountStatementLine> lines;
+
+  /// The bank, from the statement's IFSC code ("KKBK0007463" → Kotak), or null.
+  final String? bank;
 }
+
+/// IFSC prefix → bank, named as [bankForSender] names it.
+const _ifscBanks = {
+  'KKBK': 'Kotak Mahindra Bank',
+  'HDFC': 'HDFC Bank',
+  'ICIC': 'ICICI Bank',
+  'SBIN': 'SBI',
+  'UTIB': 'Axis Bank',
+  'IDFB': 'IDFC FIRST Bank',
+  'YESB': 'YES Bank',
+  'FDRL': 'Federal Bank',
+  'INDB': 'IndusInd Bank',
+  'IBKL': 'IDBI Bank',
+  'AUBL': 'AU Small Finance Bank',
+  'SCBL': 'Standard Chartered',
+  'HSBC': 'HSBC',
+  'BARB': 'Bank of Baroda',
+  'PUNB': 'Punjab National Bank',
+  'CNRB': 'Canara Bank',
+  'UBIN': 'Union Bank of India',
+  'RATN': 'RBL Bank',
+};
+// Only the code labelled IFSC: rows (NEFT and the like) carry other banks' codes.
+final _ifscRe = RegExp(
+  r'IFSC(?:\s*code)?\s*[:.-]?\s*([A-Z]{4})0[A-Z0-9]{6}\b',
+  caseSensitive: false,
+);
 
 final _acctNoRe = _re(
   r'(?:account|a/c)\s*(?:no\.?|number)\s*:?\s*[x*0-9 ]*?([0-9]{4})\b',
@@ -857,6 +922,7 @@ ParsedAccountStatement? parseAccountStatementText(
   }
   return ParsedAccountStatement(
     accountLast4: _acctNoRe.firstMatch(text)?.group(1),
+    bank: _ifscBanks[_ifscRe.firstMatch(text)?.group(1)?.toUpperCase()],
     lines: [
       for (final r in rows)
         AccountStatementLine(

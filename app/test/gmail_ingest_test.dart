@@ -225,6 +225,29 @@ void main() {
     expect(all.single.methodId, 'cb');
   });
 
+  test(
+    'a card check\'s ₹2 hold and the bank\'s nameless reversal pair up',
+    () async {
+      gmail.mail.addAll([
+        RawSms(
+          'ML-KOTAKB',
+          'Card online transaction- Successful. Dear Customer, Your transaction of Rs.2.00 on GOOGLE CLOUD using Kotak Bank Debit Card XX1234 on 11/12/2026 09:00:00 from your account XX5678 has been processed.',
+          t0,
+        ),
+        RawSms(
+          'ML-KOTAKB',
+          'Notification regarding your recent transaction. Dear Customer, Thank you for using Kotak Debit Card. The amount of Rs. 2.00 has been credited to your Kotak Bank Account XXXXXX5678 against your recent Debit Card transaction with RRN 633011223344.',
+          t0.add(const Duration(hours: 5)),
+        ),
+      ]);
+      expect(await repo.connectGmail(), isTrue);
+      final all = await txns();
+      final hold = all.singleWhere((t) => t.direction == TxnDirection.spend);
+      final back = all.singleWhere((t) => t.direction != TxnDirection.spend);
+      expect(back.refundOfId, hold.id);
+    },
+  );
+
   test('email first, then the SMS: still one', () async {
     gmail.mail.add(_mail(250, t0));
     await repo.connectGmail();

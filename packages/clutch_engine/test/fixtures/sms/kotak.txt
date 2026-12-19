@@ -38,3 +38,64 @@ from: ML-KOTAKB
 at: 2026-12-14T10:00
 sms: Card transaction- declined. Dear Customer, The Kotak Bank Debit Card XX1234 transaction of Rs. 4200.00 at OPENAI , on 14/12/2026 09:58:00 IST is declined as you have exceeded the international ECOM limit . Kindly increase the limit on your card via Kotak Mobile Banking / Net Banking
 expect: none
+---
+# Kotak emails, 12 kinds seen in a real inbox (2026-12-19). Digits and names replaced.
+from: ML-KOTAKB
+at: 2026-12-11T19:05
+sms: Alert: UPI debit transaction successful. Check your transaction details Transaction Alert Dear Customer, Rs.45.00 has been successfully debited from your Kotak Bank Account ending 5678 on 11-12-26 to OJAS SOFTECH PRIVATE LIMITED under UPI Reference Number (RRN) 634812345678. Need assistance? Phone Banking: Call us Contact your Relationship Manager Visit your nearest branch Not done by you? Warm regards, Team Kotak Mahindra Bank
+expect: kind=upiDebit | amount=45.00 | last4=5678 | merchant=OJAS SOFTECH PRIVATE LIMITED | ref=634812345678
+---
+from: ML-KOTAKB
+at: 2026-12-02T10:10
+sms: UPI credit received successfully.Check your transaction details. Transaction Alert Dear Customer, Rs.9.00 has been successfully credited to your Kotak Bank Account ending 5678 on 02-12-26 from BROKENTUSK TECHNOLOGIES PRIVATE LIMITED under UPI Reference Number (RRN) 634000111222. Need assistance? Phone Banking: Call us
+expect: kind=upiCredit | amount=9.00 | last4=5678 | merchant=BROKENTUSK TECHNOLOGIES PRIVATE LIMITED
+---
+from: ML-KOTAKB
+at: 2026-04-14T12:00
+sms: Credit Alert. Dear Customer, Your account has been credited with 500.00 Details: Your Account number: XXX5678 Sender Name: SUNIL MEHTA Sender Account number: XXX4321 Amount: Rs. 500.00 Transaction date: 14 Apr 2026 11:58:10 Transaction ID: 610411223344 Withdrawable Balance: 2310.50 IMPORTANT: Please do not reply to this message or mail address.
+expect: kind=accountCredit | amount=500.00 | last4=5678
+---
+from: ML-KOTAKB
+at: 2026-07-02T09:00
+sms: Card transaction reversal. Dear Customer, Thank you for being a valuable Kotak Bank Customer. We would like to inform you that Rs. 842.00 towards the reversal of your transaction ref no 618311223344 dated 30/06/2026 14:02:11 IST using Kotak Debit Card ending XX1234 will be credited in your Account (if debited). If the amount is not credited within 48 hours of the transaction, please Click here to raise a dispute.
+expect: kind=reversal | amount=842.00 | last4=1234
+---
+from: ML-KOTAKB
+at: 2026-11-17T08:00
+sms: Notification regarding your recent UPI transaction !. Dear Customer, Rs. 1.00 is credited to your Kotak Bank Account XXXXXX5678 for reversal of UPI transaction 632111223344. Please check A/c activity for more details in Kotak Mobile Banking App. Warm regards, Kotak Mahindra Bank This message was sent by the System :17/11/26 08:00
+expect: kind=reversal | amount=1.00 | last4=5678
+---
+from: ML-KOTAKB
+at: 2026-11-27T08:00
+sms: Notification regarding your recent transaction. Dear Customer, Thank you for using Kotak Debit Card. The amount of Rs. 2.00 has been credited to your Kotak Bank Account XXXXXX5678 against your recent Debit Card transaction with RRN 633011223344. We request you to check your account statement for the details. Warm regards, Kotak Mahindra Bank
+expect: kind=reversal | amount=2.00 | last4=5678
+---
+from: ML-KOTAKB
+at: 2026-10-05T18:00
+sms: Payment Gateway Transaction. Dear Customer, As requested, Rs. 250.00 has been debited from your Account No. XX5678 on OSCASHFREE through Kotak Mahindra Payment Gateway vide Ref No. 7712345678 against merchant OSCASHFREE . If you want to raise a dispute for the transaction or want to report a fraud, Click here . Warm Regards, Kotak Mahindra Bank Ltd.
+expect: kind=accountDebit | amount=250.00 | last4=5678 | merchant=OSCASHFREE
+---
+from: ML-KOTAKB
+at: 2026-12-15T06:00
+sms: Transaction Success Alert MOTO/SI on Card Transaction.. Dear Customer, Your transaction of Rs.149.00 on 15/12/2026 05:58:12 using your Kotak Bank Debit Card XX1234 has been processed basis your standing instruction (SI/ recurring payment) and confirmation given by you to YOUTUBE CYBS SI. It is processed without One Time Password (OTP). The transaction reference No is 634911223344 & Available balance is Rs.1,203.50.
+expect: kind=mandateDebit | amount=149.00 | last4=1234 | merchant=YOUTUBE CYBS SI
+---
+from: ML-KOTAKB
+at: 2026-09-03T12:00
+sms: IMPS Credit Transaction. Dear TEST HOLDER We wish to inform you that your account xx5678 is credited by Rs. 5.00 on 03-Sep-2026 for IMPS transaction. Please find the details as below: Sender Name: API Banking EB Sender Mobile No: 919XXXX12345 IMPS Reference No: 624611223344 Remarks : Payout
+expect: kind=accountCredit | amount=5.00 | last4=5678
+---
+from: ML-KOTAKB
+at: 2026-12-03T10:00
+sms: Update your email ID to receive transaction alerts. Stay informed with email alerts for all your transactions. Hi Customer, Effective 1st January 2027, SMS alerts for eligible Debit Card and Electronic Banking Transactions (EBT) of ₹500 and below will be discontinued. To continue receiving alerts for these transactions, please ensure your email ID is registered & updated with the bank.
+expect: none
+---
+from: ML-KOTAKB
+at: 2026-03-10T10:00
+sms: Important: Revisions in Kotak811 A/c charges & T&C. Dear Customer, We would like to inform you that the fees and charges for your 811 Savings Account will be revised effective 1st April, 2026. Revision of ATM transaction limits. Updates to debit card issuance, anniversary, and replacement charges. Changes to ECS bounce charges and cash deposit limits.
+expect: none
+---
+from: ML-KOTAKB
+at: 2026-10-20T10:00
+sms: Card Transaction declined- Insufficient funds. Dear Customer, Your transaction at ANTHROPIC using Kotak Bank Debit Card XX1234 on 20/10/2026 10:11:42 IST could not be processed due to insufficient account balance. Charges apply on declined txns. The transaction reference No is 629311223344 & Available balance in A/c XX5678 is Rs.120.50.
+expect: none
