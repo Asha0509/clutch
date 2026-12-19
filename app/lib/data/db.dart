@@ -328,6 +328,9 @@ class ClutchDb extends _$ClutchDb {
         native: DriftNativeOptions(
           databasePath: () async => path,
           setup: (db) {
+            // The app and a background job each open the file: wait for the
+            // other's write instead of failing with "database is locked".
+            db.execute('PRAGMA busy_timeout = 5000');
             if (plain) {
               db.execute("PRAGMA rekey = '$k'");
               return;

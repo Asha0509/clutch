@@ -273,6 +273,11 @@ final _merchantRe = _re(
   r"\b(?:at|to|towards|info:?)\s+([a-z0-9@][a-z0-9 &.*'_@/-]{1,60}?)(?=\s+(?:on|at|via|ref|refno|dated|for|from|avl|avbl|upi|txn|using|is)\b|\s*[.,;(]|\s*$)",
 );
 
+/// "Your transaction of Rs.649.00 on YOUTUBE using … Debit Card" (Kotak email).
+final _onUsingRe = _re(
+  r"transaction of (?:rs\.?|inr|₹)\s*[0-9][0-9,.]*\s+on\s+([a-z0-9@][a-z0-9 &.*'_@/-]{1,60}?)\s+using\b",
+);
+
 /// "Card X1234 @UPI_PAYEE NAME 02-11-2026" (YES Bank): a payee after a lone @.
 final _atPayeeRe = _re(
   r"(?:^|\s)@\s*(?:upi_)?([a-z0-9][a-z0-9 &.*'_-]{1,60}?)(?=\s+\d{1,2}[-/]|\s*[.,;]|\s*$)",
@@ -322,6 +327,8 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
     );
   }
   if (amount == null) return null;
+  // A declined payment moved no money.
+  if (RegExp(r'declined|could not be processed').hasMatch(b)) return null;
 
   SmsKind? kind;
   if (RegExp(r'mandate|autopay|e-nach|standing instruction').hasMatch(b)) {
@@ -344,7 +351,8 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
   ).hasMatch(b)) {
     kind = SmsKind.paymentReceived;
   } else if (RegExp(r'\b(spent|used|charged|purchase)\b').hasMatch(b) ||
-      (isCard && b.contains('debited') && !b.contains('a/c'))) {
+      (isCard && b.contains('debited') && !b.contains('a/c')) ||
+      (isCard && RegExp(r'transaction of .* has been processed').hasMatch(b))) {
     kind = isUpi && !isCard ? SmsKind.upiDebit : SmsKind.cardSpend;
   } else if (RegExp(r'debited|withdrawn|\bsent\b|\bpaid\b').hasMatch(b)) {
     kind = isUpi ? SmsKind.upiDebit : SmsKind.accountDebit;
@@ -354,7 +362,9 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
   if (kind == null) return null;
 
   String? merchant =
-      (_atPayeeRe.firstMatch(body) ?? _merchantRe.firstMatch(body))
+      (_onUsingRe.firstMatch(body) ??
+              _atPayeeRe.firstMatch(body) ??
+              _merchantRe.firstMatch(body))
           ?.group(1)
           ?.trim();
   if (isUpi) merchant = _vpaRe.firstMatch(body)?.group(1) ?? merchant;

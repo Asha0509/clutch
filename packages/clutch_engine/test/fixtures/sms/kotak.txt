@@ -16,3 +16,25 @@ from: VM-KOTAKB-S
 at: 2026-12-01T11:27
 sms: INR 75 spent on Kotak Credit Card x1234 on 01-12-26 at UPI-K-444455556666-CEL. Avl limit INR 192502.71 Not you? SMS CCLOST 1234 to 5676788
 expect: kind=cardSpend | amount=75 | last4=1234 | merchant=CEL
+---
+# REAL Kotak Bank emails (Gmail, 2026-12-19), redacted: digits made up.
+# Clutch reads email as SMS from "ML-<code>" (mail.dart).
+from: ML-KOTAKB
+at: 2026-12-10T09:00
+sms: Card online transaction- Successful. Dear Customer, Your transaction of Rs.649.00 on YOUTUBE using Kotak Bank Debit Card XX1234 on 10/12/2026 08:59:12 from your account XX5678 has been processed. The transaction reference No is 634412345678 & Available balance is Rs.2304.10. In case of fraud, visit kotak.bank.in/fraud
+expect: kind=cardSpend | amount=649.00 | last4=1234 | merchant=YOUTUBE
+---
+from: ML-KOTAKB
+at: 2026-12-12T21:30
+sms: Card online transaction- Successful. Dear Customer, Your transaction of Rs.1850.00 on ANTHROPIC using Kotak Bank Debit Card XX1234 on 12/12/2026 21:29:40 IST from your account XX5678 has been processed. The transaction reference No is 634612345678 & Available balance is Rs.454.10 In case of fraud, visit kotak.bank.in/fraud
+expect: kind=cardSpend | amount=1850.00 | last4=1234 | merchant=ANTHROPIC
+---
+from: ML-KOTAKB
+at: 2026-12-13T10:00
+sms: Card Transaction declined- Insufficient funds. Dear Customer, Your transaction at GOOGLE CLOUD using Kotak Bank Debit Card XX1234 on 13/12/2026 09:59:01 IST could not be processed due to insufficient account balance. Charges apply on declined txns. The transaction reference No is 634712345678 & Available balance in A/c XX5678 is Rs.54.10.
+expect: none
+---
+from: ML-KOTAKB
+at: 2026-12-14T10:00
+sms: Card transaction- declined. Dear Customer, The Kotak Bank Debit Card XX1234 transaction of Rs. 4200.00 at OPENAI , on 14/12/2026 09:58:00 IST is declined as you have exceeded the international ECOM limit . Kindly increase the limit on your card via Kotak Mobile Banking / Net Banking
+expect: none
