@@ -27,7 +27,84 @@ class _Files extends AppEntry {
   Future<void> deletePdf(String path) async {}
 }
 
+/// Opens only with the password "crn123".
+class _Locked extends _Files {
+  final tried = <String?>[];
+  @override
+  Future<String> pdfText(String path, {String? password}) async {
+    tried.add(password);
+    if (password != 'crn123') throw const FormatException('locked');
+    return _statement;
+  }
+}
+
+class _Two extends _Files {
+  @override
+  Future<List<String>> pickPdfs() async => ['a', 'b'];
+}
+
 void main() {
+  test(
+    'one "which account?" answer covers that account\'s other statements',
+    () async {
+      final db = ClutchDb(NativeDatabase.memory());
+      final repo = RealClutchRepository(
+        db,
+        CatalogueStore(db, loadSeed: () async => _fixture),
+        clock: () => _now,
+        entry: _Two(),
+      );
+      await repo.saveAccount(
+        const BankAccount(id: 'k', bank: 'Kotak', label: 'Kotak 811'),
+      );
+      final asked = await repo.pickStatements();
+      expect(
+        asked.map((r) => r.problem),
+        everyElement(StatementProblem.whichCard),
+      );
+      final done = await repo.answerStatementAccount(asked.first.id, 'k');
+      expect(done.map((r) => r.problem), everyElement(isNull));
+      expect(done.map((r) => r.accountId), everyElement('k'));
+      await db.close();
+    },
+  );
+
+  test(
+    'an account statement password is asked once, then remembered',
+    () async {
+      final db = ClutchDb(NativeDatabase.memory());
+      final files = _Locked();
+      final repo = RealClutchRepository(
+        db,
+        CatalogueStore(db, loadSeed: () async => _fixture),
+        clock: () => _now,
+        entry: files,
+      );
+      await repo.saveAccount(
+        const BankAccount(
+          id: 'k',
+          bank: 'Kotak',
+          label: 'Kotak 811',
+          accountLast4: '5678',
+        ),
+      );
+      final first = (await repo.pickStatements()).single;
+      expect(first.problem, StatementProblem.password);
+      final opened = (await repo.answerStatement(
+        first.id,
+        password: 'crn123',
+      )).single;
+      expect(opened.problem, isNull);
+      expect(opened.accountId, 'k');
+      // Next month's statement opens by itself.
+      files.tried.clear();
+      final next = (await repo.pickStatements()).single;
+      expect(next.problem, isNull);
+      expect(files.tried, contains('crn123'));
+      await db.close();
+    },
+  );
+
   test('an account statement imports into the account by its last 4', () async {
     final db = ClutchDb(NativeDatabase.memory());
     final repo = RealClutchRepository(

@@ -2655,7 +2655,15 @@ mixin RealLedger {
     String accountId,
   ) async {
     final i = _batch.indexWhere((b) => b.result.id == id);
-    if (i >= 0) await _readStatement(i, accountId: accountId);
+    if (i < 0) return _results;
+    await _readStatement(i, accountId: accountId);
+    // The same account's other statements now match by its last 4.
+    final run = _run;
+    for (var j = 0; run == _run && j < _batch.length; j++) {
+      if (j != i && _batch[j].result.problem == StatementProblem.whichCard) {
+        await _readStatement(j);
+      }
+    }
     return _results;
   }
 
@@ -2753,6 +2761,7 @@ mixin RealLedger {
         password ?? _batchPasswords[path],
         null,
         for (final c in w.cards) await _setting('pdfpw:${c.id}'),
+        for (final a in w.accounts) await _setting('pdfpw:${a.id}'),
       }) {
         try {
           text = await entry.pdfText(path, password: p);
@@ -2780,7 +2789,15 @@ mixin RealLedger {
           if (opened != null) _batchPasswords[path] = opened;
           return done(problem: StatementProblem.whichCard);
         }
+        // Picked by hand for an account without its number yet: remember the
+        // last 4, so this account's other statements match by themselves.
+        if (account.accountLast4 == null) {
+          await (db.update(db.accounts)..where((a) => a.id.equals(account.id)))
+              .write(AccountsCompanion(accountLast4: Value(acct.accountLast4)));
+        }
         final added = await _importAccountStatement(acct, account);
+        // Next month's statement opens without asking again.
+        if (opened != null) await _putSetting('pdfpw:${account.id}', opened);
         done(accountId: account.id, added: added);
         if (run != _run) return;
         _batchPasswords.remove(path);
