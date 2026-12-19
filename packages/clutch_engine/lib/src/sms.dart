@@ -218,6 +218,17 @@ ParsedSms? parseSms(
   DateTime receivedAt, {
   List<SmsTemplate> templates = const [],
 }) {
+  final p = _parseSms(sender, body, receivedAt, templates);
+  // "Rs.0.00 debited" (a card check, a ₹0 mandate) moved no money.
+  return p?.amountPaise == 0 ? null : p;
+}
+
+ParsedSms? _parseSms(
+  String sender,
+  String body,
+  DateTime receivedAt,
+  List<SmsTemplate> templates,
+) {
   if (_otp.hasMatch(body) || _promo.hasMatch(body)) return null;
   final code = smsSenderCode(sender);
   for (final t in templates) {
@@ -885,6 +896,12 @@ ParsedAccountStatement? parseAccountStatementText(
       final amount = _paise(m[3]);
       final next = _signedPaise(m[4]);
       if (at == null || amount == null || next == null) {
+        open = false;
+        continue;
+      }
+      if (amount == 0) {
+        // A "0.00" row moved no money: keep the balance, save no payment.
+        balance = next;
         open = false;
         continue;
       }

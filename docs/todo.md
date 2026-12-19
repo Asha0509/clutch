@@ -56,7 +56,7 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [ ] Gmail step 0: a Google account for Clutch and the Google project · **You**, guided
 - [x] Gmail data side for 0.2.1 (connect, read bank mail on the phone, sender check, SMS/email counted once, disconnect). Screens: issue #38 · CC
 - [ ] Gmail: add each tester's Gmail in Google Cloud → Audience → Test users; collect 3-5 redacted bank emails per bank to confirm the reader · **You**
-- [ ] Gmail step 5: find bank statements for 12 months, read on the phone, ask each PDF password once (P23) · CC · L, AG · M
+- [x] Gmail step 5: find bank statements for 12 months, read on the phone, ask each PDF password once (P23; #48, 12-11; 12-19: account added from the statement) · CC · L, AG · M
 - [ ] SMS formats for IDBI, IndusInd, Standard Chartered, SBI, HDFC, Axis (needs samples) · CC · M
 
 ### 0.1.11: bank updates feed
@@ -106,8 +106,8 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 
 ### After 0.2.0: savings coach (SPEC §1.6, P25)
 - [x] Subscription check: "Still using it?" · CC (screen in issue #26)
-- [ ] Each person's normal per category, and what is above it · CC · M
-- [ ] What to cut, with ₹ a year, and a "2 of 3 months learned" progress line · CC · M, AG · M
+- [x] Each person's normal per category, and what is above it (#49, 12-11) · CC · M
+- [x] What to cut, with ₹ a year, and a "2 of 3 months learned" progress line (#49, 12-11) · CC · M, AG · M
 - [ ] True cost of each EMI (needs EMIs from 0.1.12) · CC · M, AG · S
 - [ ] Test: tips judged useful by testers at least half the time; none for rent, health, education or insurance · T
 
@@ -130,7 +130,7 @@ The app side is built and switched off (no `CLUTCH_SERVER` in the build); its se
 - [ ] YES Kiwi PDFs · CC · S
 - [x] Compliance review 12-09 (data protection, Play policy, financial/ad claims): SMS kept for reporting now masks payee and shop names; delete-all also clears the Gmail trial; notification permission asked after setup, not at first start; privacy.md covers sent reports and the duties before any server; deck says "No bank logins". Wording for screens: issue #37 · CC
 - [ ] Before Plus or public launch: host privacy.md with a contact address (needs the founder's choice of address), terms + refund terms, GST-inclusive price and one-tap cancel, a lawyer's read · CC + founder · M
-- [ ] Before the Play Store: a `play` flavor without the checkout helper; SMS, Data safety and Financial features forms (drafts in the 12-09 review notes, tracker §8) · CC · M
+- [~] Before the Play Store: ~~a `play` flavor without the checkout helper~~ (done 12-11, `make play-aab`); SMS, Data safety and Financial features forms (drafts in the 12-09 review notes, tracker §8) · CC · M
 
 ## B. Screens (Antigravity)
 

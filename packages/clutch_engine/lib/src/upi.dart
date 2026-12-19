@@ -50,8 +50,9 @@ UpiQr? parseUpi(String raw) {
 String _decode(String v) {
   try {
     return Uri.decodeQueryComponent(v);
-  } on ArgumentError {
-    // Bad percent-escape ("50%+Off"): keep the text as written.
+  } on Object {
+    // Bad percent-escape ("50%+Off") or broken UTF-8 ("%E2%82"): keep the
+    // text as written. A printed QR must never crash the scanner.
     return v.replaceAll('+', ' ');
   }
 }
