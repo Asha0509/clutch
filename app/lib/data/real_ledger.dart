@@ -1312,6 +1312,25 @@ mixin RealLedger {
     return r.transactions;
   }
 
+  /// For the debug report: payments per month, by where they came from.
+  /// Counts only.
+  Future<List<String>> paymentMonths() async {
+    final by = <String, Map<TxnSource, int>>{};
+    for (final t in await _all()) {
+      final m = '${t.at.year}-${t.at.month.toString().padLeft(2, '0')}';
+      final s = by.putIfAbsent(m, () => {});
+      s[t.source] = (s[t.source] ?? 0) + 1;
+    }
+    final months = by.keys.toList()..sort();
+    return [
+      'Payments by month (SMS/email · statement · by hand):',
+      for (final m in months)
+        '  $m: ${by[m]![TxnSource.sms] ?? 0} · '
+            '${by[m]![TxnSource.statement] ?? 0} · '
+            '${(by[m]![TxnSource.manual] ?? 0) + (by[m]![TxnSource.clutch] ?? 0)}',
+    ];
+  }
+
   // --- savings coach (SPEC §1.6) ---
 
   Future<CoachState> coachTips() async {
@@ -1754,6 +1773,20 @@ mixin RealLedger {
     final rule = await _setting(_payeeRuleKey(key));
     if (rule != null) return _applyPayeeRule(key, rule);
     if ((await resolveName(t.merchant)).confidence >= 0.7) return;
+    // Ask only about a payee seen more than once (founder 12-19): a one-off
+    // is likely forgotten, so it stays an unidentified spend, not a question.
+    final same =
+        await (db.select(db.payments)..where(
+              (x) =>
+                  x.merchantName.lower().equals(key) &
+                  x.direction.equals(TxnDirection.spend.name) &
+                  x.excluded.equals(false),
+            ))
+            .get();
+    if (same.length < 2) return;
+    for (final x in same) {
+      await _setPayment(x.id, const PaymentsCompanion(needsCheck: Value(true)));
+    }
     await _ask(PaymentQuestionKind.whatIsPayee, t.id, data: key);
   }
 

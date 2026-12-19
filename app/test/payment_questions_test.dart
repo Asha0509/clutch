@@ -114,10 +114,17 @@ void main() {
     },
   );
 
+  test('a one-off unknown payee is not asked about', () async {
+    inbox.msgs.add(RawSms('VM-KOTAKB-S', upi(250, 'someone@ybl', 1), day(1)));
+    await repo.importSmsHistory().last;
+    expect(await questions(), isEmpty);
+    expect((await payments()).single.needsCheck, isFalse);
+  });
+
   test('a category answer teaches the payee', () async {
-    inbox.msgs.add(
-      RawSms('VM-KOTAKB-S', upi(250, 'laxmikirana@ybl', 1), day(1)),
-    );
+    inbox.msgs
+      ..add(RawSms('VM-KOTAKB-S', upi(250, 'laxmikirana@ybl', 1), day(1)))
+      ..add(RawSms('VM-KOTAKB-S', upi(180, 'laxmikirana@ybl', 3), day(3)));
     await repo.importSmsHistory().last;
     await repo.answerPaymentQuestion(
       (await questions()).single.id,

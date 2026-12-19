@@ -138,7 +138,17 @@ class GmailSource {
       }
       final rows = found.entries.toList()
         ..sort((a, b) => b.value.$1.compareTo(a.value.$1));
+      String line(Map<String, int> m) =>
+          (m.keys.toList()..sort()).map((k) => '$k ${m[k]}').join(', ');
+      final mail = await _months(http, token, gmailQuery(days: 180));
+      final stmts = await _months(
+        http,
+        token,
+        '${gmailQuery(days: 365)} subject:statement has:attachment filename:pdf',
+      );
       return [
+        'Bank mail Clutch searches (180 days) by month: ${line(mail)}',
+        'Statement mail with a PDF (12 months) by month: ${line(stmts)}',
         'Gmail check: ${ids.length} mails with payment words in the last '
             'year, $other not from a bank',
         for (final e in rows)
@@ -148,6 +158,43 @@ class GmailSource {
     } finally {
       http.close();
     }
+  }
+
+  /// How many mails [query] finds per month (at most [max], newest first).
+  Future<Map<String, int>> _months(
+    HttpClient http,
+    String token,
+    String query, {
+    int max = 500,
+  }) async {
+    final q = Uri.encodeQueryComponent(query);
+    final ids = <String>[];
+    String? page;
+    do {
+      final list = await _get(
+        http,
+        token,
+        '/messages?maxResults=100&q=$q${page == null ? '' : '&pageToken=$page'}',
+      );
+      for (final m in (list['messages'] as List?) ?? const []) {
+        ids.add((m as Map)['id'] as String);
+      }
+      page = list['nextPageToken'] as String?;
+    } while (page != null && ids.length < max);
+    final out = <String, int>{};
+    for (var i = 0; i < ids.length; i += 10) {
+      for (final m in await Future.wait([
+        for (final id in ids.skip(i).take(10))
+          _get(http, token, '/messages/$id?format=minimal'),
+      ])) {
+        final ms = int.tryParse('${m['internalDate']}');
+        if (ms == null) continue;
+        final d = DateTime.fromMillisecondsSinceEpoch(ms);
+        final k = '${d.year}-${d.month.toString().padLeft(2, '0')}';
+        out[k] = (out[k] ?? 0) + 1;
+      }
+    }
+    return out;
   }
 
   /// Statement PDFs attached to checked bank mail of the last 12 months,
