@@ -151,4 +151,15 @@ void main() {
     );
     expect(mailProbe(h(pass, 'Amazon <order@amazon.in>')), isNull);
   });
+
+  test('a declined payment is not kept as unparsed', () {
+    expect(
+      looksTransactional(
+        'Card transaction- declined. The Kotak Bank Debit Card XX1234 '
+        'transaction of Rs. 4200.00 at OPENAI is declined',
+      ),
+      isFalse,
+    );
+    expect(looksTransactional('Rs.250 debited from A/c XX1234'), isTrue);
+  });
 }

@@ -196,8 +196,14 @@ final _moneyVerb = RegExp(
   caseSensitive: false,
 );
 
+final _declined = RegExp(
+  r'declined|could not be processed',
+  caseSensitive: false,
+);
+
 /// Looks like a money message worth keeping as "unparsed" if nothing reads it.
 bool looksTransactional(String body) =>
+    !_declined.hasMatch(body) &&
     !_otp.hasMatch(body) &&
     !_promo.hasMatch(body) &&
     _amount.hasMatch(body) &&
@@ -328,7 +334,7 @@ ParsedSms? _generic(String body, DateTime receivedAt) {
   }
   if (amount == null) return null;
   // A declined payment moved no money.
-  if (RegExp(r'declined|could not be processed').hasMatch(b)) return null;
+  if (_declined.hasMatch(b)) return null;
 
   SmsKind? kind;
   if (RegExp(r'mandate|autopay|e-nach|standing instruction').hasMatch(b)) {
