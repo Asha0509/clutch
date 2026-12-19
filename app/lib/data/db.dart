@@ -360,7 +360,7 @@ class ClutchDb extends _$ClutchDb {
   }
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -423,6 +423,21 @@ class ClutchDb extends _$ClutchDb {
         await m.addColumn(payments, payments.needsCheck);
         await m.addColumn(payments, payments.refundOf);
         await m.createTable(paymentQuestions);
+      }
+      if (from < 14) {
+        // 0.2.4 read "debited … to OJAS SOFTECH under UPI Reference" as the
+        // payee "Ojas Softech Under": trim it from saved payments.
+        await customStatement('''
+          UPDATE payments
+          SET merchant_name = rtrim(substr(merchant_name, 1, length(merchant_name) - 6))
+          WHERE lower(merchant_name) LIKE '% under'
+        ''');
+        await customStatement('''
+          UPDATE OR IGNORE payment_questions
+          SET data = substr(data, 1, length(data) - 6),
+              id = 'payee:' || substr(data, 1, length(data) - 6)
+          WHERE kind = 'whatIsPayee' AND data LIKE '% under'
+        ''');
       }
     },
   );
