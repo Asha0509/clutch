@@ -55,18 +55,21 @@ class GmailSource {
   }
 
   /// Bank emails that passed Gmail's sender check, as SMS-like messages,
-  /// oldest first. At most [max], newest kept.
+  /// oldest first. At most [max], newest kept. Gmail's Promotions and Social
+  /// tabs are skipped: banks' adverts would use up [max] before 180 days.
   Future<List<RawSms>> bankMail(
     String token, {
     DateTime? since,
-    int max = 400,
+    int max = 3000,
   }) async {
     final http = HttpClient();
     try {
       final ids = <String>[];
       String? page;
       do {
-        final q = Uri.encodeQueryComponent(gmailQuery(since: since));
+        final q = Uri.encodeQueryComponent(
+          '${gmailQuery(since: since)} -category:promotions -category:social',
+        );
         final list = await _get(
           http,
           token,
@@ -78,10 +81,15 @@ class GmailSource {
         page = list['nextPageToken'] as String?;
       } while (page != null && ids.length < max);
       final out = <RawSms>[];
-      for (final id in ids.take(max)) {
-        final m = await _get(http, token, '/messages/$id?format=full');
-        final mail = fromGmail(m);
-        if (mail != null) out.add(mail);
+      final todo = ids.take(max).toList();
+      for (var i = 0; i < todo.length; i += 10) {
+        for (final m in await Future.wait([
+          for (final id in todo.skip(i).take(10))
+            _get(http, token, '/messages/$id?format=full'),
+        ])) {
+          final mail = fromGmail(m);
+          if (mail != null) out.add(mail);
+        }
       }
       out.sort((a, b) => a.at.compareTo(b.at));
       return out;
@@ -140,14 +148,24 @@ class GmailSource {
         ..sort((a, b) => b.value.$1.compareTo(a.value.$1));
       String line(Map<String, int> m) =>
           (m.keys.toList()..sort()).map((k) => '$k ${m[k]}').join(', ');
-      final mail = await _months(http, token, gmailQuery(days: 180));
+      final mail = await _months(
+        http,
+        token,
+        '${gmailQuery(days: 180)} -category:promotions -category:social',
+      );
+      final ads = await _months(
+        http,
+        token,
+        '${gmailQuery(days: 180)} (category:promotions OR category:social)',
+      );
       final stmts = await _months(
         http,
         token,
         '${gmailQuery(days: 365)} subject:statement has:attachment filename:pdf',
       );
       return [
-        'Bank mail Clutch searches (180 days) by month: ${line(mail)}',
+        'Bank mail Clutch reads (180 days) by month: ${line(mail)}',
+        'Bank adverts skipped (180 days) by month: ${line(ads)}',
         'Statement mail with a PDF (12 months) by month: ${line(stmts)}',
         'Gmail check: ${ids.length} mails with payment words in the last '
             'year, $other not from a bank',
@@ -165,7 +183,7 @@ class GmailSource {
     HttpClient http,
     String token,
     String query, {
-    int max = 500,
+    int max = 1000,
   }) async {
     final q = Uri.encodeQueryComponent(query);
     final ids = <String>[];
